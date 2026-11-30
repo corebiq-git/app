@@ -1,0 +1,2 @@
+# GST credit notes
+Full unpaid original taxable invoices only. Original posted journal is validated and reversed, including original liability ledgers and tax components. Partial taxable credits and paid taxable invoices remain blocked. Original invoice tax snapshot retained; net balance and credited tax stored separately. Statutory eligibility, reporting, invoice preview corrections, tests and deployment pending.
