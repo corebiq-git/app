@@ -1,0 +1,2 @@
+# Clinical history and progress
+Read-only author-scoped medical history, plan utilization, session pain bars and recorded exercise advice. Uses existing clinical read rules and query service. Limited to 50 records per category; not complete longitudinal history. No discharge workflow, PDF, amendments, consent or appointment linkage. Browser and emulator tests pending.

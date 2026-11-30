@@ -1,1 +1,1 @@
-export {mountPreview as mount} from '../../components/module-view.js';
+import {mountHistory} from '../../components/clinical-history.js';export const mount=context=>mountHistory(context,'history');
