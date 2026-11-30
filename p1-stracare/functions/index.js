@@ -37,3 +37,5 @@ export {changeAppointment} from './appointment-lifecycle.js';
 export {createAssessment} from './clinical.js';
 
 export {createClinicalPlan} from './clinical-plans.js';
+
+export {recordTreatmentSession} from './treatment-sessions.js';

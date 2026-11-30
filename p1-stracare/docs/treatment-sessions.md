@@ -1,0 +1,2 @@
+# Treatment sessions
+Author-only session creation and reading. Atomic plan session counter and request deduplication. Records pain, observations, mobility and clinician-entered exercise advice. No appointment link, chart, discharge, amendment, clinical consent or cross-clinician access yet. Limited listing. No live tests.
