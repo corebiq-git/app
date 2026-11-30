@@ -1,0 +1,2 @@
+# Appointment calendar
+Seven-day date selection, IST default, branch-scoped daily aggregate counts and up to 100 daily rows. Counts are independent server queries and can differ momentarily during concurrent writes; not a transactional snapshot. Dashboard shows selected branch only. No offline counts, full pagination or staff/patient filters yet. Firestore indexes and browser tests pending.
