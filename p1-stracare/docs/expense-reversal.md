@@ -1,0 +1,2 @@
+# Expense reversal
+Admin-only full reversal, current IST period lock, original journal validation, deterministic reversal marker, atomic opposite journal and status update. Original journal and voucher amount preserved. History posted-only totals exclude reversed expenses even for earlier date filters; use journal period reports for historical accounting. No bank transfer or refund performed. Approval, tests and deployment pending.

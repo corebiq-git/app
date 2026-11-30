@@ -87,3 +87,5 @@ export {recoverPaymentRequest} from './gateway-recovery.js';
 export {postExpense} from './expenses.js';
 
 export {expenseHistory} from './expense-history.js';
+
+export {reverseExpense} from './expense-reversal.js';
