@@ -1,1 +1,1 @@
-export {mountPreview as mount} from '../../components/module-view.js';
+import {mountLedgerReport} from '../../components/ledger-report.js';export const mount=context=>mountLedgerReport(context,'chart');

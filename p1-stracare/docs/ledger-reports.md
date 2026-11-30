@@ -1,0 +1,2 @@
+# Ledger reports
+Consistent read-only transaction snapshot of all posted journals and ledger master, branch scoped. Rejects over 1000 journals or 500 ledgers rather than showing partial totals. All-time trial balance uses net debit/credit balances. Opening balances must be posted as journals. Generic ledger statement; no dedicated cash/bank classification, date filters, reversal, reconciliation, pagination or scalable materialized balances. Tests and deployment pending.
