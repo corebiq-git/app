@@ -1,0 +1,2 @@
+# Expense history
+Read-only scoped snapshot, maximum 500 expenses and ledgers, search and date filters, posted-only totals, ledger summaries, browser print A4/A5. Current ledger names displayed. Manual refresh after posting. No reversal, approval, signed PDF or deployment/testing.

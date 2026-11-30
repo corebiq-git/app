@@ -85,3 +85,5 @@ export {gatewayReconciliation} from './gateway-reconciliation.js';
 export {recoverPaymentRequest} from './gateway-recovery.js';
 
 export {postExpense} from './expenses.js';
+
+export {expenseHistory} from './expense-history.js';
