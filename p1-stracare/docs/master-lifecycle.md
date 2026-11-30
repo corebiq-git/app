@@ -1,0 +1,2 @@
+# Master lifecycle
+Staff, service categories and ledgers support name and active-status updates, limited branch-scoped listing and local search. Ledger classification cannot be edited. No hard deletes. Deactivation does not yet enforce downstream reference checks; future posting and booking operations must validate active masters. Concurrent edits are last-write-wins. No pagination or full-database search. Rules and functions require emulator verification and deployment.

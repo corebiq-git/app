@@ -28,3 +28,5 @@ export const createService=onCall({region:'asia-south1',enforceAppCheck:true},as
  });
 });
 export {createMaster} from './master-data.js';
+
+export {updateMaster} from './master-update.js';

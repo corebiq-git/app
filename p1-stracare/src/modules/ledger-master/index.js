@@ -1,1 +1,1 @@
-import {mountMaster} from '../../components/master-form.js';export const mount=context=>mountMaster(context,'ledgers');
+import {mountMaster} from '../../components/master-form.js';import {attachMasterList} from '../../components/master-list.js';export function mount(context){const a=mountMaster(context,'ledgers'),b=attachMasterList(context,'ledgers');return ()=>{a?.();b?.()}}
