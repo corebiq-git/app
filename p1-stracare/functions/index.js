@@ -83,3 +83,5 @@ export {postVerifiedTestPayment} from './gateway-test-posting.js';
 export {gatewayReconciliation} from './gateway-reconciliation.js';
 
 export {recoverPaymentRequest} from './gateway-recovery.js';
+
+export {postExpense} from './expenses.js';

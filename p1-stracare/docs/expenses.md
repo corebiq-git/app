@@ -1,0 +1,2 @@
+# Expense posting
+Atomic expense and journal, branch-scoped expense and asset ledgers, current IST accounting month lock, unique normalized voucher reference per branch, EXP/JRN counters. Reference is the idempotency key; different references can duplicate real expenses. Asset classification does not distinguish cash/bank from other assets. Approval, vouchers, reports, tax, reversals and tests pending. No deployment.
