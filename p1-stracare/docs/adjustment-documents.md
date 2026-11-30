@@ -1,0 +1,2 @@
+# Adjustment documents
+Admin history and A4/A5 browser previews for credit notes and refunds, shared current branding, original references and GST breakdown. Invoice preview shows original total, credits and net total. History limited to 100 records; refresh after posting. No signed PDF, historical branding snapshots or statutory verification. Tests and deployment pending.
