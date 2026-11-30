@@ -1,0 +1,2 @@
+# Shared templates
+Branch-scoped publication by admins, read by admins and physiotherapists. Server validation, optimistic version checks, immutable version snapshots and audit events. Clinical report preview loads published branch template; failure blocks printing until reload. Local draft remains separate. No logo upload, bank details, signatures, version history UI or rollback. Deployment and tests pending.

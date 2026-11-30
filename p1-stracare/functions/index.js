@@ -41,3 +41,5 @@ export {createClinicalPlan} from './clinical-plans.js';
 export {recordTreatmentSession} from './treatment-sessions.js';
 
 export {dischargePatient} from './discharge.js';
+
+export {documentTemplate} from './document-templates.js';
