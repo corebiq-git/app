@@ -1,0 +1,2 @@
+# Test order engine
+One reserved order per organization/invoice; same amount can reuse a created order. Firestore reservation precedes gateway call; uncertain outcomes block retries. No automatic expiration or recovery, no checkout, no settlement, no live mode. Manual payments and credit notes can change balances after reservation; verification must revalidate and reconcile before posting. Partial amount supported but subsequent orders blocked pending lifecycle implementation. Test amount range INR 1–10 lakh. No secrets in browser. Deployment and tests pending.
