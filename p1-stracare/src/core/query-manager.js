@@ -1,0 +1,1 @@
+const pending=new Map();export function dedupe(key,read){if(!pending.has(key)){const promise=Promise.resolve().then(read).finally(()=>{if(pending.get(key)===promise)pending.delete(key)});pending.set(key,promise)}return pending.get(key)}export function clearQueries(){pending.clear()}

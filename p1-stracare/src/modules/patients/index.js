@@ -1,0 +1,1 @@
+export {mountPreview as mount} from '../../components/module-view.js';
