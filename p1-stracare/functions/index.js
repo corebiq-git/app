@@ -49,3 +49,5 @@ export {financialSettings} from './financial-settings.js';
 export {postJournal} from './journal.js';
 
 export {ledgerReport} from './ledger-reports.js';
+
+export {accountingPeriod} from './accounting-periods.js';

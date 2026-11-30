@@ -1,0 +1,2 @@
+# Accounting controls
+Admin-managed branch monthly locks with optimistic version and audit reason. Journal posting checks current IST month lock inside the same transaction. Accountant read-only. Current journal posting only; no backdating, fiscal close, reversal, opening balances, date filters or bank reconciliation. Controls UI temporarily uses reconciliation route. Tests and deployment pending.
