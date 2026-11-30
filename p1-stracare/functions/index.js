@@ -27,3 +27,4 @@ export const createService=onCall({region:'asia-south1',enforceAppCheck:true},as
  tx.create(db.collection('auditLogs').doc(),{organizationId:org,branchId,actorUid:uid,action:'service.create',targetId:ref.id,createdAt:FieldValue.serverTimestamp()});return result;
  });
 });
+export {createMaster} from './master-data.js';

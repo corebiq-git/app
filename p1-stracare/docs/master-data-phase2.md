@@ -1,0 +1,2 @@
+# Master data phase 2
+Create-only staff, service category and ledger name/account-type foundation. No staff personal details, ledger balances, edit/delete, listing, organization/branch CRUD or posting yet. Name uniqueness is scoped to branch and kind. Requires deployed callable, App Check and authorized branch. Ledger entries are not a financial journal. Test emulator and role restrictions before deployment.

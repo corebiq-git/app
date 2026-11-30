@@ -1,1 +1,1 @@
-export {mountPreview as mount} from '../../components/module-view.js';
+import {mountMaster} from '../../components/master-form.js';export const mount=context=>mountMaster(context,'serviceCategories');
