@@ -1,0 +1,2 @@
+# Receipt print preview
+A4/A5 branded receipt with logo, optional watermark, GSTIN, payment amount, method, reference and IST date. New payments snapshot patient name and invoice number; old receipts retain internal IDs. Current branch settings used. Manual payment verification disclaimer retained. No signed PDF, QR or historical branding snapshot. Browser and deployment testing pending.
