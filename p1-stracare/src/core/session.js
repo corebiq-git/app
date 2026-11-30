@@ -1,0 +1,1 @@
+let current=null;export function setSession(user,profile){current=Object.freeze({uid:user.uid,organizationId:profile.organizationId,role:profile.role,branchIds:Object.freeze(Array.isArray(profile.branchIds)?profile.branchIds.filter(x=>typeof x==='string'):[])});}export function getSession(){return current;}export function clearSession(){current=null;}
