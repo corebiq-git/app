@@ -1,0 +1,2 @@
+# Test recovery
+Read existing gateway request status using server credentials. Missing gateway IDs require manual review. Paid observations require signed verification; no financial posting or automatic replacement. Closed unpaid requests are flagged, not released, because late events and historical reservation matching need a separate attempt lifecycle. All retry creation remains blocked; existing hosted checkout reuse remains available under its existing constraints. No deployment or tests.
