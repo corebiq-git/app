@@ -1,0 +1,2 @@
+# Receipt history
+Branch-scoped list and search, maximum 100 records, A5 browser preview. Internal patient and invoice IDs displayed until snapshot enrichment. No shared branding integration, gateway verification or immutable PDF. Tests and deployment pending.
