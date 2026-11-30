@@ -1,0 +1,2 @@
+# Financial statements
+All-time provisional profit and loss and balance sheet derived from the existing validated journal snapshot. Debit-normal assets and expenses; credit-normal liabilities, equity and income. Cumulative net income included in equity; no separate closing entries supported. Not statutory financial statements. Date filters, fiscal close, opening balance workflow, reversals, period locks, reconciliation and production tests remain pending.
