@@ -57,3 +57,5 @@ export {reverseJournal} from './journal-reversal.js';
 export {createInvoice} from './invoices.js';
 
 export {configureServiceTax} from './service-tax.js';
+
+export {collectPayment} from './payments.js';

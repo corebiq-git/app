@@ -1,0 +1,2 @@
+# Manual payment collection
+Atomic payment, receipt, journal and invoice balance updates. Cash retries use mounted request ID; electronic references unique per organization and method. No independent cash duplicate detection across devices, no gateway verification, no overpayments or advance allocation. Collection ledger selected manually. Receipt printing and history pending. Tests and deployment pending.
