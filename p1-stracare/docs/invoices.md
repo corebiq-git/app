@@ -1,0 +1,2 @@
+# Invoice foundation
+One invoice per appointment, atomic receivable/revenue journal, integer paise, discount, period lock and cross-device uniqueness. Explicit service taxTreatment non-gst required; no classification UI yet, no GST computation. Receivable ledger selection currently accepts any asset ledger; dedicated mapping pending. Current service price used, not booking price. No payments, invoice list, printing, credit notes or patient aggregate outstanding yet. Deployment and tests pending.
