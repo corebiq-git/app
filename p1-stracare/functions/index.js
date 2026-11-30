@@ -61,3 +61,5 @@ export {configureServiceTax} from './service-tax.js';
 export {collectPayment} from './payments.js';
 
 export {outstandingReport} from './outstanding.js';
+
+export {recordRefund} from './refunds.js';

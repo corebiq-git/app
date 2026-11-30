@@ -1,0 +1,2 @@
+# Manual refund recording
+Admin only, unique organization refund reference, partial/full refund up to original payment less previous refunds, atomic reverse collection journal and invoice balance update, original records retained. Refund restores receivable; does not reduce revenue or tax. No actual transfer, gateway verification, refund receipt print or credit note. Tests and deployment pending.
