@@ -1,0 +1,1 @@
+Read-only scoped statement uses linked invoice as financial authority and utilization records as history. Warns on snapshot/count discrepancies. Browser A4 print/save PDF, not signed PDF. Appointment identifiers currently internal IDs. Maximum 500 payments/utilization rows and 200 subscription choices. Runtime tests, deployment and branding verification pending.
