@@ -1,0 +1,2 @@
+# Patient registration foundation
+Branch-scoped registration and listing; Indian mobile numbers only. Exact normalized name and mobile match in the same branch blocks creation for review. Shared household phones are allowed for different names. Cross-branch matching, identity review overrides, patient profile editing, medical history, consent withdrawal and full search remain pending. Consent checkbox is a basic service-communication preference, not clinical consent or marketing authorization. Do not use real patient data until security, privacy and emulator tests pass.
