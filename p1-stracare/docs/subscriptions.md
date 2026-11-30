@@ -1,0 +1,2 @@
+# Patient subscriptions
+Branch-scoped registration, immutable package term snapshot, SUB counter, idempotent request and patient/package uniqueness marker. Pending billing only; no activation or session use. Maximum 200 records per options/list query; renewal must explicitly release or replace uniqueness marker. No deployment or runtime tests.
