@@ -105,3 +105,5 @@ export {clinicalPackageOptions} from './package-options.js';
 export {packageStatement} from './package-statement.js';
 
 export {expirePackages} from './package-expiry.js';
+
+export {cancelUnbilledPackage} from './package-cancellation.js';

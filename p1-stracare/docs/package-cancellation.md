@@ -1,0 +1,1 @@
+Unbilled, unused subscriptions can be cancelled by an administrator. Atomic pointer release or restoration of renewal predecessor, with audit trail. Billed subscriptions remain blocked pending dedicated credit/refund accounting. No funds moved. Runtime tests and deployment pending.
