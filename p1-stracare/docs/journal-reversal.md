@@ -1,0 +1,2 @@
+# Journal reversal
+Original remains immutable and posted. Opposite entry posts in current IST month, checks period lock, uses original journal keyed uniqueness across devices and audit reason. Reversal of reversal prohibited. Historical inactive ledgers allowed. Date filters and fiscal year management remain pending. Tests and deployment pending.
