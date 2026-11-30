@@ -1,0 +1,29 @@
+import {initializeApp} from 'firebase-admin/app';
+import {getFirestore,FieldValue} from 'firebase-admin/firestore';
+import {onCall,HttpsError} from 'firebase-functions/v2/https';
+import {createHash} from 'node:crypto';
+initializeApp();const db=getFirestore();
+const cleanId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v);
+export const createService=onCall({region:'asia-south1',enforceAppCheck:true},async req=>{
+ if(!req.auth)throw new HttpsError('unauthenticated','Sign in required');
+ const {branchId,requestId,name,pricePaise}=req.data||{};
+ if(!cleanId(branchId)||!cleanId(requestId)||typeof name!=='string'||!name.trim()||name.length>120||!Number.isSafeInteger(pricePaise)||pricePaise<0)throw new HttpsError('invalid-argument','Invalid service');
+ const uid=req.auth.uid;const year=new Intl.DateTimeFormat('en-GB',{year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date());
+ const fingerprint=createHash('sha256').update(JSON.stringify([branchId,name.trim(),pricePaise])).digest('hex');
+ return db.runTransaction(async tx=>{
+ const profile=(await tx.get(db.doc('users/'+uid))).data();
+ if(!profile?.active||!['super-admin','admin','branch-manager'].includes(profile.role)||!cleanId(profile.organizationId)||!profile.branchIds?.includes(branchId))throw new HttpsError('permission-denied','Access restricted');
+ const org=profile.organizationId;const branch=(await tx.get(db.doc('branches/'+branchId))).data();
+ if(!branch||branch.organizationId!==org||branch.active!==true)throw new HttpsError('permission-denied','Branch unavailable');
+ const key=createHash('sha256').update(JSON.stringify([org,uid,'createService',requestId])).digest('hex');
+ const op=db.doc('operationRequests/'+key);const prior=(await tx.get(op)).data();
+ if(prior){if(prior.fingerprint!==fingerprint)throw new HttpsError('already-exists','Request ID reused with different data');return prior.result;}
+ const counter=db.doc('counters/'+org+'_SRV_'+year);const last=(await tx.get(counter)).data()?.last??0;
+ if(!Number.isSafeInteger(last)||last<0||last>=9999)throw new HttpsError('resource-exhausted','Counter unavailable');
+ const next=last+1;const businessId='SRV'+year.slice(-2)+'-'+String(next).padStart(4,'0');const ref=db.collection('services').doc();const result={documentId:ref.id,businessId};
+ tx.set(counter,{last:next,organizationId:org,year},{merge:true});
+ tx.create(ref,{...result,organizationId:org,branchId,name:name.trim(),pricePaise,active:true,createdBy:uid,createdAt:FieldValue.serverTimestamp()});
+ tx.create(op,{fingerprint,result,organizationId:org,createdAt:FieldValue.serverTimestamp()});
+ tx.create(db.collection('auditLogs').doc(),{organizationId:org,branchId,actorUid:uid,action:'service.create',targetId:ref.id,createdAt:FieldValue.serverTimestamp()});return result;
+ });
+});
