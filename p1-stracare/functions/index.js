@@ -69,3 +69,5 @@ export {createCreditNote} from './credit-notes.js';
 export {razorpayStatus} from './razorpay-config.js';
 
 export {createPaymentOrder} from './razorpay-orders.js';
+
+export {verifyPayment} from './razorpay-verify.js';

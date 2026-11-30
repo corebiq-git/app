@@ -1,0 +1,2 @@
+# Test payment verification
+HMAC SHA256 against stored order ID, constant-time comparison, server API captured status, exact INR amount and zero refund, scoped authorization, unique payment marker and atomic audit. Changed invoice balance triggers reconciliation. Test payments never post to financial records. Webhook recovery and settlement pending. No deployment or tests performed.
