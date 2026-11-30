@@ -79,3 +79,5 @@ export {createPaymentLink} from './payment-links.js';
 export {createPaymentQr} from './payment-qr.js';
 
 export {postVerifiedTestPayment} from './gateway-test-posting.js';
+
+export {gatewayReconciliation} from './gateway-reconciliation.js';

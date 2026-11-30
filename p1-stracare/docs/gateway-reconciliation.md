@@ -1,0 +1,2 @@
+# Test reconciliation
+Read-only scoped snapshot, 200 records per collection hard limit, matches orders and simulated records, flags orphan records and webhook failures. No bank settlement or gateway API reconciliation, no unscoped webhook events, no automatic corrections. Deployment and tests pending.
