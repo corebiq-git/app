@@ -1,0 +1,2 @@
+# Test checkout
+Official hosted checkout SDK, lazy singleton loader, timeout, test public key only, order ID and server amount. Callback is informational only; no financial posting, signature verification or live mode. Available payment methods depend on Razorpay test account. Browser and mobile tests pending. Do not use for real collections.
