@@ -1,0 +1,2 @@
+# Document engine foundation
+Reusable browser print layout with A4/A5 and nominal thermal size. Clinical assessment, diagnosis, individual session and discharge copies from existing author-scoped records. No server PDF, persisted generated documents, signatures, logo, branch branding, template designer, invoice or receipt integration. Print dialog may retain local copies; clinician must protect confidential output. Browser print and mobile testing pending.
