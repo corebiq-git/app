@@ -1,0 +1,2 @@
+# GST invoice posting
+Taxable, exempt and non-GST services supported. Operator confirms intra/interstate supply and selects distinct active branch liability ledgers. Tax calculated server-side and posted atomically with invoice and receivables. No automatic place-of-supply determination, dedicated GST ledger mapping, GSTIN validation, statutory numbering, invoice history or PDF yet. Tax classification and rounding require review. Tests and deployment pending.
