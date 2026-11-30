@@ -1,0 +1,2 @@
+# Financial print preview
+Shared branch template and financial settings loaded after synchronous popup creation. A4/A5 table, logo, optional watermark, bank details and GSTIN, browser PDF. Current settings, not historical snapshots. No QR, signature image, statutory compliance or server PDF. Test print layouts and settings field compatibility before release.
