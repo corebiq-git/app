@@ -63,3 +63,5 @@ export {collectPayment} from './payments.js';
 export {outstandingReport} from './outstanding.js';
 
 export {recordRefund} from './refunds.js';
+
+export {createCreditNote} from './credit-notes.js';

@@ -1,0 +1,2 @@
+# Credit notes — initial non-taxable scope
+Admin-only atomic credit note and journal, reduces net invoice total and outstanding, preserves original total and cumulative credits. Limited to non-GST/exempt unpaid balances; taxable credits and paid-balance credits blocked. Invoice print needs original total and credit adjustment presentation before release. No history, printing, statutory GST adjustment, or cross-device independent duplicate detection. Tests and deployment pending.
