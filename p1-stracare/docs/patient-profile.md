@@ -1,0 +1,2 @@
+# Patient profile
+Optional demographics, address, emergency phone, communication preference and active status. Optimistic profile version prevents silent concurrent overwrites. Name and primary mobile editing remain pending because duplicate-key migration is required. Clinical history, billing and appointments are not yet linked. Existing patient document readers can read these demographic fields; review least-privilege requirements before deployment. No live tests performed.

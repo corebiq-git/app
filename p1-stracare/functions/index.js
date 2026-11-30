@@ -31,3 +31,4 @@ export {createMaster} from './master-data.js';
 
 export {updateMaster} from './master-update.js';
 export {createPatient} from './patients.js';
+export {updatePatientProfile} from './patient-profile.js';
