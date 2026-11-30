@@ -1,0 +1,2 @@
+# Financial document settings
+Branch-scoped callable, admin publication and accountant read access. Format validation only; no verification of bank ownership, GST registration or UPI destination. Version snapshots contain financial settings and are server-only. Audit metadata excludes account details. No QR generation, signature image, history viewer or invoice integration. No local persistence. Deploy and test before use.
