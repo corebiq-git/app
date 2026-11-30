@@ -45,3 +45,5 @@ export {dischargePatient} from './discharge.js';
 export {documentTemplate} from './document-templates.js';
 
 export {financialSettings} from './financial-settings.js';
+
+export {postJournal} from './journal.js';

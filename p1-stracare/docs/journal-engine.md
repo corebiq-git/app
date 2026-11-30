@@ -1,0 +1,2 @@
+# Journal foundation
+Server-side balanced immutable journals, integer paise, branch-scoped active ledgers, request idempotency, yearly JRN counter and audit. UI supports two lines; server supports up to 50 distinct ledgers. No direct writes or reads, reversal, accounting periods, ledger balances, source-document integration or reconciliation yet. Request IDs protect retries within the same mounted form, not independent submissions across devices. No production tests.
