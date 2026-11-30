@@ -73,3 +73,5 @@ export {createPaymentOrder} from './razorpay-orders.js';
 export {verifyPayment} from './razorpay-verify.js';
 
 export {razorpayWebhook} from './razorpay-webhook.js';
+
+export {createPaymentLink} from './payment-links.js';

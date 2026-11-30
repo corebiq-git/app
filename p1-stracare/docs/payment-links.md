@@ -1,0 +1,2 @@
+# Test payment links
+One shared reservation per invoice across checkout and links. Fixed amount, one-hour expiry, no patient data or notifications sent. Link creation only; payment link webhook matching and recovery are not implemented. Do not use for real collections. Native UPI QR requires separate gateway capability and is deferred. Expired reservations require manual reconciliation. No deployment or tests.
