@@ -39,3 +39,5 @@ export {createAssessment} from './clinical.js';
 export {createClinicalPlan} from './clinical-plans.js';
 
 export {recordTreatmentSession} from './treatment-sessions.js';
+
+export {dischargePatient} from './discharge.js';

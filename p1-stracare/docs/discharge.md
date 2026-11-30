@@ -1,0 +1,2 @@
+# Discharge foundation
+Final assessment, outcome, pain and follow-up recorded by plan author. Atomic plan closure and immutable version-one summary. Early discharge allowed; no automatic patient deactivation. No reopening, amendments, PDF, signature or complete version history. Tests and deployment pending.
