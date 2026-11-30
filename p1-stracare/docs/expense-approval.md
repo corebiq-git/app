@@ -1,2 +1,1 @@
-# Expense approval
-All new expense posts require a matching pending approval. Admin approves by posting in the same transaction; rejected requests cannot post. Unique voucher reference retained. Admin self-approval is permitted; separation of duties and report export pending. Existing posted records unaffected. No deployment or tests.
+Independent administrator approval and separate posting; submitter cannot approve or post. Pending/rejected requests never post. Unique voucher reference, immutable payload, atomic posting status. Two authorized users required. Manual refresh, report expansion and deployment/testing pending.
