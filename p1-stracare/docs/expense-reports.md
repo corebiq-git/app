@@ -1,0 +1,2 @@
+# Expense reports
+Posted expense and expense-reversal journals by IST date. Daily/monthly/branch/ledger summaries, FY preset, CSV and magnitude bars. Maximum 10 branches, 1000 journals per branch, 367 calendar days. Generic manual expense journals excluded. Asset ledger classification not necessarily cash/bank. Composite index and deployment/testing pending.
