@@ -1,0 +1,2 @@
+# Clinical assessment foundation
+Physiotherapist-only creation, active branch and patient validation, pain score 0–10, complaint, history, findings, mobility and notes. Clinical data stored separately. Direct writes and reads remain denied until a reviewed clinical read policy is implemented. No diagnosis, treatment plan, clinical history viewer, amendments, patient-specific clinician assignment, clinical consent or report generation yet. Patient selector limited to 50 records. Do not use real patient information before privacy and security testing.
