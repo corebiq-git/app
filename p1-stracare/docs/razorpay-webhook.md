@@ -1,0 +1,2 @@
+# Test webhook
+Deploy razorpayWebhook in asia-south1; configure its deployed HTTPS URL in Razorpay test dashboard with payment.captured and payment.failed and matching RAZORPAY_WEBHOOK_SECRET. Raw body HMAC, gateway lookup, deduplication by event type/payment ID, shared verification marker, transaction audit. Unknown orders and mismatches recorded for manual reconciliation. Failed events never overwrite captured state. No financial posting or live mode. Reconciliation UI and orphan recovery pending. Deployment and tests not performed.
