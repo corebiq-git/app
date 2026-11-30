@@ -1,0 +1,2 @@
+# Branding assets
+Small PNG logos are embedded in versioned branch templates, not Firebase Storage. Client decodes and re-encodes PNG; server validates bounded data URI syntax, not image bytes. Shared print engine supports logo header and optional watermark. Blank letterhead preview is unsigned and retains generic record metadata. Bank details, QR, signatures, history viewer, storage migration and tests remain pending.
