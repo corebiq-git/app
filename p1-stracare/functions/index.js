@@ -89,3 +89,5 @@ export {postExpense} from './expenses.js';
 export {expenseHistory} from './expense-history.js';
 
 export {reverseExpense} from './expense-reversal.js';
+
+export {expenseApproval} from './expense-approvals.js';

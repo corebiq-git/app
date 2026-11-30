@@ -1,0 +1,2 @@
+# Expense approval
+All new expense posts require a matching pending approval. Admin approves by posting in the same transaction; rejected requests cannot post. Unique voucher reference retained. Admin self-approval is permitted; separation of duties and report export pending. Existing posted records unaffected. No deployment or tests.
