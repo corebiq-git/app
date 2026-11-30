@@ -1,1 +1,1 @@
-export {mountPreview as mount} from '../../components/module-view.js';
+import {getSession} from '../../core/session.js';export function mount({root}){const s=getSession();root.innerHTML='<section class="hero"><h1>Organization</h1><p>Settings / Organization</p></section><section class="panel"><h2>Current organization</h2><p data-org></p><p>Organization editing requires a trusted administrator operation.</p></section>';root.querySelector('[data-org]').textContent=s.organizationId;return ()=>{}}
