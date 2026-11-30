@@ -1,0 +1,2 @@
+# Service tax configuration
+Admin-only branch-scoped classification, SAC, rate basis points, pricing mode, version and audit. Pure tax calculator supports intra/interstate and inclusive/exclusive amounts; not yet wired into taxable invoice posting. Existing invoice engine accepts explicit non-GST only. No tax ledger mapping, place-of-supply determination, statutory rate validation or GST invoice numbering. Accountant appointment read access added; review minimum necessary fields before production. Tests and deployment pending.
