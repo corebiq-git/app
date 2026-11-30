@@ -1,0 +1,6 @@
+import {getSession} from '../core/session.js';
+export const defaults=Object.freeze({organization:'STRACARE',subtitle:'Physiotherapy & Rehabilitation',footer:'Powered by COREBIQ',primary:'#205DA8',accent:'#159B78',margin:8,format:'A4',watermark:false});
+function key(){const s=getSession();if(!s)throw Error('Sign in required');return 'stracare-template:'+JSON.stringify([s.organizationId,s.uid])}
+export function normalize(v){const text=(k,n)=>typeof v?.[k]==='string'?v[k].trim().slice(0,n):defaults[k];const color=k=>/^#[0-9a-f]{6}$/i.test(v?.[k]||'')?v[k]:defaults[k];return {organization:text('organization',120)||defaults.organization,subtitle:text('subtitle',160),footer:text('footer',240),primary:color('primary'),accent:color('accent'),margin:[5,8,10,12].includes(Number(v?.margin))?Number(v.margin):8,format:['A4','A5'].includes(v?.format)?v.format:'A4',watermark:v?.watermark===true}}
+export function loadTemplate(){try{return normalize(JSON.parse(localStorage.getItem(key())||'{}'))}catch{return {...defaults}}}
+export function saveTemplate(v){const s=getSession();if(!['super-admin','admin'].includes(s?.role))throw Error('Template editing restricted');const data=normalize(v);localStorage.setItem(key(),JSON.stringify(data));return data}

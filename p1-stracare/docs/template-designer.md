@@ -1,0 +1,2 @@
+# Template designer foundation
+Admin-only personal browser draft scoped by organization and user. Organization text, subtitle, footer, colors, paper, margins and text watermark. Preview uses shared print engine. Draft is not a shared or approved organization template and is not applied automatically to clinical reports. No logos, bank details, signatures, Firebase persistence or version history. No patient data stored in template drafts. Browser tests pending.
