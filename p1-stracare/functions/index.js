@@ -99,3 +99,5 @@ export {packageMaster} from './packages.js';
 export {packageSubscription} from './subscriptions.js';
 
 export {createPackageInvoice} from './package-invoices.js';
+
+export {clinicalPackageOptions} from './package-options.js';
