@@ -1,0 +1,2 @@
+# Dynamic UPI QR (test-only)
+Single-use fixed amount QR, one hour close_by, shared invoice reservation. Gateway account must support QR API in test mode; availability not verified. Only allowlisted HTTPS image hosts accepted. Uncertain outcomes block retries. QR payment webhook matching, expiry recovery and live settlement pending. No patient details sent. No deployment or tests.
