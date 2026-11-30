@@ -1,0 +1,2 @@
+# Appointment foundation
+15-minute lock granularity, IST, future bookings only, same-branch active patient/service/staff validation. Staff master does not yet distinguish therapist eligibility. Locks prevent overlap for the same staff or patient document, not duplicate identities across branches. No cancellation/reschedule yet; do not manually remove locks. No working-hours enforcement, billing, calendar or notifications. Lists and selectors limited to repository page size. Deploy only after emulator and App Check testing.
