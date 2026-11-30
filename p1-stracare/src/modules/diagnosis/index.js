@@ -1,1 +1,1 @@
-export {mountPreview as mount} from '../../components/module-view.js';
+import {mountClinical} from '../../components/clinical-plan-form.js';export const mount=context=>mountClinical(context,'diagnosis');

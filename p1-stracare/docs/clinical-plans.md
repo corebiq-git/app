@@ -1,0 +1,2 @@
+# Diagnosis and treatment plans
+Clinician-entered diagnosis references own assessment; plan references own diagnosis. Author-only clinical reads, scoped to active user and assigned branch. No cross-clinician handoff, patient-specific assignment, clinical consent, amendments, full history or session tracking. Limited selectors and records. Rules and indexes require emulator testing before deployment.
