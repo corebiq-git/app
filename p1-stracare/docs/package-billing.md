@@ -1,0 +1,1 @@
+Package billing callable uses agreed subscription price, current service tax classification, atomic invoice/journal/subscription billed state. No activation or payment synchronization yet. Revenue recognition at billing follows existing invoice policy; deferred revenue review pending. UI and deployment pending.

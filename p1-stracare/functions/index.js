@@ -97,3 +97,5 @@ export {expenseReport} from './expense-reports.js';
 export {packageMaster} from './packages.js';
 
 export {packageSubscription} from './subscriptions.js';
+
+export {createPackageInvoice} from './package-invoices.js';
