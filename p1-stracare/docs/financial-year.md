@@ -1,0 +1,2 @@
+# Financial year reporting
+April–March selector and custom inclusive IST posting-date ranges. P&L and transaction history use selected period; trial balance and balance sheet use cumulative balances through end date. Ledger statements include prior posted opening net and running closing net. Existing full-snapshot scan limits remain. No fiscal close, backdated posting, opening balance import or statutory reporting. Client-side filters do not reduce server reads. Tests and deployment pending.
