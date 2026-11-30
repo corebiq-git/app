@@ -59,3 +59,5 @@ export {createInvoice} from './invoices.js';
 export {configureServiceTax} from './service-tax.js';
 
 export {collectPayment} from './payments.js';
+
+export {outstandingReport} from './outstanding.js';

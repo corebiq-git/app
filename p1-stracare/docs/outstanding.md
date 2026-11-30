@@ -1,0 +1,2 @@
+# Outstanding report
+Server transaction reads all branch invoices up to 1000, rejects overflow and inconsistent balances, groups by patient ID, returns current totals and unpaid invoices. No historical as-of balance, payment-to-journal reconciliation, ageing or cross-branch aggregation. Payment navigation is generic. Tests and deployment pending.
