@@ -1,0 +1,2 @@
+# Package Master
+Branch-scoped single-service packages, integer paise price, sessions, validity, active flag, unique normalized name, optimistic version and PKG counter. No hard delete. List cap 200, service picker cap 100. Subscription snapshots, tax, billing, utilization and tests/deployment pending.
