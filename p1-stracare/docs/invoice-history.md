@@ -1,0 +1,2 @@
+# Invoice history
+Branch-scoped read-only invoice list, search, local date/status filters and A4/A5 browser print preview. Limited to 100 loaded records; not exhaustive. Refresh after creation. Preview is not a statutory tax invoice; shared branding, bank details, signature, GSTIN and PDF persistence remain pending. No payment posting. Deployment and browser tests pending.
