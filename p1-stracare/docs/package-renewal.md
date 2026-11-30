@@ -1,0 +1,1 @@
+Renewal creates a new pending-billing subscription using current package terms. Only latest expired/exhausted subscription can renew, no carry-forward. Atomic predecessor link and uniqueness pointer. Hourly expiry scheduler requires deployment, Blaze and composite index status/expiresAt. Expiry enforced at utilization even before scheduler. Runtime tests pending.

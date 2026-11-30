@@ -103,3 +103,5 @@ export {createPackageInvoice} from './package-invoices.js';
 export {clinicalPackageOptions} from './package-options.js';
 
 export {packageStatement} from './package-statement.js';
+
+export {expirePackages} from './package-expiry.js';
