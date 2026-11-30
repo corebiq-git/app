@@ -1,0 +1,2 @@
+# Isolated automatic test receipts and posting
+Firestore creation trigger processes verified test markers only. Atomic simulated payment, receipt, balanced journal, shadow invoice balance and audit. Deterministic IDs prevent duplicate writes. Actual invoices, payments, receipts, ledgers and reports remain unchanged. Test journal uses synthetic accounts, not Ledger Master. Existing markers are not backfilled. Conflicts require reconciliation. Receipt viewer/PDF and live posting require separate implementation and testing. No deployment or tests performed.
