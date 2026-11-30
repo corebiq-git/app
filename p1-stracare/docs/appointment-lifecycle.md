@@ -1,0 +1,2 @@
+# Appointment lifecycle
+Scheduled appointments may be cancelled, completed, marked no-show or rescheduled by authorized booking staff. Cancellation releases locks; rescheduling atomically swaps locks; completed/no-show retain historical locks. Optimistic version checks and request deduplication protect updates. Completion/no-show permitted after start, not necessarily end. No clinical completion validation, billing, calendar, therapist qualification or working-hours validation. No live tests performed.
