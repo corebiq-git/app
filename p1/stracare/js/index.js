@@ -151,11 +151,13 @@ onAuthStateChanged(auth, async (user) => {
         const app = document.getElementById('app-container');
         if (app) app.style.visibility = 'visible';
         // Missing ID counters are initialized on demand by authorized administrators.
-        await window.switchView(window.currentUser.role === 'developer' ? 'view-developer' : 'view-dashboard');
+        const initialView = window.currentUser.role === 'developer' ? 'view-developer' : 'view-dashboard';
+        const initialViewLoad = window.switchView(initialView);
+        window.finishCareStartup?.();
+        await initialViewLoad;
 
         /* Sidebar is loaded separately; hide the Users item after it appears too. */
         window.applyRoleVisibility();
-        window.finishCareStartup?.();
 
     } catch (error) {
         window.finishCareStartup?.();

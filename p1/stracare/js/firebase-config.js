@@ -4,7 +4,6 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.1/firebase
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
 const firebaseConfig = {
-const firebaseConfig = {
   apiKey: "AIzaSyBXwE3r9GsVLhK6M--tkg4VMedy-Y4DYLE",
   authDomain: "cb40001.firebaseapp.com",
   projectId: "cb40001",
