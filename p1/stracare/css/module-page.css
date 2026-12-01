@@ -319,24 +319,51 @@
 @media print{.care-template-actions{display:none!important}}
 
 /* Readable typography for the ledger screens and their shared mobile controls. */
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/googlesans/v76/4UasrENHsxJlGDuGo1OIlJfC6l_24rlCK1Yo_Iqcsih3SAyH6cAwhX9RPjIUvQ.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/googlesans/v76/4UasrENHsxJlGDuGo1OIlJfC6l_24rlCK1Yo_Iqcsih3SAyH6cAwhX9RPjwUvaYr.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Roboto Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/robotomono/v31/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_7Pq_ROW4.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 #main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) {
+    --ledger-font: "Google Sans", var(--font-family);
+    --ledger-label-font: "Roboto Mono", ui-monospace, monospace;
     --ledger-body-size: 1rem;
     --ledger-detail-size: .875rem;
     --ledger-heading-size: clamp(1.25rem, 1.1rem + .45vw, 1.375rem);
 }
 #main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) > .care-module-card h1 {
+    font-family: var(--ledger-font);
     font-size: clamp(1.5rem, 1.2rem + 1.35vw, 2.125rem);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.18;
     letter-spacing: -.025em;
 }
-#main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) > .care-module-card .care-module-path {
-    font-size: var(--ledger-detail-size);
-}
 #main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) > .care-module-card .care-module-add {
+    font-family: var(--ledger-font);
     font-size: var(--ledger-detail-size) !important;
 }
 #main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) {
+    font-family: var(--ledger-font) !important;
     font-size: var(--ledger-body-size);
     line-height: 1.5;
 }
@@ -346,22 +373,24 @@
     letter-spacing: -.015em;
 }
 #main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(input, select, textarea) {
-    font-family: var(--font-family) !important;
+    font-family: var(--ledger-font) !important;
     font-size: var(--ledger-body-size) !important;
 }
-#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(label, .subtitle, .ledger-card-label, .ledger-row-detail, .badge, .tag) {
-    font-family: var(--font-family) !important;
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(label, .subtitle, .ledger-row-detail, .badge, .tag) {
+    font-family: var(--ledger-font) !important;
     font-size: var(--ledger-detail-size) !important;
 }
 #main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(label, .badge, .tag) {
     text-transform: none;
     letter-spacing: normal;
 }
-#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) th {
+#main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) > .care-module-card .care-module-path,
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(.ledger-card-label, th) {
+    font-family: var(--ledger-label-font);
     font-size: var(--ledger-detail-size);
-    font-weight: 600;
-    text-transform: none;
-    letter-spacing: normal;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .065em;
 }
 #main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) td,
 #main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) .care-flat-report tbody td {
@@ -369,6 +398,7 @@
     line-height: 1.5 !important;
 }
 #main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) button:not(.care-mobile-more, .care-mobile-clear) {
+    font-family: var(--ledger-font) !important;
     font-size: .9375rem !important;
 }
 #main-content :is(#cash-ledger-module, #bank-ledger-module) .ledger-card strong {
