@@ -11,7 +11,7 @@ const monitoringAuth = new GoogleAuth({
   scopes: ['https://www.googleapis.com/auth/monitoring.read']
 });
 const projectId = process.env.GCLOUD_PROJECT;
-const databaseId = '(default)';
+const databaseId = 'cb40001-stracare';
 const timezone = 'America/Los_Angeles';
 const freeTier = {
   reads: 50000,
@@ -59,7 +59,7 @@ async function careProfile(request) {
   if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Sign in to Care first.');
   const key = careProfileKey(request.auth);
   if (!key) throw new HttpsError('permission-denied', 'An email or verified mobile number is required.');
-  const db = getFirestore();
+  const db = getFirestore(databaseId);
   const ref = db.doc(`users/${key}`);
   const uid = request.auth.uid;
   const snapshot = await ref.get();
@@ -135,7 +135,7 @@ exports.saveLicence = onCall({region:'us-central1'}, async request => {
   if (request.auth?.token?.licenceDeveloper !== true) throw new HttpsError('permission-denied','Developer claim required.');
   const {maxBranches,maxUsers} = request.data || {};
   if (![maxBranches,maxUsers].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000)) throw new HttpsError('invalid-argument','Invalid limits.');
-  const db=getFirestore();
+  const db=getFirestore(databaseId);
   return db.runTransaction(async tx=>{
     const {ref}=await licenceInTransaction(db,tx);
     const branches=await tx.get(db.collection('branches').limit(maxBranches+1));
@@ -456,7 +456,7 @@ async function fetchFirestoreUsage() {
   }
 }
 
-const workspaceRef = () => getFirestore().doc('settings/developer_workspace');
+const workspaceRef = () => getFirestore(databaseId).doc('settings/developer_workspace');
 const adminDefaults = Object.freeze({ subscription: true, info: true, policies: true, alerts: true, usage: true, billing: false });
 const billingAuth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
 let billingCache;
@@ -488,7 +488,7 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request 
     sections,
     projectId: projectId || '',
     ...(sections.subscription ? {
-      subscription: {...professionalLicence, ...(await getFirestore().doc('settings/licence').get()).data()}
+      subscription: {...professionalLicence, ...(await getFirestore(databaseId).doc('settings/licence').get()).data()}
     } : {}),
     ...(sections.alerts ? { notice: typeof settings.notice === 'string' ? settings.notice : '' } : {}),
     ...(role === 'admin' ? { adminNotice: typeof settings.notice === 'string' ? settings.notice : '' } : {})
@@ -626,7 +626,7 @@ exports.requestCareAccess = onCall({ region: 'us-central1' }, async request => {
 
 exports.listCareAccessRequests = onCall({ region: 'us-central1' }, async request => {
   await requireDeveloperWorkspaceRole(request);
-  const db = getFirestore();
+  const db = getFirestore(databaseId);
   const [registration, branches] = await Promise.all([
     db.collection('registration_requests').where('status', '==', 'pending').limit(50).get(),
     db.collection('branches').get()
@@ -646,7 +646,7 @@ exports.reviewCareAccess = onCall({ region: 'us-central1' }, async request => {
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id) || !['approved', 'rejected'].includes(decision)) {
     throw new HttpsError('invalid-argument', 'Select a valid registration and decision.');
   }
-  const db = getFirestore();
+  const db = getFirestore(databaseId);
   const ref = registrationRef(db, id);
   let branchRef;
   let identity;

@@ -41,22 +41,22 @@ The appointment page loads the patient list only when a form is opened or pendin
 
 ## Firestore usage dashboard
 
-The admin-only `modules/settings/usage/usage.html` page displays actual Cloud Monitoring metrics for the default Firestore database: document reads, writes, deletes, and stored bytes. Operation graphs cover the latest 14 Pacific calendar days. Metrics update about once per minute and can take up to four minutes to appear; the free-tier numbers are reference limits, not billing alerts. Outbound network transfer is not included.
+The admin-only `modules/settings/usage/usage.html` page displays actual Cloud Monitoring metrics for the `cb40001-stracare` Firestore database: document reads, writes, deletes, and stored bytes. Operation graphs cover the latest 14 Pacific calendar days. Metrics update about once per minute and can take up to four minutes to appear; the free-tier numbers are reference limits, not billing alerts. Outbound network transfer is not included.
 
 The page calls the `getFirestoreUsage` callable Cloud Function; Google Cloud credentials are never placed in the browser. Deploying Cloud Functions requires the Firebase project to use the Blaze plan. Before deployment:
 
 1. Sign in to Firebase CLI: `npx firebase-tools login`.
-2. Enable the Cloud Monitoring API: `gcloud services enable monitoring.googleapis.com --project cmf001stra`.
-3. Deploy the callable: `npx firebase-tools deploy --config firebase/firebase.json --only functions:getFirestoreUsage --project cmf001stra`.
-4. In Google Cloud IAM, grant the deployed function's runtime service account the **Monitoring Viewer** role (`roles/monitoring.viewer`) on project `cmf001stra`.
+2. Enable the Cloud Monitoring API: `gcloud services enable monitoring.googleapis.com --project cb40001`.
+3. Deploy the callable: `npx firebase-tools deploy --config firebase/firebase.json --only functions:getFirestoreUsage --project cb40001`.
+4. In Google Cloud IAM, grant the deployed function's runtime service account the **Monitoring Viewer** role (`roles/monitoring.viewer`) on project `cb40001`.
 
-The function independently verifies the signed-in user's `users/{lowercase-email}` profile has `role: "admin"`. The metrics use the function's service identity and are restricted to Firestore's `(default)` database.
+The function independently verifies the signed-in user's `users/{lowercase-email}` profile has `role: "admin"`. The metrics use the function's service identity and are restricted to the `cb40001-stracare` Firestore database.
 
 ## Full database backup
 
 Admins can download the full backup as one JSON file, as a ZIP containing one JSON file per exported collection, or as a ZIP containing one CSV file per exported collection. ZIP backups include a `manifest.json` with the generation time, selected date range, and document counts. CSV rows represent documents; nested arrays and objects are JSON-encoded within their cells, and timestamps are ISO 8601 strings. Blank start and end dates export all available history; optional dates filter records by their date, creation date, or update date. Collection reads are paginated in batches of 500. The export includes appointments, booking requests, branches, attendance, estimates, leave requests, ledger categories, ledgers, patients, staff, tasks, therapists, transactions, users, and the company profile in settings.
 
-Admins can import a CSV ZIP produced by the full-backup CSV export. Import adds documents only when their IDs do not already exist, counts and skips existing IDs, and provides a CSV report of skipped IDs. It never overwrites or deletes existing documents. Before importing, deploy the updated admin restore rules with `npx firebase-tools deploy --config firebase/firebase.json --only firestore:rules --project cmf001stra`. Imports add read/write usage and are applied in batches, so an error can leave earlier batches imported.
+Admins can import a CSV ZIP produced by the full-backup CSV export. Import adds documents only when their IDs do not already exist, counts and skips existing IDs, and provides a CSV report of skipped IDs. It never overwrites or deletes existing documents. Before importing, deploy the updated admin restore rules with `npx firebase-tools deploy --config firebase/firebase.json --only firestore:rules --project cb40001`. Imports add read/write usage and are applied in batches, so an error can leave earlier batches imported.
 
 The Export & Backup page provides a CSV sample for each selectable data module and admin-only module CSV import. Appointment, branch, attendance, patient, staff, therapist, and transaction documents use `APT`, `BRA`, `ATT`, `PAT`, `STA`, `THE`, and `TRA` IDs, respectively; the record's `id` field matches its document ID. A shared Firestore counter allocates IDs atomically across branches. Deploy `firebase/firestore.rules` and sign in as an administrator once after deployment to initialize counters from the existing document IDs. Branch users can then create records using the initialized counters. Existing documents are skipped and never overwritten by module CSV import. Import appointments from **Appointments → More Actions → Import CSV** so linked patient and transaction records are handled correctly; that importer requires `APT-####` IDs and accepts comma- or tab-delimited files, including `DD-MM-YYYY` dates. Full-backup restore preserves original document IDs. Users and company settings remain available through full-backup import/export rather than module CSV import. My Task remains local to the browser and is not included in module CSV import.
 
@@ -70,7 +70,7 @@ Admins can manage attendance across branches. Branch users can view, add, edit, 
 `firebase/firebase.json` maps the Firestore rules and indexes to Firebase CLI. From this directory, deploy the indexes to the app's Firebase project with:
 
 ```sh
-npx firebase-tools deploy --config firebase/firebase.json --only firestore:indexes --project cmf001stra
+npx firebase-tools deploy --config firebase/firebase.json --only firestore:indexes --project cb40001
 ```
 
 Wait until the indexes show **Enabled** in Firebase Console → Firestore Database → Indexes, then reload the app. If the attendance page still shows the old generic error after refreshing the deployed site, publish the latest `modules/hr/attendance/attendance.html` as well.
@@ -103,6 +103,8 @@ The Admin Visibility section controls which Developer Workspace sections admins 
 - Confirm a Developer can load this page and metrics, that a standard user is denied, and that toggling Admin Billing changes access before relying on the new configuration. The export updates on Google's reporting schedule. The Cloud Billing link uses the viewer's own Google Cloud permissions.
 
 ## Care sign-in and approval
+
+For this deployment, the Firebase project is `cb40001` and the Firestore database is `cb40001-stracare`. Deploy the Firestore rules and indexes to this database using `firebase/firebase.json`, wait for the indexes to become ready, then deploy the updated Cloud Functions before publishing the web app. Confirm that an existing user's Firebase Authentication UID matches the `authUid` in their Firestore access profile when that field is present.
 
 - Enable **Email/Password**, **Phone** and **Google** in Firebase Authentication. Add the deployed Care hostname to Authorized Domains. Configure the Google provider's project support email and allow India in the Authentication SMS region policy. Use Firebase test phone numbers before sending real SMS.
 - Deploy the updated Firestore rules and the updated Cloud Functions together. The sign-in flow uses `getCareAccess`, `requestCareAccess`, `listCareAccessRequests` and `reviewCareAccess`. Deploy the updated user-management and Developer Workspace callables too.

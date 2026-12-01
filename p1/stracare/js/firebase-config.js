@@ -15,5 +15,5 @@ const firebaseConfig = {
 
 // Initialize Firebase only if it hasn't been initialized yet
 export const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-export const db = getFirestore(app);
+export const db = getFirestore(app, "cb40001-stracare");
 export const auth = getAuth(app);
