@@ -317,3 +317,74 @@
 #main-content .care-template-action:hover{background:#ffffff12!important}
 #main-content .studio-toolbar button[hidden],#main-content .pt-tools button[hidden],#main-content #bank-card-module button[hidden]{display:none!important}
 @media print{.care-template-actions{display:none!important}}
+
+/* Readable typography for the ledger screens and their shared mobile controls. */
+#main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) {
+    --ledger-body-size: 1rem;
+    --ledger-detail-size: .875rem;
+    --ledger-heading-size: clamp(1.25rem, 1.1rem + .45vw, 1.375rem);
+}
+#main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) > .care-module-card h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1.35vw, 2.125rem);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -.025em;
+}
+#main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) > .care-module-card .care-module-path {
+    font-size: var(--ledger-detail-size);
+}
+#main-content :is(#view-ledgers, #view-ledger-master, #view-cash-ledger, #view-bank-ledger) > .care-module-card .care-module-add {
+    font-size: var(--ledger-detail-size) !important;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) {
+    font-size: var(--ledger-body-size);
+    line-height: 1.5;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(h2, h3, h4) {
+    font-size: var(--ledger-heading-size) !important;
+    line-height: 1.3 !important;
+    letter-spacing: -.015em;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(input, select, textarea) {
+    font-family: var(--font-family) !important;
+    font-size: var(--ledger-body-size) !important;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(label, .subtitle, .ledger-card-label, .ledger-row-detail, .badge, .tag) {
+    font-family: var(--font-family) !important;
+    font-size: var(--ledger-detail-size) !important;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) :is(label, .badge, .tag) {
+    text-transform: none;
+    letter-spacing: normal;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) th {
+    font-size: var(--ledger-detail-size);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) td,
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) .care-flat-report tbody td {
+    font-size: var(--ledger-body-size) !important;
+    line-height: 1.5 !important;
+}
+#main-content :is(#ledger-module, #ledger-master-module, #cash-ledger-module, #bank-ledger-module) button:not(.care-mobile-more, .care-mobile-clear) {
+    font-size: .9375rem !important;
+}
+#main-content :is(#cash-ledger-module, #bank-ledger-module) .ledger-card strong {
+    font-size: clamp(1.25rem, 1.05rem + .9vw, 1.875rem) !important;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+#main-content :is(#cash-ledger-module, #bank-ledger-module) :is(.ledger-card strong, .amount-in, .amount-out),
+#main-content #ledger-module :is(.badge-cr, .badge-dr) {
+    font-variant-numeric: tabular-nums;
+}
+@media screen and (max-width: 600px) {
+    #main-content :is(#cash-ledger-module, #bank-ledger-module) .ledger-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #main-content :is(#cash-ledger-module, #bank-ledger-module) .ledger-card:last-child {
+        grid-column: 1 / -1;
+    }
+}

@@ -133,10 +133,10 @@ export function initializeLedgerView(kind) {
         elements.body.innerHTML = visible.slice(page * pageSize, (page + 1) * pageSize).map(({ id, data }) => {
             const amounts = getLedgerAmounts(data);
             return `<tr>
-            <td><strong>${escapeHtml(data.date || '—')}</strong><br><span style="color:#64748b;font-size:10px">${escapeHtml(data.txnId || '—')}</span></td>
-            <td><strong>${escapeHtml(data.name || '—')}</strong><br><span style="color:#64748b;font-size:11px">${escapeHtml(data.mobile || '—')}</span></td>
+            <td><strong>${escapeHtml(data.date || '—')}</strong><br><span class="ledger-row-detail" style="color:#64748b">${escapeHtml(data.txnId || '—')}</span></td>
+            <td><strong>${escapeHtml(data.name || '—')}</strong><br><span class="ledger-row-detail" style="color:#64748b">${escapeHtml(data.mobile || '—')}</span></td>
             <td>${escapeHtml(data.branch || 'Unassigned')}</td>
-            <td><span class="tag">${escapeHtml(data.type || 'Transaction')}</span><br><span style="color:#64748b;font-size:11px">${escapeHtml(data.mode || '—')}</span></td>
+            <td><span class="tag">${escapeHtml(data.type || 'Transaction')}</span><br><span class="ledger-row-detail" style="color:#64748b">${escapeHtml(data.mode || '—')}</span></td>
             <td style="text-align:right" class="amount-in">${amounts.cashIn > 0 ? currency(amounts.cashIn) : '—'}</td>
             <td style="text-align:right" class="amount-out">${amounts.cashOut > 0 ? currency(amounts.cashOut) : '—'}</td>
             <td>${escapeHtml([data.ref, data.notes, suspected.has(id) ? 'Repeated reference — review' : ''].filter(Boolean).join(' · ') || '—')}</td>
