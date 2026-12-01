@@ -32,6 +32,18 @@
     to { transform: translateX(315%); }
 }
 .care-loading[data-variant="module"] { min-height: 180px; }
+#main-content .view-section[data-loading="true"] {
+    position: relative;
+    min-height: 180px;
+}
+#main-content .view-section[data-loading="true"] > .care-loading[data-variant="module"] {
+    position: absolute;
+    inset: 0 0 auto;
+}
+#main-content .view-section[data-loading="true"] > :not(.care-loading[data-variant="module"]) {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
 .care-loading[data-variant="inline"] { flex-direction: row; padding: 6px 0; }
 .care-loading[data-variant="inline"] .care-loading-icon { width: 26px; height: 26px; }
 .care-loading[data-variant="inline"] .care-loading-sweep { display: none; }

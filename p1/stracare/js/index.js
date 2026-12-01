@@ -1280,8 +1280,7 @@ window.switchView = async function(targetId, navElement) {
             });
 
             await Promise.all(stylesheetReady);
-            // Finish mounting; inactive styles are disabled after initialization.
-            loader?.remove();
+            // Keep the module visually hidden until its shared layout is mounted.
             /* Move children instead of accidentally losing body content. */
             if (moduleContent === doc.body) {
                 Array.from(moduleContent.childNodes).forEach(node => {
@@ -1339,6 +1338,7 @@ window.switchView = async function(targetId, navElement) {
                 targetDiv.querySelectorAll('style[data-module-inline]').forEach(style => { style.media = 'not all'; });
             }
             targetDiv.dataset.loaded = 'true';
+            loader?.remove();
             delete targetDiv.dataset.loading;
 
         } catch (error) {
