@@ -82,7 +82,7 @@ svg { width: 21px; height: 21px; vertical-align: middle; flex: none; }
 .link-card > svg { width: 16px; color: var(--green); }
 .developer-link { justify-content: space-between; }
 .developer-brand { display: grid; gap: 4px; min-width: 0; }
-.developer-brand img { width: min(100%, 186px); height: auto; object-fit: contain; }
+.developer-brand img { width: min(100%, 148px); height: auto; object-fit: contain; }
 .callout { background: linear-gradient(122deg,#e4f6ee,#e3f2fc); border-color: #cfe9e5; margin-bottom: 12px; }
 .card > .button { margin-top: 13px; }
 .card + .list { margin-top: 12px; }
