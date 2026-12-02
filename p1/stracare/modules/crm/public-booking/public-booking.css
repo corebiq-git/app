@@ -215,4 +215,15 @@ body .care-dialog::backdrop { background: var(--ink); opacity: .42; }
 }
 
 .booking-calendar button:disabled { opacity: .4; cursor: default; }
+.booking-calendar-grid button:disabled {
+    background: transparent;
+    color: var(--muted);
+    opacity: .55;
+}
+
+.booking-calendar-grid button[aria-current="date"] {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
 .booking-calendar button[aria-pressed="true"] { background: var(--green); color: var(--white); }

@@ -60,18 +60,16 @@ function renderCalendar() {
     for (let day = 1; day <= count; day++) {
         const dayDate = new Date(Date.UTC(year, month, day));
         const date = dayDate.toISOString().slice(0, 10);
-        if (date < today) {
-            const blank = document.createElement('span');
-            blank.setAttribute('aria-hidden', 'true');
-            cells.push(blank);
-            continue;
-        }
         const button = document.createElement('button');
         button.type = 'button';
-        button.dataset.date = date;
-        button.setAttribute('aria-label', dayFormat.format(dayDate));
-        button.setAttribute('aria-pressed', String(date === dateInput.value));
         button.textContent = day;
+        button.setAttribute('aria-label', dayFormat.format(dayDate));
+        button.disabled = date < today;
+        if (!button.disabled) {
+            button.dataset.date = date;
+            button.setAttribute('aria-pressed', String(date === dateInput.value));
+        }
+        if (date === today) button.setAttribute('aria-current', 'date');
         cells.push(button);
     }
     calendarDays.replaceChildren(...cells);
