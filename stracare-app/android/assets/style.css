@@ -22,6 +22,7 @@ svg { width: 21px; height: 21px; vertical-align: middle; flex: none; }
 .topbar, .bottom-nav { background: var(--white); }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px clamp(15px, 4vw, 32px); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; }
+.brand-wordmark { width: min(54vw, 180px); height: auto; object-fit: contain; }
 .brand strong { display: block; font-size: 22px; line-height: 1.06; letter-spacing: -.6px; }
 .brand strong span { color: #009778; }
 .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; letter-spacing: .15px; }

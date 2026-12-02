@@ -1,5 +1,5 @@
 <resources>
-    <color name="icon_background">#E3F4ED</color>
+    <color name="icon_background">#F7F7F7</color>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowLightStatusBar">true</item>
