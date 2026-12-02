@@ -160,10 +160,10 @@ exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
     const snap=await tx.get(counter);
     const storedLast=snap.data()?.lastIssued;
     if(storedLast!==undefined&&(!Number.isSafeInteger(storedLast)||storedLast<0)) throw new HttpsError('failed-precondition','Branch counter is invalid.');
-    // The B1–B6 branch documents are provisioned as the initial set. Start any
-    // later branches at B7, including when the legacy counter document is absent.
+    // The initial branches are BRN-0001 through BRN-0006. Preserve that
+    // sequence even when the counter document has not been initialized yet.
     const last=Math.max(storedLast ?? 0,6);
-    const id='B'+String(last+1);
+    const id='BRN-'+String(last+1).padStart(4,'0');
     const ref=db.doc('branches/'+id);
     if((await tx.get(ref)).exists) throw new HttpsError('already-exists','Branch ID collision.');
     await checkCapacity(db,tx,'branches','maxBranches');
