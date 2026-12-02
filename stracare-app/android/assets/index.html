@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Stra Care</title>
+<link rel="stylesheet" href="style.css">
+<script src="content.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a href="#home" class="brand" aria-label="Stra Care home">
+      <span class="brand-mark"><img src="img/logo.png" alt=""></span>
+      <span><strong>Stra Care<span>.</span></strong><small>Physiotherapy &amp; Rehab</small></span>
+    </a>
+    <button class="icon-button" id="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" aria-label="Open menu"></button>
+  </header>
+  <main id="screen" tabindex="-1"></main>
+  <nav class="bottom-nav" id="tabs" aria-label="Main navigation"></nav>
+</div>
+<dialog id="menu" aria-labelledby="menu-heading">
+  <div class="dialog-head"><h2 id="menu-heading">Menu</h2><button class="icon-button" id="menu-close" type="button" aria-label="Close menu" autofocus></button></div>
+  <nav id="all-pages" aria-label="All sections"></nav>
+</dialog>
+</body>
+</html>
