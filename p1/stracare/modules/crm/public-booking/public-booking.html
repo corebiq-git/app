@@ -3,24 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8f7f2">
-    <title>Care | Book an Appointment</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
-    <link rel="stylesheet" href="../../../css/corebiq.css">
-    <link rel="stylesheet" href="../../../css/module-page.css">
-    <link rel="stylesheet" href="./public-booking.css">
+    <meta name="theme-color" content="#f3f8f7">
+    <title>Stra Care | Book an Appointment</title>
+    <link rel="stylesheet" href="../../../../../stracare-app/android/assets/style.css">
     <link rel="stylesheet" href="../../../css/care-dialogs.css">
+    <link rel="stylesheet" href="./public-booking.css?v=app-style-1">
 </head>
 <body>
-    <main class="booking-shell">
-        <div class="booking-brand">
-            <span class="care-brand"><img src="../../../assets/header-brand.png" alt="Care" width="343" height="115"></span>
+    <header class="topbar booking-topbar">
+        <div class="brand">
+            <span class="brand-mark"><img src="../../../../../stracare-app/android/assets/img/logo.png" alt="" width="32" height="32"></span>
+            <span><strong>Stra Care<span>.</span></strong><small>Physiotherapy &amp; Rehab</small></span>
         </div>
-        <header class="care-module-card">
-            <div>
-                <h1>Book your visit</h1>
-                <p class="care-module-path">Choose a branch and preferred date and time. Our team will contact you to confirm your appointment.</p>
-            </div>
+    </header>
+    <main class="booking-shell">
+        <header class="hero booking-hero">
+            <img src="../../../../../stracare-app/android/assets/img/photo-home.webp" alt="" width="800" height="550" fetchpriority="high">
+            <h1>Book your visit</h1>
+            <p>Choose a clinic, date and time. Our team will contact you to confirm your appointment.</p>
         </header>
         <section class="booking-card" aria-label="Appointment request">
             <noscript><p class="booking-noscript">Enable JavaScript to load branches and send a booking request.</p></noscript>
@@ -32,6 +32,7 @@
                             <option value="">Loading branches…</option>
                         </select>
                         <p class="hint" id="branchHint" role="status">Loading available branches…</p>
+                        <p class="hint booking-help" id="bookingHelp" hidden>Book by phone at <a href="tel:+919744902555">+91 97449 02555</a>.</p>
                     </div>
                     <div class="field">
                         <label for="bookingName">Patient name *</label>
@@ -56,15 +57,14 @@
                     </div>
                 </div>
                 <div class="privacy-note">
-                    <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
                     <span>Your details are sent securely to our booking team for review. This page does not reveal patient records or confirm an appointment automatically.</span>
                 </div>
-                <button id="submitBooking" class="booking-submit" type="submit" disabled>
-                    <span class="material-symbols-rounded" aria-hidden="true">event_available</span>
+                <button id="submitBooking" class="button booking-submit" type="submit" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>
                     <span id="bookingSubmitLabel">Send booking request</span>
                 </button>
             </form>
-            <p class="hint" id="bookingHelp" hidden>To request an appointment by phone, call <a href="tel:+919744902555">+91 97449 02555</a>.</p>
             <div id="bookingNotice" class="notice" role="status" aria-live="polite"></div>
         </section>
     </main>
