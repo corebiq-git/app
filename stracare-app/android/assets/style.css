@@ -99,6 +99,16 @@ dialog::backdrop { background: #102e3690; }
   .detail-photo { aspect-ratio: 2; }
 }
 .featured-services { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.featured-services [href="#service/home-care"] .service-name {
+  color: var(--white);
+  background: linear-gradient(120deg, var(--blue), var(--green), var(--blue)) 0% 50% / 220% 100%;
+  animation: home-care-gradient 9s ease-in-out infinite alternate;
+}
+.featured-services [href="#service/home-care"] .service-name svg { color: inherit; }
+@keyframes home-care-gradient {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
 @media (min-width: 760px) {
   .featured-services { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
