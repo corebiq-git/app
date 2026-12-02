@@ -6,6 +6,9 @@ import { db } from "../../../js/firebase-config.js";
         window.allBranchesStringTxn = "";
 
         document.getElementById("txnDate").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const paymentsToday = document.getElementById('filterTxnDateTo').value || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        document.getElementById('filterTxnDateFrom').value ||= paymentsToday;
+        document.getElementById('filterTxnDateTo').value ||= paymentsToday;
 
         window.loadBranchesForTxn = async function() {
             const select = document.getElementById('txnBranch');
@@ -37,13 +40,16 @@ import { db } from "../../../js/firebase-config.js";
             tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px;">Loading payment vouchers...</td></tr>';
 
             try {
-                let q;
+                let constraints = [where('type', 'in', ['Payment', 'Expense'])];
                 if (window.currentUser && window.currentUser.role !== 'admin') {
-                    q = query(collection(db, "transactions"), where("branch", "==", window.currentUser.branch));
-                } else {
-                    q = collection(db, "transactions");
+                    if (!window.currentUser.branch || window.currentUser.branch === 'Unknown') throw new Error('Your account has no assigned branch.');
+                    constraints.push(where("branch", "==", window.currentUser.branch));
                 }
-
+                const from = document.getElementById('filterTxnDateFrom').value;
+                const to = document.getElementById('filterTxnDateTo').value;
+                if (!from || !to || from > to) throw new Error('Choose a valid date range to load payment vouchers.');
+                constraints.push(where('date', '>=', from), where('date', '<=', to));
+                const q = query(collection(db, 'transactions'), ...constraints);
                 const querySnapshot = await getDocs(q);
                 tableBody.innerHTML = ''; 
                 window.txnDataCache = {};
@@ -130,12 +136,15 @@ import { db } from "../../../js/firebase-config.js";
             }
         }
 
+        document.getElementById('filterTxnDateFrom').addEventListener('change', () => window.loadTransactions());
+        document.getElementById('filterTxnDateTo').addEventListener('change', () => window.loadTransactions());
+
         window.clearTxnFilters = function() {
-            document.getElementById("filterTxnDateFrom").value = "";
-            document.getElementById("filterTxnDateTo").value = "";
+            document.getElementById("filterTxnDateFrom").value = paymentsToday;
+            document.getElementById("filterTxnDateTo").value = paymentsToday;
             document.getElementById("filterTxnType").value = "";
             document.getElementById("txnSearchInput").value = "";
-            window.filterTxnTable();
+            window.loadTransactions();
         }
 
         window.printVoucher = function(txnId, name, date, type, mode, amount, notes) {

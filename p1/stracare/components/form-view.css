@@ -1,5 +1,11 @@
 #main-content .form-view {
   color: #1f1f1f;
+  font-family: var(--font-family) !important;
+}
+
+/* Interactive module content follows the app font. Keep icon fonts intact. */
+#main-content .form-view :is(h1,h2,h3,h4,h5,h6,p,span,a,button,input,select,textarea,label,th,td,small,strong,em,li,summary,legend,output):not(.material-symbols-rounded):not(.material-symbols-outlined):not(.material-icons):not(.lucide) {
+  font-family: var(--font-family) !important;
 }
 
 #main-content .form-view :is(.form-card, .form-panel, .table-container, .table-wrapper, .table-wrap, .report-table-wrap, .dash-table-wrapper, .ledger-panel) {
@@ -138,21 +144,21 @@
 
 /* Shared company-style form system. Scoped to data entry, not document previews. */
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal form) {
-  font-family: Inter,system-ui,sans-serif;
+  font-family: var(--font-family);
   color:#1e293b;
 }
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(.form-label,label:not(:has(input[type=checkbox],input[type=radio]))) {
-  font-family:Inter,system-ui,sans-serif!important;font-size:13px!important;font-weight:500!important;line-height:1.5;color:#475569;
+  font-family:var(--font-family)!important;font-size:13px!important;font-weight:500!important;line-height:1.5;color:#475569;
 }
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color],[type=button],[type=submit]),select,textarea) {
-  box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;border:1px solid #dce1e8!important;border-radius:8px!important;background:#fff;font-family:Inter,system-ui,sans-serif!important;font-size:14px!important;font-weight:400;line-height:1.5;color:#1e293b;
+  box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;border:1px solid #dce1e8!important;border-radius:8px!important;background:#fff;font-family:var(--font-family)!important;font-size:14px!important;font-weight:400;line-height:1.5;color:#1e293b;
 }
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input,select,textarea):focus-visible{outline:2px solid #205da8;outline-offset:1px}
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input,select,textarea):is(:disabled,[readonly]){background:#f4f6f9;color:#64748b}
 #main-content .care-entry-modal :is(.modal-head,.modal-header,.patient-modal-heading,.txn-modal-head){display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e2e8f0;color:#0b1f4b;padding:12px 16px}
-#main-content .care-entry-modal :is(.modal-head,.modal-header,.patient-modal-heading,.txn-modal-head) :is(h2,h3,h4){font:600 18px/1.4 Inter,system-ui,sans-serif;margin:0}
+#main-content .care-entry-modal :is(.modal-head,.modal-header,.patient-modal-heading,.txn-modal-head) :is(h2,h3,h4){font:600 18px/1.4 var(--font-family);margin:0}
 #main-content .care-entry-modal .care-form-actions{display:flex!important;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px!important;padding:12px 16px;background:#fff;border-top:1px solid #e2e8f0}
-#main-content .care-entry-modal .care-form-actions button{min-height:44px;border-radius:6px!important;font:600 13px/1.4 Inter,system-ui,sans-serif}
+#main-content .care-entry-modal .care-form-actions button{min-height:44px;border-radius:6px!important;font:600 13px/1.4 var(--font-family)}
 @media(max-width:767px){
  #main-content .care-entry-modal{position:fixed!important;inset:0!important;padding:0!important;z-index:1500}
  #main-content .care-entry-modal > :is(.modal-box,.modal-container,.patient-modal-content,.txn-modal-content){width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important}
@@ -163,9 +169,9 @@
 }
 
 /* Native dialog variant: no changes to showModal/close or save handlers. */
-#main-content dialog.care-entry-modal[open]{display:block;background:#fff;color:#1e293b;padding:0!important;border:1px solid #e2e8f0;border-radius:12px;box-sizing:border-box;font:400 14px/1.5 Inter,system-ui,sans-serif;overflow:auto}
+#main-content dialog.care-entry-modal[open]{display:block;background:#fff;color:#1e293b;padding:0!important;border:1px solid #e2e8f0;border-radius:12px;box-sizing:border-box;font:400 14px/1.5 var(--font-family);overflow:auto}
 #main-content dialog.care-entry-modal .care-dialog-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0;margin:0!important;color:#0b1f4b}
-#main-content dialog.care-entry-modal .care-dialog-head :is(h2,h3){flex:1;font:600 18px/1.4 Inter,system-ui,sans-serif;color:#0b1f4b!important;margin:0}
+#main-content dialog.care-entry-modal .care-dialog-head :is(h2,h3){flex:1;font:600 18px/1.4 var(--font-family);color:#0b1f4b!important;margin:0}
 #main-content dialog.care-entry-modal .care-dialog-head button{background:transparent!important;color:#475569!important;border:0;min-width:44px;min-height:44px}
 #main-content dialog.care-entry-modal .care-dialog-fields{padding:16px}
 #main-content dialog.care-entry-modal .care-form-actions{position:sticky;bottom:0;z-index:3;margin:0!important}
@@ -177,7 +183,7 @@
 #main-content #userEditor:not([open]){display:none!important}
 #main-content .care-branch-editor[hidden]{display:none!important}
 #main-content .care-branch-editor .care-dialog-head{display:flex;align-items:center;gap:10px;color:#0b1f4b;background:white;padding:12px 16px;border-bottom:1px solid #e2e8f0}
-#main-content .care-branch-editor .care-dialog-head h3{flex:1;font:600 18px Inter,sans-serif;margin:0}
+#main-content .care-branch-editor .care-dialog-head h3{flex:1;font:600 18px var(--font-family);margin:0}
 #main-content .care-branch-editor .care-dialog-head button{border:0;background:transparent;min-width:44px;min-height:44px;color:#475569}
 #main-content .care-branch-editor .care-form-actions{justify-content:flex-end;gap:8px;background:white;padding:12px 16px;border-top:1px solid #e2e8f0}
 @media(max-width:767px){#main-content #userEditor[open]{margin:0!important;max-height:none!important}#main-content .care-branch-editor:not([hidden]){position:fixed!important;inset:0!important;z-index:1500;width:100%!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:white;overflow:auto!important}#main-content .care-branch-editor .care-dialog-head{position:sticky;top:0;z-index:2}#main-content .care-branch-editor .care-form-actions{position:sticky;bottom:0;z-index:2;margin:0!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
@@ -198,7 +204,7 @@
 #main-content .care-date-display>input[type=date]::-webkit-datetime-edit-month-field,
 #main-content .care-date-display>input[type=date]::-webkit-datetime-edit-year-field,
 #main-content .care-date-display>input[type=date]::-webkit-datetime-edit-text{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important}
-#main-content .care-date-display>.care-date-text{position:absolute;left:12px;right:32px;top:50%;transform:translateY(-50%);pointer-events:none;color:#334155;font:400 14px/1.4 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden}
+#main-content .care-date-display>.care-date-text{position:absolute;left:12px;right:32px;top:50%;transform:translateY(-50%);pointer-events:none;color:#334155;font:400 14px/1.4 var(--font-family);white-space:nowrap;overflow:hidden}
 @media(max-width:767px){#main-content .care-date-display>.care-date-text{font-size:16px}}
 
 /* Respect closed editors and inline visibility toggles before applying action layout. */

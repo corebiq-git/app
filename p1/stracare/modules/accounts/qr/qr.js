@@ -107,7 +107,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 
                 let opBalance = 0;
                 try {
-                    const readPage = patientAppointmentPages({ mobile: pData.mobile });
+                    const readPage = patientAppointmentPages({ mobile: pData.mobile, adminBranch: pData.branch || '' });
                     // Preserve legacy numeric-string balances while bounding each response.
                     let cursor = null;
                     while (isCurrent()) {

@@ -139,22 +139,22 @@
         #transaction-module .txn-heading::before{content:"payments";font-family:"Material Symbols Rounded";font-size:25px;font-weight:normal;font-style:normal;line-height:1;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #EEF0F4;border-radius:16px;background:var(--surface,#fff);color:#0B1F4B;box-shadow:0 1px 3px rgba(31,35,40,.06)}
         #transaction-module .txn-heading h2{font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.35px;color:var(--text,#1F1F1F)}
         #transaction-module .txn-heading p{margin-top:4px;color:var(--muted,#6B7280);font-size:13px}
-        #transaction-module .txn-add-btn{min-height:44px;padding:0 19px;border:1px solid #0B1F4B;border-radius:22px;background:#0B1F4B;color:#fff;font:600 13px Inter,sans-serif;box-shadow:0 2px 8px rgba(11,31,75,.16)}
+        #transaction-module .txn-add-btn{min-height:44px;padding:0 19px;border:1px solid #0B1F4B;border-radius:22px;background:#0B1F4B;color:#fff;font:600 13px var(--font-family);box-shadow:0 2px 8px rgba(11,31,75,.16)}
         #transaction-module .txn-add-btn:hover{background:#071630}
         #transaction-module .transactions-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;padding:15px 16px;border:1px solid #EEF0F4;border-radius:26px;background:var(--surface,#fff);box-shadow:0 1px 3px rgba(31,35,40,.06)}
         #transaction-module .txn-search{height:46px;flex:1 1 215px;min-width:190px;padding:0 13px;border:1px solid transparent;border-radius:18px;background:#F4F7FC;color:#8290A2}
         #transaction-module .txn-search:focus-within{border-color:#C8D2E1;background:var(--surface,#fff);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
-        #transaction-module .txn-search input{height:44px;font:13px Inter,sans-serif}
+        #transaction-module .txn-search input{height:44px;font:13px var(--font-family)}
         #transaction-module .txn-search input::placeholder{color:#718096}
         #transaction-module .txn-toolbar-control{position:relative;flex:0 1 150px;min-width:125px}
-        #transaction-module .txn-toolbar-control select,#transaction-module .txn-toolbar-control input{width:100%;height:44px;padding:0 32px 0 12px;border:1px solid transparent;border-radius:17px;background:#F4F7FC;color:#334155;font:500 12px Inter,sans-serif;outline:0;appearance:none}
+        #transaction-module .txn-toolbar-control select,#transaction-module .txn-toolbar-control input{width:100%;height:44px;padding:0 32px 0 12px;border:1px solid transparent;border-radius:17px;background:#F4F7FC;color:#334155;font:500 12px var(--font-family);outline:0;appearance:none}
         #transaction-module .txn-toolbar-control input{padding-right:9px}
         #transaction-module .txn-toolbar-control select:focus,#transaction-module .txn-toolbar-control input:focus{border-color:#C8D2E1;background:var(--surface,#fff);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #transaction-module .txn-toolbar-control .material-symbols-rounded{position:absolute;right:9px;top:50%;transform:translateY(-50%);pointer-events:none;color:#8290A2;font-size:18px}
         #transaction-module .txn-date-control{flex:0 1 145px}
         #transaction-module .txn-date-control input{padding-left:10px;font-size:11px}
         #transaction-module .txn-toolbar-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
-        #transaction-module .txn-toolbar-actions .btn-outline{min-height:42px;padding:0 13px;border:1px solid #C4C7C5;border-radius:22px;background:var(--surface,#fff);color:#40454D;font:600 12px Inter,sans-serif;white-space:nowrap}
+        #transaction-module .txn-toolbar-actions .btn-outline{min-height:42px;padding:0 13px;border:1px solid #C4C7C5;border-radius:22px;background:var(--surface,#fff);color:#40454D;font:600 12px var(--font-family);white-space:nowrap}
         #transaction-module .txn-toolbar-actions .btn-outline:hover{background:#F7F9FC}
         #transaction-module .transactions-toolbar .clear-filters{width:42px;min-width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid #E1E4E2;border-radius:50%;background:var(--surface,#fff);color:#5E6672}
         #transaction-module .transactions-toolbar .clear-filters:hover{background:#F0F4F9;color:#0B1F4B}

@@ -73,14 +73,14 @@
         #branches-module .icon-btn{width:38px;height:38px;border:1px solid #c4c7c5;border-radius:50%;box-shadow:none}
         #branches-module .icon-btn:hover{background:#E8EEF7;border-color:#C8D2E1}
         #branches-module .form-label{margin-bottom:7px;color:#4b5563;font-size:11px;font-weight:650}
-        #branches-module .form-input{min-height:46px;padding:11px 13px;border:1px solid #e1e4e2;border-radius:12px;background:#f8fafc;color:#1f2937;font:13px Inter,sans-serif;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+        #branches-module .form-input{min-height:46px;padding:11px 13px;border:1px solid #e1e4e2;border-radius:12px;background:#f8fafc;color:#1f2937;font:13px var(--font-family);transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
         #branches-module textarea.form-input{min-height:76px;resize:vertical}
         #branches-module .form-input:focus{border-color:#C8D2E1;background:var(--surface,#fff);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #branches-module .readonly-input{background:#f8fafc}
         #branches-module .readonly-input.editable{background:var(--surface,#fff);border-color:#e1e4e2;padding-left:13px}
         #branches-module .readonly-input.editable:focus{border-color:var(--branch-blue);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #branches-module .locked-input{min-height:46px;padding-left:13px!important;border:1px solid #e1e4e2!important;border-radius:12px;background:#f1f4f8!important;color:#667085!important}
-        #branches-module .btn-primary,#branches-module .btn-outline{min-height:42px;padding:0 17px;border-radius:22px;font:600 12px Inter,sans-serif}
+        #branches-module .btn-primary,#branches-module .btn-outline{min-height:42px;padding:0 17px;border-radius:22px;font:600 12px var(--font-family)}
         #branches-module .btn-primary{background:var(--branch-blue)}
         #branches-module .btn-primary:hover{background:#071630}
         #branches-module .btn-outline{border-color:#c4c7c5}
@@ -92,7 +92,7 @@
         #branches-module .branch-search{height:42px;min-width:min(260px,100%);display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid transparent;border-radius:16px;background:#f4f7fc;color:#8290a2}
         #branches-module .branch-search:focus-within{border-color:#C8D2E1;background:var(--surface,#fff);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #branches-module .branch-search .material-symbols-rounded{font-size:18px}
-        #branches-module .branch-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#344054;font:13px Inter,sans-serif}
+        #branches-module .branch-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#344054;font:13px var(--font-family)}
         #branches-module .branch-search input::placeholder{color:#718096}
         #branches-module .saas-table{min-width:760px}
         #branches-module .saas-table th{padding:14px 16px;background:#fafbfc;color:#65748b;font-size:10px;font-weight:650;letter-spacing:.45px}

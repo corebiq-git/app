@@ -999,6 +999,7 @@ window.transactionDateFilterChanged=()=>{
                 name: name,
                 mode: mode,
                 ref: ref,
+                refNormalized: String(ref || '').trim().toLowerCase(),
                 cashIn: parseFloat(cashIn),
                 cashOut: parseFloat(cashOut),
                 notes: notes,
@@ -1022,9 +1023,14 @@ window.transactionDateFilterChanged=()=>{
                 // Advisory check only: repeated bank references may be legitimate split payments.
                 const normalizedRef = String(ref || '').trim().toLowerCase();
                 if (mode === 'Bank/UPI' && normalizedRef && !['na', 'n/a', '-', 'auto-bill'].includes(normalizedRef)) {
-                    // Restrict the advisory lookup to the selected branch; preserve normalized reference matching.
-                    const ledger = await getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type)));
-                    const repeated = ledger.docs.some(entry => {
+                    // Match the entered reference in Firestore before applying normalized comparison.
+                    // This avoids downloading every bank transaction for the branch.
+                    const [normalizedMatches, legacyExactMatches] = await Promise.all([
+                        getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type), where('refNormalized', '==', normalizedRef))),
+                        getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type), where('ref', '==', ref)))
+                    ]);
+                    const matches = new Map([...normalizedMatches.docs, ...legacyExactMatches.docs].map(entry => [entry.id, entry]));
+                    const repeated = [...matches.values()].some(entry => {
                         const data = entry.data();
                         return entry.id !== docId && data.branch === branch
                             && String(data.type || '').trim().toLowerCase() === type.toLowerCase()
@@ -1050,8 +1056,8 @@ window.transactionDateFilterChanged=()=>{
                         if (stored.branch !== existing.branch) throw new Error('Transaction branch changed. Reload and try again.');
                         const stamp = value => value?.toMillis?.() ?? (value instanceof Date ? value.getTime() : value ?? null);
                         if (stamp(stored.updatedAt) !== stamp(existing.updatedAt)) throw new Error('Transaction was changed on another device. Reload and try again.');
-                        const { date, dateKey, type, branch, mobile, name, mode, ref, cashIn, cashOut, notes, updatedAt } = payload;
-                        atomicWrite.update(editRef, { date, dateKey, type, branch, mobile, name, mode, ref, cashIn, cashOut, notes, updatedAt });
+                        const { date, dateKey, type, branch, mobile, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt } = payload;
+                        atomicWrite.update(editRef, { date, dateKey, type, branch, mobile, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt });
                     });
                     alert("Transaction updated!");
                 } else {
@@ -1072,7 +1078,7 @@ window.transactionDateFilterChanged=()=>{
                         const existing = await atomicWrite.get(transactionRef);
                         if (existing.exists()) {
                             const saved = existing.data();
-                            const fields = ['date', 'type', 'branch', 'mobile', 'name', 'mode', 'ref', 'cashIn', 'cashOut', 'notes'];
+                            const fields = ['date', 'type', 'branch', 'mobile', 'name', 'mode', 'ref', 'refNormalized', 'cashIn', 'cashOut', 'notes'];
                             if (!saved.linkedAptId && !saved.linkedPayrollId && fields.every(field => saved[field] === payload[field])) return;
                             throw new Error('Transaction ID already exists. No record was overwritten.');
                         }

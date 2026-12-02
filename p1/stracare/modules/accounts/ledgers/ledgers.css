@@ -13,7 +13,7 @@
         --secondary: #64748B;
     }
 
-        #ledger-module { font-family: 'Inter', sans-serif; width: 100%; max-width: 1120px; margin: 0 auto; padding-bottom: 40px; }
+        #ledger-module { font-family: var(--font-family); width: 100%; max-width: 1120px; margin: 0 auto; padding-bottom: 40px; }
         
         #ledger-module .section-title { font-size: 24px; font-weight: 800; margin-bottom: 24px; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
         

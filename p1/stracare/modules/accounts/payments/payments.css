@@ -13,7 +13,7 @@
         --secondary: #64748B;
     }
 
-        #transaction-module { font-family: 'Inter', sans-serif; width: 100%; max-width: 1120px; }
+        #transaction-module { font-family: var(--font-family); width: 100%; max-width: 1120px; }
         #transaction-module .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
         
         #transaction-module .form-card { background: var(--surface); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }

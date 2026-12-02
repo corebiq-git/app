@@ -1,14 +1,29 @@
 import { sharedRead } from './firebase-reads.js';
-import { normalizeDateKey } from './date-utils.js';
+import { chunkValues, legacyDateValues, normalizeDateKey } from './date-utils.js';
 import { auth, db } from './firebase-config.js';
 import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 
-export function readLedgerTransactions(user, profile) {
+export function readLedgerTransactions(user, profile, { from = '', to = '' } = {}) {
     if (!user || auth.currentUser?.uid !== user.uid || !profile || (profile.role !== 'admin' && !profile.branch)) throw new Error('Ledger access unavailable.');
     const base = collection(db, 'transactions');
-    return sharedRead(['ledger-transactions', user.uid, profile.role, profile.branch || ''], () =>
-        getDocs(profile.role === 'admin' ? base : query(base, where('branch', '==', profile.branch))));
+    const branchConstraint = profile.role === 'admin' ? [] : [where('branch', '==', profile.branch)];
+    if (!from || !to) {
+        return sharedRead(['ledger-transactions', user.uid, profile.role, profile.branch || ''], () =>
+            getDocs(profile.role === 'admin' ? base : query(base, ...branchConstraint)));
+    }
+    const start = normalizeDateKey(from), end = normalizeDateKey(to);
+    if (!start || !end || start > end) throw new Error('Invalid ledger date range.');
+    const key = ['ledger-transactions', user.uid, profile.role, profile.branch || '', start, end];
+    const requests = [sharedRead([...key, 'iso'], () => getDocs(query(base, ...branchConstraint, where('date', '>=', start), where('date', '<=', end))))];
+    for (const values of chunkValues(legacyDateValues(start, end))) {
+        requests.push(sharedRead([...key, 'legacy', values], () => getDocs(query(base, ...branchConstraint, where('date', 'in', values)))));
+    }
+    return Promise.all(requests).then(snapshots => {
+        const docs = new Map();
+        snapshots.forEach(snapshot => snapshot.docs.forEach(item => docs.set(item.id, item)));
+        return { docs: [...docs.values()] };
+    });
 }
 const ledgerNumberFormat = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const currency = value => `₹${ledgerNumberFormat.format(Number(value) || 0)}`;
@@ -168,7 +183,7 @@ export function initializeLedgerView(kind) {
         elements.branch.value = '';
         elements.search.value = '';
         clearTimeout(searchTimer); page = 0;
-        render();
+        void loadLedger(auth.currentUser, true);
     };
     window.openView = target => {
         if (target === 'view-transaction') window.switchView(target, null);
@@ -179,6 +194,7 @@ export function initializeLedgerView(kind) {
             clearTimeout(searchTimer);
             page = 0;
             if (control === elements.search) searchTimer = setTimeout(render, 300);
+            else if (control === elements.from || control === elements.to) void loadLedger(auth.currentUser, true);
             else render();
         });
     });
@@ -200,7 +216,7 @@ export function initializeLedgerView(kind) {
         try {
             const currentUser = window.currentUser;
             if (!currentUser) throw new Error('User profile is not ready. Reopen this ledger in a moment.');
-            const snapshot = await readLedgerTransactions(user, currentUser);
+            const snapshot = await readLedgerTransactions(user, currentUser, { from: elements.from.value, to: elements.to.value });
             if (!root.isConnected || version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
             records = snapshot.docs
                 .map(document => ({ id: document.id, data: document.data() }))

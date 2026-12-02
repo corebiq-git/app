@@ -131,16 +131,16 @@
         #patient-module .patients-search{height:48px;display:flex;align-items:center;gap:9px;flex:1 1 250px;min-width:180px;padding:0 14px;border:1px solid transparent;border-radius:19px;background:#F4F7FC;color:#8290A2}
         #patient-module .patients-search:focus-within{border-color:#C8D2E1;background:var(--surface,#fff);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #patient-module .patients-search>.material-symbols-rounded{font-size:20px}
-        #patient-module .patients-search input{width:100%;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--text,#1F1F1F);font:14px Inter,sans-serif}
+        #patient-module .patients-search input{width:100%;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--text,#1F1F1F);font:14px var(--font-family)}
         #patient-module .patients-search input::placeholder{color:#718096}
         #patient-module .patient-filter{position:relative;flex:0 0 160px;min-width:0}
         #patient-module .patient-filter{position:relative}
         #patient-module .patient-filter.sort-filter{flex-basis:170px}
-        #patient-module .patient-filter select{width:100%;height:48px;padding:0 38px 0 15px;border:1px solid transparent;border-radius:19px!important;background:#F4F7FC;color:#334155;font:500 13px Inter,sans-serif;appearance:none;outline:0;cursor:pointer}
+        #patient-module .patient-filter select{width:100%;height:48px;padding:0 38px 0 15px;border:1px solid transparent;border-radius:19px!important;background:#F4F7FC;color:#334155;font:500 13px var(--font-family);appearance:none;outline:0;cursor:pointer}
         #patient-module .patient-filter select:focus{border-color:#C8D2E1;background:var(--surface,#fff);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #patient-module .patient-filter>.material-symbols-rounded{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:#8290A2;font-size:20px}
         #patient-module .patient-toolbar-actions{display:flex;align-items:center;gap:8px}
-        #patient-module .patient-action-button{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 16px;border:1px solid #E1E4E2;border-radius:22px!important;background:var(--surface,#fff);color:#40454D;font:600 13px Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+        #patient-module .patient-action-button{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 16px;border:1px solid #E1E4E2;border-radius:22px!important;background:var(--surface,#fff);color:#40454D;font:600 13px var(--font-family);text-decoration:none;white-space:nowrap;cursor:pointer}
         #patient-module .patient-action-button:hover{background:#F7F9FC}
         #patient-module .patient-action-button.primary{border-color:#0B1F4B!important;background:#0B1F4B!important;color:#fff!important;box-shadow:0 2px 8px rgba(11,31,75,.16)}
         #patient-module .patient-action-button.primary:hover{background:#071630}
@@ -154,11 +154,11 @@
         #patient-module .form-card{margin:0;padding:20px;border:0;border-radius:0;background:var(--surface,#fff);box-shadow:none}
         #patient-module .form-card>h4{display:none}
         #patient-module .form-label{color:#646A73;font-size:11px;letter-spacing:.35px}
-        #patient-module .form-input{min-height:44px;padding:10px 13px;border:1px solid #E1E4E2;border-radius:12px;background:#F4F7FC;color:var(--text,#1F1F1F);font:13px Inter,sans-serif}
+        #patient-module .form-input{min-height:44px;padding:10px 13px;border:1px solid #E1E4E2;border-radius:12px;background:#F4F7FC;color:var(--text,#1F1F1F);font:13px var(--font-family)}
         #patient-module textarea.form-input{min-height:72px}
         #patient-module .form-input:focus{border-color:#0B1F4B;background:var(--surface,#fff);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
-        #patient-module .btn-verify{min-height:44px;border-radius:22px;background:#0B1F4B;color:#fff;font:600 13px Inter,sans-serif}
-        #patient-module .btn-primary,#patient-module .btn-outline{min-height:42px;padding:0 17px;border-radius:22px;font:600 13px Inter,sans-serif}
+        #patient-module .btn-verify{min-height:44px;border-radius:22px;background:#0B1F4B;color:#fff;font:600 13px var(--font-family)}
+        #patient-module .btn-primary,#patient-module .btn-outline{min-height:42px;padding:0 17px;border-radius:22px;font:600 13px var(--font-family)}
         #patient-module .btn-primary{background:#0B1F4B;box-shadow:0 2px 8px rgba(11,31,75,.14)}
         #patient-module .btn-outline{border:1px solid #C4C7C5;color:#40454D}
         #patient-module .patient-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
@@ -283,7 +283,7 @@
         #patient-module .patient-date-filter-popup{position:absolute;top:calc(100% + 6px);right:0;z-index:20;display:grid;gap:12px;width:250px;padding:16px;border:1px solid #E5E7EB;border-radius:10px;background:var(--surface,#fff);box-shadow:0 8px 24px rgba(16,24,40,.14)}
         #patient-module .patient-date-filter-popup h2{margin:0;color:#344054;font-size:14px;font-weight:600}
         #patient-module .patient-date-filter-popup>label{display:grid;gap:5px;color:#475467;font-size:12px;font-weight:500}
-        #patient-module .patient-date-filter-popup input{box-sizing:border-box;width:100%;height:38px;padding:0 9px;border:1px solid #D0D5DD;border-radius:6px;background:var(--surface,#fff);color:#344054;font:13px Inter,sans-serif}
+        #patient-module .patient-date-filter-popup input{box-sizing:border-box;width:100%;height:38px;padding:0 9px;border:1px solid #D0D5DD;border-radius:6px;background:var(--surface,#fff);color:#344054;font:13px var(--font-family)}
         #patient-module .patient-date-filter-popup input:focus{border-color:#1A73E8;outline:2px solid rgba(26,115,232,.15)}
         #patient-module .patient-date-filter-error{min-height:0;margin:0;color:#B42318;font-size:11px}
         #patient-module .patient-date-filter-error:empty{display:none}

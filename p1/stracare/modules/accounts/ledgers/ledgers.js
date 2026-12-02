@@ -48,7 +48,9 @@ import { auth, db } from '../../../js/firebase-config.js';
             } catch(e) { console.error("Error loading categories", e); }
         };
 
-        window.loadLinkedLedgers = async function() {
+        let linkedLedgersLoaded = false;
+        window.loadLinkedLedgers = async function(force = false) {
+            if (linkedLedgersLoaded && !force) return;
             const tbody = document.getElementById('linkedLedgerTableBody');
             const accountRows = [
                 { name: 'Cash', category: 'Cash-in-Hand', target: 'view-cash-ledger', details: 'Live account from the existing Cash Ledger.' },
@@ -77,6 +79,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                     getDocs(patientsQuery),
                     readLedgerTransactions(auth.currentUser, user)
                 ]);
+                linkedLedgersLoaded = true;
                 const totalsByMobile = new Map();
                 let cashBalance = 0;
                 let bankBalance = 0;
@@ -336,4 +339,14 @@ import { auth, db } from '../../../js/firebase-config.js';
         // Bootstrap Module
         window.loadCategories();
         window.loadLedgers();
-        window.loadLinkedLedgers();
+        const ledgerView = document.getElementById('ledger-module')?.closest('.view-section');
+        const loadLinkedLedgersWhenVisible = () => {
+            if (ledgerView?.classList.contains('active')) void window.loadLinkedLedgers();
+        };
+        const ledgerViewObserver = ledgerView && new MutationObserver(loadLinkedLedgersWhenVisible);
+        ledgerViewObserver?.observe(ledgerView, { attributes: true, attributeFilter: ['class'] });
+        loadLinkedLedgersWhenVisible();
+        window.addEventListener('care:transactions-changed', () => {
+            linkedLedgersLoaded = false;
+            loadLinkedLedgersWhenVisible();
+        });
