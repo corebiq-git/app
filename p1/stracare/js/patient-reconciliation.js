@@ -46,14 +46,12 @@ export async function previewPatientReconciliation(){
  export async function approvePatientLink(transactionId,patientId){
   if(!auth.currentUser||window.currentUser?.role!=='admin')throw Error('Administrator access required.');
   if(![transactionId,patientId].every(v=>typeof v==='string'&&v&&!v.includes('/')))throw Error('Invalid record ID.');
-  const preview=await previewPatientReconciliation();
-  if(!preview.eligible.some(v=>v.transactionId===transactionId&&v.proposedPatientId===patientId))throw Error('Mapping is no longer eligible.');
   const tRef=doc(db,'transactions',transactionId),pRef=doc(db,'patients',patientId);
   await runTransaction(db,async tx=>{
    const [t,p]=await Promise.all([tx.get(tRef),tx.get(pRef)]);
    if(!t.exists()||!p.exists())throw Error('Record unavailable.');
    const a=t.data(),b=p.data(),norm=v=>String(v??'').trim().toLowerCase();
-   if(a.patientId||a.linkedPayrollId||!['Sales','Receipt'].includes(a.type)||!norm(a.name)||!/^\d{10}$/.test(norm(a.mobile))||!['branch','mobile','name'].every(k=>norm(a[k])===norm(b[k])))throw Error('Mapping changed; review again.');
+   if(a.patientId||a.linkedPayrollId||!['Sales','Receipt'].includes(a.type)||!norm(a.name)||!/^[0-9]{10}$/.test(norm(a.mobile))||!norm(b.branch)||!/^\d{10}$/.test(norm(b.mobile))||!['branch','mobile','name'].every(k=>norm(a[k])===norm(b[k])))throw Error('Mapping changed; review again.');
    tx.update(tRef,{patientId,patientLinkReviewedAt:serverTimestamp(),patientLinkReviewedBy:auth.currentUser.uid});
    tx.set(doc(db,'patient_link_audits',transactionId),{patientId,reviewedBy:auth.currentUser.uid,reviewedAt:serverTimestamp()});
   });

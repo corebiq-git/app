@@ -4,7 +4,7 @@ import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, limit, getDocs, doc, updateDoc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, limit, getDocs, doc, updateDoc, deleteDoc, setDoc, orderBy, documentId, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         let patientSort = { key: 'time', direction: 'desc' };
         let patientDateFilter = { from: '', to: '' };
         let editingPatientId = null;
@@ -318,7 +318,9 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         // --- 3. LOAD PATIENTS (UPDATED FOR ROLE BASED ACCESS) ---
         let loadPatientsVersion = 0;
-        window.loadPatients = async function() {
+        let patientCursor = null;
+        let patientHasMore = false;
+        window.loadPatients = async function(loadMore = false) {
             const requestUid = auth.currentUser?.uid;
             const requestVersion = ++loadPatientsVersion;
             const profile = window.currentUser;
@@ -326,17 +328,22 @@ import { auth, db } from "../../../js/firebase-config.js";
             const isCurrent = () => !!requestUid && auth.currentUser?.uid === requestUid && requestVersion === loadPatientsVersion && window.currentUser?.role === role && window.currentUser?.branch === branch;
             if (!requestUid) return;
             const tableBody = document.getElementById('patientTableBody');
-            tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading patients...</td></tr>';
+            if (!loadMore) { patientCursor = null; patientHasMore = false; tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading patients...</td></tr>'; }
+            const moreButton = document.getElementById('loadMorePatients');
+            if (moreButton) moreButton.disabled = true;
 
             try {
                 if (!profile || !role || (role !== 'admin' && (!branch || branch === 'Unknown'))) throw new Error('Patient directory access unavailable.');
-                const q = role === 'admin' ? query(collection(db, 'patients')) : query(collection(db, 'patients'), where('branch', '==', branch));
-                const querySnapshot = await sharedRead(['patient-directory', requestUid, role, branch || ''], () => getDocs(q));
+                const constraints = role === 'admin' ? [] : [where('branch', '==', branch)];
+                const q = query(collection(db, 'patients'), ...constraints, orderBy(documentId()), limit(100), ...(loadMore && patientCursor ? [startAfter(patientCursor)] : []));
+                const querySnapshot = await getDocs(q);
                 if (!isCurrent()) return;
-                tableBody.innerHTML = ''; 
+                if (!loadMore) tableBody.innerHTML = '';
+                if (querySnapshot.docs.length) patientCursor = querySnapshot.docs[querySnapshot.docs.length - 1];
+                patientHasMore = querySnapshot.size === 100;
                 
                 if (querySnapshot.empty) {
-                    tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--text-muted);">No patients found.</td></tr>';
+                    if (!loadMore) tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--text-muted);">No patients found.</td></tr>';
                     return;
                 }
 
@@ -403,13 +410,18 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                 // Apply default Sort (Newest) and current filter states on load
                 window.filterAndSortTable();
+                const statusRow = document.getElementById('patientPageStatus');
+                if (statusRow) statusRow.textContent = patientHasMore ? 'Search covers loaded records. Load more to include additional patients.' : 'All patients in this directory scope are loaded.';
 
             } catch (error) {
                 if (!isCurrent()) return;
                 console.error("Firebase Read Error:", error);
                 tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--danger);">Error loading data.</td></tr>';
+            } finally {
+                if (moreButton) { moreButton.hidden = !patientHasMore; moreButton.disabled = false; }
             }
         };
+        document.getElementById('loadMorePatients')?.addEventListener('click', () => window.loadPatients(true));
 
         window.refreshPatients = async function(button) {
             button.disabled = true;

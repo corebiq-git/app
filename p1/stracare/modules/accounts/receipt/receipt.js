@@ -2,7 +2,8 @@ import { printLegacyReceipt } from '../../../js/legacy-receipt-print.js';
 import { patientBranchFilters } from '../../../js/patient-search.mjs';
 import { db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, limit, getDocs, updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getDocsPaged } from '../../../js/firebase-reads.js';
 
         const formatReceiptMoney = value => window.formatCorebiqCurrency
             ? window.formatCorebiqCurrency(value)
@@ -65,15 +66,24 @@ import { db } from "../../../js/firebase-config.js";
                 if (!pSnap.empty) document.getElementById('patientName').value = pSnap.docs[0].data().name;
                 else { alert("No patient found. Type name manually."); dash.style.display = 'none'; }
 
-                const tSnap = await getDocs(query(collection(db, "transactions"), ...scope, where("mobile", "==", mobile)));
-                if(!tSnap.empty) {
-                    let tBilled = 0; let tPaid = 0;
-                    tSnap.forEach(d => {
-                        const rec = d.data();
-                        if(rec.linkedPayrollId) return;
-                        if(rec.type === 'Sales') tBilled += parseFloat(rec.cashOut) || 0;
-                        if(rec.type === 'Receipt') tPaid += parseFloat(rec.cashIn) || 0;
-                    });
+                const base=collection(db,'transactions');
+                const mobileScope=[...scope,where('mobile','==',mobile)];
+                const linkedPayrollCount=await getAggregateFromServer(query(base,...mobileScope,where('linkedPayrollId','>', '')),{records:count()});
+                let tBilled=0,tPaid=0,hasHistory=false;
+                if(linkedPayrollCount.data().records===0){
+                    const [sales,receipts]=await Promise.all([
+                        getAggregateFromServer(query(base,...mobileScope,where('type','==','Sales')),{amount:sum('cashOut'),records:count()}),
+                        getAggregateFromServer(query(base,...mobileScope,where('type','==','Receipt')),{amount:sum('cashIn'),records:count()})
+                    ]);
+                    tBilled=Number(sales.data().amount)||0;tPaid=Number(receipts.data().amount)||0;
+                    hasHistory=sales.data().records+receipts.data().records>0;
+                }else{
+                    // Preserve exact legacy payroll exclusion when the aggregate cannot prove eligibility.
+                    const history=await getDocsPaged(base,mobileScope);
+                    history.docs.forEach(d=>{const rec=d.data();if(rec.linkedPayrollId)return;if(rec.type==='Sales')tBilled+=parseFloat(rec.cashOut)||0;if(rec.type==='Receipt')tPaid+=parseFloat(rec.cashIn)||0});
+                    hasHistory=history.docs.length>0;
+                }
+                if(hasHistory) {
                     const tPending = tBilled - tPaid;
                     document.getElementById('dashTotalBilled').innerText = `₹${tBilled.toFixed(2)}`;
                     document.getElementById('dashTotalPaid').innerText = `₹${tPaid.toFixed(2)}`;

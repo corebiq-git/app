@@ -305,10 +305,25 @@ async function applyAppointmentClient(item){
   try{
     if(!p.mobile||!p.branch)return;
     const current=document.getElementById('aptDocId').value;
-    const snapshot=await sharedRead(['appointment-client-dues',p.mobile,p.branch],()=>getDocs(query(collection(db,'appointments'),where('mobile','==',p.mobile),where('branch','==',p.branch))));
     if(version!==clientDueVersion||!previousDues.isConnected)return;
     let due=0;
-    snapshot.forEach(record=>{if(record.id!==current)due+=independentAppointmentDue(record.data())});
+    const base=collection(db,'appointments'),scope=[where('mobile','==',p.mobile),where('branch','==',p.branch)];
+    const allQuery=query(base,...scope);
+    const cancelledQuery=query(base,...scope,where('statusKey','in',['cancelled','canceled']));
+    const [all,cancelled,validFees,normalizedStatuses]=await Promise.all([
+      getAggregateFromServer(allQuery,{records:count(),fees:sum('fee'),advances:sum('advance')}),
+      getAggregateFromServer(cancelledQuery,{fees:sum('fee'),advances:sum('advance')}),
+      getAggregateFromServer(query(base,...scope,where('fee','>=',0)),{records:count()}),
+      getAggregateFromServer(query(base,...scope,where('statusKey','>=','')),{records:count()})
+    ]);
+    const totals=all.data(),voided=cancelled.data();
+    if(totals.records===validFees.data().records&&totals.records===normalizedStatuses.data().records){
+      due=(Number(totals.fees)||0)-(Number(totals.advances)||0)-(Number(voided.fees)||0)+(Number(voided.advances)||0);
+      if(current){const existing=window.appointmentsDataCache[current];if(existing&&!['cancelled','canceled'].includes(String(existing.status||'').trim().toLowerCase()))due-=independentAppointmentDue(existing)}
+    }else{
+      await forEachQueryPage(base,scope,[],page=>{for(const record of page)if(record.id!==current)due+=independentAppointmentDue(record.data())});
+    }
+    if(version!==clientDueVersion||!previousDues.isConnected)return;
     previousDues.value=due.toFixed(2);
     window.calcBalance();
   }catch(error){console.error('Unable to load client dues:',error)}
@@ -652,7 +667,7 @@ async function createAppointmentIfMissing(appointment,{checkLegacyDuplicates=tru
     ?[requestedId]
     :await reserveNextDocumentIds(db,'appointments','APT',1,window.currentUser?.role==='admin');
   const id=requestedId||generatedId;
-  const appointmentData={...appointment,id};
+  const appointmentData={...appointment,statusKey:String(appointment.status||'').trim().toLowerCase(),id};
   if(checkLegacyDuplicates){
     const existingQuery=query(
       collection(db,'appointments'),
@@ -846,14 +861,15 @@ window.editAppointmentData=async(d,id=null,isNew=false)=>{
   let due=0;try{
     const scope=[where('mobile','==',d.mobile),where('branch','==',d.branch)];
     const allQuery=query(collection(db,'appointments'),...scope);
-    const cancelledQuery=query(collection(db,'appointments'),...scope,where('status','in',['cancelled','canceled','Cancelled','Canceled']));
-    const [all,cancelled,validFeeCount]=await Promise.all([
+    const cancelledQuery=query(collection(db,'appointments'),...scope,where('statusKey','in',['cancelled','canceled']));
+    const [all,cancelled,validFeeCount,normalizedStatusCount]=await Promise.all([
       getAggregateFromServer(allQuery,{records:count(),fees:sum('fee'),advances:sum('advance')}),
       getAggregateFromServer(cancelledQuery,{records:count(),fees:sum('fee'),advances:sum('advance')}),
-      getAggregateFromServer(query(collection(db,'appointments'),...scope,where('fee','>=',0)),{records:count()})
+      getAggregateFromServer(query(collection(db,'appointments'),...scope,where('fee','>=',0)),{records:count()}),
+      getAggregateFromServer(query(collection(db,'appointments'),...scope,where('statusKey','>=','')),{records:count()})
     ]);
     const totals=all.data(),voided=cancelled.data();
-    const usedAggregate=totals.records===validFeeCount.data().records;
+    const usedAggregate=totals.records===validFeeCount.data().records&&totals.records===normalizedStatusCount.data().records;
     if(usedAggregate){
       due=(Number(totals.fees)||0)-(Number(totals.advances)||0)-(Number(voided.fees)||0)+(Number(voided.advances)||0);
     }else{
@@ -876,7 +892,7 @@ window.saveAppointment=async()=>{
   let status=get('aptStatus'),date=get('aptDate'),notes=get('aptNotes'),res=get('aptRescheduleDate');const req=['aptMobile','aptName','aptBranch','aptDate','aptTime','aptTherapist','aptCategory'];if(req.some(x=>!get(x)))return alert('Please fill all required (*) fields.');
   const appointmentTime=get('aptTime');if(!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(appointmentTime))return alert('Appointment time must be between 9:00 AM and 9:00 PM.');
   if(status==='Rescheduled'){if(!res)return alert('Please pick a new reschedule date.');notes=notes.replace(/\[Moved from: .*?\]/g,'').trim()+(notes.trim()?'\n':'')+`[Moved from: ${window.formatIndianDate(date)}]`;date=res}
-  const payload={mobile:get('aptMobile'),name:get('aptName'),age:get('aptAge'),gender:get('aptGender'),category:get('aptCategory'),location:get('aptLocation'),patientNotes:get('aptPatientNotes'),branch:get('aptBranch'),date,time:appointmentTime,previousDate:get('aptPreviousDate'),previousTime:get('aptPreviousTime'),duration:get('aptDuration'),sessionsPerDay:get('aptSessionsPerDay'),therapist:get('aptTherapist'),status,fee,advance,balance:fee+prev-advance,prevDues:prev,notes,paymentMode:get('aptPaymentMode'),paymentReference:get('aptPaymentReference'),paymentRemarks:get('aptPaymentRemarks'),updatedAt:new Date()};
+  const payload={mobile:get('aptMobile'),name:get('aptName'),age:get('aptAge'),gender:get('aptGender'),category:get('aptCategory'),location:get('aptLocation'),patientNotes:get('aptPatientNotes'),branch:get('aptBranch'),date,time:appointmentTime,previousDate:get('aptPreviousDate'),previousTime:get('aptPreviousTime'),duration:get('aptDuration'),sessionsPerDay:get('aptSessionsPerDay'),therapist:get('aptTherapist'),status,statusKey:String(status||'').trim().toLowerCase(),fee,advance,balance:fee+prev-advance,prevDues:prev,notes,paymentMode:get('aptPaymentMode'),paymentReference:get('aptPaymentReference'),paymentRemarks:get('aptPaymentRemarks'),updatedAt:new Date()};
   btn.disabled=true;btn.textContent='Saving...';
   let savedAppointmentId = null;
   try{
@@ -1278,7 +1294,7 @@ window.importAppointmentsCSV=async file=>{
         if(!r.name||!r.branch||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(r.time)||!r.therapist)throw Error('Required value missing or invalid date/time (time must be 9:00 AM–9:00 PM)');
         if(!window.currentUser||window.currentUser.role!=='admin'){if(r.branch!==window.currentUser.branch)throw Error('Branch mismatch')}
         const fee=parseFloat(r.fee)||0,adv=parseFloat(r.advance)||0,prev=parseFloat(r.prevDues)||0;
-        const payload={mobile,name:r.name,age:r.age,gender:r.gender,category:r.category||'Normal',location:r.location,patientNotes:r.patientNotes,branch:r.branch,date:r.date,time:r.time,previousDate:r.previousDate,previousTime:r.previousTime,duration:r.duration,sessionsPerDay:r.sessionsPerDay,therapist:r.therapist,status:r.status||'Pending',fee,advance:adv,balance:fee+prev-adv,prevDues:prev,notes:r.notes,paymentMode:r.paymentMode||'Cash',paymentReference:r.paymentReference,paymentRemarks:r.paymentRemarks,createdAt:new Date(),updatedAt:new Date()};
+        const payload={mobile,name:r.name,age:r.age,gender:r.gender,category:r.category||'Normal',location:r.location,patientNotes:r.patientNotes,branch:r.branch,date:r.date,time:r.time,previousDate:r.previousDate,previousTime:r.previousTime,duration:r.duration,sessionsPerDay:r.sessionsPerDay,therapist:r.therapist,status:r.status||'Pending',statusKey:String(r.status||'Pending').trim().toLowerCase(),fee,advance:adv,balance:fee+prev-adv,prevDues:prev,notes:r.notes,paymentMode:r.paymentMode||'Cash',paymentReference:r.paymentReference,paymentRemarks:r.paymentRemarks,createdAt:new Date(),updatedAt:new Date()};
         const patientQuery=query(collection(db,'patients'),where('mobile','==',mobile),where('branch','==',r.branch));
         const patientSnapshot=await getDocs(patientQuery);
         const existingPatientId=patientSnapshot.docs[0]?.id;

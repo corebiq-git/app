@@ -30,6 +30,15 @@
       "collectionGroup": "appointments",
       "queryScope": "COLLECTION",
       "fields": [
+        { "fieldPath": "branch", "order": "ASCENDING" },
+        { "fieldPath": "mobile", "order": "ASCENDING" },
+        { "fieldPath": "statusKey", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "appointments",
+      "queryScope": "COLLECTION",
+      "fields": [
         {
           "fieldPath": "branch",
           "order": "ASCENDING"
