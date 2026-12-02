@@ -3,7 +3,7 @@ function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c =>
 export function printLegacyReceipt(txnId, name, date, type, mode, cashIn, cashOut, formatMoney, receiptMode = false) {
             const amount = parseFloat(cashIn) > 0 ? cashIn : cashOut;
             const title = receiptMode ? (type === 'Sales' ? 'Invoice / Bill' : 'Payment Receipt') : ((type === 'Sales' || type === 'Receipt') ? 'Payment Receipt' : 'Payment Voucher');
-            const branchesText = window.allBranchesStringTxn || 'Mahe | Chokli | Panoor | Koothuparamba';
+            const branchesText = window.allBranchesStringTxn || 'Mahe | Chokli | Panoor | Kuthuparamba | Nadapuram | Home Care';
 
             const win = window.open('', '_blank');
             if (!win) { window.alert('Allow pop-ups to print the receipt.'); return; }

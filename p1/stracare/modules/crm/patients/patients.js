@@ -174,7 +174,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             } catch(e) {
                 if (!isCurrent()) return;
                 console.error("Error loading branches", e);
-                select.innerHTML = '<option value="">Select Branch</option><option value="Mahe">Mahe</option>';
+                select.innerHTML = '<option value="">Select Branch</option><option value="Mahe">Mahe</option><option value="Chokli">Chokli</option><option value="Panoor">Panoor</option><option value="Kuthuparamba">Kuthuparamba</option><option value="Nadapuram">Nadapuram</option><option value="Home Care">Home Care</option>';
             }
         };
 

@@ -846,7 +846,7 @@ window.transactionDateFilterChanged=()=>{
                 txns.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
                 
                 let balancePending = totalBilled - totalPaid;
-                const branchesText = window.allBranchesStringTxn || 'Mahe | Chokli | Panoor | Koothuparamba';
+                const branchesText = window.allBranchesStringTxn || 'Mahe | Chokli | Panoor | Kuthuparamba | Nadapuram | Home Care';
 
                 let tbody = '';
                 txns.forEach(t => {

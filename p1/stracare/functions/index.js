@@ -116,7 +116,7 @@ async function preventLastAdminRemoval(db, targetEmail) {
 
 
 // Licence limits count provisioned application profiles, not unapproved Auth identities.
-const professionalLicence = Object.freeze({plan:'Professional', maxCompanies:1, maxBranches:5, maxUsers:20});
+const professionalLicence = Object.freeze({plan:'Professional', maxCompanies:1, maxBranches:6, maxUsers:20});
 async function licenceInTransaction(db, tx) {
   const ref = db.doc('settings/licence');
   const snap = await tx.get(ref);
@@ -158,13 +158,16 @@ exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
   return db.runTransaction(async tx=>{
     const counter=db.doc('id_counters/branches');
     const snap=await tx.get(counter);
-    const last=snap.data()?.lastIssued;
-    if(!Number.isSafeInteger(last)||last<0) throw new HttpsError('failed-precondition','Initialize branch counter first.');
-    const id='BRN-'+String(last+1).padStart(4,'0');
+    const storedLast=snap.data()?.lastIssued;
+    if(storedLast!==undefined&&(!Number.isSafeInteger(storedLast)||storedLast<0)) throw new HttpsError('failed-precondition','Branch counter is invalid.');
+    // The B1–B6 branch documents are provisioned as the initial set. Start any
+    // later branches at B7, including when the legacy counter document is absent.
+    const last=Math.max(storedLast ?? 0,6);
+    const id='B'+String(last+1);
     const ref=db.doc('branches/'+id);
     if((await tx.get(ref)).exists) throw new HttpsError('already-exists','Branch ID collision.');
     await checkCapacity(db,tx,'branches','maxBranches');
-    tx.update(counter,{lastIssued:last+1,updatedAt:new Date()});
+    tx.set(counter,{lastIssued:last+1,updatedAt:new Date()},{merge:true});
     tx.create(ref,{...fields,id,branchId:id,createdAt:new Date(),updatedAt:new Date()});
     return {id};
   });

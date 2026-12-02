@@ -137,7 +137,7 @@ import { db } from "../../../js/firebase-config.js";
         }
 
         window.printVoucher = function(txnId, name, date, type, mode, amount, notes) {
-            const branchesText = window.allBranchesStringTxn || 'Mahe | Chokli | Panoor | Koothuparamba';
+            const branchesText = window.allBranchesStringTxn || 'Mahe | Chokli | Panoor | Kuthuparamba | Nadapuram | Home Care';
             const displayAmount = window.formatCorebiqCurrency
                 ? window.formatCorebiqCurrency(amount)
                 : `₹${(Number(amount) || 0).toFixed(2)}`;
