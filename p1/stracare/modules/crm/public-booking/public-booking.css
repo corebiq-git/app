@@ -43,7 +43,7 @@
 .field { min-width: 0; }
 .field.full { grid-column: 1 / -1; }
 
-.field label {
+.field label, .field-label {
     display: block;
     margin-bottom: 6px;
     font-size: .9375rem;
@@ -153,3 +153,66 @@ body .care-dialog::backdrop { background: var(--ink); opacity: .42; }
 @media (max-width: 560px) {
     .fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
+
+.booking-calendar summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--bg);
+    cursor: pointer;
+    list-style: none;
+}
+
+.booking-calendar summary::-webkit-details-marker { display: none; }
+.booking-calendar summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+    border: solid var(--blue);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.booking-calendar-panel {
+    margin-top: 8px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--white);
+}
+
+.booking-calendar-nav {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 4px;
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.booking-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    text-align: center;
+}
+
+.booking-calendar-grid > span { font-size: .75rem; color: var(--muted); }
+.booking-calendar button {
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--blue);
+    font-weight: 650;
+}
+
+.booking-calendar button:disabled { opacity: .4; cursor: default; }
+.booking-calendar button[aria-pressed="true"] { background: var(--green); color: var(--white); }

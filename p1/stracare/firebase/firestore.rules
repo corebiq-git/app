@@ -193,7 +193,7 @@ service cloud.firestore {
         && request.resource.data.date is string
         && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && request.resource.data.time is string
-        && request.resource.data.time.matches('^(0[9]|1[0-9]|20):[0-5][0-9]$|^21:00$')
+        && request.resource.data.time.matches('^(09:[3-5][0-9]|1[0-7]:[0-5][0-9]|18:00)$')
         && request.resource.data.notes is string
         && request.resource.data.notes.size() <= 500
         && request.resource.data.status == 'pending'

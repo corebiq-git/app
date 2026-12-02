@@ -7,7 +7,7 @@
     <title>Stra Care | Book an Appointment</title>
     <link rel="stylesheet" href="../../../../../stracare-app/android/assets/style.css">
     <link rel="stylesheet" href="../../../css/care-dialogs.css">
-    <link rel="stylesheet" href="./public-booking.css?v=app-colors-2">
+    <link rel="stylesheet" href="./public-booking.css?v=booking-hours-1">
 </head>
 <body>
     <header class="topbar booking-topbar">
@@ -44,12 +44,26 @@
                         <p class="hint">Our team will verify whether this is an existing patient after receiving your request.</p>
                     </div>
                     <div class="field">
-                        <label for="bookingDate">Preferred date *</label>
-                        <input id="bookingDate" name="date" type="date" required>
+                        <span class="field-label" id="bookingDateLabel">Preferred date *</span>
+                        <input id="bookingDate" name="date" type="hidden">
+                        <details class="booking-calendar" id="bookingCalendar">
+                            <summary id="bookingDateTrigger" aria-labelledby="bookingDateLabel bookingDateValue"><span id="bookingDateValue">Select a date</span></summary>
+                            <div class="booking-calendar-panel">
+                                <div class="booking-calendar-nav">
+                                    <button type="button" id="bookingPreviousMonth" aria-label="Previous month">‹</button>
+                                    <strong id="bookingMonth" aria-live="polite"></strong>
+                                    <button type="button" id="bookingNextMonth" aria-label="Next month">›</button>
+                                </div>
+                                <div class="booking-calendar-grid" aria-hidden="true">
+                                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                </div>
+                                <div class="booking-calendar-grid" id="bookingDays"></div>
+                            </div>
+                        </details>
                     </div>
                     <div class="field">
-                        <label for="bookingTime">Preferred time * (9:00 AM–9:00 PM IST)</label>
-                        <input id="bookingTime" name="time" type="time" min="09:00" max="21:00" required>
+                        <label for="bookingTime">Preferred time * (9:30 AM–6:00 PM IST)</label>
+                        <input id="bookingTime" name="time" type="time" min="09:30" max="18:00" required>
                     </div>
                     <div class="field full">
                         <label for="bookingNotes">Message (optional)</label>
@@ -69,6 +83,6 @@
         </section>
     </main>
     <script src="../../../js/care-dialogs.js"></script>
-    <script type="module" src="./public-booking.js?v=d6ab895"></script>
+    <script type="module" src="./public-booking.js?v=booking-hours-1"></script>
 </body>
 </html>
