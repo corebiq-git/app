@@ -66,7 +66,11 @@
                 <button type="button" class="btn-danger btn-secondary" id="moduleSampleBtn" onclick="window.downloadModuleSampleCSV()">
                     <span class="material-symbols-rounded">download</span> Download Selected Module Sample
                 </button>
+                <button type="button" class="btn-danger btn-secondary" id="allModuleSamplesBtn" onclick="window.downloadAllModuleSampleCSVs()">
+                    <span class="material-symbols-rounded">folder_zip</span> Download All Module Samples (.zip)
+                </button>
             </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 10px 0 0;">The ZIP contains one fictional CSV row per supported module. Samples are downloaded only; importing them will create records in Firebase.</p>
         </form>
     </div>
 

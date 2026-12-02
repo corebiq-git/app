@@ -176,29 +176,91 @@ import { auth, db } from '../../../js/firebase-config.js';
             }, 1);
         }
 
-        function moduleSampleValue(field) {
-            if (/^(date|startDate|endDate|dueDate)$/i.test(field)) return new Date().toISOString().slice(0, 10);
-            if (/^(time|checkIn|checkOut)$/i.test(field)) return '09:00';
-            if (/^(mobile|phone)$/i.test(field)) return '9999999999';
-            if (/^(fee|advance|balance|prevDues|age|sessionsPerDay|salary|amount|quantity|qty|rate|tax|total|subtotal|duration|count)$/i.test(field)) return '0';
-            if (/^status$/i.test(field)) return 'Pending';
-            if (/^branch$/i.test(field)) return 'Sample Branch';
-            if (/^(name|title|description|category|type|gender|location|address|specialization|designation|employeeName|customerName)$/i.test(field)) {
-                return `Sample ${field.charAt(0).toUpperCase()}${field.slice(1)}`;
-            }
-            return '';
+        function moduleSampleValue(field, collectionName) {
+            const today = new Date().toISOString().slice(0, 10);
+            const values = {
+                date: today,
+                dateKey: today,
+                startDate: today,
+                endDate: today,
+                dueDate: today,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                time: '09:00',
+                checkIn: '09:00',
+                checkOut: '17:00',
+                mobile: '9999999999',
+                phone: '9999999999',
+                branch: 'Mahe',
+                status: collectionName === 'transactions' ? 'Recorded' : 'Pending',
+                name: collectionName === 'staff' ? 'Sample Staff Member' : collectionName === 'therapists' ? 'Sample Therapist' : 'Sample Patient',
+                empName: 'Sample Staff Member',
+                employeeName: 'Sample Staff Member',
+                customerName: 'Sample Patient',
+                gender: 'Female',
+                category: 'General',
+                type: collectionName === 'transactions' ? 'Income' : 'Sample Type',
+                empType: 'staff',
+                mode: 'Cash',
+                role: 'Therapist',
+                reason: 'Sample leave request',
+                description: 'Sample record for preview only',
+                notes: 'Sample record for preview only',
+                patientNotes: 'Sample record for preview only',
+                address: 'Mahe',
+                location: 'Mahe',
+                fee: '500',
+                advance: '100',
+                balance: '400',
+                cashIn: collectionName === 'transactions' ? '500' : '0',
+                cashOut: '0',
+                age: '30',
+                sessionsPerDay: '1',
+                duration: '30',
+                salary: '0',
+                amount: '500',
+                opAmt: '0',
+                prevDues: '0',
+                count: '1'
+            };
+            return Object.hasOwn(values, field) ? values[field] : '';
         }
 
         window.downloadModuleSampleCSV = function() {
             try {
                 const { collectionName, config } = selectedModuleCsvConfig();
-                const record = Object.fromEntries(config.fields.map(field => [field, moduleSampleValue(field)]));
+                const record = Object.fromEntries(config.fields.map(field => [field, moduleSampleValue(field, collectionName)]));
                 record.id = `${config.prefix}-0001`;
                 if (config.idField && config.idField !== 'id') record[config.idField] = record.id;
                 downloadFile(
                     convertBackupRecordsToCSV([record]),
                     `COREBIQ_${collectionName.toUpperCase()}_SAMPLE.csv`,
                     'text/csv;charset=utf-8;'
+                );
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+
+        window.downloadAllModuleSampleCSVs = function() {
+            try {
+                const files = Object.entries(MODULE_CSV_CONFIG).map(([collectionName, config]) => {
+                    const record = Object.fromEntries(config.fields.map(field => [field, moduleSampleValue(field, collectionName)]));
+                    record.id = `${config.prefix}-0001`;
+                    if (config.idField && config.idField !== 'id') record[config.idField] = record.id;
+                    return {
+                        name: `${collectionName}.csv`,
+                        content: convertBackupRecordsToCSV([record])
+                    };
+                });
+                files.push({
+                    name: 'README.txt',
+                    content: 'COREBIQ module sample data\r\n\r\nThis archive contains one fictional CSV example for each supported module. The sample rows are for format and form review only and are not written to Firebase. Importing a sample CSV will create records if its ID is unused. Do not import these examples into production. Branch, transaction, ledger, and appointment data require their dedicated workflows.\r\n'
+                });
+                downloadFile(
+                    createZipBlob(files),
+                    'COREBIQ_ALL_MODULE_SAMPLES.zip',
+                    'application/zip'
                 );
             } catch (error) {
                 alert(error.message);
