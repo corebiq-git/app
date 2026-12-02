@@ -1,6 +1,7 @@
-import { readLedgerTransactions } from '../../../js/ledger-view.js';
+import { readLedgerTotals } from '../../../js/ledger-query-service.js';
+import { normalizeMobileKey } from '../../../js/date-utils.js';
 import { auth, db } from '../../../js/firebase-config.js'; 
-        import { collection, addDoc, query, where, getDocs, updateDoc, deleteDoc, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, addDoc, query, where, getDocs, getDoc, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction, orderBy, documentId, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { getNextDocumentIdPreview, reserveNextDocumentIds } from '../../../js/document-ids.js';
 
                 window.ledgerDataCache = {};
@@ -49,104 +50,121 @@ import { auth, db } from '../../../js/firebase-config.js';
         };
 
         let linkedLedgersLoaded = false;
-        window.loadLinkedLedgers = async function(force = false) {
-            if (linkedLedgersLoaded && !force) return;
+        let linkedPatientCursor = null;
+        let linkedPatientRows = [];
+        let linkedTopRows = '';
+        const linkedPageSize = 50;
+        const linkedLedgerMore = document.createElement('button');
+        linkedLedgerMore.type = 'button';
+        linkedLedgerMore.className = 'btn-outline';
+        linkedLedgerMore.textContent = 'Load more patient accounts';
+        linkedLedgerMore.hidden = true;
+        document.getElementById('linkedLedgerTableBody')?.closest('table')?.insertAdjacentElement('afterend', linkedLedgerMore);
+        linkedLedgerMore.addEventListener('click', () => window.loadLinkedLedgers(false, true));
+
+        async function patientReceivable(branch, mobile, migrationReady) {
+            const digits = normalizeMobileKey(mobile);
+            if (!migrationReady) return { sales: 0, receipts: 0, exact: false };
+            if (!branch || !digits) return { sales: 0, receipts: 0, exact: Boolean(branch) };
+            const base = collection(db, 'transactions');
+            const scope = [where('branch', '==', branch), where('mobileKey', '==', digits)];
+            const [sales, receipts, payroll] = await Promise.all([
+                getAggregateFromServer(query(base, ...scope, where('type', '==', 'Sales')),{ amount: sum('cashOut') }),
+                getAggregateFromServer(query(base, ...scope, where('type', '==', 'Receipt')),{ amount: sum('cashIn') }),
+                getAggregateFromServer(query(base, ...scope, where('linkedPayrollId', '>', '')),{ records: count() })
+            ]);
+            return { sales: Number(sales.data().amount || 0), receipts: Number(receipts.data().amount || 0), exact: Number(payroll.data().records || 0) === 0 };
+        }
+
+        window.loadLinkedLedgers = async function(force = false, loadMore = false) {
+            if (linkedLedgersLoaded && !force && !loadMore) return;
+            if (loadMore && !linkedPatientCursor) return;
             const tbody = document.getElementById('linkedLedgerTableBody');
             const accountRows = [
                 { name: 'Cash', category: 'Cash-in-Hand', target: 'view-cash-ledger', details: 'Live account from the existing Cash Ledger.' },
                 { name: 'Bank', category: 'Bank Accounts', target: 'view-bank-ledger', details: 'Live account from the existing Bank Ledger.' }
             ];
-            const renderAccountRow = ({ name, category, target, details, balance }) => `
+            const renderAccountRow = ({ name, category, target, details, balance, exact }) => `
                 <tr class="ledger-row" data-search="${escapeHtml(`${name} ${category} ${details}`.toLowerCase())}">
-                    <td><strong>COREBIQ</strong></td>
-                    <td><strong style="color:var(--primary)">${escapeHtml(name)}</strong></td>
+                    <td><strong>COREBIQ</strong></td><td><strong style="color:var(--primary)">${escapeHtml(name)}</strong></td>
                     <td><span class="badge badge-cat">${escapeHtml(category)}</span></td>
-                    <td><span class="badge badge-dr">${balance === undefined ? 'Open ledger for balance' : formatCurrency(balance)}</span></td>
+                    <td><span class="badge badge-dr">${!exact ? 'Review required' : balance === undefined ? 'Open ledger for balance' : formatCurrency(balance)}</span></td>
                     <td><span style="font-size:12px;color:var(--secondary)">${escapeHtml(details)}</span></td>
                     <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('${target}',null)">Open ledger</button></td>
                 </tr>`;
-
-            tbody.innerHTML = accountRows.map(renderAccountRow).join('');
             try {
                 const user = window.currentUser;
                 if(!user) throw new Error('User profile is not ready.');
-                let patientsQuery = collection(db, 'patients');
-                if(user.role !== 'admin') {
-                    if(!user.branch) throw new Error('Your account does not have an assigned branch.');
-                    patientsQuery = query(patientsQuery, where('branch', '==', user.branch));
-                }
-                const [patientSnapshot, transactionSnapshot] = await Promise.all([
-                    getDocs(patientsQuery),
-                    readLedgerTransactions(auth.currentUser, user)
-                ]);
-                linkedLedgersLoaded = true;
-                const totalsByMobile = new Map();
-                let cashBalance = 0;
-                let bankBalance = 0;
-                transactionSnapshot.forEach(transactionDoc => {
-                    const transaction = transactionDoc.data();
-                    const mode = String(transaction.mode || '').trim().toLowerCase();
-                    const isBank = mode !== '' && mode !== 'cash' && mode !== 'credit';
-                    const movementType = String(transaction.type || '').trim().toLowerCase();
-                    const movement = movementType === 'receipt' ? (Number(transaction.cashIn) || 0) : ['payment','expense'].includes(movementType) ? -(Number(transaction.cashOut) || 0) : 0;
-                    // Sales are receivables, not cash or bank outflows.
-                    if (String(transaction.type || '').trim().toLowerCase() !== 'sales') {
-                        if(mode === 'cash') cashBalance += movement;
-                        else if(isBank) bankBalance += movement;
+                if(user.role !== 'admin' && (!user.branch || user.branch === 'Unknown')) throw new Error('Your account has no assigned branch.');
+                if (!loadMore) {
+                    linkedPatientCursor = null;
+                    linkedPatientRows = [];
+                    linkedTopRows = '';
+                    const migration=await getDoc(doc(db,'migration_status','transaction_date_key_v2'));
+                    const migrationReady=migration.exists()&&migration.data().status==='complete';
+                    let cash={balance:0,exact:false},bank={balance:0,exact:false},sales=null,receipts=null,payroll=null;
+                    if(migrationReady){
+                        const branchScope = user.role === 'admin' ? [] : [where('branch', '==', user.branch)];
+                        const base = collection(db, 'transactions');
+                        [cash,bank,sales,receipts,payroll]=await Promise.all([
+                            readLedgerTotals({ user: auth.currentUser, profile: user, kind: 'cash' }),
+                            readLedgerTotals({ user: auth.currentUser, profile: user, kind: 'bank' }),
+                            getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Sales')),{ amount: sum('cashOut') }),
+                            getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Receipt')),{ amount: sum('cashIn') }),
+                            getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('linkedPayrollId', '>', '')),{ records: count() })
+                        ]);
                     }
-
-                    const type = String(transaction.type || '').trim().toLowerCase();
-                    const mobile = String(transaction.mobile || '').replace(/\D/g, '');
-                    if(transaction.linkedPayrollId || !mobile || !['sales', 'receipt'].includes(type)) return;
-                    const key = JSON.stringify([String(transaction.branch || '').trim(), mobile]);
-                    const totals = totalsByMobile.get(key) || { sales: 0, receipts: 0 };
-                    if(type === 'sales') totals.sales += Number(transaction.cashOut) || 0;
-                    else totals.receipts += Number(transaction.cashIn) || 0;
-                    totalsByMobile.set(key, totals);
-                });
-
-                tbody.innerHTML = accountRows.map(account => renderAccountRow({
-                    ...account,
-                    balance: account.target === 'view-cash-ledger' ? cashBalance : bankBalance
-                })).join('');
-                const patientRows = patientSnapshot.docs.map(patientDoc => {
-                    const patient = patientDoc.data();
-                    const mobile = String(patient.mobile || '').replace(/\D/g, '');
-                    const key = JSON.stringify([String(patient.branch || '').trim(), mobile]);
-                    const totals = totalsByMobile.get(key) || { sales: 0, receipts: 0 };
-                    const due = totals.sales - totals.receipts;
-                    const balanceType = due < 0 ? 'Cr' : 'Dr';
-                    const info = `Sales ${formatCurrency(totals.sales)} · Receipts ${formatCurrency(totals.receipts)} · ${mobile || 'No mobile'}`;
-                    const search = `${patient.name || ''} ${mobile} Sundry Debtors sales patients`.toLowerCase();
-                    return `
-                        <tr class="ledger-row" data-search="${escapeHtml(search)}">
+                    const renderAccount = account => renderAccountRow({
+                        ...account,
+                        balance: account.target === 'view-cash-ledger' ? cash.balance : bank.balance,
+                        exact: account.target === 'view-cash-ledger' ? cash.exact : bank.exact
+                    });
+                    const salesTotal = Number(sales?.data().amount || 0), receiptTotal = Number(receipts?.data().amount || 0);
+                    const receivablesExact = migrationReady && Number(payroll?.data().records || 0) === 0;
+                    const due = salesTotal - receiptTotal;
+                    const salesInfo = `Sales ${formatCurrency(salesTotal)} · Receipts ${formatCurrency(receiptTotal)} · Patient receivables`;
+                    const salesRow = `<tr class="ledger-row" data-search="sales sundry debtors patients">
+                        <td><strong>COREBIQ</strong></td><td><strong style="color:var(--primary)">Patient Sales</strong></td>
+                        <td><span class="badge badge-cat">Sundry Debtors</span></td>
+                        <td><span class="badge ${due < 0 ? 'badge-cr' : 'badge-dr'}">${receivablesExact ? `${due < 0 ? 'Cr' : 'Dr'} ${formatCurrency(Math.abs(due))}` : 'Review required'}</span></td>
+                        <td><span style="font-size:12px;color:var(--secondary)">${escapeHtml(receivablesExact ? salesInfo : 'Payroll-linked transactions with patient mobile need reconciliation.')}</span></td>
+                        <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-transaction',null)">Sales & receipts</button></td></tr>`;
+                    linkedTopRows = accountRows.map(renderAccount).join('') + salesRow;
+                }
+                const branch = user.role === 'admin' ? '' : user.branch;
+                let patientsQuery = collection(db, 'patients');
+                if (branch) patientsQuery = query(patientsQuery, where('branch', '==', branch));
+                patientsQuery = query(patientsQuery, orderBy(documentId()), limit(linkedPageSize), ...(loadMore && linkedPatientCursor ? [startAfter(linkedPatientCursor)] : []));
+                const patientSnapshot = await getDocs(patientsQuery);
+                linkedPatientCursor = patientSnapshot.size === linkedPageSize ? patientSnapshot.docs.at(-1) : null;
+                for (let offset = 0; offset < patientSnapshot.docs.length; offset += 5) {
+                    const batch = patientSnapshot.docs.slice(offset, offset + 5);
+                    const rows = await Promise.all(batch.map(async patientDoc => {
+                        const patient = patientDoc.data();
+                        const mobile = normalizeMobileKey(patient.mobile);
+                        const totals = await patientReceivable(String(patient.branch || branch || ''), patient.mobile || mobile, migrationReady);
+                        const due = totals.sales - totals.receipts;
+                        const balanceType = due < 0 ? 'Cr' : 'Dr';
+                        const info = totals.exact ? `Sales ${formatCurrency(totals.sales)} · Receipts ${formatCurrency(totals.receipts)} · ${mobile || 'No mobile'}` : `Payroll-linked mobile entries need review · ${mobile || 'No mobile'}`;
+                        const search = `${patient.name || ''} ${mobile} Sundry Debtors sales patients`.toLowerCase();
+                        return `<tr class="ledger-row" data-search="${escapeHtml(search)}">
                             <td><strong>${escapeHtml(patient.patientId || 'PATIENT')}</strong></td>
                             <td><strong style="color:var(--primary)">${escapeHtml(patient.name || 'Unnamed patient')}</strong></td>
                             <td><span class="badge badge-cat">Sundry Debtors</span></td>
-                            <td><span class="badge ${balanceType === 'Dr' ? 'badge-dr' : 'badge-cr'}">${balanceType} ${formatCurrency(Math.abs(due))}</span></td>
+                            <td><span class="badge ${totals.exact ? (balanceType === 'Dr' ? 'badge-dr' : 'badge-cr') : 'badge-dr'}">${totals.exact ? `${balanceType} ${formatCurrency(Math.abs(due))}` : 'Review required'}</span></td>
                             <td><span style="font-size:12px;color:var(--secondary)">${escapeHtml(info)}</span></td>
-                            <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td>
-                        </tr>`;
-                });
-                const salesTotal = [...totalsByMobile.values()].reduce((sum, totals) => sum + totals.sales, 0);
-                const receiptTotal = [...totalsByMobile.values()].reduce((sum, totals) => sum + totals.receipts, 0);
-                const dueTotal = salesTotal - receiptTotal;
-                const salesInfo = `Sales ${formatCurrency(salesTotal)} · Receipts ${formatCurrency(receiptTotal)} · Patient receivables`;
-                const salesRow = `
-                    <tr class="ledger-row" data-search="${escapeHtml(`sales sundry debtors patients ${salesInfo}`.toLowerCase())}">
-                        <td><strong>COREBIQ</strong></td>
-                        <td><strong style="color:var(--primary)">Patient Sales</strong></td>
-                        <td><span class="badge badge-cat">Sundry Debtors</span></td>
-                        <td><span class="badge ${dueTotal < 0 ? 'badge-cr' : 'badge-dr'}">${dueTotal < 0 ? 'Cr' : 'Dr'} ${formatCurrency(Math.abs(dueTotal))}</span></td>
-                        <td><span style="font-size:12px;color:var(--secondary)">${escapeHtml(salesInfo)}</span></td>
-                        <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-transaction',null)">Sales & receipts</button></td>
-                    </tr>`;
-                tbody.insertAdjacentHTML('beforeend', salesRow + patientRows.join(''));
-                if(!patientRows.length) {
-                    tbody.insertAdjacentHTML('beforeend', '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">No patient accounts found under Sundry Debtors.</td></tr>');
+                            <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td></tr>`;
+                    }));
+                    linkedPatientRows.push(...rows);
                 }
+                linkedLedgersLoaded = !linkedPatientCursor;
+                tbody.innerHTML = linkedTopRows + linkedPatientRows.join('');
+                if (!linkedPatientRows.length) tbody.insertAdjacentHTML('beforeend', '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">No patient accounts found under Sundry Debtors.</td></tr>');
+                linkedLedgerMore.hidden = !linkedPatientCursor;
+                linkedLedgerMore.disabled = false;
             } catch(error) {
                 console.error('Error loading linked ledger accounts', error);
+                linkedLedgerMore.disabled = false;
                 tbody.insertAdjacentHTML('beforeend', `<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--danger);">Unable to load patient balances: ${escapeHtml(error.message || 'Check access and try again.')}</td></tr>`);
             }
         };

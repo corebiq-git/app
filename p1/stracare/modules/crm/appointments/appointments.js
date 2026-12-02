@@ -12,7 +12,7 @@ import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
 import { auth, db } from '../../../js/firebase-config.js';
 import { advanceDocumentIdCounter, reserveNextDocumentIds } from '../../../js/document-ids.js';
-import { chunkValues, legacyDateValues, normalizeDateKey } from '../../../js/date-utils.js';
+import { chunkValues, legacyDateValues, normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, doc, deleteDoc, getDoc, runTransaction, serverTimestamp, setDoc, orderBy, documentId, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -21,7 +21,7 @@ let clientSearchTimer;
 let clientSearchVersion=0;
 let clientDueVersion=0;
 const clientSearchCache=new Map();
-let allAppointments=[]; let sortMode='dateDesc'; let appointmentCursor=null; let appointmentHasMore=false;
+let allAppointments=[]; let sortMode='dateDesc'; let appointmentCursor=null; let appointmentHasMore=false; let appointmentDateSources=[];
 const appointmentsRequestCache=new Map();
 let appointmentsLoadVersion=0;
 
@@ -556,6 +556,7 @@ window.loadAppointments=async(loadMore=false)=>{
   const requestVersion=++appointmentsLoadVersion;
   const requestUid=auth.currentUser?.uid;
   const report=document.getElementById('therapistWiseReportContent');
+  if(!loadMore){allAppointments=[];appointmentCursor=null;appointmentHasMore=false;appointmentDateSources=[]}
   if(!loadMore)report.innerHTML='<div class="empty">Loading appointments...</div>';
   const moreButton=document.getElementById('loadMoreAppointments');if(moreButton)moreButton.disabled=true;
   try{
@@ -571,7 +572,7 @@ window.loadAppointments=async(loadMore=false)=>{
     if(!from&&!to){
       if(!loadMore){appointmentCursor=null;appointmentHasMore=false;allAppointments=[]}
       const constraints=[];if(branch)constraints.push(where('branch','==',branch));
-      const pageQuery=query(collection(db,'appointments'),...constraints,orderBy(documentId()),limit(100),...(loadMore&&appointmentCursor?[startAfter(appointmentCursor)]:[]));
+      const pageQuery=query(collection(db,'appointments'),...constraints,orderBy(documentId(),'desc'),limit(100),...(loadMore&&appointmentCursor?[startAfter(appointmentCursor)]:[]));
       const pageSnapshot=await getDocs(pageQuery);
       if(requestVersion!==appointmentsLoadVersion||!requestUid||auth.currentUser?.uid!==requestUid)return;
       if(pageSnapshot.docs.length)appointmentCursor=pageSnapshot.docs[pageSnapshot.docs.length-1];
@@ -579,55 +580,56 @@ window.loadAppointments=async(loadMore=false)=>{
       const pageRecords=pageSnapshot.docs.map(item=>{const data=item.data();return{id:item.id,data:{...data,date:normalizeDateKey(data.date)||data.date}}});
       allAppointments=deduplicateAppointments([...allAppointments,...pageRecords]);
     }else{
-    appointmentCursor=null;appointmentHasMore=false;
-    const cacheKey=JSON.stringify([auth.currentUser?.uid,window.currentUser?.role,branch,from,to]);
-    let request=appointmentsRequestCache.get(cacheKey);
-    if(!request){
-      const constraints=[];
-      if(branch)constraints.push(where('branch','==',branch));
-      if(from)constraints.push(where('date','>=',from));
-      if(to)constraints.push(where('date','<=',to));
-      const requests=[getDocs(query(collection(db,'appointments'),...constraints))];
-      if(from&&to){
-        const legacyDates=legacyDateValues(from,to);
-        chunkValues(legacyDates).forEach(dateChunk=>{
-          requests.push(getDocs(query(
-            collection(db,'appointments'),
-            ...(branch?[where('branch','==',branch)]:[]),
-            where('date','in',dateChunk)
-          )));
-        });
-      }
-      request=Promise.all(requests).then(snapshots=>{
-        const documents=new Map();
-        snapshots.forEach(snapshot=>snapshot.docs.forEach(item=>documents.set(item.id,item)));
-        return {docs:[...documents.values()]};
-      });
-      appointmentsRequestCache.set(cacheKey,request);
-      request.then(()=>{
-        if(appointmentsRequestCache.get(cacheKey)===request)appointmentsRequestCache.delete(cacheKey);
-      },()=>{
-        if(appointmentsRequestCache.get(cacheKey)===request)appointmentsRequestCache.delete(cacheKey);
-      });
+    if(!from||!to)throw new Error('Choose both appointment dates, or clear both dates.');
+    const startDate=new Date(`${from}T00:00:00`),endDate=new Date(`${to}T00:00:00`);
+    const rangeDays=Math.round((endDate-startDate)/86400000)+1;
+    if(!Number.isFinite(rangeDays)||rangeDays<1||rangeDays>31)throw new Error('Choose an appointment date range of 31 days or less, then use Load more to browse results.');
+    if(!loadMore){
+      allAppointments=[];
+      appointmentDateSources=[];
+      const branchConstraint=branch?[where('branch','==',branch)]:[];
+      appointmentDateSources.push({constraints:[...branchConstraint,where('date','>=',from),where('date','<=',to)],cursor:null,hasMore:true});
+      for(const dateChunk of chunkValues(legacyDateValues(from,to)))
+        appointmentDateSources.push({constraints:[...branchConstraint,where('date','in',dateChunk)],cursor:null,hasMore:true});
     }
-    const snap=await request;
-    if(requestVersion!==appointmentsLoadVersion||!requestUid||auth.currentUser?.uid!==requestUid)return;
-    allAppointments=deduplicateAppointments(snap.docs.map(item=>{
-      const data=item.data();
-      return {id:item.id,data:{...data,date:normalizeDateKey(data.date)||data.date}};
+    const base=collection(db,'appointments');
+    const pages=await Promise.all(appointmentDateSources.map(async source=>{
+      if(!source.hasMore)return {source,docs:[],hasMore:false};
+      const pageQuery=query(base,...source.constraints,orderBy('date','desc'),orderBy(documentId(),'desc'),limit(50),...(source.cursor?[startAfter(source.cursor)]:[]));
+      const snapshot=await getDocs(pageQuery);
+      return {source,docs:snapshot.docs,hasMore:snapshot.size===50};
     }));
+    if(requestVersion!==appointmentsLoadVersion||!requestUid||auth.currentUser?.uid!==requestUid)return;
+    const pageRecords=[];
+    pages.forEach(({source,docs,hasMore})=>{
+      if(docs.length)source.cursor=docs[docs.length-1];
+      source.hasMore=hasMore;
+      docs.forEach(item=>{const data=item.data();pageRecords.push({id:item.id,data:{...data,date:normalizeDateKey(data.date)||data.date}})});
+    });
+    appointmentHasMore=appointmentDateSources.some(source=>source.hasMore);
+    allAppointments=deduplicateAppointments([...allAppointments,...pageRecords]);
     }
     window.appointmentsDataCache={};
     allAppointments.forEach(item=>{window.appointmentsDataCache[item.id]=item.data});
     renderAppointments();
     if(from===todayISO()&&to===todayISO()){
-      updateKPIs(allAppointments);
+      if(appointmentHasMore){['kpiCompleted','kpiPending'].forEach(id=>document.getElementById(id).textContent='—')}
+      else updateKPIs(allAppointments);
     }else{
       try{
         const today=todayISO();
-        const todaySnapshot=await sharedRead(['appointment-today-kpi',branch,today],()=>getDocs(query(collection(db,'appointments'),where('date','in',[...new Set([today,...legacyDateValues(today,today)])]),...(branch?[where('branch','==',branch)]:[]))));
+        const base=collection(db,'appointments'),scope=[where('date','in',[...new Set([today,...legacyDateValues(today,today)])]),...(branch?[where('branch','==',branch)]:[])];
+        const [all,normalized,completed,pending]=await Promise.all([
+          getAggregateFromServer(query(base,...scope),{records:count()}),
+          getAggregateFromServer(query(base,...scope,where('statusKey','>=','')),{records:count()}),
+          getAggregateFromServer(query(base,...scope,where('statusKey','==','completed')),{records:count()}),
+          getAggregateFromServer(query(base,...scope,where('statusKey','==','pending')),{records:count()})
+        ]);
         if(requestVersion===appointmentsLoadVersion&&requestUid&&auth.currentUser?.uid===requestUid){
-          updateKPIs(deduplicateAppointments(todaySnapshot.docs.map(item=>({id:item.id,data:item.data()}))));
+          if(all.data().records===normalized.data().records){
+            document.getElementById('kpiCompleted').textContent=Number(completed.data().records||0);
+            document.getElementById('kpiPending').textContent=Number(pending.data().records||0);
+          }else ['kpiCompleted','kpiPending'].forEach(id=>document.getElementById(id).textContent='Review required');
         }
       }catch(error){
         console.error('Unable to load today appointment totals:',error);
@@ -636,7 +638,7 @@ window.loadAppointments=async(loadMore=false)=>{
         }
       }
     }
-    const pageStatus=document.getElementById('appointmentPageStatus');if(pageStatus)pageStatus.textContent=!from&&!to?(appointmentHasMore?'Showing loaded records; load more to browse additional appointments.':'All appointments in this branch scope are loaded.') : '';
+    const pageStatus=document.getElementById('appointmentPageStatus');if(pageStatus)pageStatus.textContent=appointmentHasMore?'Showing loaded appointments. Load more to continue; totals remain unavailable until all matching rows are loaded.':'All matching appointment rows are loaded.';
     return allAppointments;
   }catch(e){
     if(requestVersion!==appointmentsLoadVersion||!requestUid||auth.currentUser?.uid!==requestUid)return;
@@ -1000,7 +1002,7 @@ async function createLinkedTransactionOnce(aptId, slot, payload) {
     const data=appointment.data();
     if(data.branch!==payload.branch)throw new Error('Appointment branch changed; reload before billing.');
     if(data[slot])throw new Error('Another session already created this linked transaction. Reload and retry.');
-    tx.set(doc(db,'transactions',candidate),{...payload,dateKey,id:candidate,txnId:candidate,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    tx.set(doc(db,'transactions',candidate),{...payload,dateKey,mobileKey:normalizeMobileKey(payload.mobile),id:candidate,txnId:candidate,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     tx.update(appointmentRef,{[slot]:candidate});
     return candidate;
   });
@@ -1040,6 +1042,7 @@ async function syncAppointmentTransactions(aptId,payload){
   for(const p of plans){
     p.data.dateKey=normalizeDateKey(p.data.date);
     if(!p.data.dateKey)throw Error('Invalid appointment transaction date.');
+    p.data.mobileKey=normalizeMobileKey(p.data.mobile);
   }
   const needed=plans.filter(p=>!p.id);
   if(needed.length){

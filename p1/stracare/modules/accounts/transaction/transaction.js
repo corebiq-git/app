@@ -1,8 +1,9 @@
 import { printLegacyReceipt } from '../../../js/legacy-receipt-print.js';
-import { normalizeDateKey } from '../../../js/date-utils.js';
+import { normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
 import { formatDisplayDate } from '../../../js/date-utils.js';
 import { getDocsPaged, readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
+import { readTransactionPage } from '../../../js/transaction-queries.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { collection, query, where, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction, orderBy, documentId, startAfter, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
@@ -327,22 +328,33 @@ window.transactionDateFilterChanged=()=>{
                     branch = String(currentUser.branch || '').trim();
                     if (!branch || branch === 'Unknown') throw new Error('Your account has no assigned branch.');
                     constraints.push(where("branch", "==", branch));
+                } else {
+                    const selectedBranch = document.getElementById('filterTxnBranch').value;
+                    if (selectedBranch) {
+                        const branchSnapshot = await readBranches(true);
+                        branch = branchSnapshot.docs.map(item => String(item.data().name || '').trim())
+                            .find(name => name.toLowerCase() === selectedBranch.toLowerCase()) || '';
+                        if (!branch) throw new Error('Selected branch is no longer available. Refresh the branch list.');
+                        constraints.push(where('branch', '==', branch));
+                    }
                 }
                 let querySnapshot;
                 if (!fromDate && !toDate) {
                     if (!loadMore) { transactionCursor=null; transactionHasMore=false; }
-                    const pageQuery=query(collection(db,'transactions'),...constraints,orderBy(documentId()),limit(100),...(loadMore&&transactionCursor?[startAfter(transactionCursor)]:[]));
+                    const pageQuery=query(collection(db,'transactions'),...constraints,orderBy(documentId(),'desc'),limit(100),...(loadMore&&transactionCursor?[startAfter(transactionCursor)]:[]));
                     querySnapshot=await getDocs(pageQuery);
                     if(loadId!==transactionLoadId)return;
                     if(querySnapshot.docs.length)transactionCursor=querySnapshot.docs[querySnapshot.docs.length-1];
                     transactionHasMore=querySnapshot.size===100;
                 } else {
-                  transactionCursor=null;transactionHasMore=false;
-                  if (fromDate) constraints.push(where("date", ">=", fromDate));
-                  if (toDate) constraints.push(where("date", "<=", toDate));
-                  const transactionCollection = collection(db, "transactions");
-                  const transactionQuery = query(transactionCollection, ...constraints);
-                  querySnapshot = await sharedRead(['transaction-list', branch, fromDate, toDate], () => getDocs(transactionQuery));
+                  if (!fromDate || !toDate) throw new Error('Choose both a start and end date, or clear both dates.');
+                  if (!loadMore) { transactionCursor=null; transactionHasMore=false; }
+                  const page = await readTransactionPage({ from: fromDate, to: toDate, branch,
+                    pageSize: 100, cursor: loadMore ? transactionCursor : null });
+                  transactionCursor = page.nextCursor;
+                  transactionHasMore = page.hasMore;
+                  querySnapshot = { docs: page.records.map(record => ({ id: record.documentId, data: () => record })),
+                    empty: page.records.length === 0, size: page.records.length };
                 }
                 if (loadId !== transactionLoadId) return;
                 if(!loadMore)tableBody.innerHTML = '';
@@ -354,20 +366,15 @@ window.transactionDateFilterChanged=()=>{
                     id: transactionDoc.id,
                     data: transactionDoc.data()
                 }));
-                if (fromDate) txnList = txnList.filter(item => String(item.data.date || '') >= fromDate);
-                if (toDate) txnList = txnList.filter(item => String(item.data.date || '') <= toDate);
-
-                const branches = [...new Set(querySnapshot.docs.map(transactionDoc => String(transactionDoc.data().branch || '').trim()).filter(Boolean))]
-                    .sort((a, b) => a.localeCompare(b));
-                branches.forEach(branch => {
-                    if([...branchFilter.options].some(option=>option.value===branch.toLowerCase()))return;
-                    const option = document.createElement('option');
-                    option.value = branch.toLowerCase();
-                    option.textContent = branch;
-                    branchFilter.appendChild(option);
-                });
-                if (branches.some(branch => branch.toLowerCase() === selectedBranch)) {
-                    branchFilter.value = selectedBranch;
+                if (!loadMore && currentUser.role === 'admin') {
+                    const branchSnapshot = await readBranches(true);
+                    const branchNames = branchSnapshot.docs.map(item => String(item.data().name || '').trim()).filter(Boolean);
+                    branchFilter.innerHTML = '<option value="">All Branches</option>';
+                    branchNames.forEach(name => {
+                        const option = document.createElement('option'); option.value = name; option.textContent = name;
+                        branchFilter.appendChild(option);
+                    });
+                    branchFilter.value = branchNames.find(name => name.toLowerCase() === selectedBranch.toLowerCase()) || '';
                 }
 
                 txnList.sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0));
@@ -429,7 +436,7 @@ window.transactionDateFilterChanged=()=>{
                     tableBody.appendChild(tr);
                 });
                 window.filterTxnTable();
-                const status=document.getElementById('transactionPageStatus');if(status)status.textContent=!fromDate&&!toDate?(transactionHasMore?'Showing loaded transactions. Load more to continue.':'All transactions in this branch scope are loaded.') : '';
+                const status=document.getElementById('transactionPageStatus');if(status)status.textContent=transactionHasMore?'Showing this page of transactions. Load more to continue.':'No more matching transactions.';
             } catch (error) {
                 if (loadId !== transactionLoadId) return;
                 console.error("Firebase Read Error:", error);
@@ -515,6 +522,10 @@ window.transactionDateFilterChanged=()=>{
                 emptyState.style.display = 'none';
             }
         }
+
+        window.transactionBranchFilterChanged = function() {
+            return window.loadTransactions(false);
+        };
 
         window.clearTxnFilters = function() {
             document.getElementById("filterTxnDateFrom").value = today;
@@ -1023,6 +1034,7 @@ window.transactionDateFilterChanged=()=>{
                 type: type,
                 branch: branch,
                 mobile: mobile,
+                mobileKey: normalizeMobileKey(mobile),
                 name: name,
                 mode: mode,
                 ref: ref,
@@ -1083,8 +1095,8 @@ window.transactionDateFilterChanged=()=>{
                         if (stored.branch !== existing.branch) throw new Error('Transaction branch changed. Reload and try again.');
                         const stamp = value => value?.toMillis?.() ?? (value instanceof Date ? value.getTime() : value ?? null);
                         if (stamp(stored.updatedAt) !== stamp(existing.updatedAt)) throw new Error('Transaction was changed on another device. Reload and try again.');
-                        const { date, dateKey, type, branch, mobile, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt } = payload;
-                        atomicWrite.update(editRef, { date, dateKey, type, branch, mobile, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt });
+                        const { date, dateKey, type, branch, mobile, mobileKey, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt } = payload;
+                        atomicWrite.update(editRef, { date, dateKey, type, branch, mobile, mobileKey, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt });
                     });
                     alert("Transaction updated!");
                 } else {
@@ -1105,7 +1117,7 @@ window.transactionDateFilterChanged=()=>{
                         const existing = await atomicWrite.get(transactionRef);
                         if (existing.exists()) {
                             const saved = existing.data();
-                            const fields = ['date', 'type', 'branch', 'mobile', 'name', 'mode', 'ref', 'refNormalized', 'cashIn', 'cashOut', 'notes'];
+                            const fields = ['date', 'dateKey', 'type', 'branch', 'mobile', 'mobileKey', 'name', 'mode', 'ref', 'refNormalized', 'cashIn', 'cashOut', 'notes'];
                             if (!saved.linkedAptId && !saved.linkedPayrollId && fields.every(field => saved[field] === payload[field])) return;
                             throw new Error('Transaction ID already exists. No record was overwritten.');
                         }

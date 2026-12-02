@@ -49,7 +49,7 @@ async function recordPayrollPayment(id,button,mode,reference){
  const [snap,existing]=await Promise.all([tx.get(ref),tx.get(payment)]);
  if(!snap.exists()||snap.data().status!=='Approved'||existing.exists())throw Error('Payroll is not approved, already paid, or transaction ID exists.');
  const d=snap.data();if(!Number.isSafeInteger(d.netPaise)||d.netPaise<=0||!d.branch||!d.masterId)throw Error('Invalid salary amount, branch or master link.');
- tx.set(payment,{id:transactionId,txnId:transactionId,type:'Payment',date,dateKey:date,branch:d.branch,name:d.name,mobile:'',mode,ref:reference.trim(),cashIn:0,cashOut:d.netPaise/100,notes:'Salary '+d.month+' · '+id,linkedPayrollId:id,masterId:d.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ tx.set(payment,{id:transactionId,txnId:transactionId,type:'Payment',date,dateKey:date,branch:d.branch,name:d.name,mobile:'',mobileKey:'',mode,ref:reference.trim(),cashIn:0,cashOut:d.netPaise/100,notes:'Salary '+d.month+' · '+id,linkedPayrollId:id,masterId:d.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
  tx.update(ref,{status:'Paid',paymentTransactionId:transactionId,paymentMode:mode,paymentReference:reference.trim(),paidAt:serverTimestamp(),paidBy:uid});
  });window.dispatchEvent(new Event('care:transactions-changed'));await loadPayroll();
  }catch(e){alert(e.message);}finally{button.disabled=false;}
@@ -73,7 +73,7 @@ async function reversePayroll(id,button){
  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  await runTransaction(db,async tx=>{const [snap,existing]=await Promise.all([tx.get(ref),tx.get(receipt)]);if(!snap.exists()||snap.data().status!=='Paid'||existing.exists())throw Error('Payroll is not eligible for reversal.');
  const d=snap.data(),original=await tx.get(doc(db,'transactions',d.paymentTransactionId));if(!original.exists()||original.data().linkedPayrollId!==id||original.data().cashOut!==d.netPaise/100||original.data().mode!==d.paymentMode||original.data().branch!==d.branch||original.data().type!=='Payment'||!Number.isSafeInteger(d.netPaise)||d.netPaise<=0)throw Error('Original payment does not reconcile.');
- tx.set(receipt,{id:tid,txnId:tid,type:'Receipt',date,dateKey:date,branch:d.branch,name:d.name,mobile:'',mode:d.paymentMode,ref:reference,cashIn:d.netPaise/100,cashOut:0,notes:'Salary recovery '+id,linkedPayrollId:id,reversesTransactionId:d.paymentTransactionId,masterId:d.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ tx.set(receipt,{id:tid,txnId:tid,type:'Receipt',date,dateKey:date,branch:d.branch,name:d.name,mobile:'',mobileKey:'',mode:d.paymentMode,ref:reference,cashIn:d.netPaise/100,cashOut:0,notes:'Salary recovery '+id,linkedPayrollId:id,reversesTransactionId:d.paymentTransactionId,masterId:d.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
  tx.update(ref,{status:'Reversed',reversalTransactionId:tid,reversedAt:serverTimestamp(),reversedBy:uid,reversalReason:reason,reversalReference:reference});});window.dispatchEvent(new Event('care:transactions-changed'));await loadPayroll();
  }catch(e){alert(e.message);}finally{button.disabled=false;}
 }

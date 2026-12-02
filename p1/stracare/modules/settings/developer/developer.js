@@ -223,9 +223,9 @@ function mountDateMigration() {
     panel.id = 'developer-date-migration';
     panel.className = 'developer-card developer-wide';
     const heading = document.createElement('h2');
-    heading.textContent = 'Transaction Date Migration';
+    heading.textContent = 'Transaction Date Migration (v2)';
     const info = document.createElement('p');
-    info.textContent = 'Audit 100 records per batch. Reads and writes count toward Firestore usage. Back up the database before applying changes.';
+    info.textContent = 'Audit dates, amounts, transaction types, cash/bank modes, and normalized patient mobile keys in 100-record batches. Run every dry-run batch and resolve all invalid or conflicting records before applying. The migration normalizes date/dateKey/mobileKey and canonical accounting fields, then writes the v2 completion marker required by paged reads and exact server totals. Reads and writes count toward Firestore usage. Back up the database before applying changes.';
     const status = document.createElement('pre');
     status.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
     status.setAttribute('role','status');
@@ -244,7 +244,7 @@ function mountDateMigration() {
             const report = await migrateTransactionDates({apply:mode,after:cursor});
             cursor=report.nextCursor;
             for(const key of Object.keys(totals)) totals[key]+=Array.isArray(report[key])?report[key].length:report[key];
-            status.textContent=JSON.stringify({mode:mode?'Migration':'Dry run',...totals,cursor,invalidIds:report.invalid,conflictIds:report.conflicts,errors:report.errors,complete:report.done},null,2);
+            status.textContent=JSON.stringify({mode:mode?'Migration':'Dry run',...totals,cursor,invalidIds:report.invalid,conflictIds:report.conflicts,errors:report.errors,complete:report.done,migrationStatus:report.migrationStatus||'not-applied'},null,2);
             if(!mode && report.done && !report.errors.length) audited=totals.invalid===0 && totals.conflicts===0;
             next.disabled=report.done;
         } catch(error) { status.textContent=error.message || 'Batch failed.'; next.disabled=false; }

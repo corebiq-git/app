@@ -38,6 +38,11 @@ export function normalizeDateKey(value) {
     return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+export function normalizeMobileKey(value) {
+    const digits = String(value ?? '').replace(/\D/g, '');
+    return digits.replace(/^(?:91|0)(?=\d{10}$)/, '');
+}
+
 export function legacyDateValues(from, to) {
     const startKey = normalizeDateKey(from);
     const endKey = normalizeDateKey(to);

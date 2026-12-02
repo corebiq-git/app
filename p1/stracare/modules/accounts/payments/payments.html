@@ -117,7 +117,7 @@
                     <span style="font-size: 12px; color: var(--text-muted);">to</span>
                     <input type="date" id="filterTxnDateTo" class="form-input" onchange="window.filterTxnTable()" style="padding: 8px; font-size: 12px; width: auto;" title="To Date">
                 </div>
-                <select id="filterTxnType" class="form-input" onchange="window.filterTxnTable()" style="padding: 8px; font-size: 12px; width: auto;">
+                <select id="filterTxnType" class="form-input" onchange="window.loadTransactions()" style="padding: 8px; font-size: 12px; width: auto;">
                     <option value="">All Payments & Expenses</option>
                     <option value="payment">Payment</option>
                     <option value="expense">Expense</option>
@@ -149,6 +149,7 @@
                 </tbody>
             </table>
         </div>
+        <div class="no-print" style="display:flex; justify-content:center; gap:12px; padding:12px;"><span id="paymentsPageStatus" aria-live="polite"></span><button type="button" class="btn-outline" id="paymentsLoadMore" hidden>Load more</button></div>
     </div>
 
     <script type="module" src="./payments.js"></script>

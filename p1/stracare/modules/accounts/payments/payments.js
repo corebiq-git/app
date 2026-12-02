@@ -1,6 +1,10 @@
 import { db } from "../../../js/firebase-config.js";
+        import { readTransactionTypePage, readTransactionTypeTotals } from '../../../js/transaction-queries.js';
+        import { normalizeDateKey } from '../../../js/date-utils.js';
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { collection, query, where, getDocs, updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const formatVoucherTotal = value => window.formatCorebiqCurrency ? window.formatCorebiqCurrency(value) : `${String.fromCharCode(8377)}${(Number(value) || 0).toFixed(2)}`;
 
         window.txnDataCache = {};
         window.allBranchesStringTxn = "";
@@ -35,50 +39,31 @@ import { db } from "../../../js/firebase-config.js";
         };
         window.loadBranchesForTxn();
 
-        window.loadTransactions = async function() {
+        let voucherCursor = null, voucherHasMore = false, voucherRequest = 0;
+        window.loadTransactions = async function(loadMore = false) {
             const tableBody = document.getElementById('txnTableBody');
-            tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px;">Loading payment vouchers...</td></tr>';
-
+            const request = ++voucherRequest;
+            if (!loadMore) { voucherCursor = null; voucherHasMore = false; tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Loading payment vouchers...</td></tr>'; }
             try {
-                let constraints = [where('type', 'in', ['Payment', 'Expense'])];
-                if (window.currentUser && window.currentUser.role !== 'admin') {
-                    if (!window.currentUser.branch || window.currentUser.branch === 'Unknown') throw new Error('Your account has no assigned branch.');
-                    constraints.push(where("branch", "==", window.currentUser.branch));
-                }
-                const from = document.getElementById('filterTxnDateFrom').value;
-                const to = document.getElementById('filterTxnDateTo').value;
+                const from = document.getElementById('filterTxnDateFrom').value, to = document.getElementById('filterTxnDateTo').value;
                 if (!from || !to || from > to) throw new Error('Choose a valid date range to load payment vouchers.');
-                constraints.push(where('date', '>=', from), where('date', '<=', to));
-                const q = query(collection(db, 'transactions'), ...constraints);
-                const querySnapshot = await getDocs(q);
-                tableBody.innerHTML = ''; 
-                window.txnDataCache = {};
-                
-                let txnList = [];
-                let tPayments = 0;
-                let tExpenses = 0;
-
-                querySnapshot.forEach(doc => {
-                    const data = doc.data();
-                    // FILTER SPECIFIC TO PAYMENTS & EXPENSES
-                    if(data.type === 'Payment' || data.type === 'Expense') {
-                        txnList.push({ id: doc.id, data: data });
-                        if(data.type === 'Payment') tPayments += parseFloat(data.cashOut) || 0;
-                        if(data.type === 'Expense') tExpenses += parseFloat(data.cashOut) || 0;
-                    }
-                });
-
-                document.getElementById('ledgerTotalPayments').innerText = `₹${tPayments.toFixed(2)}`;
-                document.getElementById('ledgerTotalExpenses').innerText = `₹${tExpenses.toFixed(2)}`;
-                document.getElementById('ledgerTotalOut').innerText = `₹${(tPayments + tExpenses).toFixed(2)}`;
-
-                if (txnList.length === 0) {
-                    tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--text-muted);">No payment vouchers recorded yet.</td></tr>';
-                    return;
+                const selected = document.getElementById('filterTxnType').value;
+                const types = selected ? [selected === 'payment' ? 'Payment' : 'Expense'] : ['Payment', 'Expense'];
+                const branch = window.currentUser?.role === 'admin' ? '' : window.currentUser?.branch;
+                const [totals, page] = await Promise.all([
+                    loadMore ? Promise.resolve(null) : readTransactionTypeTotals({ from, to, branch, types, excludeLinkedPayroll: false }),
+                    readTransactionTypePage({ from, to, branch, types, pageSize:50, cursor:loadMore ? voucherCursor : null })
+                ]);
+                if (request !== voucherRequest) return;
+                if (!loadMore) {
+                    const payments = totals.Payment?.amount || 0, expenses = totals.Expense?.amount || 0;
+                    document.getElementById('ledgerTotalPayments').innerText = formatVoucherTotal(payments);
+                    document.getElementById('ledgerTotalExpenses').innerText = formatVoucherTotal(expenses);
+                    document.getElementById('ledgerTotalOut').innerText = formatVoucherTotal(payments + expenses);
+                    window.txnDataCache = {}; tableBody.innerHTML = '';
                 }
-
-                txnList.sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0));
-
+                const txnList = page.docs.map(d => ({ id:d.id, data:d.data() }));
+                voucherCursor = page.nextCursor; voucherHasMore = page.hasMore;
                 txnList.forEach((item) => {
                     const data = item.data;
                     const docId = item.id; 
@@ -109,10 +94,14 @@ import { db } from "../../../js/firebase-config.js";
                     `;
                     tableBody.appendChild(tr);
                 });
-            } catch (error) { console.error("Firebase Read Error:", error); }
+                if (!txnList.length && !tableBody.querySelector('tr')) tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">No matching vouchers.</td></tr>';
+                const more = document.getElementById('paymentsLoadMore'); if (more) more.hidden = !voucherHasMore;
+                const status = document.getElementById('paymentsPageStatus'); if (status) status.textContent = voucherHasMore ? 'Showing this page. Load more to continue.' : 'All matching records loaded.';
+            } catch (error) { console.error("Firebase Read Error:", error); if (!loadMore) tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;">${error.message}</td></tr>`; }
         };
 
         window.loadTransactions();
+        document.getElementById('paymentsLoadMore')?.addEventListener('click', () => window.loadTransactions(true));
 
         window.filterTxnTable = function() {
             const typeQuery = document.getElementById("filterTxnType").value.toLowerCase();
@@ -258,9 +247,11 @@ import { db } from "../../../js/firebase-config.js";
 
             const payload = {
                 date: date,
+                dateKey: normalizeDateKey(date),
                 type: type,
                 branch: branch,
                 mobile: "", // Not typically needed for vendor payments, but keeping field for schema consistency
+                mobileKey: "",
                 name: name,
                 mode: mode,
                 ref: ref,

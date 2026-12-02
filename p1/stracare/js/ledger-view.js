@@ -1,41 +1,23 @@
-import { getDocsPaged, sharedRead } from './firebase-reads.js';
-import { chunkValues, legacyDateValues, normalizeDateKey } from './date-utils.js';
+import { normalizeDateKey } from './date-utils.js';
 import { auth, db } from './firebase-config.js';
+import { getDocsPaged, readBranches, sharedRead } from './firebase-reads.js';
 import { collection, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
+import { readLedgerPage, readLedgerTotals } from './ledger-query-service.js';
 
-export function readLedgerTransactions(user, profile, { from = '', to = '' } = {}) {
+// Kept temporarily for the all-patient statement report, which is a separate
+// report workflow and still needs its own patient-scoped pagination design.
+export function readLedgerTransactions(user, profile) {
     if (!user || auth.currentUser?.uid !== user.uid || !profile || (profile.role !== 'admin' && !profile.branch)) throw new Error('Ledger access unavailable.');
-    const base = collection(db, 'transactions');
-    const branchConstraint = profile.role === 'admin' ? [] : [where('branch', '==', profile.branch)];
-    if (!from || !to) {
-        return sharedRead(['ledger-transactions', user.uid, profile.role, profile.branch || ''], () =>
-            getDocsPaged(base, branchConstraint));
-    }
-    const start = normalizeDateKey(from), end = normalizeDateKey(to);
-    if (!start || !end || start > end) throw new Error('Invalid ledger date range.');
-    const key = ['ledger-transactions', user.uid, profile.role, profile.branch || '', start, end];
-    const requests = [sharedRead([...key, 'iso'], () => getDocsPaged(base, [...branchConstraint, where('date', '>=', start), where('date', '<=', end)], [['date', 'desc']]))];
-    for (const values of chunkValues(legacyDateValues(start, end))) {
-        requests.push(sharedRead([...key, 'legacy', values], () => getDocsPaged(base, [...branchConstraint, where('date', 'in', values)], [['date', 'desc']])));
-    }
-    return Promise.all(requests).then(snapshots => {
-        const docs = new Map();
-        snapshots.forEach(snapshot => snapshot.docs.forEach(item => docs.set(item.id, item)));
-        return { docs: [...docs.values()] };
-    });
+    const constraints = profile.role === 'admin' ? [] : [where('branch', '==', profile.branch)];
+    return sharedRead(['patient-statement-transactions', user.uid, profile.role, profile.branch || ''], () =>
+        getDocsPaged(collection(db, 'transactions'), constraints));
 }
 const ledgerNumberFormat = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const currency = value => `₹${ledgerNumberFormat.format(Number(value) || 0)}`;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);
-
-function belongsInLedger(transaction, kind) {
-    const mode = String(transaction.mode || '').trim().toLowerCase();
-    if (kind === 'cash') return mode === 'cash';
-    return mode !== '' && mode !== 'cash' && mode !== 'credit';
-}
 
 function getLedgerAmounts(transaction) {
     const type = String(transaction.type || '').trim().toLowerCase();
@@ -76,6 +58,10 @@ export function initializeLedgerView(kind) {
     let indexedRecords = [];
     let suspected = new Set();
     let page = 0;
+    let pageCursors = [null];
+    let hasMore = false;
+    let totals = null;
+    let loading = false;
     const pageSize = 25;
     let searchTimer;
     function rebuildIndex() {
@@ -85,7 +71,7 @@ export function initializeLedgerView(kind) {
                 type: String(data.type || '').toLowerCase(),
                 branch: String(data.branch || '').toLowerCase(),
                 searchable: [data.name,data.mobile,data.txnId,data.ref,data.notes,data.branch].map(v => String(v ?? '')).join(' ').toLowerCase()};
-        }).sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.data.txnId || '').localeCompare(String(a.data.txnId || '')));
+        });
         const groups = new Map();
         for (const {id,data} of records) {
             const ref = String(data.ref || '').trim().toLowerCase();
@@ -95,57 +81,36 @@ export function initializeLedgerView(kind) {
             groups.get(key).push(id);
         }
         suspected = new Set([...groups.values()].filter(g => g.length > 1).flat());
-        page = 0;
     }
     let loaded = false;
     let activeUid = null;
     let loadVersion = 0;
 
     function render() {
-        const from = elements.from.value;
-        const to = elements.to.value;
-        const type = elements.type.value.toLowerCase();
-        const branch = elements.branch.value;
         const term = elements.search.value.trim().toLowerCase();
-        const visible = indexedRecords.filter(item => item.date
-            && (!from || item.date >= from) && (!to || item.date <= to)
-            && (!type || item.type === type) && (!branch || item.branch === branch)
-            && (!term || item.searchable.includes(term)));
+        const visible = indexedRecords.filter(item => !term || item.searchable.includes(term));
 
-        const toPaise = value => {
-            if (value == null || value === '') return 0;
-            const amount = Number(value);
-            const paise = Math.round(amount * 100);
-            return Number.isFinite(amount) && amount >= 0 && Number.isSafeInteger(paise)
-                && Math.abs(amount * 100 - paise) < 0.000001 ? paise : NaN;
-        };
-        let inPaise = 0, outPaise = 0;
-        for (const { data } of visible) {
-            const type = String(data.type || '').trim().toLowerCase();
-            inPaise += type === 'receipt' ? toPaise(data.cashIn) : 0;
-            outPaise += ['payment', 'expense'].includes(type) ? toPaise(data.cashOut) : 0;
-        }
-        const validTotals = Number.isSafeInteger(inPaise) && Number.isSafeInteger(outPaise);
-        elements.totalIn.textContent = validTotals ? currency(inPaise / 100) : 'Review required';
-        elements.totalOut.textContent = validTotals ? currency(outPaise / 100) : 'Review required';
-        elements.balance.textContent = validTotals ? currency((inPaise - outPaise) / 100) : 'Review required';
-        elements.balance.title = 'Net movement of filtered transactions; excludes opening balance.';
+        const validTotals = Boolean(totals?.exact);
+        elements.totalIn.textContent = validTotals ? currency(totals.cashIn) : 'Review required';
+        elements.totalOut.textContent = validTotals ? currency(totals.cashOut) : 'Review required';
+        elements.balance.textContent = validTotals ? currency(totals.balance) : 'Review required';
+        elements.balance.title = 'Exact server total for the selected account, date range, transaction type, and branch. Opening balance is excluded.';
         // Flag potential duplicates across the loaded branch-scoped ledger, including other dates.
         const flagged = visible.filter(item => suspected.has(item.id)).length;
-        elements.count.textContent = `${visible.length} record${visible.length === 1 ? '' : 's'}${flagged ? ' · ' + flagged + ' repeated-reference records — review required' : ''}`;
-        elements.count.title = flagged ? 'Repeated references are potential duplicates, not confirmed duplicates. Totals include all records.' : '';
+        elements.count.textContent = `${totals?.exact ? totals.records : 'Review required'} matching records · page ${page + 1}${flagged ? ` · ${flagged} possible repeated references on this page` : ''}`;
+        elements.count.title = totals?.exact
+            ? 'Totals and matching record count come from server aggregate queries. Search filters only the rows currently loaded.'
+            : 'Exact totals require a completed transaction date and amount migration and canonical payment modes. Search filters only the rows currently loaded.';
 
-        const pages = Math.max(1, Math.ceil(visible.length / pageSize));
-        page = Math.min(page, pages - 1);
-        previous.disabled = page === 0;
-        next.disabled = page >= pages - 1;
-        pageLabel.textContent = `Page ${page + 1} of ${pages}`;
-        pager.hidden = pages === 1;
+        previous.disabled = page === 0 || loading;
+        next.disabled = !hasMore || loading;
+        pager.hidden = page === 0 && !hasMore;
         if (!visible.length) {
-            elements.body.innerHTML = `<tr><td colspan="7" class="empty">${records.length ? 'No transactions match these filters.' : `No ${kind} transactions found.`}</td></tr>`;
+            elements.body.innerHTML = `<tr><td colspan="7" class="empty">${records.length ? 'No transactions match this page search.' : `No ${kind} transactions found.`}</td></tr>`;
             return;
         }
-        elements.body.innerHTML = visible.slice(page * pageSize, (page + 1) * pageSize).map(({ id, data }) => {
+        pageLabel.textContent = `Page ${page + 1}`;
+        elements.body.innerHTML = visible.map(({ id, data }) => {
             const amounts = getLedgerAmounts(data);
             return `<tr>
             <td><strong>${escapeHtml(data.date || '—')}</strong><br><span style="color:#64748b;font-size:10px">${escapeHtml(data.txnId || '—')}</span></td>
@@ -167,8 +132,8 @@ export function initializeLedgerView(kind) {
     for (const button of [previous,next]) { button.type = 'button'; button.className = 'ledger-btn'; }
     previous.textContent = 'Previous';
     next.textContent = 'Next';
-    previous.addEventListener('click', () => { if (page > 0) { page--; render(); } });
-    next.addEventListener('click', () => { page++; render(); });
+    previous.addEventListener('click', () => { if (page > 0) void loadLedger(auth.currentUser, true, page - 1); });
+    next.addEventListener('click', () => { if (hasMore) void loadLedger(auth.currentUser, true, page + 1); });
     pager.append(previous,pageLabel,next);
     const table = elements.body.closest('table');
     if (table) table.insertAdjacentElement('afterend',pager);
@@ -182,7 +147,7 @@ export function initializeLedgerView(kind) {
         elements.type.value = '';
         elements.branch.value = '';
         elements.search.value = '';
-        clearTimeout(searchTimer); page = 0;
+        clearTimeout(searchTimer); page = 0; pageCursors = [null];
         void loadLedger(auth.currentUser, true);
     };
     window.openView = target => {
@@ -192,17 +157,15 @@ export function initializeLedgerView(kind) {
     [elements.from, elements.to, elements.type, elements.branch, elements.search].forEach(control => {
         control.addEventListener(control === elements.search ? 'input' : 'change', () => {
             clearTimeout(searchTimer);
-            page = 0;
             if (control === elements.search) searchTimer = setTimeout(render, 300);
-            else if (control === elements.from || control === elements.to) void loadLedger(auth.currentUser, true);
-            else render();
+            else { page = 0; pageCursors = [null]; void loadLedger(auth.currentUser, true, 0); }
         });
     });
 
-    async function loadLedger(user, force = false) {
+    async function loadLedger(user, force = false, targetPage = 0) {
         if (!root.isConnected) return;
         if (!user) {
-            ++loadVersion; activeUid = null; loaded = false; records = [];
+            ++loadVersion; activeUid = null; loaded = false; records = []; totals = null; pageCursors = [null]; page = 0;
             rebuildIndex(); render();
             elements.body.innerHTML = '<tr><td colspan="7" class="empty error">Sign in to view ledger transactions.</td></tr>';
             return;
@@ -210,37 +173,55 @@ export function initializeLedgerView(kind) {
         if (!force && loaded && activeUid === user.uid) return;
         activeUid = user.uid;
         const version = ++loadVersion;
-        records = []; rebuildIndex(); render();
+        loading = true;
+        if (targetPage === 0) { records = []; totals = null; pageCursors = [null]; }
+        rebuildIndex(); render();
         loaded = true;
         elements.body.innerHTML = '<tr><td colspan="7" class="empty">Loading transactions…</td></tr>';
         try {
             const currentUser = window.currentUser;
             if (!currentUser) throw new Error('User profile is not ready. Reopen this ledger in a moment.');
-            const snapshot = await readLedgerTransactions(user, currentUser, { from: elements.from.value, to: elements.to.value });
+            const filters = { user, profile: currentUser, kind,
+                from: elements.from.value, to: elements.to.value,
+                type: elements.type.value, branch: elements.branch.value };
+            const totalsRequest = targetPage === 0 || !totals
+                ? readLedgerTotals(filters)
+                : Promise.resolve(totals);
+            const [pageResult, totalResult] = await Promise.allSettled([
+                readLedgerPage({ ...filters, cursor: pageCursors[targetPage], pageSize }),
+                totalsRequest
+            ]);
+            if (pageResult.status === 'rejected') throw pageResult.reason;
+            const snapshot = pageResult.value;
+            const aggregate = totalResult.status === 'fulfilled' ? totalResult.value : null;
             if (!root.isConnected || version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
-            records = snapshot.docs
-                .map(document => ({ id: document.id, data: document.data() }))
-                .filter(record => belongsInLedger(record.data, kind) && ['receipt','payment','expense'].includes(String(record.data.type || '').trim().toLowerCase()));
+            page = targetPage;
+            hasMore = snapshot.hasMore;
+            if (snapshot.nextCursor) pageCursors[targetPage + 1] = snapshot.nextCursor;
+            pageCursors.length = targetPage + 2;
+            totals = aggregate;
+            records = snapshot.docs.map(document => ({ id: document.id, data: document.data() }));
             rebuildIndex();
-            const branches = [...new Set(records.map(record => String(record.data.branch || '').trim()).filter(Boolean))]
-                .sort((a, b) => a.localeCompare(b));
+            const branchSnapshot = await readBranches(true);
+            const branches = branchSnapshot.docs.map(item => String(item.data().name || '').trim()).filter(Boolean);
             const selectedBranch = elements.branch.value;
             while (elements.branch.options.length > 1) elements.branch.remove(1);
             branches.forEach(name => {
                 const option = document.createElement('option');
-                option.value = name.toLowerCase();
+                option.value = name;
                 option.textContent = name;
                 elements.branch.appendChild(option);
             });
-            if ([...elements.branch.options].some(option => option.value === selectedBranch)) {
-                elements.branch.value = selectedBranch;
-            }
+            if ([...elements.branch.options].some(option => option.value === selectedBranch)) elements.branch.value = selectedBranch;
+            else if (selectedBranch) { elements.branch.value = ''; page = 0; pageCursors = [null]; void loadLedger(user, true, 0); return; }
             render();
         } catch (error) {
             if (!root.isConnected || version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
             loaded = false;
             console.error(`Could not load ${kind} ledger:`, error);
             elements.body.innerHTML = `<tr><td colspan="7" class="empty error">${escapeHtml(error.message || 'Unable to load transactions. Check Firestore permissions.')}</td></tr>`;
+        } finally {
+            if (version === loadVersion) { loading = false; render(); }
         }
     }
     const refresh = document.createElement('button');
@@ -270,7 +251,7 @@ export function initializeLedgerView(kind) {
         records = [];
         rebuildIndex(); render();
         if (view?.classList.contains('active') && auth.currentUser) {
-            void loadLedger(auth.currentUser, true);
+            page = 0; pageCursors = [null]; void loadLedger(auth.currentUser, true, 0);
         }
     };
     window.addEventListener('care:transactions-changed', onTransactionsChanged);
@@ -280,7 +261,7 @@ export function initializeLedgerView(kind) {
         if (document.visibilityState !== 'visible' || !view?.classList.contains('active') || !auth.currentUser) return;
         if (Date.now() - lastForegroundCheck < 60000) return;
         lastForegroundCheck = Date.now();
-        void loadLedger(auth.currentUser, true);
+        page = 0; pageCursors = [null]; void loadLedger(auth.currentUser, true, 0);
     };
     document.addEventListener('visibilitychange', onVisibility);
     const unsubscribe = onAuthStateChanged(auth, user => loadLedger(user));

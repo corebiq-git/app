@@ -1,9 +1,10 @@
 import { printLegacyReceipt } from '../../../js/legacy-receipt-print.js';
 import { patientBranchFilters } from '../../../js/patient-search.mjs';
+import { normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
 import { db } from "../../../js/firebase-config.js";
+        import { readTransactionTypePage, readTransactionTypeTotals } from '../../../js/transaction-queries.js';
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-        import { getDocsPaged } from '../../../js/firebase-reads.js';
+        import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         const formatReceiptMoney = value => window.formatCorebiqCurrency
             ? window.formatCorebiqCurrency(value)
@@ -66,8 +67,12 @@ import { db } from "../../../js/firebase-config.js";
                 if (!pSnap.empty) document.getElementById('patientName').value = pSnap.docs[0].data().name;
                 else { alert("No patient found. Type name manually."); dash.style.display = 'none'; }
 
+                const migration = await getDoc(doc(db, 'migration_status', 'transaction_date_key_v2'));
+                if (!migration.exists() || migration.data().status !== 'complete')
+                    throw new Error('Patient dues are unavailable until transaction migration is complete.');
                 const base=collection(db,'transactions');
-                const mobileScope=[...scope,where('mobile','==',mobile)];
+                const mobileKey = normalizeMobileKey(mobile);
+                const mobileScope=[...scope,where('mobileKey','==',mobileKey)];
                 const linkedPayrollCount=await getAggregateFromServer(query(base,...mobileScope,where('linkedPayrollId','>', '')),{records:count()});
                 let tBilled=0,tPaid=0,hasHistory=false;
                 if(linkedPayrollCount.data().records===0){
@@ -78,10 +83,8 @@ import { db } from "../../../js/firebase-config.js";
                     tBilled=Number(sales.data().amount)||0;tPaid=Number(receipts.data().amount)||0;
                     hasHistory=sales.data().records+receipts.data().records>0;
                 }else{
-                    // Preserve exact legacy payroll exclusion when the aggregate cannot prove eligibility.
-                    const history=await getDocsPaged(base,mobileScope);
-                    history.docs.forEach(d=>{const rec=d.data();if(rec.linkedPayrollId)return;if(rec.type==='Sales')tBilled+=parseFloat(rec.cashOut)||0;if(rec.type==='Receipt')tPaid+=parseFloat(rec.cashIn)||0});
-                    hasHistory=history.docs.length>0;
+                    dash.style.display = 'none';
+                    alert('This patient has payroll-linked transactions. Review the patient ledger before entering a receipt; the balance was not estimated.');
                 }
                 if(hasHistory) {
                     const tPending = tBilled - tPaid;
@@ -101,50 +104,31 @@ import { db } from "../../../js/firebase-config.js";
             btn.innerText = "Search";
         }
 
-        window.loadTransactions = async function() {
+        let voucherCursor = null, voucherHasMore = false, voucherRequest = 0;
+        window.loadTransactions = async function(loadMore = false) {
             const tableBody = document.getElementById('txnTableBody');
-            tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px;">Loading receipt vouchers...</td></tr>';
-
+            const request = ++voucherRequest;
+            if (!loadMore) { voucherCursor = null; voucherHasMore = false; tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Loading receipt vouchers...</td></tr>'; }
             try {
-                let constraints = [where('type', 'in', ['Receipt', 'Sales'])];
-                if (window.currentUser && window.currentUser.role !== 'admin') {
-                    if (!window.currentUser.branch || window.currentUser.branch === 'Unknown') throw new Error('Your account has no assigned branch.');
-                    constraints.push(where("branch", "==", window.currentUser.branch));
-                }
-                const from = document.getElementById('filterTxnDateFrom').value;
-                const to = document.getElementById('filterTxnDateTo').value;
+                const from = document.getElementById('filterTxnDateFrom').value, to = document.getElementById('filterTxnDateTo').value;
                 if (!from || !to || from > to) throw new Error('Choose a valid date range to load receipt vouchers.');
-                constraints.push(where('date', '>=', from), where('date', '<=', to));
-                const q = query(collection(db, 'transactions'), ...constraints);
-                const querySnapshot = await getDocs(q);
-                tableBody.innerHTML = ''; 
-                window.txnDataCache = {};
-                
-                let txnList = [];
-                let tSales = 0;
-                let tReceipts = 0;
-
-                querySnapshot.forEach(doc => {
-                    const data = doc.data();
-                    // FILTER SPECIFIC TO RECEIPTS & SALES
-                    if(!data.linkedPayrollId && (data.type === 'Receipt' || data.type === 'Sales')) {
-                        txnList.push({ id: doc.id, data: data });
-                        if(data.type === 'Sales') tSales += parseFloat(data.cashOut) || 0;
-                        if(data.type === 'Receipt') tReceipts += parseFloat(data.cashIn) || 0;
-                    }
-                });
-
-                document.getElementById('ledgerTotalBilled').innerText = `₹${tSales.toFixed(2)}`;
-                document.getElementById('ledgerTotalCollected').innerText = `₹${tReceipts.toFixed(2)}`;
-                document.getElementById('ledgerTotalPending').innerText = `₹${(tSales - tReceipts).toFixed(2)}`;
-
-                if (txnList.length === 0) {
-                    tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--text-muted);">No receipts or sales recorded yet.</td></tr>';
-                    return;
+                const selected = document.getElementById('filterTxnType').value;
+                const types = selected ? [selected === 'receipt' ? 'Receipt' : 'Sales'] : ['Receipt', 'Sales'];
+                const branch = window.currentUser?.role === 'admin' ? '' : window.currentUser?.branch;
+                const [totals, page] = await Promise.all([
+                    loadMore ? Promise.resolve(null) : readTransactionTypeTotals({ from, to, branch, types, excludeLinkedPayroll: true }),
+                    readTransactionTypePage({ from, to, branch, types, pageSize:50, cursor:loadMore ? voucherCursor : null })
+                ]);
+                if (request !== voucherRequest) return;
+                if (!loadMore) {
+                    const sales = totals.Sales?.amount || 0, receipts = totals.Receipt?.amount || 0;
+                    document.getElementById('ledgerTotalBilled').innerText = formatReceiptMoney(sales);
+                    document.getElementById('ledgerTotalCollected').innerText = formatReceiptMoney(receipts);
+                    document.getElementById('ledgerTotalPending').innerText = formatReceiptMoney(sales - receipts);
+                    window.txnDataCache = {}; tableBody.innerHTML = '';
                 }
-
-                txnList.sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0));
-
+                const txnList = page.docs.filter(d => !d.data().linkedPayrollId).map(d => ({ id:d.id, data:d.data() }));
+                voucherCursor = page.nextCursor; voucherHasMore = page.hasMore;
                 txnList.forEach((item) => {
                     const data = item.data;
                     const docId = item.id; 
@@ -189,10 +173,14 @@ import { db } from "../../../js/firebase-config.js";
                     `;
                     tableBody.appendChild(tr);
                 });
-            } catch (error) { console.error("Firebase Read Error:", error); }
+                if (!txnList.length && !tableBody.querySelector('tr')) tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">No matching vouchers.</td></tr>';
+                const more = document.getElementById('receiptLoadMore'); if (more) more.hidden = !voucherHasMore;
+                const status = document.getElementById('receiptPageStatus'); if (status) status.textContent = voucherHasMore ? 'Showing this page. Load more to continue.' : 'All matching records loaded.';
+            } catch (error) { console.error("Firebase Read Error:", error); if (!loadMore) tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;">${error.message}</td></tr>`; }
         };
 
         window.loadTransactions();
+        document.getElementById('receiptLoadMore')?.addEventListener('click', () => window.loadTransactions(true));
 
         window.filterTxnTable = function() {
             const typeQuery = document.getElementById("filterTxnType").value.toLowerCase();
@@ -394,9 +382,11 @@ import { db } from "../../../js/firebase-config.js";
 
             const payload = {
                 date: date,
+                dateKey: normalizeDateKey(date),
                 type: type,
                 branch: branch,
                 mobile: mobile,
+                mobileKey: normalizeMobileKey(mobile),
                 name: name,
                 mode: mode,
                 ref: ref,
