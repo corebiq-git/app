@@ -66,6 +66,8 @@ function serviceCard([slug, name, photo]) {
 }
 
 function home() {
+  const featured = ['back', 'sports', 'home-care', 'knee'];
+  const cards = featured.map(slug => services.find(([id]) => id === slug));
   return `<section class="hero">
       <img src="img/photo-home.webp" alt="">
       <h1>Move better.<br>Live better.</h1>
@@ -78,7 +80,7 @@ function home() {
     </div>
     <section aria-labelledby="featured">
       <div class="section-row"><h2 id="featured">Our services</h2><a href="#services">View all${icon('next')}</a></div>
-      <div class="service-grid">${[services[1],services[7],services[11]].map(serviceCard).join('')}</div>
+      <div class="service-grid featured-services">${cards.map(serviceCard).join('')}</div>
     </section>`;
 }
 
@@ -125,7 +127,7 @@ const screens = {
     ${linkCard('mail','Email','stracare555@gmail.com','mailto:stracare555@gmail.com')}
     ${linkCard('pin','Clinic contacts','Find phone numbers and directions','#branches')}
     </div>`,
-  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.1</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
+  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.2</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
     <div class="list">
     ${linkCard('shield','Privacy policy','Stra Care booking site',bookingPrivacy)}
     ${linkCard('external','Stra Care website','stracares.in',site)}
