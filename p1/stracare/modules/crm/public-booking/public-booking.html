@@ -7,7 +7,7 @@
     <title>Stra Care | Book an Appointment</title>
     <link rel="stylesheet" href="../../../../../stracare-app/android/assets/style.css">
     <link rel="stylesheet" href="../../../css/care-dialogs.css">
-    <link rel="stylesheet" href="./public-booking.css?v=calendar-states-1">
+    <link rel="stylesheet" href="./public-booking.css?v=home-location-1">
 </head>
 <body>
     <header class="topbar booking-topbar">
@@ -33,6 +33,15 @@
                         </select>
                         <p class="hint" id="branchHint" role="status">Loading available branches…</p>
                         <p class="hint booking-help" id="bookingHelp" hidden>Book by phone at <a href="tel:+919744902555">+91 97449 02555</a>.</p>
+                    </div>
+                    <div class="field full home-care-location" id="homeCareLocation" role="group" aria-labelledby="homeCareLocationLabel" hidden>
+                        <strong class="field-label" id="homeCareLocationLabel">Home visit location</strong>
+                        <p class="hint" id="homeCareLocationHint">Share your location with the clinic when you send your request, or enter the visit address in the message below.</p>
+                        <div class="home-care-location-actions">
+                            <button type="button" class="button secondary" id="useHomeCareLocation" aria-describedby="homeCareLocationHint">Use current location</button>
+                            <button type="button" class="button quiet" id="removeHomeCareLocation" hidden>Remove location</button>
+                        </div>
+                        <p class="hint" id="homeCareLocationStatus" role="status"></p>
                     </div>
                     <div class="field">
                         <label for="bookingName">Patient name *</label>
@@ -84,6 +93,6 @@
     </main>
     <script src="../../../js/care-dialogs.js"></script>
     <script src="../../../../../stracare-app/android/assets/content.js?v=branch-list-1"></script>
-    <script type="module" src="./public-booking.js?v=calendar-states-1"></script>
+    <script type="module" src="./public-booking.js?v=home-location-1"></script>
 </body>
 </html>

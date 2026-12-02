@@ -20,6 +20,15 @@ const previousMonth = document.getElementById('bookingPreviousMonth');
 const nextMonth = document.getElementById('bookingNextMonth');
 const calendarDays = document.getElementById('bookingDays');
 const timeInput = document.getElementById('bookingTime');
+const notesInput = document.getElementById('bookingNotes');
+const homeCareLocation = document.getElementById('homeCareLocation');
+const useLocation = document.getElementById('useHomeCareLocation');
+const removeLocation = document.getElementById('removeHomeCareLocation');
+const locationStatus = document.getElementById('homeCareLocationStatus');
+const notesLimit = notesInput.maxLength;
+let locationRequest = 0;
+let locationNote = '';
+
 const monthFormat = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dayFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'UTC' });
 let calendarMonth;
@@ -136,6 +145,53 @@ branchHint.textContent = bookableBranches.size
     ? 'Choose a branch or Home Care.'
     : 'Please refresh the page or contact the clinic.';
 
+function clearHomeCareLocation() {
+    locationRequest++;
+    locationNote = '';
+    locationStatus.textContent = '';
+    useLocation.disabled = false;
+    removeLocation.hidden = true;
+}
+
+function updateHomeCareLocation() {
+    homeCareLocation.hidden = branchSelect.value !== 'Home Care';
+    clearHomeCareLocation();
+}
+
+branchSelect.addEventListener('change', updateHomeCareLocation);
+updateHomeCareLocation();
+removeLocation.addEventListener('click', () => {
+    clearHomeCareLocation();
+    useLocation.focus();
+});
+
+useLocation.addEventListener('click', () => {
+    if (branchSelect.value !== 'Home Care') return;
+    if (!navigator.geolocation) {
+        locationStatus.textContent = 'Location is unavailable in this browser. Enter the visit address in the message.';
+        return;
+    }
+    const request = ++locationRequest;
+    useLocation.disabled = true;
+    removeLocation.hidden = false;
+    locationStatus.textContent = 'Getting your location…';
+
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+        if (request !== locationRequest) return;
+        const coordinates = `${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)}`;
+        locationNote = `Home visit location: https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates)}`;
+        locationStatus.textContent = 'Location added. It will be sent with your booking request.';
+        useLocation.disabled = false;
+    }, () => {
+        if (request !== locationRequest) return;
+        locationStatus.textContent = locationNote
+            ? 'Could not update the location. The previously attached location is still included.'
+            : 'Could not get your location. Enter the visit address in the message.';
+        useLocation.disabled = false;
+        removeLocation.hidden = !locationNote;
+    }, { enableHighAccuracy: true, timeout: 12000 });
+});
+
 form.addEventListener('submit', async event => {
     event.preventDefault();
     const today = clinicToday();
@@ -146,7 +202,9 @@ form.addEventListener('submit', async event => {
     const branch = branchSelect.value;
     const date = dateInput.value;
     const time = timeInput.value;
-    const notes = document.getElementById('bookingNotes').value.trim();
+    const message = notesInput.value.trim();
+    const attachedLocation = branch === 'Home Care' ? locationNote : '';
+    const notes = [message, attachedLocation].filter(Boolean).join('\n\n');
     if (!date || date < today) {
         datePicker.open = true;
         dateTrigger.focus();
@@ -155,6 +213,16 @@ form.addEventListener('submit', async event => {
     }
     if (name.length < 2 || !/^\d{10}$/.test(mobile) || !bookableBranches.has(branch) || !/^(09:[3-5]\d|1[0-7]:[0-5]\d|18:00)$/.test(time)) {
         showNotice('Please check the patient name, 10-digit mobile, branch, and time between 9:30 AM and 6:00 PM IST.', true);
+        return;
+    }
+
+    if (branch === 'Home Care' && useLocation.disabled) {
+        showNotice('Wait for the location check to finish or tap Remove location to continue.', true);
+        return;
+    }
+    if (notes.length > notesLimit) {
+        const messageLimit = notesLimit - (attachedLocation ? attachedLocation.length + 2 : 0);
+        showNotice(`Please shorten your message to ${messageLimit} characters.`, true);
         return;
     }
 
@@ -172,6 +240,7 @@ form.addEventListener('submit', async event => {
             createdAt: serverTimestamp()
         });
         form.reset();
+        updateHomeCareLocation();
         dateInput.value = '';
         dateValue.textContent = 'Select a date';
         datePicker.open = false;

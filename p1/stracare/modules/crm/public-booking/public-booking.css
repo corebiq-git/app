@@ -96,6 +96,11 @@
 .hint { margin-top: 6px; }
 .booking-help { padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .booking-help a { color: var(--blue); font-weight: 700; text-decoration: underline; }
+.home-care-location { padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg); }
+.home-care-location-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.home-care-location-actions button { border: 0; }
+.home-care-location-actions button:disabled { opacity: .55; cursor: wait; }
+.home-care-location-actions button[hidden], #homeCareLocationStatus:empty { display: none; }
 
 .privacy-note {
     display: flex;
