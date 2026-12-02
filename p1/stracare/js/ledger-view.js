@@ -1,7 +1,7 @@
-import { sharedRead } from './firebase-reads.js';
+import { getDocsPaged, sharedRead } from './firebase-reads.js';
 import { chunkValues, legacyDateValues, normalizeDateKey } from './date-utils.js';
 import { auth, db } from './firebase-config.js';
-import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 
 export function readLedgerTransactions(user, profile, { from = '', to = '' } = {}) {
@@ -10,14 +10,14 @@ export function readLedgerTransactions(user, profile, { from = '', to = '' } = {
     const branchConstraint = profile.role === 'admin' ? [] : [where('branch', '==', profile.branch)];
     if (!from || !to) {
         return sharedRead(['ledger-transactions', user.uid, profile.role, profile.branch || ''], () =>
-            getDocs(profile.role === 'admin' ? base : query(base, ...branchConstraint)));
+            getDocsPaged(base, branchConstraint));
     }
     const start = normalizeDateKey(from), end = normalizeDateKey(to);
     if (!start || !end || start > end) throw new Error('Invalid ledger date range.');
     const key = ['ledger-transactions', user.uid, profile.role, profile.branch || '', start, end];
-    const requests = [sharedRead([...key, 'iso'], () => getDocs(query(base, ...branchConstraint, where('date', '>=', start), where('date', '<=', end))))];
+    const requests = [sharedRead([...key, 'iso'], () => getDocsPaged(base, [...branchConstraint, where('date', '>=', start), where('date', '<=', end)], [['date', 'desc']]))];
     for (const values of chunkValues(legacyDateValues(start, end))) {
-        requests.push(sharedRead([...key, 'legacy', values], () => getDocs(query(base, ...branchConstraint, where('date', 'in', values)))));
+        requests.push(sharedRead([...key, 'legacy', values], () => getDocsPaged(base, [...branchConstraint, where('date', 'in', values)], [['date', 'desc']])));
     }
     return Promise.all(requests).then(snapshots => {
         const docs = new Map();

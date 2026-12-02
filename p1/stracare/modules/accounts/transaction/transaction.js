@@ -1,7 +1,7 @@
 import { printLegacyReceipt } from '../../../js/legacy-receipt-print.js';
 import { normalizeDateKey } from '../../../js/date-utils.js';
 import { formatDisplayDate } from '../../../js/date-utils.js';
-import { readBranches, sharedRead } from '../../../js/firebase-reads.js';
+import { getDocsPaged, readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
@@ -224,10 +224,10 @@ window.transactionDateFilterChanged=()=>{
                 }
                 const loadMobileMatches = async collectionName => {
                     const base = collection(db, collectionName);
-                    const mobileQuery = isBranchUser
-                        ? query(base, where('branch', '==', branch), where('mobile', '==', mobile))
-                        : query(base, where('mobile', '==', mobile));
-                    const snapshot = await getDocs(mobileQuery);
+                    const constraints = isBranchUser
+                        ? [where('branch', '==', branch), where('mobile', '==', mobile)]
+                        : [where('mobile', '==', mobile)];
+                    const snapshot = await getDocsPaged(base, constraints);
                     return snapshot.docs;
                 };
                 const [patientMatches, patientTransactions] = await Promise.all([
@@ -249,7 +249,7 @@ window.transactionDateFilterChanged=()=>{
                 }
 
                 // Include verified history even when the patient's mobile number has changed.
-                const identityHistory = patient ? await getDocs(query(collection(db, 'transactions'), where('branch', '==', selectedBranch), where('patientId', '==', patient.id))) : null;
+                const identityHistory = patient ? await getDocsPaged(collection(db, 'transactions'), [where('branch', '==', selectedBranch), where('patientId', '==', patient.id)]) : null;
                 const mergedHistory = new Map(patientTransactions.map(entry => [entry.id, entry]));
                 identityHistory?.docs.forEach(entry => mergedHistory.set(entry.id, entry));
                 const scopedTransactions = [...mergedHistory.values()].filter(entry => {
@@ -794,8 +794,8 @@ window.transactionDateFilterChanged=()=>{
 
             try {
                 const isBranchUser = window.currentUser?.role !== 'admin';
-                const transactionQuery = query(collection(db, "transactions"), where("mobile", "==", mobile), ...(isBranchUser ? [where("branch", "==", window.currentUser.branch)] : []));
-                const snapshot = await getDocs(transactionQuery);
+                const transactionConstraints = [where("mobile", "==", mobile), ...(isBranchUser ? [where("branch", "==", window.currentUser.branch)] : [])];
+                const snapshot = await getDocsPaged(collection(db, "transactions"), transactionConstraints);
                 const txns = snapshot.docs
                     .map(transactionDoc => transactionDoc.data())
                     .filter(transaction => transaction.mobile === mobile && !transaction.linkedPayrollId && ['Sales','Receipt'].includes(transaction.type));
