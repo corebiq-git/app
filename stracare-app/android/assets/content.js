@@ -6,8 +6,8 @@ const bookingPrivacy = 'https://app.stracares.in/policy.html';
 const reception = '+919744902555';
 const reviewsLink = 'https://www.google.com/maps?cid=1338525241278852558';
 const socials = [
-  ['facebook', 'Facebook', '@Stracare.physio', 'https://facebook.com/Stracare.physio'],
-  ['instagram', 'Instagram', '@Stracare.physio', 'https://instagram.com/Stracare.physio'],
+  ['facebook', 'Facebook', '@Stracare.physio', 'https://www.facebook.com/share/1EA3Qyqv1v/'],
+  ['instagram', 'Instagram', '@Stracare.physio', 'https://www.instagram.com/stracare.physio?utm_source=qr&xtok=MXd0OHIwdWhseGo3ZQ=='],
   ['star', 'Google Reviews', 'Stra Care · Mahe / Azhiyur', reviewsLink],
 ];
 
