@@ -14,7 +14,7 @@ import { auth, db } from '../../../js/firebase-config.js';
 import { advanceDocumentIdCounter, reserveNextDocumentIds } from '../../../js/document-ids.js';
 import { chunkValues, legacyDateValues, normalizeDateKey } from '../../../js/date-utils.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { collection, query, where, limit, getDocs, updateDoc, doc, deleteDoc, getDoc, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, doc, deleteDoc, getDoc, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 window.appointmentsDataCache={}; window.allBranchesString='';
 let clientSearchTimer;
@@ -843,7 +843,31 @@ window.editAppointmentData=async(d,id=null,isNew=false)=>{
   const fields={aptDocId:id||'',aptMobile:d.mobile||'',aptName:d.name||'',aptAge:d.age||'',aptGender:d.gender||'',aptCategory:d.category||'Normal',aptLocation:d.location||'',aptPatientNotes:d.patientNotes||'',aptBranch:d.branch||'',aptDate:isNew?todayISO():(d.date||''),aptTime:isNew?'':(d.time||''),aptPreviousDate:d.previousDate||'',aptPreviousTime:d.previousTime||'',aptDuration:d.duration||'',aptSessionsPerDay:d.sessionsPerDay||'',aptTherapist:d.therapist||'',aptStatus:isNew?'Pending':(d.status||'Pending'),aptFee:d.fee??'',aptAdvance:isNew?'':(d.advance??''),aptNotes:d.notes||'',aptPaymentMode:d.paymentMode||'Cash',aptPaymentReference:isNew?'':(d.paymentReference||''),aptPaymentRemarks:isNew?'':(d.paymentRemarks||'')};
   Object.entries(fields).forEach(([k,v])=>document.getElementById(k).value=v);
   document.getElementById('aptPatientSearch').value=d.name||'';document.getElementById('saveAptBtn').textContent=isNew?'Save Appointment':'Update Appointment';document.getElementById('formTitle').textContent=isNew?'New Appointment from Selected':'Edit Appointment';
-  let due=0;try{await forEachQueryPage(collection(db,'appointments'),[where('mobile','==',d.mobile),where('branch','==',d.branch)],[],page=>{for(const item of page)if(item.id!==id)due+=independentAppointmentDue(item.data())});document.getElementById('aptPrevDues').value=due.toFixed(2)}catch(e){console.error('Unable to load appointment dues:',e);alert('Unable to load prior appointment dues. Check the connection and retry.');return}window.calcBalance();window.toggleReschedule(document.getElementById('aptStatus'));document.getElementById('aptModal').classList.add('show');
+  let due=0;try{
+    const scope=[where('mobile','==',d.mobile),where('branch','==',d.branch)];
+    const allQuery=query(collection(db,'appointments'),...scope);
+    const cancelledQuery=query(collection(db,'appointments'),...scope,where('status','in',['cancelled','canceled','Cancelled','Canceled']));
+    const [all,cancelled,validFeeCount]=await Promise.all([
+      getAggregateFromServer(allQuery,{records:count(),fees:sum('fee'),advances:sum('advance')}),
+      getAggregateFromServer(cancelledQuery,{records:count(),fees:sum('fee'),advances:sum('advance')}),
+      getAggregateFromServer(query(collection(db,'appointments'),...scope,where('fee','>=',0)),{records:count()})
+    ]);
+    const totals=all.data(),voided=cancelled.data();
+    const usedAggregate=totals.records===validFeeCount.data().records;
+    if(usedAggregate){
+      due=(Number(totals.fees)||0)-(Number(totals.advances)||0)-(Number(voided.fees)||0)+(Number(voided.advances)||0);
+    }else{
+      // Legacy totalFee records need the exact compatibility calculation.
+      await forEachQueryPage(collection(db,'appointments'),scope,[],page=>{for(const item of page)if(item.id!==id)due+=independentAppointmentDue(item.data())});
+    }
+    if(id&&usedAggregate){
+      let current=window.appointmentsDataCache[id];
+      if(!current){const snapshot=await getDoc(doc(db,'appointments',id));if(snapshot.exists())current=snapshot.data()}
+      if(current&&!['cancelled','canceled'].includes(String(current.status||'').toLowerCase()))due-=independentAppointmentDue(current);
+    }
+    document.getElementById('aptPrevDues').value=due.toFixed(2)
+  }catch(e){console.error('Unable to load appointment dues:',e);alert('Unable to load prior appointment dues. Check the connection and retry.');return}
+  window.calcBalance();window.toggleReschedule(document.getElementById('aptStatus'));document.getElementById('aptModal').classList.add('show');
 };
 window.editAppointment=id=>{const d=window.appointmentsDataCache[id];if(d)window.editAppointmentData(d,id,false)};
 window.saveAppointment=async()=>{

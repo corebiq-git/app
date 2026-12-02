@@ -5,7 +5,7 @@ import { getDocsPaged, readBranches, sharedRead } from '../../../js/firebase-rea
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, getDocs, updateDoc, deleteDoc, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.txnDataCache = {};
         window.allBranchesStringTxn = "";
@@ -222,20 +222,10 @@ window.transactionDateFilterChanged=()=>{
                 if (isBranchUser && (!branch || branch === 'Unknown')) {
                     throw new Error('Your account has no assigned branch.');
                 }
-                const loadMobileMatches = async collectionName => {
-                    const base = collection(db, collectionName);
-                    const constraints = isBranchUser
-                        ? [where('branch', '==', branch), where('mobile', '==', mobile)]
-                        : [where('mobile', '==', mobile)];
-                    const snapshot = await getDocsPaged(base, constraints);
-                    return snapshot.docs;
-                };
-                const [patientMatches, patientTransactions] = await Promise.all([
-                    loadMobileMatches('patients'),
-                    loadMobileMatches('transactions')
-                ]);
                 const selectedBranch = document.getElementById('txnBranch').value;
-                const scopedPatients = patientMatches.filter(entry => entry.data().branch === selectedBranch);
+                if(!selectedBranch)throw new Error('Select a branch before looking up patient dues.');
+                const patientMatches = await getDocsPaged(collection(db, 'patients'), [where('branch', '==', selectedBranch), where('mobile', '==', mobile)]);
+                const scopedPatients = patientMatches.docs;
                 if (scopedPatients.length > 1) {
                     dash.style.display = 'none';
                     throw new Error('Multiple patients share this mobile number in the selected branch. Verify the patient before collecting dues.');
@@ -248,27 +238,45 @@ window.transactionDateFilterChanged=()=>{
                     dash.style.display = 'none';
                 }
 
-                // Include verified history even when the patient's mobile number has changed.
-                const identityHistory = patient ? await getDocsPaged(collection(db, 'transactions'), [where('branch', '==', selectedBranch), where('patientId', '==', patient.id)]) : null;
-                const mergedHistory = new Map(patientTransactions.map(entry => [entry.id, entry]));
-                identityHistory?.docs.forEach(entry => mergedHistory.set(entry.id, entry));
-                const scopedTransactions = [...mergedHistory.values()].filter(entry => {
-                    const record = entry.data();
-                    return record.branch === selectedBranch && (!record.patientId || record.patientId === patient?.id);
-                });
-                if (patient && scopedTransactions.some(entry => !entry.data().patientId && ['Sales', 'Receipt'].includes(entry.data().type) && !entry.data().linkedPayrollId)) {
-                    dash.style.display = 'none';
-                    throw new Error('Historical transactions without a verified patient ID require reconciliation before automatic due collection.');
-                }
-                if(patient && scopedTransactions.length) {
-                    let tBilled = 0;
-                    let tPaid = 0;
-                    scopedTransactions.forEach(transactionDoc => {
-                        const record = transactionDoc.data();
-                        if(record.linkedPayrollId) return;
-                        if(record.type === 'Sales') tBilled += parseFloat(record.cashOut) || 0;
-                        if(record.type === 'Receipt') tPaid += parseFloat(record.cashIn) || 0;
-                    });
+                if(patient) {
+                    const transactionBase=collection(db,'transactions');
+                    const patientScope=[where('branch','==',selectedBranch),where('patientId','==',patient.id)];
+                    const mobileScope=[where('branch','==',selectedBranch),where('mobile','==',mobile)];
+                    const [allMobileCount,verifiedMobileCount,linkedPayrollCount]=await Promise.all([
+                        getAggregateFromServer(query(transactionBase,...mobileScope),{records:count()}),
+                        getAggregateFromServer(query(transactionBase,...mobileScope,where('patientId','==',patient.id)),{records:count()}),
+                        getAggregateFromServer(query(transactionBase,...patientScope,where('linkedPayrollId','>', '')),{records:count()})
+                    ]);
+                    let tBilled=0,tPaid=0,hasHistory=false;
+                    if(allMobileCount.data().records===verifiedMobileCount.data().records&&linkedPayrollCount.data().records===0){
+                        const [sales,receipts]=await Promise.all([
+                            getAggregateFromServer(query(transactionBase,...patientScope,where('type','==','Sales')),{amount:sum('cashOut'),records:count()}),
+                            getAggregateFromServer(query(transactionBase,...patientScope,where('type','==','Receipt')),{amount:sum('cashIn'),records:count()})
+                        ]);
+                        tBilled=Number(sales.data().amount)||0;
+                        tPaid=Number(receipts.data().amount)||0;
+                        hasHistory=sales.data().records+receipts.data().records>0;
+                    }else{
+                        // Until all legacy mobile-based rows have a verified patientId, preserve the reconciliation guard.
+                        const [mobileHistory,identityHistory]=await Promise.all([
+                            getDocsPaged(transactionBase,mobileScope),
+                            getDocsPaged(transactionBase,patientScope)
+                        ]);
+                        const merged=new Map(mobileHistory.docs.map(entry=>[entry.id,entry]));
+                        identityHistory.docs.forEach(entry=>merged.set(entry.id,entry));
+                        const history=[...merged.values()].filter(entry=>entry.data().branch===selectedBranch&&(!entry.data().patientId||entry.data().patientId===patient.id));
+                        if(history.some(entry=>!entry.data().patientId&&['Sales','Receipt'].includes(entry.data().type)&&!entry.data().linkedPayrollId)){
+                            dash.style.display='none';
+                            throw new Error('Historical transactions without a verified patient ID require reconciliation before automatic due collection.');
+                        }
+                        history.forEach(entry=>{
+                            const record=entry.data();if(record.linkedPayrollId)return;
+                            if(record.type==='Sales')tBilled+=parseFloat(record.cashOut)||0;
+                            if(record.type==='Receipt')tPaid+=parseFloat(record.cashIn)||0;
+                        });
+                        hasHistory=history.length>0;
+                    }
+                    if(hasHistory) {
 
                     const tPending = tBilled - tPaid;
 
@@ -285,6 +293,9 @@ window.transactionDateFilterChanged=()=>{
                     }
 
                     dash.style.display = 'flex';
+                    } else {
+                    dash.style.display = 'none';
+                    }
                 } else {
                     dash.style.display = 'none';
                 }
