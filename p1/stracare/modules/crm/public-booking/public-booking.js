@@ -1,7 +1,7 @@
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import '../../../js/corebiq-locale.js';
 import { db } from '../../../js/firebase-config.js';
-import { addDoc, collection, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 const form = document.getElementById('publicBookingForm');
 const branchSelect = document.getElementById('bookingBranch');
@@ -123,41 +123,20 @@ mobileInput.addEventListener('input', () => {
     mobileInput.value = indianMobileDigits(mobileInput.value);
 });
 
-async function loadBranches() {
-    try {
-        const snapshot = await getDocs(collection(db, 'branches'));
-        const names = snapshot.docs.map(branch => branch.data().name)
-            .filter(name => typeof name === 'string')
-            .map(name => name.trim())
-            .filter(name => name.length > 0 && name.length <= 100);
-        const branches = [...new Set(names)].sort((a, b) => a.localeCompare(b));
-        branchSelect.innerHTML = '<option value="">Select a branch</option>';
-        branches.forEach(name => {
-            const option = document.createElement('option');
-            option.value = name;
-            option.textContent = name;
-            branchSelect.appendChild(option);
-        });
-        const hasBranches = branches.length > 0;
-        branchSelect.disabled = !hasBranches;
-        submitButton.disabled = !hasBranches;
-        bookingHelp.hidden = hasBranches;
-        if (hasBranches) {
-            branchHint.textContent = 'Select the branch you would like to visit.';
-        } else {
-            branchSelect.options[0].textContent = 'No branches available';
-            branchHint.textContent = 'No booking branches are currently available. Please contact the clinic.';
-        }
-    } catch (error) {
-        console.error('Could not load public booking branches:', error);
-        branchSelect.innerHTML = '<option value="">Branches could not be loaded</option>';
-        branchSelect.disabled = true;
-        submitButton.disabled = true;
-        bookingHelp.hidden = false;
-        branchHint.textContent = 'Please refresh the page or contact the clinic.';
-    }
+const bookableBranches = new Set(typeof branches === 'undefined' ? [] : branches.map(({ name }) => name));
+
+branchSelect.options[0].textContent = bookableBranches.size ? 'Select a branch' : 'Branches could not be loaded';
+for (const name of bookableBranches) {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    branchSelect.appendChild(option);
 }
-loadBranches();
+branchSelect.disabled = submitButton.disabled = bookableBranches.size === 0;
+bookingHelp.hidden = bookableBranches.size > 0;
+branchHint.textContent = bookableBranches.size
+    ? 'Choose a branch or Home Care.'
+    : 'Please refresh the page or contact the clinic.';
 
 form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -176,7 +155,7 @@ form.addEventListener('submit', async event => {
         showNotice('Please choose today or a future date.', true);
         return;
     }
-    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || !/^(09:[3-5]\d|1[0-7]:[0-5]\d|18:00)$/.test(time)) {
+    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !bookableBranches.has(branch) || !/^(09:[3-5]\d|1[0-7]:[0-5]\d|18:00)$/.test(time)) {
         showNotice('Please check the patient name, 10-digit mobile, branch, and time between 9:30 AM and 6:00 PM IST.', true);
         return;
     }
