@@ -127,11 +127,14 @@ const screens = {
     ${linkCard('mail','Email','stracare555@gmail.com','mailto:stracare555@gmail.com')}
     ${linkCard('pin','Clinic contacts','Find phone numbers and directions','#branches')}
     </div>`,
-  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.4</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
+  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.5</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
     <div class="list">
     ${linkCard('shield','Privacy policy','Stra Care booking site',bookingPrivacy)}
     ${linkCard('external','Stra Care website','stracares.in',site)}
-    ${linkCard('info','Developed for Stra Care','COREBIQ','https://corebiq.com/')}
+    <a class="link-card developer-link" href="https://cmfilings.com">
+      <span class="developer-brand"><strong>App developer</strong><img src="img/cm-innovations.png" alt="CM Innovations" width="1500" height="500"></span>
+      ${icon('external')}
+    </a>
     </div>`,
 };
 
