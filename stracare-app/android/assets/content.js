@@ -12,11 +12,11 @@ const socials = [
 ];
 
 const branches = [
-  {name:'Mahe', area:'NH 66, Azhiyur', phone:'+918590243951', map:'https://maps.app.goo.gl/Ewr3Pk43cDduLNr28'},
-  {name:'Chokli', area:'Pallikkuni', phone:'+917306962564', map:'https://maps.app.goo.gl/Q5bnNawJc1zDLeuy8'},
-  {name:'Panoor', area:'Arayakool', phone:'+917306813576', map:'https://maps.app.goo.gl/NtoTUGjPjA3Kct659'},
-  {name:'Kuthuparamba', area:'Kottayampoyil', phone:reception, map:'https://maps.app.goo.gl/phk3RJKniXHDALCTA'},
-  {name:'Nadapuram', area:'Thuneri · Call before visiting', phone:'+916282088672', map:'https://www.google.com/maps/dir/?api=1&destination=Thuneri%2C%20Kerala', mapLabel:'Area directions'},
+  {name:'Mahe', area:'NH 66, Azhiyur', phone:'+918590243951', map:'https://share.google/qbLbvjfxlNnma5Kjh'},
+  {name:'Chokli', area:'Pallikkuni', phone:'+917306962564', map:'https://share.google/F4QipB5YtC61vW9Re'},
+  {name:'Panoor', area:'Arayakool', phone:'+917306813576', map:'https://share.google/zT86Hcs3fATbvKi44'},
+  {name:'Kuthuparamba', area:'Kottayampoyil', phone:reception, map:'https://share.google/7gSYBJj5fc1QruPum'},
+  {name:'Nadapuram', area:'Thuneri · Call before visiting', phone:'+916282088672', map:'https://share.google/MrrZXpxltzwijV8hN'},
   {name:'Home Care', area:'Physiotherapy at your location', phone:reception, home:true},
 ];
 
