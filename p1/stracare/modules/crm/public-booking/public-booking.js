@@ -10,12 +10,23 @@ const submitLabel = document.getElementById('bookingSubmitLabel');
 const branchHint = document.getElementById('branchHint');
 const notice = document.getElementById('bookingNotice');
 const mobileInput = document.getElementById('bookingMobile');
+const dateInput = document.getElementById('bookingDate');
+const bookingHelp = document.getElementById('bookingHelp');
 
-const localToday = () => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
-document.getElementById('bookingDate').min = localToday();
+const clinicDate = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+});
+
+function clinicToday() {
+    const parts = clinicDate.formatToParts(new Date());
+    const value = type => parts.find(part => part.type === type).value;
+    return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
+dateInput.min = clinicToday();
 
 function showNotice(message, isError = false) {
     if (typeof window.careNotice === 'function') {
@@ -35,8 +46,11 @@ mobileInput.addEventListener('input', () => {
 async function loadBranches() {
     try {
         const snapshot = await getDocs(collection(db, 'branches'));
-        const branches = [...new Set(snapshot.docs.map(branch => String(branch.data().name || '').trim()).filter(Boolean))]
-            .sort((a, b) => a.localeCompare(b));
+        const names = snapshot.docs.map(branch => branch.data().name)
+            .filter(name => typeof name === 'string')
+            .map(name => name.trim())
+            .filter(name => name.length > 0 && name.length <= 100);
+        const branches = [...new Set(names)].sort((a, b) => a.localeCompare(b));
         branchSelect.innerHTML = '<option value="">Select a branch</option>';
         branches.forEach(name => {
             const option = document.createElement('option');
@@ -44,9 +58,11 @@ async function loadBranches() {
             option.textContent = name;
             branchSelect.appendChild(option);
         });
-        if (branches.length) {
-            branchSelect.disabled = false;
-            submitButton.disabled = false;
+        const hasBranches = branches.length > 0;
+        branchSelect.disabled = !hasBranches;
+        submitButton.disabled = !hasBranches;
+        bookingHelp.hidden = hasBranches;
+        if (hasBranches) {
             branchHint.textContent = 'Select the branch you would like to visit.';
         } else {
             branchSelect.options[0].textContent = 'No branches available';
@@ -56,6 +72,8 @@ async function loadBranches() {
         console.error('Could not load public booking branches:', error);
         branchSelect.innerHTML = '<option value="">Branches could not be loaded</option>';
         branchSelect.disabled = true;
+        submitButton.disabled = true;
+        bookingHelp.hidden = false;
         branchHint.textContent = 'Please refresh the page or contact the clinic.';
     }
 }
@@ -63,16 +81,18 @@ loadBranches();
 
 form.addEventListener('submit', async event => {
     event.preventDefault();
+    const today = clinicToday();
+    dateInput.min = today;
     if (submitButton.disabled || !form.reportValidity()) return;
 
     const name = document.getElementById('bookingName').value.trim();
-    const mobile = mobileInput.value.trim();
+    const mobile = indianMobileDigits(mobileInput.value);
     const branch = branchSelect.value;
-    const date = document.getElementById('bookingDate').value;
+    const date = dateInput.value;
     const time = document.getElementById('bookingTime').value;
     const notes = document.getElementById('bookingNotes').value.trim();
-    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || date < localToday() || !time || !/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(time)) {
-        showNotice('Please check the patient name, 10-digit mobile, branch, future date, and time between 9:00 AM and 9:00 PM.', true);
+    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || date < today || !time || !/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(time)) {
+        showNotice('Please check the patient name, 10-digit mobile, branch, date (today or later), and time between 9:00 AM and 9:00 PM IST.', true);
         return;
     }
 
@@ -90,10 +110,11 @@ form.addEventListener('submit', async event => {
             createdAt: serverTimestamp()
         });
         form.reset();
-        document.getElementById('bookingDate').min = localToday();
+        dateInput.min = clinicToday();
         showNotice('Your request has been sent. Our team will contact you to confirm your appointment.');
     } catch (error) {
         console.error('Could not submit public appointment request:', error);
+        bookingHelp.hidden = false;
         showNotice('We could not send your request. Please try again or contact the clinic.', true);
     } finally {
         submitButton.disabled = false;

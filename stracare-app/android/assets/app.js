@@ -106,8 +106,8 @@ const screens = {
   services: () => title('Services','Explore physiotherapy and rehabilitation services.') + `<div class="service-grid">${services.map(serviceCard).join('')}</div>`,
   branches: () => title('Branches','Find a clinic near you or arrange a home visit.') + `<div class="list">${branches.map(branchCard).join('')}</div>`,
   booking: () => title('Booking','Request a physiotherapy appointment.') + `
-    <article class="card callout"><h2>Book online</h2><p class="body">Open the Stra Care booking site and tap Book. Choose your clinic, preferred date and time. The clinic team will contact you to confirm.</p>
-    ${button(bookingSite,'Open online booking','external')}</article>
+    <article class="card callout"><h2>Book online</h2><p class="body">Choose your clinic, preferred date and time on the public booking form. The clinic team will contact you to confirm.</p>
+    ${button(bookingPage,'Open booking form','external')}</article>
     <div class="list">
       ${linkCard('phone','Book by phone',displayPhone(reception),'tel:' + reception)}
       ${linkCard('chat','Ask about Home Care','Check availability on WhatsApp',whatsapp(reception))}
@@ -125,9 +125,9 @@ const screens = {
     ${linkCard('mail','Email','stracare555@gmail.com','mailto:stracare555@gmail.com')}
     ${linkCard('pin','Clinic contacts','Find phone numbers and directions','#branches')}
     </div>`,
-  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.0</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
+  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.1</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
     <div class="list">
-    ${linkCard('shield','Privacy policy','Stra Care booking site',bookingSite + 'policy.html')}
+    ${linkCard('shield','Privacy policy','Stra Care booking site',bookingPrivacy)}
     ${linkCard('external','Stra Care website','stracares.in',site)}
     ${linkCard('info','Developed for Stra Care','COREBIQ','https://corebiq.com/')}
     </div>`,

@@ -47,7 +47,7 @@
                         <input id="bookingDate" name="date" type="date" required>
                     </div>
                     <div class="field">
-                        <label for="bookingTime">Preferred time * (9:00 AM–9:00 PM)</label>
+                        <label for="bookingTime">Preferred time * (9:00 AM–9:00 PM IST)</label>
                         <input id="bookingTime" name="time" type="time" min="09:00" max="21:00" required>
                     </div>
                     <div class="field full">
@@ -64,6 +64,7 @@
                     <span id="bookingSubmitLabel">Send booking request</span>
                 </button>
             </form>
+            <p class="hint" id="bookingHelp" hidden>To request an appointment by phone, call <a href="tel:+919744902555">+91 97449 02555</a>.</p>
             <div id="bookingNotice" class="notice" role="status" aria-live="polite"></div>
         </section>
     </main>

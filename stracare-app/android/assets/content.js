@@ -1,7 +1,8 @@
 'use strict';
 
 const site = 'https://stracares.in/';
-const bookingSite = 'https://app.stracares.in/';
+const bookingPage = 'https://app.corebiq.com/p1/stracare/modules/crm/public-booking/public-booking.html';
+const bookingPrivacy = 'https://app.stracares.in/policy.html';
 const reception = '+919744902555';
 const reviewsLink = 'https://www.google.com/maps?cid=1338525241278852558';
 const socials = [
