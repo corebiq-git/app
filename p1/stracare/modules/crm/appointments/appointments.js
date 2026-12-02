@@ -14,14 +14,14 @@ import { auth, db } from '../../../js/firebase-config.js';
 import { advanceDocumentIdCounter, reserveNextDocumentIds } from '../../../js/document-ids.js';
 import { chunkValues, legacyDateValues, normalizeDateKey } from '../../../js/date-utils.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, doc, deleteDoc, getDoc, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, doc, deleteDoc, getDoc, runTransaction, serverTimestamp, setDoc, orderBy, documentId, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 window.appointmentsDataCache={}; window.allBranchesString='';
 let clientSearchTimer;
 let clientSearchVersion=0;
 let clientDueVersion=0;
 const clientSearchCache=new Map();
-let allAppointments=[]; let sortMode='dateDesc';
+let allAppointments=[]; let sortMode='dateDesc'; let appointmentCursor=null; let appointmentHasMore=false;
 const appointmentsRequestCache=new Map();
 let appointmentsLoadVersion=0;
 
@@ -552,11 +552,12 @@ window.declinePublicBooking=async requestId=>{
   }
 };
 
-window.loadAppointments=async()=>{
+window.loadAppointments=async(loadMore=false)=>{
   const requestVersion=++appointmentsLoadVersion;
   const requestUid=auth.currentUser?.uid;
   const report=document.getElementById('therapistWiseReportContent');
-  report.innerHTML='<div class="empty">Loading appointments...</div>';
+  if(!loadMore)report.innerHTML='<div class="empty">Loading appointments...</div>';
+  const moreButton=document.getElementById('loadMoreAppointments');if(moreButton)moreButton.disabled=true;
   try{
     if(!window.currentUser)throw new Error('Your account profile is not available. Please sign out and sign in again.');
     const branch=window.currentUser.role!=='admin'
@@ -567,6 +568,18 @@ window.loadAppointments=async()=>{
     }
     const from=document.getElementById('filterDateFrom').value;
     const to=document.getElementById('filterDateTo').value;
+    if(!from&&!to){
+      if(!loadMore){appointmentCursor=null;appointmentHasMore=false;allAppointments=[]}
+      const constraints=[];if(branch)constraints.push(where('branch','==',branch));
+      const pageQuery=query(collection(db,'appointments'),...constraints,orderBy(documentId()),limit(100),...(loadMore&&appointmentCursor?[startAfter(appointmentCursor)]:[]));
+      const pageSnapshot=await getDocs(pageQuery);
+      if(requestVersion!==appointmentsLoadVersion||!requestUid||auth.currentUser?.uid!==requestUid)return;
+      if(pageSnapshot.docs.length)appointmentCursor=pageSnapshot.docs[pageSnapshot.docs.length-1];
+      appointmentHasMore=pageSnapshot.size===100;
+      const pageRecords=pageSnapshot.docs.map(item=>{const data=item.data();return{id:item.id,data:{...data,date:normalizeDateKey(data.date)||data.date}}});
+      allAppointments=deduplicateAppointments([...allAppointments,...pageRecords]);
+    }else{
+    appointmentCursor=null;appointmentHasMore=false;
     const cacheKey=JSON.stringify([auth.currentUser?.uid,window.currentUser?.role,branch,from,to]);
     let request=appointmentsRequestCache.get(cacheKey);
     if(!request){
@@ -603,10 +616,11 @@ window.loadAppointments=async()=>{
       const data=item.data();
       return {id:item.id,data:{...data,date:normalizeDateKey(data.date)||data.date}};
     }));
+    }
     window.appointmentsDataCache={};
     allAppointments.forEach(item=>{window.appointmentsDataCache[item.id]=item.data});
     renderAppointments();
-    if((!from||from<=todayISO())&&(!to||to>=todayISO())){
+    if(from===todayISO()&&to===todayISO()){
       updateKPIs(allAppointments);
     }else{
       try{
@@ -622,6 +636,7 @@ window.loadAppointments=async()=>{
         }
       }
     }
+    const pageStatus=document.getElementById('appointmentPageStatus');if(pageStatus)pageStatus.textContent=!from&&!to?(appointmentHasMore?'Showing loaded records; load more to browse additional appointments.':'All appointments in this branch scope are loaded.') : '';
     return allAppointments;
   }catch(e){
     if(requestVersion!==appointmentsLoadVersion||!requestUid||auth.currentUser?.uid!==requestUid)return;
@@ -632,8 +647,9 @@ window.loadAppointments=async()=>{
         ?'A Firestore composite index is required. Deploy firestore.indexes.json, or open the full error in the browser console and use its index link. Wait for the index to finish building.'
         :e?.message||'An unexpected error occurred.';
     report.innerHTML=`<div class="empty" role="alert" style="color:var(--danger)">Unable to load appointments: ${esc(detail)}${e?.code?` <small>(${esc(e.code)})</small>`:''}</div>`;
-  }
+  }finally{if(moreButton){moreButton.hidden=!appointmentHasMore;moreButton.disabled=false}}
 };
+document.getElementById('loadMoreAppointments')?.addEventListener('click',()=>window.loadAppointments(true));
 function invalidateAppointmentsRequestCache(){appointmentsRequestCache.clear()}
 function appointmentTimestamp(value){
   if(value&&typeof value.toMillis==='function')return value.toMillis();

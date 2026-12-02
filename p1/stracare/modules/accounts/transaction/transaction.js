@@ -5,7 +5,7 @@ import { getDocsPaged, readBranches, sharedRead } from '../../../js/firebase-rea
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction, orderBy, documentId, startAfter, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.txnDataCache = {};
         window.allBranchesStringTxn = "";
@@ -308,13 +308,14 @@ window.transactionDateFilterChanged=()=>{
         }
 
         // --- 2. LOAD TRANSACTIONS (WITH RBAC) ---
-        let transactionLoadId = 0;
-        window.loadTransactions = async function() {
+        let transactionLoadId = 0, transactionCursor = null, transactionHasMore = false;
+        window.loadTransactions = async function(loadMore = false) {
             const tableBody = document.getElementById('txnTableBody');
             const loadId = ++transactionLoadId;
             const fromDate = document.getElementById('filterTxnDateFrom').value;
             const toDate = document.getElementById('filterTxnDateTo').value;
-            tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px;">Loading transactions...</td></tr>';
+            if (!loadMore) tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px;">Loading transactions...</td></tr>';
+            const moreButton=document.getElementById('loadMoreTransactions');if(moreButton)moreButton.disabled=true;
 
             try {
                 const currentUser = window.currentUser;
@@ -327,17 +328,28 @@ window.transactionDateFilterChanged=()=>{
                     if (!branch || branch === 'Unknown') throw new Error('Your account has no assigned branch.');
                     constraints.push(where("branch", "==", branch));
                 }
-                if (fromDate) constraints.push(where("date", ">=", fromDate));
-                if (toDate) constraints.push(where("date", "<=", toDate));
-                const transactionCollection = collection(db, "transactions");
-                const transactionQuery = constraints.length ? query(transactionCollection, ...constraints) : transactionCollection;
-                const querySnapshot = await sharedRead(['transaction-list', branch, fromDate, toDate], () => getDocs(transactionQuery));
+                let querySnapshot;
+                if (!fromDate && !toDate) {
+                    if (!loadMore) { transactionCursor=null; transactionHasMore=false; }
+                    const pageQuery=query(collection(db,'transactions'),...constraints,orderBy(documentId()),limit(100),...(loadMore&&transactionCursor?[startAfter(transactionCursor)]:[]));
+                    querySnapshot=await getDocs(pageQuery);
+                    if(loadId!==transactionLoadId)return;
+                    if(querySnapshot.docs.length)transactionCursor=querySnapshot.docs[querySnapshot.docs.length-1];
+                    transactionHasMore=querySnapshot.size===100;
+                } else {
+                  transactionCursor=null;transactionHasMore=false;
+                  if (fromDate) constraints.push(where("date", ">=", fromDate));
+                  if (toDate) constraints.push(where("date", "<=", toDate));
+                  const transactionCollection = collection(db, "transactions");
+                  const transactionQuery = query(transactionCollection, ...constraints);
+                  querySnapshot = await sharedRead(['transaction-list', branch, fromDate, toDate], () => getDocs(transactionQuery));
+                }
                 if (loadId !== transactionLoadId) return;
-                tableBody.innerHTML = ''; 
-                window.txnDataCache = {};
+                if(!loadMore)tableBody.innerHTML = '';
+                if(!loadMore)window.txnDataCache = {};
                 const branchFilter = document.getElementById('filterTxnBranch');
                 const selectedBranch = branchFilter.value;
-                branchFilter.innerHTML = '<option value="">All Branches</option>';
+                if(!loadMore)branchFilter.innerHTML = '<option value="">All Branches</option>';
                 let txnList = querySnapshot.docs.map(transactionDoc => ({
                     id: transactionDoc.id,
                     data: transactionDoc.data()
@@ -348,6 +360,7 @@ window.transactionDateFilterChanged=()=>{
                 const branches = [...new Set(querySnapshot.docs.map(transactionDoc => String(transactionDoc.data().branch || '').trim()).filter(Boolean))]
                     .sort((a, b) => a.localeCompare(b));
                 branches.forEach(branch => {
+                    if([...branchFilter.options].some(option=>option.value===branch.toLowerCase()))return;
                     const option = document.createElement('option');
                     option.value = branch.toLowerCase();
                     option.textContent = branch;
@@ -416,12 +429,15 @@ window.transactionDateFilterChanged=()=>{
                     tableBody.appendChild(tr);
                 });
                 window.filterTxnTable();
+                const status=document.getElementById('transactionPageStatus');if(status)status.textContent=!fromDate&&!toDate?(transactionHasMore?'Showing loaded transactions. Load more to continue.':'All transactions in this branch scope are loaded.') : '';
             } catch (error) {
                 if (loadId !== transactionLoadId) return;
                 console.error("Firebase Read Error:", error);
                 tableBody.innerHTML = `<tr><td colspan="7" role="alert" style="text-align:center;padding:24px;color:var(--danger)">${escapeTxnHtml(error.message || 'Unable to load transactions.')}</td></tr>`;
-            }
+            } finally {if(moreButton){moreButton.hidden=!transactionHasMore;moreButton.disabled=false}}
         };
+
+        document.getElementById('loadMoreTransactions')?.addEventListener('click',()=>window.loadTransactions(true));
 
         window.loadTransactions();
 

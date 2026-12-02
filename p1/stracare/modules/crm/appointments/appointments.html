@@ -95,6 +95,7 @@
   <input id="aptCsvInput" type="file" accept=".csv,text/csv" style="display:none" onchange="window.importAppointmentsCSV(this.files[0])">
   <div id="appointmentMobileList" class="appointment-mobile-list" aria-label="Appointments list"></div>
   <div id="therapistWiseReportContent"></div>
+  <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;flex-wrap:wrap"><span id="appointmentPageStatus" aria-live="polite" style="color:var(--text-muted);font-size:13px"></span><button type="button" id="loadMoreAppointments" class="btn btn-outline" hidden>Load more appointments</button></div>
 </section>
 
 <section class="public-booking-panel">
