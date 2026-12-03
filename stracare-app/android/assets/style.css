@@ -1,3 +1,6 @@
+@font-face { font-family: Poppins; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/poppins-600.woff2') format('woff2'); }
+@font-face { font-family: Poppins; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/poppins-700.woff2') format('woff2'); }
+@font-face { font-family: Poppins; font-style: normal; font-weight: 800; font-display: swap; src: url('fonts/poppins-800.woff2') format('woff2'); }
 :root {
   color-scheme: light;
   font-family: Roboto, "Segoe UI", sans-serif;
@@ -12,6 +15,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--bg); }
 h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: Poppins, Roboto, "Segoe UI", sans-serif; }
 a { text-decoration: none; color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 a, button { -webkit-tap-highlight-color: transparent; }
@@ -133,7 +137,9 @@ dialog::backdrop { background: #102e3690; }
   padding: 4px 2px 0;
 }
 .reviews-heading h1 {
-  font: 600 clamp(30px, 8vw, 43px)/1.12 Georgia, serif;
+  font-size: clamp(30px, 8vw, 43px);
+  font-weight: 600;
+  line-height: 1.12;
   letter-spacing: -.04em;
 }
 .reviews-heading .reviews-google {
