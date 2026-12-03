@@ -123,12 +123,12 @@ const screens = {
       </header>
       <div class="reviews-grid">${reviews.map(({ name, initials, role, quote }) => `
         <article class="review-card" aria-label="Review by ${name}">
-          <div class="review-stars"><span aria-hidden="true">★★★★★</span><span class="review-sr-only">5 out of 5 stars</span></div>
-          <blockquote>“${quote}”</blockquote>
-          <footer class="review-card-footer">
+          <header class="review-card-header">
             <span class="review-avatar" aria-hidden="true">${initials}</span>
             <div><h2>${name}</h2><p>${role}</p></div>
-          </footer>
+          </header>
+          <div class="review-stars"><span aria-hidden="true">★★★★★</span><span class="review-sr-only">5 out of 5 stars</span></div>
+          <blockquote>“${quote}”</blockquote>
         </article>`).join('')}</div>
     </section>`,
   socials: () => title('Socials','Follow Stra Care and share your experience.') + `<div class="list">${socials.map(item => linkCard(...item)).join('')}</div>`,
