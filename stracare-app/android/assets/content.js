@@ -36,7 +36,22 @@ const services = [
 ];
 
 const reviews = [
-  ['Jithin Manomohan','Described a welcoming clinic and therapists who personalised care for both him and his child.'],
-  ['Akhila Antony','Praised the doctors’ kindness and reported improvement in pain after treatment.'],
-  ['Parvathy Mohan','Described the staff as friendly and well trained, and noticed progress early in therapy.'],
+  {
+    "name": "Jithin Manomohan (Jin)",
+    "initials": "JM",
+    "role": "Local Guide",
+    "quote": "My child and I are both undergoing physiotherapy at this clinic, and we've had a wonderful experience. The clinic is clean and modern, with a welcoming atmosphere. The therapists are friendly, knowledgeable, and professional. They've been great at understanding our individual needs and customising treatment plans. Their expertise and gentle approach make the sessions comfortable and effective."
+  },
+  {
+    "name": "Akhila Antony",
+    "initials": "AA",
+    "role": "Reviewer",
+    "quote": "I got a better treatment and a fastest pain relief. The doctors were so kind and understanding. Definitely I will recommend others to choose Stra Care for their physiotherapy treatment."
+  },
+  {
+    "name": "parvathy mohan",
+    "initials": "PM",
+    "role": "Reviewer",
+    "quote": "A very nice physiotherapy centre in the near by area. All the staffs are well trained and friendly. Visible changes in 1 week of therapy itself."
+  }
 ];

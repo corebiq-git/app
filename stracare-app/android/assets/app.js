@@ -117,32 +117,20 @@ const screens = {
     </div>`,
   reviews: () => `
     <section class="reviews-page" aria-labelledby="reviews-title">
-      <header class="reviews-hero">
-        <div class="reviews-hero-icon">${icon('chat')}</div>
+      <header class="reviews-heading">
         <h1 id="reviews-title">Patient reviews</h1>
-        <p>Experiences shared by Stra Care patients and their families.</p>
-        ${button(reviewsLink, 'Open Google Reviews', 'external', 'reviews-google')}
-        <p class="reviews-location">${icon('pin')}Mahe / Azhiyur clinic</p>
+        ${button(reviewsLink, 'Reviews on Google', 'external', 'reviews-google')}
       </header>
-      <section class="reviews-featured" aria-labelledby="reviews-featured-title">
-        <h2 id="reviews-featured-title">Featured feedback</h2>
-        <div class="reviews-grid">${reviews.map(([name, summary]) => {
-          const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('');
-          return `<article class="review-card">
-            <header class="review-card-header">
-              <span class="review-avatar" aria-hidden="true">${initials}</span>
-              <div>
-                <h3>${name}</h3>
-                <div class="review-stars"><span aria-hidden="true">★★★★★</span><span class="review-sr-only">5 out of 5 stars</span></div>
-              </div>
-            </header>
-            <p>${summary}</p>
-          </article>`;
-        }).join('')}</div>
-      </section>
-      ${linkCard('external', 'Read the original reviews', 'Featured on the Stra Care website', site + '#testimonials')}
+      <div class="reviews-grid">${reviews.map(({ name, initials, role, quote }) => `
+        <article class="review-card" aria-label="Review by ${name}">
+          <div class="review-stars"><span aria-hidden="true">★★★★★</span><span class="review-sr-only">5 out of 5 stars</span></div>
+          <blockquote>“${quote}”</blockquote>
+          <footer class="review-card-footer">
+            <span class="review-avatar" aria-hidden="true">${initials}</span>
+            <div><h2>${name}</h2><p>${role}</p></div>
+          </footer>
+        </article>`).join('')}</div>
     </section>`,
-
   socials: () => title('Socials','Follow Stra Care and share your experience.') + `<div class="list">${socials.map(item => linkCard(...item)).join('')}</div>`,
   contact: () => title('Contact Us','Reach the Stra Care team for appointments and enquiries.') + `<div class="list">
     ${linkCard('phone','Reception',displayPhone(reception),'tel:' + reception)}
