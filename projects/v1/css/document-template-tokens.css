@@ -1,0 +1,14 @@
+:is(#letterhead-module, #report-module) {
+    --primary: #164683;
+    --secondary: #61913C;
+    --text-main: #1F2937;
+    --text-muted: #4B5563;
+    --border: #E4E7EC;
+    --bg-light: #F4F7FC;
+    --stamp-green: #007B5E;
+    --brand-split-gradient: linear-gradient(110deg, #61913C 50%, #164683 50%);
+}
+
+#seal-module {
+    --stamp-green: #007B5E;
+}

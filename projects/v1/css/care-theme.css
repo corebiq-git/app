@@ -1,0 +1,107 @@
+/* Shared Care palette and action shape. Variables are centralized in css/corebiq.css. */
+
+.care-wordmark {
+  color: var(--text, #182230);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+
+/* Interactive glyphs use a neutral palette across module styles. */
+:is(#app-container, .module-container) :is(button, [role="button"], .btn, .page-title-icon)
+  :is(.material-symbols-rounded, .material-symbols-outlined, .material-icons, .lucide) {
+  color: var(--care-icon) !important;
+}
+
+:is(#app-container, .module-container) .btn-primary
+  :is(.material-symbols-rounded, .material-symbols-outlined, .material-icons, .lucide) {
+  color: var(--care-icon-on-blue) !important;
+}
+
+#app-container .bottom-nav-item .bottom-nav-icon {
+  color: inherit !important;
+}
+
+
+.care-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  text-decoration: none;
+}
+.care-brand img {
+  display: block;
+  width: clamp(104px, 29vw, 142px);
+  height: auto;
+}
+.care-powered-brand {
+  display: block;
+  width: min(100%, 216px);
+  height: auto;
+  border-radius: 6px;
+}
+
+/* Shared charcoal hero with an optional artwork variant per module. */
+:is(.care-dashboard-hero, .care-module-card) {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 86% 18%, rgb(89 117 163 / .23), transparent 55%),
+    linear-gradient(112deg, #212522 15%, #272e32 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 4px 16px rgb(18 24 22 / .09);
+}
+
+:is(.care-dashboard-hero, .care-module-card)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--care-card-art, url("../assets/card-bg2.webp"))
+    no-repeat right center / clamp(124px, 36%, 268px) auto;
+  mask-image: linear-gradient(to right, transparent 48%, #000 83%);
+  mix-blend-mode: var(--care-card-art-blend, screen);
+  opacity: .18;
+  pointer-events: none;
+  content: "";
+}
+
+:is(#view-patients, #view-contacts, #view-therapist, #view-staff) {
+  --care-card-art: url("../assets/card-bg1.webp");
+  --care-card-art-blend: multiply;
+}
+
+:is(#view-transaction, #view-cash-ledger, #view-bank-ledger, #view-ledgers, #view-invoice, #view-report) {
+  --care-card-art: url("../assets/card-bg3.webp");
+}
+
+:is(#view-appointments, #view-calender, #view-attendance, #view-my-tasks) {
+  --care-card-art: url("../assets/card-bg4.webp");
+  --care-card-art-blend: multiply;
+}
+
+:is(.booking-shell, #view-corebiq-ai, #view-developer, #view-aboutapp) {
+  --care-card-art: url("../assets/card-bg5.webp");
+  --care-card-art-blend: multiply;
+}
+
+@media (max-width: 480px) {
+  :is(.care-dashboard-hero, .care-module-card)::before { opacity: .13; }
+}
+
+.care-dashboard-hero:has(.care-hero-add[open]) { z-index: 2; }
+
+.care-field-phone {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+}
+.care-field-phone > span {
+  flex: 0 0 auto;
+  color: var(--care-charcoal);
+  font-size: 14px;
+  font-weight: 650;
+}
+.care-field-phone > input { min-width: 0; width: 100%; }

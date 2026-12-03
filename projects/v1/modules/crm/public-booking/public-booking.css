@@ -1,0 +1,141 @@
+:root {
+    color-scheme: light;
+    background: var(--form-page-bg);
+}
+
+body {
+    background: var(--form-page-bg);
+    color: var(--care-charcoal);
+    font-family: var(--form-font-family);
+    padding: clamp(12px, 3vw, 32px);
+}
+
+.booking-shell {
+    width: min(760px, 100%);
+    margin-inline: auto;
+    --booking-card-padding: clamp(16px, 4vw, 28px);
+}
+
+.booking-brand,
+.booking-card {
+    background: var(--form-surface);
+    border: var(--form-control-border-width) solid var(--form-border);
+    border-radius: var(--form-card-radius);
+}
+
+.booking-brand {
+    display: flex;
+    align-items: center;
+    padding: 6px 16px;
+    margin-bottom: 16px;
+}
+
+.booking-card form { padding: var(--booking-card-padding); }
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--form-gap);
+}
+
+.field { min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+
+.field label {
+    display: block;
+    margin-bottom: var(--form-label-gap);
+    color: var(--form-muted);
+    font-size: var(--form-label-size);
+    font-weight: var(--weight-medium);
+}
+
+.field :is(input, select, textarea) {
+    width: 100%;
+    min-height: var(--form-control-height);
+    padding: var(--form-control-padding-y) var(--form-control-padding-x);
+    border: var(--form-control-border-width) solid var(--form-border);
+    border-radius: var(--radius-input);
+    background: var(--form-surface);
+    color: var(--form-text);
+    font-family: var(--form-font-family);
+    font-size: var(--form-control-size);
+    line-height: var(--line-normal);
+}
+
+.field textarea { min-height: 96px; resize: vertical; }
+
+.booking-card :is(input, select, textarea, button):focus-visible {
+    outline: 2px solid var(--form-focus);
+    outline-offset: 1px;
+}
+
+.field :is(input, select, textarea):focus {
+    border-color: var(--form-focus);
+    outline: 0;
+    box-shadow: var(--form-focus-ring);
+}
+
+.hint, .privacy-note {
+    color: var(--care-icon);
+    font-size: var(--font-base);
+    line-height: var(--line-normal);
+}
+
+.hint { margin: 6px 0 0; }
+
+.privacy-note {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: var(--care-button-radius);
+    background: var(--care-icon-surface);
+}
+
+.privacy-note .material-symbols-rounded { font-size: 20px; }
+
+.booking-submit {
+    display: inline-flex;
+    width: 100%;
+    min-height: var(--form-control-height);
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: var(--form-gap);
+    padding: var(--form-control-padding-y) var(--form-control-padding-x);
+    border: var(--form-control-border-width) solid var(--form-button-primary-bg);
+    border-radius: var(--form-button-radius);
+    background: var(--form-button-primary-bg);
+    color: var(--form-button-primary-text);
+    font-family: var(--form-font-family);
+    font-size: var(--form-control-size);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+}
+
+.booking-submit:hover:not(:disabled) {
+    border-color: var(--form-button-primary-hover);
+    background: var(--form-button-primary-hover);
+}
+.booking-submit:disabled { cursor: not-allowed; opacity: .65; }
+
+.notice, .booking-noscript {
+    margin: 0 var(--booking-card-padding) var(--booking-card-padding);
+    border-radius: var(--radius-input);
+    font-size: var(--font-base);
+    line-height: var(--line-normal);
+}
+
+.notice:empty { margin: 0; }
+.notice.show, .booking-noscript { padding: 12px; }
+.notice.success { background: #e8f5e9; color: #14652a; }
+.notice.error, .booking-noscript { background: #fce8e6; color: #90251e; }
+.booking-noscript { margin-top: var(--booking-card-padding); }
+
+@media (max-width: 560px) {
+    .fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+
+@media (max-width: 767px) {
+    .field :is(input, select, textarea) { min-height: var(--form-control-height-mobile); font-size: var(--form-control-size-mobile); }
+}

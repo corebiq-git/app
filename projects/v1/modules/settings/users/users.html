@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Care | User Access Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../../css/corebiq.css">
+    <style>
+        .users-page {
+            min-width: 0;
+            padding: 24px;
+        }
+
+        .users-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .users-table {
+            min-width: 640px;
+        }
+
+        .users-load-more {
+            display: block;
+            min-height: 44px;
+            margin: 12px auto;
+            padding: 0 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--primary);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .users-load-more[hidden] { display: none; }
+        .users-load-more:disabled { opacity: .6; cursor: wait; }
+
+        .users-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .users-actions button {
+            display: inline-flex;
+            min-height: 40px;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .users-actions [data-action="edit"] { color: var(--primary); }
+        .users-actions [data-action="delete"] { color: var(--danger); }
+        .users-actions .material-symbols-rounded { font-size: 18px; }
+
+        @media (max-width: 600px) {
+            .users-page {
+                padding: 12px !important;
+            }
+
+            .users-page > h2 {
+                margin-bottom: 16px !important;
+            }
+
+            .users-form-card {
+                padding: 16px !important;
+            }
+
+            .users-table-wrapper {
+                overflow: visible;
+                border: 0 !important;
+            }
+
+            .users-table {
+                min-width: 0;
+                border-collapse: separate !important;
+                border-spacing: 0 10px !important;
+            }
+
+            .users-table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+            }
+
+            .users-table tbody tr {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                overflow: hidden;
+                border: 1px solid var(--border) !important;
+                border-radius: 12px;
+                background: #fff;
+            }
+
+            .users-table tbody td {
+                display: grid;
+                grid-template-columns: minmax(74px, 0.35fr) minmax(0, 1fr);
+                gap: 10px;
+                padding: 10px 12px !important;
+                border-bottom: 1px solid var(--border);
+                text-align: left !important;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            .users-table tbody td::before {
+                content: attr(data-label);
+                color: var(--text-muted);
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            .users-table tbody td:last-child {
+                border-bottom: 0;
+            }
+
+            .users-table tbody td.users-actions-cell {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: flex-start;
+            }
+
+            .users-table tbody td.users-actions-cell::before {
+                min-width: 74px;
+            }
+
+            .users-actions {
+                flex: 1;
+                justify-content: flex-start;
+            }
+
+            .users-actions button {
+                flex: 1;
+                min-height: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="module-container">
+    <div class="users-page">
+        <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 24px;">User Access Management</h2>
+        
+        <button type="button" id="addUserPopup" data-care-add>+ Add</button><dialog id="userEditor" aria-labelledby="userFormTitle" class="users-form-card care-entry-modal" style="background: var(--surface); padding: 24px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px;">
+            <header class="care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><h3 id="userFormTitle">Add User</h3><button type="button" id="closeUserPopup" aria-label="Close">×</button></header><div class="care-dialog-fields">
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                Create accounts or update a user's email, password, role, and branch assignment.
+            </p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted); font-weight: bold;">Email</label>
+                    <input type="email" id="editUserEmail" placeholder="user@example.com" autocomplete="off" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted); font-weight: bold;">Password</label>
+                    <input type="password" id="editUserPassword" placeholder="Required for new users" autocomplete="new-password" minlength="6" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted); font-weight: bold;">Role</label>
+                    <select id="editUserRole" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;" onchange="window.toggleBranchInput()">
+                        <option value="user">Standard User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted); font-weight: bold;">Branch Assignment</label>
+                    <select id="editUserBranch" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;"><option value="">Loading branches...</option></select>
+                </div>
+            </div>
+
+<div id="userMsg" role="status" aria-live="polite"></div></div><footer class="care-form-actions"><button id="clearUserBtn" type="button">Cancel</button><button id="saveUserBtn" type="button">Save</button></footer></dialog>
+        <div class="dash-table-wrapper users-table-wrapper">
+            <table class="saas-table users-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #FAFAFA; border-bottom: 1px solid var(--border);">
+                        <th style="padding: 12px;">Email</th>
+                        <th style="padding: 12px;">Role</th>
+                        <th style="padding: 12px;">Branch</th>
+                        <th style="padding: 12px; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr><td colspan="4" style="text-align: center; padding: 20px;">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button type="button" class="users-load-more" id="loadMoreUsers" hidden>Load more users</button>
+    </div>
+
+    <script type="module" src="./users.js"></script>
+</div>
+</body>
+</html>
