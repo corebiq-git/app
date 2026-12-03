@@ -60,7 +60,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                     <td><strong style="color:var(--primary)">${escapeHtml(name)}</strong></td>
                     <td><span class="badge badge-cat">${escapeHtml(category)}</span></td>
                     <td><span class="badge badge-dr">${balance === undefined ? 'Open ledger for balance' : formatCurrency(balance)}</span></td>
-                    <td><span style="font-size:12px;color:var(--secondary)">${escapeHtml(details)}</span></td>
+                    <td><span class="ledger-row-detail" style="color:var(--secondary)">${escapeHtml(details)}</span></td>
                     <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('${target}',null)">Open ledger</button></td>
                 </tr>`;
 
@@ -121,7 +121,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                             <td><strong style="color:var(--primary)">${escapeHtml(patient.name || 'Unnamed patient')}</strong></td>
                             <td><span class="badge badge-cat">Sundry Debtors</span></td>
                             <td><span class="badge ${balanceType === 'Dr' ? 'badge-dr' : 'badge-cr'}">${balanceType} ${formatCurrency(Math.abs(due))}</span></td>
-                            <td><span style="font-size:12px;color:var(--secondary)">${escapeHtml(info)}</span></td>
+                            <td><span class="ledger-row-detail" style="color:var(--secondary)">${escapeHtml(info)}</span></td>
                             <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td>
                         </tr>`;
                 });
@@ -135,7 +135,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                         <td><strong style="color:var(--primary)">Patient Sales</strong></td>
                         <td><span class="badge badge-cat">Sundry Debtors</span></td>
                         <td><span class="badge ${dueTotal < 0 ? 'badge-cr' : 'badge-dr'}">${dueTotal < 0 ? 'Cr' : 'Dr'} ${formatCurrency(Math.abs(dueTotal))}</span></td>
-                        <td><span style="font-size:12px;color:var(--secondary)">${escapeHtml(salesInfo)}</span></td>
+                        <td><span class="ledger-row-detail" style="color:var(--secondary)">${escapeHtml(salesInfo)}</span></td>
                         <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-transaction',null)">Sales & receipts</button></td>
                     </tr>`;
                 tbody.insertAdjacentHTML('beforeend', salesRow + patientRows.join(''));
@@ -211,7 +211,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                     window.ledgerDataCache[data.id] = data;
                     
                     const badgeClass = data.opType === 'Dr' ? 'badge-dr' : 'badge-cr';
-                    const balHtml = data.opAmt > 0 ? `<span class="badge ${badgeClass}">${data.opType} ${Number(data.opAmt).toFixed(2)}</span>` : '<span style="color: var(--text-muted); font-size: 12px;">Nil</span>';
+                    const balHtml = data.opAmt > 0 ? `<span class="badge ${badgeClass}">${data.opType} ${Number(data.opAmt).toFixed(2)}</span>` : '<span class="ledger-row-detail" style="color: var(--text-muted);">Nil</span>';
 
                     const tr = document.createElement('tr');
                     tr.className = "ledger-row";
@@ -222,7 +222,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                         <td><strong style="color: var(--primary);">${escapeHtml(data.name)}</strong></td>
                         <td><span class="badge badge-cat">${escapeHtml(data.category)}</span></td>
                         <td>${balHtml}</td>
-                        <td><span style="font-size: 12px; color: var(--secondary); display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(data.otherInfo || '')}">${escapeHtml(data.otherInfo || '--')}</span></td>
+                        <td><span class="ledger-row-detail" style="color: var(--secondary); display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(data.otherInfo || '')}">${escapeHtml(data.otherInfo || '--')}</span></td>
                         <td style="text-align: right;">
                             <div style="display:flex; gap: 10px; align-items:center; justify-content: flex-end;">
                                 <span class="material-symbols-rounded" style="color: var(--secondary); cursor: pointer; font-size: 18px;" onclick="window.editLedger('${data.id}')" title="Edit">edit</span>
