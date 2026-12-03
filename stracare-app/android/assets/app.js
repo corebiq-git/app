@@ -115,10 +115,34 @@ const screens = {
       ${linkCard('chat','Ask about Home Care','Check availability on WhatsApp',whatsapp(reception))}
       ${linkCard('pin','Choose a clinic','Call a clinic directly','#branches')}
     </div>`,
-  reviews: () => title('Reviews','Patient feedback featured on the Stra Care website.') + `
-    <article class="card callout"><h2>Google Reviews</h2><p class="body">Read reviews or share your experience on the Mahe / Azhiyur clinic listing.</p>${button(reviewsLink,'Open Google Reviews','star')}</article>
-    <div class="list">${reviews.map(([name, summary]) => `<article class="card"><div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div><p class="body">${summary}</p><p class="review-name">${name}</p></article>`).join('')}
-    ${linkCard('external','Read the original reviews','Featured testimonials on the Stra Care website',site + '#testimonials')}</div>`,
+  reviews: () => `
+    <section class="reviews-page" aria-labelledby="reviews-title">
+      <header class="reviews-hero">
+        <div class="reviews-hero-icon">${icon('chat')}</div>
+        <h1 id="reviews-title">Patient reviews</h1>
+        <p>Experiences shared by Stra Care patients and their families.</p>
+        ${button(reviewsLink, 'Open Google Reviews', 'external', 'reviews-google')}
+        <p class="reviews-location">${icon('pin')}Mahe / Azhiyur clinic</p>
+      </header>
+      <section class="reviews-featured" aria-labelledby="reviews-featured-title">
+        <h2 id="reviews-featured-title">Featured feedback</h2>
+        <div class="reviews-grid">${reviews.map(([name, summary]) => {
+          const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('');
+          return `<article class="review-card">
+            <header class="review-card-header">
+              <span class="review-avatar" aria-hidden="true">${initials}</span>
+              <div>
+                <h3>${name}</h3>
+                <div class="review-stars"><span aria-hidden="true">★★★★★</span><span class="review-sr-only">5 out of 5 stars</span></div>
+              </div>
+            </header>
+            <p>${summary}</p>
+          </article>`;
+        }).join('')}</div>
+      </section>
+      ${linkCard('external', 'Read the original reviews', 'Featured on the Stra Care website', site + '#testimonials')}
+    </section>`,
+
   socials: () => title('Socials','Follow Stra Care and share your experience.') + `<div class="list">${socials.map(item => linkCard(...item)).join('')}</div>`,
   contact: () => title('Contact Us','Reach the Stra Care team for appointments and enquiries.') + `<div class="list">
     ${linkCard('phone','Reception',displayPhone(reception),'tel:' + reception)}
@@ -127,7 +151,7 @@ const screens = {
     ${linkCard('mail','Email','stracare555@gmail.com','mailto:stracare555@gmail.com')}
     ${linkCard('pin','Clinic contacts','Find phone numbers and directions','#branches')}
     </div>`,
-  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.10</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
+  info: () => title('App Info') + `<article class="card callout"><div class="card-head"><span class="brand-mark"><img src="img/logo.png" alt=""></span><div><h2>Stra Care</h2><p class="sub">Android version 1.0.11</p></div></div><p class="body">Browse care services and find clinic contact details. Appointment requests are handled on the Stra Care booking site.</p></article>
     <div class="list">
     ${linkCard('shield','Privacy policy','Stra Care booking site',bookingPrivacy)}
     ${linkCard('external','Stra Care website','stracares.in',site)}
