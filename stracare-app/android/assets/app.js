@@ -119,7 +119,7 @@ const screens = {
     <section class="reviews-page" aria-labelledby="reviews-title">
       <header class="reviews-heading">
         <h1 id="reviews-title">Patient reviews</h1>
-        ${button(reviewsLink, 'Reviews on Google', 'external', 'reviews-google')}
+        ${button('https://www.google.com/search?q=stra+care+centre+for+physiotherapy+kottayampoyil+reviews#lrd=0x3ba42fd018f9fee9:0x2843924dbc91b403,3,,,,', 'Reviews on Google', 'external', 'reviews-google')}
       </header>
       <div class="reviews-grid">${reviews.map(({ name, initials, role, quote }) => `
         <article class="review-card" aria-label="Review by ${name}">
