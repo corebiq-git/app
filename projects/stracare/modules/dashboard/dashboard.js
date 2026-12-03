@@ -1083,7 +1083,7 @@ window.fetchDashboardData = async function() {
         const paise=value=>{if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0&&Number.isSafeInteger(Math.round(n*100))&&Math.abs(n*100-Math.round(n*100))<=0.000001?Math.round(n*100):null;};
         let revenue=0,received=0,due=0,invalid=0,issues=0;
         const linked=new Map(), ids=billableAppointments.map(x=>x.id);
-        const profile=window.currentUser, admin=profile?.role==='admin';
+        const admin = profile.role === 'admin';
         let receiptsAvailable=true;
         try{
             for(let i=0;i<ids.length;i+=30){
