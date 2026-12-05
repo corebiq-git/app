@@ -86,7 +86,7 @@ async function careProfile(request) {
   return { db, key, profile };
 }
 
-const SUPER_ADMIN_UID = '8N2qUVlwdUeuXXHTDDLQ5AYnsxq1';
+const SUPER_ADMIN_UID = 'lLtIC9z5mJg4TMU3VjXvl1D12uO2';
 const SUPER_ADMIN_EMAIL = 'corebiq@gmail.com';
 function protectOwner(email, uid) {
   if (email === SUPER_ADMIN_EMAIL || uid === SUPER_ADMIN_UID) throw new HttpsError('permission-denied', 'The Super Admin account is protected.');
