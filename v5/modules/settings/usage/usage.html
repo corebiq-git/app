@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#F7F9FC">
+  <title>Care | Firestore Usage</title>
+  <link rel="stylesheet" href="../../../css/corebiq.css">
+  <link rel="stylesheet" href="../../../css/module-page.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
+  
+    <link rel="stylesheet" href="./usage.css" data-module-style>
+</head>
+<body>
+  <main class="usage-page">
+    <header class="care-module-card">
+      <div>
+        <h1>Firestore Usage</h1>
+        <p class="care-module-path"><a href="../../../index.html">Care</a> / Firestore Usage</p>
+      </div>
+      <button class="care-module-add" id="refreshUsage" type="button" disabled>Refresh</button>
+    </header>
+    <p id="usageSubtitle">Loading Firebase usage metrics…</p>
+
+    <p class="usage-notice">Metrics come from Google Cloud Monitoring for the default Firestore database. Operation totals are grouped by Pacific calendar day; today is partial and updates can take up to four minutes to appear. Free-tier limits shown here are reference values, not billing alerts. Outbound network transfer is not included.</p>
+    <div id="usageStatus" class="usage-state" role="status" aria-live="polite"><span class="material-symbols-rounded" aria-hidden="true">hourglass_top</span>Checking administrator access…</div>
+    <section id="usageDashboard" hidden>
+      <div class="usage-summary" id="usageSummary"></div>
+      <div class="usage-charts" id="usageCharts"></div>
+      <footer class="usage-footer"><span id="usageUpdated"></span><span>Free-tier daily quotas reset around midnight Pacific time.</span></footer>
+    </section>
+  </main>
+  <script type="module" src="./usage.js"></script>
+</body>
+</html>

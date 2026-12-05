@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Care | Staff Management</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
+<link rel="stylesheet" href="../../../css/corebiq.css">
+    <link rel="stylesheet" href="./staff.css" data-module-style>
+<style>#staff-dialog::backdrop{background:rgba(15,23,42,.42)}#staff-dialog .form-card{display:block!important;margin:0;padding:0;border:0;box-shadow:none}#staff-dialog .input-group{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px}#staff-dialog .form-input{width:100%;box-sizing:border-box}#staff-dialog form{display:block!important}</style></head>
+<body>
+
+<div class="module-container" id="staff-module">
+    
+    
+
+    <div class="section-title">
+        <h2 style="margin: 0;">Manage Staff</h2>
+    </div>
+
+    <button type="button" data-care-add id="staff-add-popup" class="btn-primary" onclick="window.clearStaffForm();document.getElementById('staff-dialog').showModal()">+ Add</button><dialog class="care-entry-modal" id="staff-dialog" aria-labelledby="staff-dialog-title" style="width:min(560px,calc(100% - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #e2e8e5;border-radius:16px;padding:16px;background:white;color:#334155"><div class="care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-2a6 6 0 0 1 12 0v2"/></svg><h2 id="staff-dialog-title" style="font-size:18px;color:#08765c;margin:0">Staff details</h2><button type="button" aria-label="Close" onclick="document.getElementById('staff-dialog').close()" style="border:0;background:transparent;padding:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="form-card care-dialog-fields">
+        <form class="care-entry-form" id="staff-form" onsubmit="event.preventDefault();">
+            <input type="hidden" id="staffDocId" value="">
+
+            <div class="input-group">
+                <div>
+                    <label class="form-label">Employee ID</label>
+                    <input type="text" id="staffIdDisplay" class="form-input readonly-input" value="Auto-Generated" readonly>
+                </div>
+                
+                <div>
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" id="staffName" class="form-input" placeholder="e.g. Priya Sharma" required>
+                </div>
+
+                <div>
+                    <label class="form-label">Role / Position *</label>
+                    <select id="staffRole" class="form-input" required>
+                        <option value="">Select Role</option>
+                        <option value="Front Desk Admin">Front Desk Admin</option>
+                        <option value="Clinic Assistant">Clinic Assistant</option>
+                        <option value="Support Staff">Support Staff</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Driver">Driver</option>
+                        <option value="HR">HR</option>
+                        
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div>
+                    <label class="form-label">Assign Branch *</label>
+                    <select id="staffBranch" class="form-input" required>
+                        <option value="">Loading Branches...</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="form-label">Contact No *</label>
+                    <input type="tel" id="staffContact" class="form-input" placeholder="10-digit mobile number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                </div>
+
+                <div class="care-form-actions">
+                    <button type="button" class="btn-outline" onclick="document.getElementById('staff-dialog').close()">Cancel</button>
+                    <button type="button" class="btn-primary" id="saveStaffBtn" onclick="window.saveStaff()">
+                        <span class="material-symbols-rounded">person_add</span> Save
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div></dialog>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h4>Staff Directory</h4>
+            <div style="background: #FAFAFA; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; gap: 6px;">
+                <span class="material-symbols-rounded" style="font-size: 16px; color: var(--text-muted);">search</span>
+                <input type="text" id="staffSearchInput" onkeyup="window.searchStaff()" placeholder="Search directory..." style="border: none; background: transparent; outline: none; font-size: 13px; width: 130px;">
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="saas-table">
+                <thead>
+                    <tr>
+                        <th>Staff Name & ID</th>
+                        <th>Role</th>
+                        <th>Branch</th>
+                        <th>Contact Info</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="staffTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module" src="./staff.js"></script>
+</div>
+
+</body>
+</html>

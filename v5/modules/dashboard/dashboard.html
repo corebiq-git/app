@@ -1,0 +1,337 @@
+<link rel="stylesheet" data-module-style href="dashboard.css">
+<div class="module-container dashboard-module">
+<style id="dashboard-kpi-layout">
+#view-dashboard .dash-kpi-lucide{width:20px;height:20px;flex:none}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-icon{color:#08765c;background:#e7f7f0}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;line-height:1.2}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item strong{margin:0!important;font-size:16px;line-height:1.2}
+#view-dashboard .attendance .dashboard-chart-legend-item:nth-child(1) :is(svg,strong),#view-dashboard .appointments .dashboard-chart-legend-item:nth-child(2) :is(svg,strong){color:#16803d}
+#view-dashboard .attendance .dashboard-chart-legend-item:nth-child(2) :is(svg,strong),#view-dashboard .appointments .dashboard-chart-legend-item:nth-child(1) :is(svg,strong){color:#c5221f}
+#view-dashboard .attendance .dashboard-chart-legend-item:nth-child(3) :is(svg,strong){color:#b66b00}
+#view-dashboard .attendance .dashboard-chart-legend{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#view-dashboard .appointments .dashboard-appointment-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+@media(max-width:768px){
+#view-dashboard .dashboard-count-card:not(.finance){height:auto!important;min-height:0!important;aspect-ratio:auto!important;justify-content:flex-start!important;gap:6px;padding:10px!important;border-top:2px solid #159b78}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-heading{align-items:center;gap:5px}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-icon{width:24px;height:24px;flex-basis:24px}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-icon svg{width:16px;height:16px}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-heading-title{font-size:clamp(10px,3vw,14px);overflow-wrap:anywhere;line-height:1.2}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-date-label{font-size:10px}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-total{font-size:26px!important;line-height:1.1;margin:4px auto 0;padding:3px 20px;background:#e7f7f0;border-radius:999px}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-caption{display:block!important;text-align:center;font-size:10px;line-height:1.2;margin:0}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-chart-area{border-top:1px solid #e5e7eb;padding-top:8px;margin-top:auto}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item{font-size:clamp(8px,2.5vw,11px);overflow-wrap:anywhere}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item svg{width:17px;height:17px}
+}
+</style>
+
+
+                <div id="dash-error-banner" class="dash-error">
+                    <span class="material-symbols-rounded">error</span>
+                    <span id="dash-error-text">Database connection failed.</span>
+                </div>
+
+                <section class="care-dashboard-hero" aria-labelledby="dash-company-name">
+                    <div class="care-hero-copy">
+                        <p class="care-hero-greeting">Welcome back</p>
+                        <h1 id="dash-company-name" data-no-translate>Care</h1>
+                        <p class="care-hero-overview">Here is your Service Overview Today.</p>
+                    </div>
+                    <div class="care-hero-footer">
+                        <div class="care-hero-date" aria-label="Current date and time">
+                            <span class="care-hero-date-item">
+                                <span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
+                                <time id="dashboard-as-of-date"></time>
+                            </span>
+                            <span class="care-hero-date-item">
+                                <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+                                <time id="dashboard-as-of-time"></time>
+                            </span>
+                        </div>
+                        <details class="care-hero-add">
+                            <summary><span class="material-symbols-rounded" aria-hidden="true">add</span>Add</summary>
+                            <div class="care-hero-options" aria-label="Add a record">
+                                <button type="button" onclick="window.openCareQuickAction('appointment', this)">Appointment</button>
+                                <button type="button" onclick="window.openCareQuickAction('transaction', this)">Transaction</button>
+                                <button type="button" onclick="window.openCareQuickAction('attendance', this)">Attendance</button>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+
+                <div class="dashboard-calendar-kpi-row">
+                <section class="dashboard-week-card" aria-label="Choose a day to view dashboard records">
+                    <div class="dashboard-week-header">
+                        <h2 class="dashboard-week-title">
+                            <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+                            <span class="dashboard-week-title-copy">
+                                <span>Calendar</span>
+                                <span class="dashboard-week-range" id="dashboardWeekLabel">This week</span>
+                            </span>
+                        </h2>
+                        <div class="dashboard-week-days" id="dashboardWeekDays" role="group" aria-label="Days of the selected week"></div>
+                        <div class="dashboard-week-controls">
+                            <button class="dashboard-week-control" type="button" id="dashboardPreviousWeek" aria-label="Previous week">
+                                <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
+                            </button>
+                            <button class="dashboard-week-control" type="button" id="dashboardCurrentWeek">This week</button>
+                            <button class="dashboard-week-control" type="button" id="dashboardNextWeek" aria-label="Next week">
+                                <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+                            </button>
+                        </div>
+                    </div>
+                    <section class="dashboard-quick-tools" aria-labelledby="dashboard-quick-tools-title">
+                        <div class="dashboard-quick-tools-head">
+                            <h2 class="dashboard-quick-tools-title" id="dashboard-quick-tools-title">
+                                <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>
+                                Quick Tools
+                            </h2>
+                        </div>
+                        <div class="dashboard-quick-tools-grid" id="dashboard-quick-tools-list" role="group" aria-label="Quick tools">
+                            <button class="dashboard-quick-tool dashboard-quick-tool-transactions" type="button" onclick="window.switchView('view-transaction', null)" aria-label="Open Transactions">
+                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="quick-tool-accent" d="M6 3.5h12v17l-3-1.5-3 1.5-3-1.5-3 1.5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Transactions</span></span>
+                            </button>
+                            <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-letterhead', null)" aria-label="Open Letter Head">
+                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="quick-tool-accent" x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 15.5h4"/></svg>
+                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Letter Head</span></span>
+                            </button>
+                            <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-report', null)" aria-label="Open Report Template">
+                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M8 8h8M8 12h3"/><path class="quick-tool-accent" d="m13 17 5.5-5.5 2.5 2.5-5.5 5.5-3 1z"/></svg>
+                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Report Template</span></span>
+                            </button>
+                            <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-email', null)" aria-label="Open Email module">
+                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="quick-tool-accent" x="3" y="5" width="18" height="14" rx="3"/><path d="m5 8 6 4.5a1.7 1.7 0 0 0 2 0L19 8"/></svg>
+                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Email</span></span>
+                            </button>
+                        </div>
+                    </section>
+                </section>
+
+                <section class="dashboard-count-row" aria-label="Selected date attendance, appointments, and fees">
+                    <article class="dashboard-count-card dashboard-mini-kpi attendance">
+                        <div class="dashboard-count-heading">
+                            <span class="dashboard-count-icon"><svg class="dash-kpi-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                            <span class="dashboard-count-heading-copy">
+                                <span class="dashboard-count-heading-title">Attendance</span>
+                                <span class="dashboard-count-date-label" id="dashboardAttendanceCountHeading">Today</span>
+                            </span>
+                        </div>
+                        <div class="dashboard-count-total" id="dashboardAttendanceTotal">0</div>
+                        <div class="dashboard-count-caption">Attendance records</div>
+                        <div class="dashboard-count-chart-area">
+                            <div class="dashboard-attendance-chart" role="img" aria-label="Attendance by status">
+                                <div class="dashboard-attendance-bar" aria-hidden="true">
+                                    <span class="dashboard-attendance-segment present" id="dashboardAttendancePresentBar"></span>
+                                    <span class="dashboard-attendance-segment absent" id="dashboardAttendanceAbsentBar"></span>
+                                    <span class="dashboard-attendance-segment half-day" id="dashboardAttendanceHalfDayBar"></span>
+                                </div>
+                                <div class="dashboard-chart-legend">
+                                    <span class="dashboard-chart-legend-item"><svg class="dash-kpi-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>Present<strong id="dashboardAttendancePresent">0</strong></span>
+                                    <span class="dashboard-chart-legend-item"><svg class="dash-kpi-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 9 5 5m0-5-5 5"/></svg>Absent<strong id="dashboardAttendanceAbsent">0</strong></span>
+                                    <span class="dashboard-chart-legend-item"><svg class="dash-kpi-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Half-day<strong id="dashboardAttendanceHalfDay">0</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="dashboard-count-card dashboard-mini-kpi appointments">
+                        <div class="dashboard-count-heading">
+                            <span class="dashboard-count-icon"><svg class="dash-kpi-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+                            <span class="dashboard-count-heading-copy">
+                                <span class="dashboard-count-heading-title">Appointments</span>
+                                <span class="dashboard-count-date-label" id="dashboardAppointmentCountHeading">Today</span>
+                            </span>
+                        </div>
+                        <div class="dashboard-count-total" id="dashboardAppointmentTotal">0</div>
+                        <div class="dashboard-count-caption" id="dashboardAppointmentCountCaption">Scheduled for selected date</div>
+                        <div class="dashboard-count-chart-area">
+                            <div class="dashboard-appointment-donut" id="dashboardAppointmentDonut" role="img" aria-label="Appointment status chart">
+                                <span class="dashboard-appointment-donut-center" id="dashboardAppointmentDonutTotal">0</span>
+                            </div>
+                            <div class="dashboard-appointment-legend">
+                                <span class="dashboard-chart-legend-item"><svg class="dash-kpi-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Pending<strong id="dashboardAppointmentPending">0</strong></span>
+                                <span class="dashboard-chart-legend-item"><svg class="dash-kpi-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Completed<strong id="dashboardAppointmentCompleted">0</strong></span>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="dashboard-count-card dashboard-mini-kpi finance">
+                        <div class="dashboard-count-heading">
+                            <span class="dashboard-count-icon"><span class="material-symbols-rounded" aria-hidden="true">account_balance_wallet</span></span>
+                            <span class="dashboard-count-heading-copy">
+                                <span class="dashboard-count-heading-title">Fee Summary</span>
+                                <span class="dashboard-count-date-label" id="dashboardFeeSummaryHeading">Today</span>
+                            </span>
+                        </div>
+
+                        <div class="dashboard-fee-rows" aria-label="Appointment fee summary"><div class="dashboard-fee-row"><span class="dashboard-fee-row-copy"><span class="dashboard-fee-row-label">Revenue</span><strong id="dashboardFeeRevenue">—</strong></span></div>
+                            <div class="dashboard-fee-row">
+                                <span class="dashboard-fee-row-copy">
+                                    <span class="dashboard-fee-row-label"><i class="dashboard-chart-dot received"></i>Received</span>
+                                    <strong id="dashboardFeeReceived">₹0.00</strong>
+                                </span>
+                                <svg class="dashboard-fee-row-chart" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true">
+                                    <path class="dashboard-fee-row-track" d="M4 3 V18 H116"></path>
+                                    <path class="dashboard-fee-row-line received" id="dashboardFeeChartReceivedLine" d="M4 3 V18 H4"></path>
+                                </svg>
+                            </div>
+                            <div class="dashboard-fee-row">
+                                <span class="dashboard-fee-row-copy">
+                                    <span class="dashboard-fee-row-label"><i class="dashboard-chart-dot due"></i>Due</span>
+                                    <strong id="dashboardFeeDue">₹0.00</strong>
+                                </span>
+                                <svg class="dashboard-fee-row-chart" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true">
+                                    <path class="dashboard-fee-row-track" d="M4 3 V18 H116"></path>
+                                    <path class="dashboard-fee-row-line pending" id="dashboardFeeChartPendingLine" d="M4 3 V18 H4"></path>
+                                </svg>
+                            </div>
+                        </div><p id="dashboardFeeWarning" role="status" hidden></p></article>
+                </section>
+                </div>
+
+                <section class="dashboard-activity" aria-label="Daily activity"><div class="activity-heading"><div><h2>Recent activity</h2><p id="dashboardActivityDate"></p></div><span id="dashboardActivityCount" class="activity-count"></span></div><div id="dashboardActivityList" aria-live="polite">Loading activity…</div></section>
+
+                <div class="dash-top-row dashboard-hidden-legacy">
+
+                    <div class="dash-card attendance-overview">
+                        <div class="card-title">Today's Attendance Overview</div>
+                        <div class="fin-stat-container">
+                            <div class="fin-stat success-box">
+                                <div class="fin-stat-info">
+                                    <div class="fin-label">Present / Half-Day</div>
+                                    <div class="fin-amount" id="dashPresent">0</div>
+                                </div>
+                                <span class="material-symbols-rounded fin-icon">how_to_reg</span>
+                            </div>
+
+                            <div class="fin-stat alert">
+                                <div class="fin-stat-info">
+                                    <div class="fin-label">On Leave / Absent</div>
+                                    <div class="fin-amount" id="dashAbsent">0</div>
+                                </div>
+                                <span class="material-symbols-rounded fin-icon">event_busy</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dash-card">
+                        <div class="card-title">Schedule Breakdown</div>
+                        <div class="chart-container">
+                            <canvas id="apptDonutChart"></canvas>
+                        </div>
+
+                        <div class="mini-stats-grid">
+                            <div class="mini-stat schedule-status-stat">
+                                <div class="mini-stat-label">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                    Pending
+                                </div>
+                                <div class="mini-stat-val" id="dashPending">0</div>
+                            </div>
+
+                            <div class="mini-stat schedule-status-stat">
+                                <div class="mini-stat-label">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                                    Completed
+                                </div>
+                                <div class="mini-stat-val" id="dashCompleted">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dash-card">
+                        <div class="card-title">
+                            Financial Summary
+                            <span id="dashboard-finance-period-label" style="font-size:11px;font-weight:600;color:var(--text-muted)">Today</span>
+                        </div>
+                        <div class="fin-stat-container">
+                            <div class="fin-stat">
+                                <div class="fin-stat-info">
+                                    <div class="fin-label">Revenue</div>
+                                    <div class="fin-amount" id="dashboard-revenue-total">₹0.00</div>
+                                </div>
+                                <span class="material-symbols-rounded fin-icon" aria-hidden="true">payments</span>
+                            </div>
+                            <div class="fin-stat success-box">
+                                <div class="fin-stat-info">
+                                    <div class="fin-label">Received</div>
+                                    <div class="fin-amount" id="dashboard-received-total">₹0.00</div>
+                                </div>
+                                <span class="material-symbols-rounded fin-icon" aria-hidden="true">south_west</span>
+                            </div>
+                            <div class="fin-stat alert">
+                                <div class="fin-stat-info">
+                                    <div class="fin-label">Due</div>
+                                    <div class="fin-amount" id="dashboard-due-total">₹0.00</div>
+                                </div>
+                                <span class="material-symbols-rounded fin-icon" aria-hidden="true">account_balance_wallet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <section class="dash-card sales-trend-card dashboard-hidden-legacy" aria-label="Sales trend">
+                    <div class="sales-trend-heading">
+                        <div>
+                            <div class="card-title">Sales trend</div>
+                            <p class="sales-trend-caption" id="sales-trend-caption">Daily billed sales for today</p>
+                        </div>
+                        <div class="sales-trend-total">
+                            <span class="sales-trend-total-label">Sales · <span id="dashboard-sales-period-label">Today</span></span>
+                            <span class="sales-trend-total-value" id="dashboard-sales-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="sales-trend-chart">
+                        <canvas id="salesTrendChart" role="img" aria-label="Sales trend chart"></canvas>
+                    </div>
+                </section>
+
+                <section class="dash-card calendar-week-card dashboard-hidden-legacy" aria-label="Current week calendar">
+                    <div class="cal-header-row">
+                        <div class="cal-month-title" id="calMonthDisplay">This week</div>
+                        <button class="dashboard-view-all" type="button" onclick="window.setCalToToday()">
+                            <span class="material-symbols-rounded" style="font-size:16px">today</span> Today
+                        </button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </section>
+
+                <div class="dash-table-wrapper dashboard-hidden-legacy">
+                    <div class="schedule-table-heading">
+                        <h4 style="font-size:14px;font-weight:700;margin:0">
+                            Schedule for:
+                            <span id="dashListTitle" style="color:var(--primary)">Today</span>
+                        </h4>
+
+                        <button class="dashboard-view-all"
+                                onclick="window.switchView('view-appointments',null)">
+                            View Full Module
+                            <span class="material-symbols-rounded" style="font-size:16px">arrow_forward</span>
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="saas-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Patient Details</th>
+                                    <th>Branch & Therapist</th>
+                                    <th>Financial Status</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashAptTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align:center;padding:30px;font-size:13px;color:var(--text-muted);display:block;width:100%">
+                                        Loading live schedule...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            
+    <script type="module" src="dashboard.js"></script>
+</div>
