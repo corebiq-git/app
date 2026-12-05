@@ -29,3 +29,22 @@
 .developer-approval-row { border-top: 1px solid var(--care-line); margin-top: 10px; padding: 10px 0; }
 .developer-approval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .developer-approval-actions select { min-height: 44px; min-width: min(200px, 100%); }
+.developer-provisioning-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+.developer-provisioning-fields label {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    font-weight: 600;
+}
+.developer-provisioning-fields input {
+    width: 100%;
+    min-height: 44px;
+}
+@media (max-width: 700px) {
+    .developer-provisioning-fields { grid-template-columns: minmax(0, 1fr); }
+}

@@ -504,7 +504,7 @@
     .profile-email {
         margin: 4px 0 12px;
         color: var(--muted);
-        font-size: 12px;
+        font-size: var(--font-navigation, 13px);
         overflow-wrap: anywhere;
     }
 
@@ -515,7 +515,7 @@
         padding: 12px 0;
         border-top: 1px solid var(--outline-soft);
         border-bottom: 1px solid var(--outline-soft);
-        font-size: 12px;
+        font-size: var(--font-navigation, 13px);
     }
 
     .profile-detail-label {
@@ -744,7 +744,7 @@
     .top-nav-menu .top-nav-support-actions .support-button .material-symbols-rounded { color: #80868B; font-size: 19px; }
     .top-nav-menu .top-nav-support-actions .support-menu { position: static; display: none; width: auto; margin: 0 0 4px; padding: 4px; border: 0; border-radius: 8px; background: #F8F9FA; box-shadow: none; }
     .top-nav-menu .top-nav-support-actions .support-menu.open { display: block; }
-    .top-nav-menu .top-nav-support-actions .support-menu-link { min-height: 36px; color: #80868B; font-size: 12px; }
+    .top-nav-menu .top-nav-support-actions .support-menu-link { min-height: 36px; color: #80868B; font-size: var(--font-navigation, 13px); }
     .top-nav-menu .top-nav-support-actions .support-menu-link .material-symbols-rounded,
     .top-nav-menu .top-nav-support-actions .support-menu-link svg { color: #80868B; }
     .top-nav-menu .top-nav-support-actions .support-menu-title { color: #80868B; }
@@ -838,6 +838,13 @@
  .dashboard-header .module-search .module-search-input{display:block!important;flex:1 1 0!important;width:100%!important;min-width:0!important;opacity:1!important;visibility:visible!important;font:400 14px var(--font-family)}
  .dashboard-header .header-actions>button{flex-shrink:0!important}
 }
+#header-container :is(.sidebar-toggle-button,.module-search-toggle,.support-button,.notification-button,.profile-button){color:var(--primary)}
+#header-container :is(.sidebar-toggle-button,.module-search-toggle,.support-button,.notification-button,.profile-button):focus-visible{outline-color:var(--primary)}
+#header-container .support-button:focus-visible{box-shadow:0 0 0 2px var(--primary)}
+#header-container .top-nav-trigger:focus-visible{outline-color:var(--primary)}
+#header-container .top-nav-menu :is(.top-nav-link,.top-nav-submenu-trigger,.top-nav-menu-action,.support-button,.support-menu-link,.support-menu-title){color:#5F6368}
+#header-container .top-nav-menu :is(.top-nav-link:hover,.top-nav-link[aria-current="page"],.top-nav-submenu-trigger:hover,.top-nav-submenu-trigger[aria-expanded="true"],.top-nav-menu-action:hover,.support-button:hover,.support-button[aria-expanded="true"],.support-menu-link:hover){color:var(--primary)}
+#header-container .top-nav-menu :is(.top-nav-link,.top-nav-submenu-trigger,.top-nav-menu-action,.support-button,.support-menu-link) :is(.material-symbols-rounded,svg){color:#5F6368!important}
 </style>
 
 <header class="dashboard-header">

@@ -1,25 +1,25 @@
 /* Shared Care palette and action shape. */
 :root {
   --font-family: "Outfit", "Google Sans", sans-serif;
-  --font-xs: 11px;
-  --font-sm: 12px;
-  --font-base: 14px;
+  --font-xs: 12px;
+  --font-sm: 13px;
+  --font-base: 15px;
   --font-md: 16px;
   --font-lg: 18px;
-  --font-xl: 22px;
-  --font-2xl: 28px;
+  --font-xl: 21px;
+  --font-2xl: 26px;
   --font-3xl: 32px;
   --font-hero-title: 22px;
-  --font-page-title: 20px;
+  --font-page-title: 21px;
   --font-card-title: 16px;
   --font-form-title: 18px;
-  --font-label: 12px;
-  --font-input: 14px;
+  --font-label: 13px;
+  --font-input: 16px;
   --font-button: 14px;
-  --font-table: 13px;
-  --font-caption: 11px;
+  --font-table: 14px;
+  --font-caption: 12px;
   --font-kpi: 26px;
-  --font-navigation: 12px;
+  --font-navigation: 13px;
   --weight-light: 300;
   --weight-normal: 400;
   --weight-medium: 500;
@@ -173,3 +173,236 @@
   font-weight: 650;
 }
 .care-field-phone > input { min-width: 0; width: 100%; }
+
+/* Central application typography and icon scale. */
+#app-container,
+#main-content,
+.module-container,
+.dashboard-module {
+  font-family: var(--font-family) !important;
+  font-size: var(--font-base) !important;
+  line-height: var(--line-normal);
+}
+
+#main-content :is(h1, .page-title h1) {
+  font-size: var(--font-2xl) !important;
+  line-height: var(--line-tight) !important;
+}
+#main-content :is(h2, .section-title, .section-header) {
+  font-size: var(--font-lg) !important;
+  line-height: 1.3 !important;
+}
+#main-content :is(h3, h4, h5, h6) {
+  font-size: var(--font-card-title) !important;
+  line-height: 1.35 !important;
+}
+#main-content :is(p, td, li, label, legend, small, .subtitle) {
+  font-size: var(--font-table) !important;
+  line-height: var(--line-normal) !important;
+}
+#main-content :is(.form-label, .form-group label) {
+  font-size: var(--font-label) !important;
+}
+#main-content :is(input, select, textarea, .form-input, .form-control) {
+  font-size: var(--font-input) !important;
+  line-height: var(--line-normal) !important;
+}
+#main-content :is(button, .btn, .btn-primary, .btn-outline, .btn-whatsapp) {
+  font-size: var(--font-button) !important;
+  line-height: 1.35 !important;
+}
+#main-content :is(.nav-item, .bottom-nav-item) {
+  font-size: var(--font-navigation) !important;
+}
+#main-content :is(.nav-item, .bottom-nav-item) :is(.material-symbols-rounded, .material-symbols-outlined, svg) {
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 22px !important;
+}
+
+/* Dashboard: readable at every size, independent of card breakpoints. */
+#view-dashboard .care-hero-greeting,
+#view-dashboard .care-hero-overview,
+#view-dashboard .dashboard-count-caption,
+#view-dashboard .dashboard-count-date-label,
+#view-dashboard .dashboard-entry-date,
+#view-dashboard .dashboard-record-meta,
+#view-dashboard .dashboard-fee-row-label,
+#view-dashboard .dashboard-chart-legend-item,
+#view-dashboard .activity-heading p,
+#view-dashboard .dashboard-activity-bar small {
+  font-size: var(--font-caption) !important;
+  line-height: 1.45 !important;
+}
+#view-dashboard .dashboard-count-heading-title,
+#view-dashboard .dashboard-entry-title-text,
+#view-dashboard .dashboard-week-title,
+#view-dashboard .dashboard-quick-tools-title,
+#view-dashboard .activity-heading h2,
+#view-dashboard .dashboard-record-name {
+  font-size: var(--font-card-title) !important;
+  line-height: 1.35 !important;
+}
+#view-dashboard .dashboard-count-total {
+  font-size: var(--font-kpi) !important;
+  line-height: 1.15 !important;
+}
+#view-dashboard .dashboard-chart-legend-item strong,
+#view-dashboard .dashboard-fee-row-copy strong,
+#view-dashboard .activity-count {
+  font-size: var(--font-sm) !important;
+  line-height: 1.35 !important;
+}
+#view-dashboard .dashboard-count-icon {
+  width: 42px !important;
+  height: 42px !important;
+  flex-basis: 42px !important;
+}
+#view-dashboard .dashboard-count-icon :is(.material-symbols-rounded, svg) {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 24px !important;
+}
+#view-dashboard .dashboard-chart-legend-item svg,
+#view-dashboard .dashboard-entry-heading .material-symbols-rounded,
+#view-dashboard .dashboard-week-title > .material-symbols-rounded {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 20px !important;
+}
+#view-dashboard .dashboard-quick-tool-name {
+  font-size: var(--font-sm) !important;
+  line-height: 1.25 !important;
+}
+#view-dashboard .dashboard-quick-tool-icon {
+  width: clamp(30px, 3vw, 42px) !important;
+  height: clamp(30px, 3vw, 42px) !important;
+}
+#view-dashboard .dashboard-week-control {
+  min-height: 44px !important;
+  font-size: var(--font-sm) !important;
+}
+#view-dashboard .dashboard-week-control .material-symbols-rounded {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 20px !important;
+}
+#view-dashboard .dashboard-week-day-name {
+  font-size: var(--font-xs) !important;
+}
+#view-dashboard .dashboard-week-day-number {
+  font-size: var(--font-md) !important;
+}
+#view-dashboard .dashboard-week-day-year {
+  font-size: var(--font-xs) !important;
+}
+
+@media screen and (max-width: 767px) {
+  :root {
+    --font-xs: 12px;
+    --font-sm: 13px;
+    --font-base: 15px;
+    --font-md: 16px;
+    --font-lg: 18px;
+    --font-xl: 20px;
+    --font-2xl: 21px;
+    --font-page-title: 21px;
+    --font-card-title: 16px;
+    --font-form-title: 18px;
+    --font-label: 13px;
+    --font-input: 16px;
+    --font-button: 14px;
+    --font-table: 14px;
+    --font-caption: 12px;
+    --font-kpi: 28px;
+    --font-navigation: 13px;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  #main-content {
+    font-size: var(--font-base) !important;
+  }
+  #main-content :is(h1, .page-title h1) {
+    font-size: 21px !important;
+  }
+  #main-content :is(h2, .section-title, .section-header) {
+    font-size: 18px !important;
+  }
+  #main-content :is(h3, h4, h5, h6) {
+    font-size: 16px !important;
+  }
+  #main-content :is(p, td, th, li, label, legend, small) {
+    font-size: 14px !important;
+  }
+  #main-content :is(input, select, textarea, .form-input, .form-control) {
+    font-size: 16px !important;
+  }
+  #main-content :is(button, .btn, .btn-primary, .btn-outline, .btn-whatsapp) {
+    font-size: 14px !important;
+  }
+  #main-content :is(.nav-item, .bottom-nav-item) {
+    font-size: 13px !important;
+  }
+  #view-dashboard .dashboard-count-heading-title,
+  #view-dashboard .dashboard-entry-title-text,
+  #view-dashboard .dashboard-week-title,
+  #view-dashboard .dashboard-quick-tools-title,
+  #view-dashboard .activity-heading h2,
+  #view-dashboard .dashboard-record-name {
+    font-size: 14px !important;
+  }
+  #view-dashboard .dashboard-count-total {
+    font-size: 28px !important;
+  }
+  #view-dashboard .dashboard-count-icon {
+    width: 32px !important;
+    height: 32px !important;
+    flex-basis: 32px !important;
+  }
+  #view-dashboard .dashboard-count-icon :is(.material-symbols-rounded, svg) {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 20px !important;
+  }
+  #view-dashboard .dashboard-chart-legend-item svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  #view-dashboard .dashboard-chart-legend-item {
+    font-size: 11px !important;
+  }
+  #view-dashboard .dashboard-chart-legend-item strong,
+  #view-dashboard .dashboard-fee-row-copy strong {
+    font-size: 13px !important;
+  }
+  #view-dashboard .dashboard-quick-tool-name {
+    font-size: 12px !important;
+  }
+  #view-dashboard .dashboard-quick-tool-icon {
+    width: clamp(24px, 7vw, 34px) !important;
+    height: clamp(24px, 7vw, 34px) !important;
+  }
+  #view-dashboard .dashboard-week-day-name,
+  #view-dashboard .dashboard-week-day-year {
+    font-size: 11px !important;
+  }
+  #view-dashboard .dashboard-week-day-number {
+    font-size: 16px !important;
+  }
+  #view-dashboard .dashboard-week-control {
+    min-height: 44px !important;
+  }
+  #view-dashboard .care-hero-greeting,
+  #view-dashboard .care-hero-overview,
+  #view-dashboard .dashboard-count-caption,
+  #view-dashboard .dashboard-count-date-label,
+  #view-dashboard .dashboard-entry-date,
+  #view-dashboard .dashboard-record-meta,
+  #view-dashboard .dashboard-fee-row-label,
+  #view-dashboard .dashboard-activity-bar small,
+  #view-dashboard .activity-count {
+    font-size: 12px !important;
+  }
+}

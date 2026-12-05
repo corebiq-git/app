@@ -47,7 +47,7 @@ The page calls the `getFirestoreUsage` callable Cloud Function; Google Cloud cre
 
 1. Sign in to Firebase CLI: `npx firebase-tools login`.
 2. Enable the Cloud Monitoring API: `gcloud services enable monitoring.googleapis.com --project cb40001`.
-3. Deploy the callable: `npx firebase-tools deploy --config firebase/firebase.json --only functions:getFirestoreUsage --project cb40001`.
+3. From the project root, deploy the callable: `npx firebase-tools deploy --only functions:getFirestoreUsage --project cb40001`.
 4. In Google Cloud IAM, grant the deployed function's runtime service account the **Monitoring Viewer** role (`roles/monitoring.viewer`) on project `cb40001`.
 
 The function independently verifies the signed-in user's `users/{lowercase-email}` profile has `role: "admin"`. The metrics use the function's service identity and are restricted to the `cb40001-stracare` Firestore database.
@@ -91,13 +91,13 @@ The **My Task** module stores personal tasks in browser localStorage under the s
 
 ## Developer Workspace
 
-The Developer role uses the same Firebase sign-in as Care. An admin can assign Developer in Settings → Users after the updated functions and Firestore rules are deployed. Developer accounts open the Developer Workspace and can access the licence and privacy pages. Developer accounts have no internal clinic-record, accounting, task or user-management access. Existing public clinic directory and booking rules apply to all visitors.
+The Developer role uses the same Firebase sign-in as Care. Developer accounts must be created through trusted provisioning; they cannot be added from Settings → Users. In Developer Workspace, set the maximum licensed accounts (admins plus standard users) and branches, and create the initial administrator when no admin exists. Administrators can then add standard users up to the configured account and branch limits. Developer accounts open the Developer Workspace and can access the licence and privacy pages, but have no internal clinic-record, accounting, task or user-management access. Existing public clinic directory and booking rules apply to all visitors.
 
 The Admin Visibility section controls which Developer Workspace sections admins see. Billing is off for admins by default. The existing admin Firestore Usage page retains its administrator access.
 
 ### Connect Google Cloud data
 
-- Deploy the updated Firestore rules and these Cloud Functions to the Care Firebase project: `createManagedUser`, `updateManagedUser`, `getDeveloperWorkspace`, `saveDeveloperWorkspaceSettings`, and `getDeveloperWorkspaceMetrics`. Use the configuration in `stra/firebase/firebase.json`.
+- Deploy the updated Firestore rules and these Cloud Functions to the Care Firebase project: `createManagedUser`, `updateManagedUser`, `getDeveloperWorkspace`, `saveLicence`, `createInitialAdmin`, `saveDeveloperWorkspaceSettings`, and `getDeveloperWorkspaceMetrics`. Use the project-root `firebase.json` to deploy functions; use `firebase/firebase.json` for Firestore rules and indexes.
 - Enable the Cloud Monitoring API and grant the runtime service account Monitoring Viewer for the Care project. The dashboard reports operation counts, which can differ from billed operations.
 - To display exported costs, enable the standard or detailed Cloud Billing export to BigQuery. Set `CARE_BILLING_EXPORT_TABLE` in the functions environment to the fully qualified `project.dataset.table` identifier. Set `CARE_BILLING_EXPORT_LOCATION` if required for the dataset region. Grant the runtime service account BigQuery Data Viewer on the export dataset and BigQuery Job User in the Care project. The query is capped at 1 GiB per run, cached for five minutes, and returns only the Care project's month-to-date totals.
 - Confirm a Developer can load this page and metrics, that a standard user is denied, and that toggling Admin Billing changes access before relying on the new configuration. The export updates on Google's reporting schedule. The Cloud Billing link uses the viewer's own Google Cloud permissions.
@@ -107,7 +107,7 @@ The Admin Visibility section controls which Developer Workspace sections admins 
 For this deployment, the Firebase project is `cb40001` and the Firestore database is `cb40001-stracare`. Deploy the Firestore rules and indexes to this database using `firebase/firebase.json`, wait for the indexes to become ready, then deploy the updated Cloud Functions before publishing the web app. Confirm that an existing user's Firebase Authentication UID matches the `authUid` in their Firestore access profile when that field is present.
 
 - Enable **Email/Password**, **Phone** and **Google** in Firebase Authentication. Add the deployed Care hostname to Authorized Domains. Configure the Google provider's project support email and allow India in the Authentication SMS region policy. Use Firebase test phone numbers before sending real SMS.
-- Deploy the updated Firestore rules and the updated Cloud Functions together. The sign-in flow uses `getCareAccess`, `requestCareAccess`, `listCareAccessRequests` and `reviewCareAccess`. Deploy the updated user-management and Developer Workspace callables too.
+- Deploy the updated Firestore rules and the updated Cloud Functions. Use the root `firebase.json` for functions and `firebase/firebase.json` for Firestore rules and indexes. The sign-in flow uses `getCareAccess`, `requestCareAccess`, `listCareAccessRequests` and `reviewCareAccess`. Deploy the updated user-management and Developer Workspace callables too.
 - An existing email/password account keeps its existing profile. For older profiles that predate UID binding, Care binds the matching Auth UID only when the Auth account predates or matches the profile creation timestamp. An administrator must reconcile profiles created before their Auth accounts. This avoids granting an orphaned profile to a newly registered account.
 - Email sign-up requires email verification. Phone users verify by OTP. Google sign-in uses the verified Google email where available. New identities request access and remain pending until a Developer or Admin assigns an existing branch and approves the request. Approval creates a standard user role only. Firebase provider identities are not automatically merged.
 - The UI adds `+91` for Indian OTP sign-in and displays it on patient, appointment and public-booking mobile inputs. The clinic record fields keep their existing 10-digit format for lookups and imports.

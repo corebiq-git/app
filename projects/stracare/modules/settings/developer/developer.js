@@ -6,6 +6,8 @@ const functions = getFunctions(undefined, 'us-central1');
 const load = httpsCallable(functions, 'getDeveloperWorkspace');
 const loadMetrics = httpsCallable(functions, 'getDeveloperWorkspaceMetrics');
 const save = httpsCallable(functions, 'saveDeveloperWorkspaceSettings');
+const saveLicence = httpsCallable(functions, 'saveLicence');
+const createInitialAdmin = httpsCallable(functions, 'createInitialAdmin');
 const number = new Intl.NumberFormat('en-IN');
 const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 const form = byId('settings-form');
@@ -34,13 +36,36 @@ function renderWorkspace(data) {
         section.hidden = data.sections[section.dataset.section] !== true;
     });
     if (data.subscription) {
-        const formatDay = value => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })
-            .format(new Date(value + 'T00:00:00Z'));
+        const formatDay = value => {
+            if (typeof value !== 'string' || !value) return 'Not set';
+            const day = value.slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return 'Not set';
+            const parsed = new Date(day + 'T00:00:00Z');
+            return Number.isNaN(parsed.getTime())
+                ? 'Not set'
+                : new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' }).format(parsed);
+        };
         put('plan', data.subscription.plan);
         put('purchase-date', formatDay(data.subscription.purchaseDate));
         put('valid-until', formatDay(data.subscription.validUntil));
     }
     put('version', window.COREBIQ_APP_VERSION || 'Unavailable');
+    const provisioning = byId('provisioning');
+    if (provisioning) {
+        provisioning.hidden = data.role !== 'developer';
+        const provisioningForm = byId('provisioning-form');
+        if (data.subscription) {
+            provisioningForm.elements.namedItem('maxUsers').value = data.subscription.maxUsers || 20;
+            provisioningForm.elements.namedItem('maxBranches').value = data.subscription.maxBranches || 5;
+        }
+        put('admin-count', number.format(data.adminCount || 0));
+        put('user-count', number.format(data.userCount || 0));
+        put('licensed-user-count', number.format(data.licensedUserCount || 0));
+        put('branch-count', number.format(data.branchCount || 0));
+        const hasAdmin = (data.adminCount || 0) > 0;
+        provisioningForm.elements.namedItem('adminEmail').closest('label').hidden = hasAdmin;
+        provisioningForm.elements.namedItem('adminPassword').closest('label').hidden = hasAdmin;
+    }
     put('notice', data.notice || 'No workspace notice has been posted.');
     if (data.projectId) {
         const url = new URL('https://console.cloud.google.com/billing');
@@ -139,6 +164,36 @@ form.addEventListener('submit', async event => {
         window.alert(error.message || 'Unable to save the Developer Workspace settings.');
     } finally {
         button.disabled = false;
+    }
+});
+
+const provisioningForm = byId('provisioning-form');
+provisioningForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = provisioningForm.querySelector('button');
+    const maxUsers = Number(provisioningForm.elements.namedItem('maxUsers').value);
+    const maxBranches = Number(provisioningForm.elements.namedItem('maxBranches').value);
+    const adminEmail = provisioningForm.elements.namedItem('adminEmail').value.trim();
+    const adminPassword = provisioningForm.elements.namedItem('adminPassword').value;
+    if ((adminEmail && !adminPassword) || (!adminEmail && adminPassword)) {
+        put('provisioning-status', 'Enter both the initial admin email and password, or leave both blank to save limits only.');
+        return;
+    }
+    submit.disabled = true;
+    put('provisioning-status', 'Saving workspace limits…');
+    try {
+        await saveLicence({ maxUsers, maxBranches });
+        if (adminEmail && adminPassword) {
+            await createInitialAdmin({ email: adminEmail, password: adminPassword });
+            provisioningForm.elements.namedItem('adminEmail').value = '';
+            provisioningForm.elements.namedItem('adminPassword').value = '';
+        }
+        put('provisioning-status', 'Provisioning settings saved.');
+        renderWorkspace((await load()).data);
+    } catch (error) {
+        put('provisioning-status', error.message || 'Unable to save provisioning settings.');
+    } finally {
+        submit.disabled = false;
     }
 });
 

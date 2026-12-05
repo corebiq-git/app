@@ -1,7 +1,4 @@
 {
-  "functions": {
-    "source": "../functions"
-  },
   "firestore": [
     {
       "database": "cb40001-stracare",

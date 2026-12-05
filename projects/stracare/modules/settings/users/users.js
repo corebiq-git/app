@@ -45,7 +45,12 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             branchNames = [...new Set(snapshot.docs.map(d=>d.data().name).filter(n=>typeof n==='string' && n.trim()))].sort((a,b)=>a.localeCompare(b));
             branchInput.replaceChildren(new Option(branchNames.length ? 'Select branch' : 'No branches registered',''), new Option('All Branches','ALL'), ...branchNames.filter(n=>n!=='ALL').map(n=>new Option(n,n)));
             window.toggleBranchInput();
-        } catch(error) { branchInput.replaceChildren(new Option('Unable to load branches',''),new Option('All Branches','ALL')); window.toggleBranchInput(); }
+        } catch(error) {
+            console.error('Unable to load branches for user assignment:', error);
+            branchInput.replaceChildren(new Option('Unable to load branches',''),new Option('All Branches','ALL'));
+            window.toggleBranchInput();
+            showMessage('Unable to load clinic branches. Refresh the page or check Firestore access before creating a user.', true);
+        }
     }
     window.toggleBranchInput = function() {
         const isBranchUser = roleInput.value === 'user';
@@ -186,7 +191,10 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             await window.loadUsers();
         } catch (error) {
             console.error('Unable to save user:', error);
-            const warning = error.message || 'Unable to save this user. Please try again.';
+            const errorCode = String(error.code || '').replace(/^functions\//, '');
+            const warning = errorCode === 'internal'
+                ? 'The user service returned an internal error. Verify that the latest user-management Cloud Functions are deployed, then try again.'
+                : error.message || 'Unable to save this user. Please try again.';
             showMessage(warning, true);
         } finally {
             saveButton.disabled = false;

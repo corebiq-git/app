@@ -209,3 +209,81 @@
 
 /* Respect closed editors and inline visibility toggles before applying action layout. */
 #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[hidden],#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[style*="display: none"],#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[style*="display:none"]{display:none!important}
+
+/* Mobile reading and form typography. */
+@media screen and (max-width:767px){
+  html{
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
+  :root{
+    --font-xs:12px;
+    --font-sm:13px;
+    --font-base:15px;
+    --font-md:16px;
+    --font-lg:18px;
+    --font-xl:20px;
+    --font-2xl:26px;
+    --font-page-title:21px;
+    --font-card-title:16px;
+    --font-form-title:18px;
+    --font-label:13px;
+    --font-input:16px;
+    --font-button:14px;
+    --font-table:14px;
+    --font-caption:12px;
+    --font-navigation:13px;
+  }
+  body,
+  #app-container,
+  #main-content,
+  #main-content .module-container{
+    font-family:var(--font-family)!important;
+    font-size:15px;
+    line-height:1.5;
+  }
+  #main-content :is(h1,.care-module-card h1){
+    font-size:21px!important;
+    line-height:1.2!important;
+  }
+  #main-content :is(h2,.section-title,.section-header){
+    font-size:18px!important;
+    line-height:1.3!important;
+  }
+  #main-content :is(h3,h4,h5,h6){
+    font-size:16px!important;
+    line-height:1.35!important;
+  }
+  #main-content :is(p,td,th,label,li,legend,small,.subtitle,.care-module-path){
+    font-size:14px;
+    line-height:1.5;
+  }
+  #main-content th{
+    font-size:12px!important;
+  }
+  #main-content :is(.form-label,.form-group label,.care-field-phone>span){
+    font-size:13px!important;
+  }
+  #main-content :is(
+    input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color]),
+    select,
+    textarea,
+    .form-input,
+    .form-control,
+    .care-mobile-search-input
+  ){
+    font-size:16px!important;
+  }
+  #main-content :is(button,.btn,.btn-primary,.btn-outline,.btn-whatsapp,a.care-module-add){
+    font-size:14px!important;
+  }
+  #main-content :is(.care-mobile-popup-heading,.nav-label,.stat-label,.stat-meta,.sales-trend-total-label,.sales-trend-caption,.care-list-footer){
+    font-size:12px!important;
+  }
+  #main-content :is(.stat-value,.ledger-card strong,.sales-trend-total-value){
+    font-size:22px!important;
+  }
+  #main-content :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons){
+    line-height:1;
+  }
+}
