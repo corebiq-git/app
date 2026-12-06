@@ -1,5 +1,5 @@
 import { printLegacyReceipt } from '../../../js/legacy-receipt-print.js';
-import { normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
+import { clinicDateKey, normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
 import { formatDisplayDate } from '../../../js/date-utils.js';
 import { getDocsPaged, readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
@@ -76,11 +76,11 @@ import { auth, db } from "../../../js/firebase-config.js";
             );
         });
 
-        const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const today = clinicDateKey();
         document.getElementById("txnDate").value = today;
         document.getElementById("filterTxnDateFrom").value = today;
         document.getElementById("filterTxnDateTo").value = today;
-function txnTodayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+const txnTodayISO = clinicDateKey;
 let selectedTransactionDate=today;
 function transactionDateFromKey(key){return new Date(key+'T12:00:00');}
 function renderTransactionWeek(){
@@ -983,7 +983,7 @@ window.transactionDateFilterChanged=()=>{
             document.getElementById('transaction-form').reset();
             document.getElementById('txnDocId').value = '';
             document.getElementById('txnIdDisplay').value = 'Auto-Generated';
-            document.getElementById('txnDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+            document.getElementById('txnDate').value = clinicDateKey();
             document.getElementById('saveTxnBtn').innerText = "Save Transaction";
             document.getElementById('txnFormTitle').textContent = "Log Transaction";
             document.getElementById('patientSummaryDash').style.display = 'none';

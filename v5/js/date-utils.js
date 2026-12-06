@@ -1,3 +1,11 @@
+const clinicDateFormatter = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+
+export function clinicDateKey(date = new Date()) {
+    return clinicDateFormatter.format(date);
+}
+
 export function normalizeDateKey(value) {
     if (value instanceof Date && !Number.isNaN(value.getTime())) {
         return [

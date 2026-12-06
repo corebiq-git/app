@@ -31,6 +31,7 @@
     color: inherit;
 }
 #razorpay-module :is(input, select) { width: 100%; }
+#razorpay-module #razorpay-period { width: auto; }
 #razorpay-module button[type="submit"] { background: var(--care-charcoal); color: white; }
 #razorpay-module button:disabled { opacity: .55; }
 #razorpay-status { margin: 0; }

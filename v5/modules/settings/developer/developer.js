@@ -255,7 +255,9 @@ async function refreshApprovals() {
     put('approval-status', 'Loading requests…');
     try {
         const { data } = await listCareAccessRequests();
-        byId('approval-list').replaceChildren(...data.requests.map(item => renderApproval(item, data.branches)));
+        byId('approval-list').replaceChildren(...[...data.requests]
+            .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
+            .map(item => renderApproval(item, data.branches)));
         put('approval-status', data.requests.length
             ? `Showing ${data.requests.length} pending request${data.requests.length === 1 ? '' : 's'}.`
             : 'No pending requests.');

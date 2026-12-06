@@ -13,7 +13,7 @@ import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
 import { auth, db } from '../../../js/firebase-config.js';
 import { advanceDocumentIdCounter, reserveNextDocumentIds } from '../../../js/document-ids.js';
-import { chunkValues, legacyDateValues, normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
+import { clinicDateKey, chunkValues, legacyDateValues, normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, doc, deleteDoc, getDoc, runTransaction, serverTimestamp, setDoc, orderBy, documentId, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -52,7 +52,7 @@ function paymentStatusDisplay(v){
   if(n<0) return {text:'Excess',cls:'payment-excess',detail:displayMoney(Math.abs(n))};
   return {text:'Not Paid',cls:'payment-not-paid',detail:`Due ${displayMoney(n)}`};
 }
-const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const todayISO = clinicDateKey;
 document.getElementById('filterDateFrom').value=todayISO();
 document.getElementById('filterDateTo').value=todayISO();
 let selectedAppointmentDate=todayISO();

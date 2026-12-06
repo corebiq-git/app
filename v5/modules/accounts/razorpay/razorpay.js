@@ -1,3 +1,5 @@
+import { clinicDateKey, formatDisplayDate } from '../../../js/date-utils.js';
+import { createRecordPager, pageSize } from '../../../js/module-page.mjs';
 import { app } from '../../../js/firebase-config.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
 
@@ -7,11 +9,17 @@ const kind = form.elements.kind;
 const status = document.getElementById('razorpay-status');
 const list = document.getElementById('razorpay-list');
 const refresh = document.querySelector('[data-razorpay-refresh]');
-const previous = document.querySelector('[data-page="-1"]');
-const next = document.querySelector('[data-page="1"]');
+const period = document.getElementById('razorpay-period');
+const {footer, status: pageStatus, previous, next} = createRecordPager();
+list.after(footer);
 const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
-let skip = 0;
-let count = 0;
+const providerPageSize = 20;
+let page = 0;
+let providerOffset = 0;
+let requests = [];
+let moreRequests = true;
+let today;
+let mode;
 let busy = false;
 
 function appendText(parent, tag, value) {
@@ -32,7 +40,8 @@ function render(items, paymentKind) {
         const amount = item.amount == null ? 'Variable amount' : formatter.format(item.amount / 100);
         const received = formatter.format((item.received ?? 0) / 100);
         appendText(row, 'p', `${amount} · Received ${received} · ${item.status}`);
-        appendText(row, 'p', item.id);
+        const date = item.created ? formatDisplayDate(clinicDateKey(new Date(item.created * 1000))) : '';
+        appendText(row, 'p', date ? `${item.id} · ${date}` : item.id);
         const actions = document.createElement('div');
         actions.className = 'razorpay-actions';
         if (typeof item.url === 'string' && item.url.startsWith('https://')) {
@@ -69,7 +78,7 @@ function render(items, paymentKind) {
                     ? await window.careConfirm(message, { title: label, action: label })
                     : window.confirm(message);
                 if (confirmed && kind.value === paymentKind) {
-                    await run({ action: 'close', id: item.id }, skip);
+                    await run({ action: 'close', id: item.id });
                 }
             };
         }
@@ -78,29 +87,63 @@ function render(items, paymentKind) {
     }
 }
 
-async function run(operation, offset = 0) {
+function resetRequests() {
+    page = 0;
+    providerOffset = 0;
+    requests = [];
+    moreRequests = true;
+    today = clinicDateKey();
+}
+
+async function readRequests(paymentKind, end) {
+    while (moreRequests && requests.length <= end) {
+        const { data } = await call({ action: 'list', kind: paymentKind, skip: providerOffset });
+        const items = data.items;
+        mode = data.mode;
+        providerOffset += items.length;
+        moreRequests = items.length === providerPageSize;
+        if (period.value === 'today') {
+            const dayStart = Date.parse(today + 'T00:00:00+05:30') / 1000;
+            const dayEnd = dayStart + 86400;
+            requests.push(...items.filter(item => item.created >= dayStart && item.created < dayEnd));
+            // The existing provider listing pages start with the most recent requests.
+            if (!items.some(item => item.created >= dayStart) ||
+                items.some(item => item.created > 0 && item.created < dayStart)) moreRequests = false;
+        } else {
+            requests.push(...items);
+        }
+    }
+}
+
+async function run(operation, targetPage = 0) {
     if (busy) return;
     busy = true;
     const paymentKind = kind.value;
-    const controls = [...form.elements, refresh, previous, next, ...list.querySelectorAll('button')];
+    const controls = [...form.elements, period, refresh, previous, next, ...list.querySelectorAll('button')];
     for (const control of controls) control.disabled = true;
     status.textContent = 'Contacting Razorpay…';
     try {
         if (operation.action !== 'list') {
             const { data } = await call({ ...operation, kind: paymentKind });
+            resetRequests();
             if (operation.action === 'create') {
                 render(data.items, paymentKind);
-                skip = 0;
-                count = 0;
-                status.textContent = `${data.mode} mode · Payment request created. Refresh to view all requests.`;
+                pageStatus.textContent = 'Showing 1–1';
+                status.textContent = `${data.mode} mode · Payment request created. Refresh to view the saved requests.`;
+                moreRequests = false;
                 return;
             }
+        } else if (today !== clinicDateKey() || operation.refresh) {
+            resetRequests();
+            targetPage = 0;
         }
-        const { data } = await call({ action: 'list', kind: paymentKind, skip: offset });
-        render(data.items, paymentKind);
-        skip = offset;
-        count = data.items.length;
-        status.textContent = `${data.mode} mode · ${count ? `Showing ${skip + 1}–${skip + count}` : 'No requests to display'}.`;
+        const start = targetPage * pageSize;
+        await readRequests(paymentKind, start + pageSize);
+        const items = requests.slice(start, start + pageSize);
+        render(items, paymentKind);
+        page = targetPage;
+        pageStatus.textContent = items.length ? `Showing ${start + 1}–${start + items.length}` : 'No matching requests';
+        status.textContent = `${mode} mode.`;
     } catch (error) {
         status.textContent = error.code === 'functions/not-found'
             ? 'The Razorpay Firebase function is unavailable. Check its deployment.'
@@ -108,8 +151,9 @@ async function run(operation, offset = 0) {
     } finally {
         busy = false;
         for (const control of controls) control.disabled = false;
-        previous.disabled = skip === 0;
-        next.disabled = count < 20;
+        previous.disabled = page === 0;
+        const nextStart = (page + 1) * pageSize;
+        next.disabled = requests.length <= nextStart && (!moreRequests || requests.length < nextStart);
     }
 }
 
@@ -118,13 +162,14 @@ form.addEventListener('submit', event => {
     const amount = Math.round(Number(form.elements.amount.value) * 100);
     void run({ action: 'create', amount, description: form.elements.description.value });
 });
-kind.addEventListener('change', () => {
-    skip = 0;
-    count = 0;
+function refreshRequests() {
     list.replaceChildren();
-    void run({ action: 'list' });
-});
-refresh.onclick = () => run({ action: 'list' }, skip);
-previous.onclick = () => run({ action: 'list' }, Math.max(0, skip - 20));
-next.onclick = () => run({ action: 'list' }, skip + 20);
+    pageStatus.textContent = '';
+    return run({ action: 'list', refresh: true });
+}
+kind.addEventListener('change', refreshRequests);
+period.addEventListener('change', refreshRequests);
+refresh.onclick = refreshRequests;
+previous.onclick = () => run({ action: 'list' }, page - 1);
+next.onclick = () => run({ action: 'list' }, page + 1);
 void run({ action: 'list' });

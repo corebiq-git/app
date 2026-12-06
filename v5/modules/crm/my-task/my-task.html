@@ -79,6 +79,10 @@
             <h2>Your tasks</h2>
             <div class="task-filters">
                 <input class="task-filter" id="task-search" type="text" placeholder="Search tasks..." aria-label="Search tasks">
+                <select class="task-filter" id="task-filter-period" aria-label="Task due date range">
+                    <option value="today">Due today</option>
+                    <option value="all">All tasks</option>
+                </select>
                 <select class="task-filter" id="task-filter-status" aria-label="Filter task status">
                     <option value="all">All statuses</option>
                     <option value="todo">To do</option>
