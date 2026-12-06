@@ -3,7 +3,7 @@
             max-width: 1120px;
             margin: 0 auto;
             color: var(--text);
-            font-family: Outfit, sans-serif;
+            font-family:var(--font-family);
         }
 
         #my-task-module * { box-sizing: border-box; }
@@ -34,14 +34,14 @@
 
         #my-task-module h1 {
             margin: 0;
-            font-size: 25px;
+            font-size: var(--font-size-25px);
             font-weight: 650;
         }
 
         #my-task-module .task-heading p {
             margin: 4px 0 0;
             color: var(--muted);
-            font-size: 13px;
+            font-size: var(--font-sm);
         }
 
         #my-task-module .task-stats {
@@ -66,7 +66,7 @@
 
         #my-task-module .task-stat span {
             color: var(--muted);
-            font-size: 12px;
+            font-size: var(--font-xs);
             font-weight: 600;
         }
 
@@ -74,7 +74,7 @@
             display: block;
             margin-top: 5px;
             color: var(--primary);
-            font-size: 25px;
+            font-size: var(--font-size-25px);
             line-height: 1;
         }
 
@@ -94,7 +94,7 @@
 
         #my-task-module h2 {
             margin: 0;
-            font-size: 16px;
+            font-size: var(--font-md);
             font-weight: 650;
         }
 
@@ -115,7 +115,7 @@
 
         #my-task-module .task-field label {
             color: #4B5563;
-            font-size: 12px;
+            font-size: var(--font-xs);
             font-weight: 600;
         }
 
@@ -132,7 +132,7 @@
             background: #fff;
             color: var(--text);
             font: inherit;
-            font-size: 13px;
+            font-size: var(--font-sm);
         }
 
         #my-task-module .task-field textarea {
@@ -165,7 +165,7 @@
             background: #fff;
             color: var(--text);
             font: inherit;
-            font-size: 13px;
+            font-size: var(--font-sm);
             font-weight: 600;
             cursor: pointer;
         }
@@ -218,7 +218,7 @@
             min-width: 0;
             margin: 0;
             overflow-wrap: anywhere;
-            font-size: 15px;
+            font-size: var(--font-base);
             font-weight: 650;
         }
 
@@ -241,7 +241,7 @@
             border-radius: 99px;
             background: #F4F8FF;
             color: var(--primary);
-            font-size: 10px;
+            font-size: var(--font-size-10px);
             font-weight: 700;
             text-transform: capitalize;
         }
@@ -254,7 +254,7 @@
         #my-task-module .task-description {
             margin: 9px 0 12px;
             color: var(--muted);
-            font-size: 13px;
+            font-size: var(--font-sm);
             line-height: 1.5;
             overflow-wrap: anywhere;
             white-space: pre-wrap;
@@ -271,7 +271,7 @@
 
         #my-task-module .task-due {
             color: var(--muted);
-            font-size: 11px;
+            font-size: var(--font-size-11px);
             font-weight: 600;
         }
 
@@ -292,7 +292,7 @@
             background: #fff;
             color: var(--text);
             font: inherit;
-            font-size: 11px;
+            font-size: var(--font-size-11px);
         }
 
         #my-task-module .task-icon-button {
@@ -317,7 +317,7 @@
             border-radius: 14px;
             color: var(--muted);
             text-align: center;
-            font-size: 13px;
+            font-size: var(--font-sm);
         }
 
         #my-task-module .task-message.error {
@@ -332,10 +332,10 @@
 
         @media (max-width: 620px) {
             #my-task-module .task-heading { align-items: flex-start; }
-            #my-task-module h1 { font-size: 22px; }
+            #my-task-module h1 { font-size: var(--font-size-22px); }
             #my-task-module .task-stats { gap: 8px; }
             #my-task-module .task-stat { padding: 12px; }
-            #my-task-module .task-stat strong { font-size: 22px; }
+            #my-task-module .task-stat strong { font-size: var(--font-size-22px); }
             #my-task-module .task-panel { padding: 14px; border-radius: 17px; }
             #my-task-module .task-form-grid,
             #my-task-module .task-list { grid-template-columns: 1fr; }

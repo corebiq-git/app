@@ -599,7 +599,7 @@ window.renderLiveTable = function() {
         tableBody.innerHTML = `
             <tr>
                 <td colspan="5"
-                    style="text-align:center;padding:40px;color:var(--text-muted);font-size:13px;display:block;width:100%">
+                    style="text-align:center;padding:40px;color:var(--text-muted);font-size:var(--font-sm);display:block;width:100%">
                     No appointments scheduled for this date.
                 </td>
             </tr>
@@ -630,35 +630,35 @@ window.renderLiveTable = function() {
         rowsHtml += `
             <tr>
                 <td>
-                    <strong style="color:var(--text-main);font-size:14px">
+                    <strong style="color:var(--text-main);font-size:var(--font-button)">
                         ${window.formatTime12Hour(data.time)}
                     </strong>
                 </td>
 
                 <td>
-                    <strong style="font-size:14px;display:block;margin-bottom:2px">
+                    <strong style="font-size:var(--font-button);display:block;margin-bottom:2px">
                         ${data.name || 'Unknown'}
                     </strong>
-                    <span style="font-size:12px;color:var(--text-muted);font-weight:600">
+                    <span style="font-size:var(--font-xs);color:var(--text-muted);font-weight:600">
                         +91 ${data.mobile || ''}
                     </span>
                 </td>
 
                 <td>
-                    <strong style="font-size:13px;color:var(--primary);display:block;margin-bottom:2px">
+                    <strong style="font-size:var(--font-sm);color:var(--primary);display:block;margin-bottom:2px">
                         ${data.branch || ''}
                     </strong>
-                    <span style="font-size:12px;color:var(--text-muted);font-weight:600">
+                    <span style="font-size:var(--font-xs);color:var(--text-muted);font-weight:600">
                         Dr. ${data.therapist || 'N/A'}
                     </span>
                 </td>
 
                 <td>
-                    <span style="font-size:12px;color:var(--text-muted);font-weight:600">
+                    <span style="font-size:var(--font-xs);color:var(--text-muted);font-weight:600">
                         Fee: ₹${Number(data.fee || 0).toFixed(2)}
                     </span>
                     <br>
-                    <strong class="${balance.className}" style="font-size:13px">
+                    <strong class="${balance.className}" style="font-size:var(--font-sm)">
                         ${balance.text}
                     </strong>
                 </td>
@@ -822,6 +822,11 @@ window.renderSalesTrend = function(transactions, period, range, total) {
         ? window.formatCorebiqCurrency(value)
         : `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+    const typography = getComputedStyle(canvas);
+    const tickFont = {
+        family: typography.getPropertyValue('--font-family'),
+        size: Number.parseFloat(typography.getPropertyValue('--font-size-10px'))
+    };
     window.salesTrendChartInstance?.destroy();
     window.salesTrendChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'line',
@@ -846,17 +851,17 @@ window.renderSalesTrend = function(transactions, period, range, total) {
             interaction: { intersect: false, mode: 'index' },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: context => ` Sales: ${currency(context.parsed.y)}` } }
+                tooltip: { titleFont: tickFont, bodyFont: tickFont, callbacks: { label: context => ` Sales: ${currency(context.parsed.y)}` } }
             },
             scales: {
-                x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#6B7280', font: { size: 10 } } },
+                x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#6B7280', font: tickFont } },
                 y: {
                     beginAtZero: true,
                     grid: { color: 'rgba(107, 114, 128, .12)' },
                     ticks: {
                         maxTicksLimit: 5,
                         color: '#6B7280',
-                        font: { size: 10 },
+                        font: tickFont,
                         callback: value => window.formatCorebiqCurrency
                             ? window.formatCorebiqCurrency(value)
                             : `₹${Number(value).toLocaleString('en-IN')}`

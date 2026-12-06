@@ -25,9 +25,9 @@
     font-size: var(--font-card-title, 16px) !important;
     font-weight: 700;
 }
-.dashboard-week-title > .material-symbols-rounded { color: var(--care-icon); font-size: 20px; }
+.dashboard-week-title > .material-symbols-rounded { color: var(--care-icon); font-size:var(--font-size-20px); }
 .dashboard-week-title-copy { display: grid; gap: 3px; }
-.dashboard-week-range { color: var(--care-icon); font-size: 12px; font-weight: 600; }
+.dashboard-week-range { color: var(--care-icon); font-size:var(--font-xs); font-weight: 600; }
 .dashboard-week-controls { grid-area: controls; display: flex; align-items: center; gap: 5px; }
 .dashboard-week-card .dashboard-week-control {
     display: inline-grid;
@@ -38,12 +38,12 @@
     border-radius: var(--radius-input, 8px);
     background: #fff;
     color: #475467;
-    font-size: 13px !important;
+    font-size:var(--font-sm) !important;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
 }
-.dashboard-week-control .material-symbols-rounded { font-size: 18px; }
+.dashboard-week-control .material-symbols-rounded { font-size:var(--font-lg); }
 .dashboard-week-days {
     grid-area: days;
     display: grid;
@@ -72,9 +72,9 @@
     outline: 2px solid var(--care-charcoal);
     outline-offset: 2px;
 }
-.dashboard-week-day-name { color: var(--care-icon); font-size: 11px; font-weight: 500; }
-.dashboard-week-day-number { font-size: clamp(15px, 4vw, 18px); font-weight: 750; line-height: 1.15; }
-.dashboard-week-day-year { color: var(--care-icon); font-size: 10px; }
+.dashboard-week-day-name { color: var(--care-icon); font-size:var(--font-size-11px); font-weight: 500; }
+.dashboard-week-day-number { font-size:var(--font-size-clamp-15px-4vw-18px); font-weight: 750; line-height: 1.15; }
+.dashboard-week-day-year { color: var(--care-icon); font-size:var(--font-size-10px); }
 .dashboard-week-card .dashboard-week-day[aria-pressed="true"] {
     border-color: var(--accent-soft, var(--care-yellow));
     background: var(--accent-soft, var(--care-yellow));
@@ -83,8 +83,8 @@
 .dashboard-week-day[aria-pressed="true"] :is(.dashboard-week-day-name, .dashboard-week-day-year) { color: inherit; }
 @media (max-width: 360px) {
     .dashboard-week-header { column-gap: 4px; }
-    .dashboard-week-card .dashboard-week-title { gap: 4px; font-size: 14px !important; }
-    .dashboard-week-card .dashboard-week-control { padding-inline: 6px; font-size: 12px !important; }
+    .dashboard-week-card .dashboard-week-title { gap: 4px; font-size:var(--font-button) !important; }
+    .dashboard-week-card .dashboard-week-control { padding-inline: 6px; font-size:var(--font-xs) !important; }
 }
 
 /* Keep the complete date range readable on narrow mobile screens. */

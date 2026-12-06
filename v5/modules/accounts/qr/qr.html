@@ -15,7 +15,7 @@
     
 
     <div class="section-title">
-        <span class="material-symbols-rounded" style="font-size: 32px; color: var(--primary);">contactless</span>
+        <span class="material-symbols-rounded" style="font-size: var(--font-3xl); color: var(--primary);">contactless</span>
         UPI Payment QR
     </div>
     <div class="qr-add-row"><button type="button" class="btn-primary qr-add" onclick="window.openQRForm()"><span class="material-symbols-rounded">add</span> Add UPI</button></div>
@@ -27,7 +27,7 @@
         <div class="modern-card">
             <h3 class="section-header">
                 Payment Details
-                <span class="material-symbols-rounded" style="color: var(--text-muted); font-size: 20px;">edit_document</span>
+                <span class="material-symbols-rounded" style="color: var(--text-muted); font-size: var(--font-size-20px);">edit_document</span>
             </h3>
             
             <div class="input-wrapper">
@@ -46,7 +46,7 @@
                 </div>
                 <div class="input-wrapper">
                     <label class="form-label">Amount (₹) *</label>
-                    <input type="number" id="qrAmount" class="form-input" placeholder="0.00" style="font-weight: 800; color: var(--primary); font-size: 18px;">
+                    <input type="number" id="qrAmount" class="form-input" placeholder="0.00" style="font-weight: 800; color: var(--primary); font-size: var(--font-lg);">
                 </div>
             </div>
 
@@ -76,13 +76,13 @@
         <div class="modern-card">
             <h3 class="section-header">
                 Payment Request Preview
-                <span class="material-symbols-rounded" style="color: var(--text-muted); font-size: 20px;">preview</span>
+                <span class="material-symbols-rounded" style="color: var(--text-muted); font-size: var(--font-size-20px);">preview</span>
             </h3>
             
             <div class="qr-preview-container" id="qrPreviewArea">
                 <div id="preview-placeholder">
-                    <span class="material-symbols-rounded" style="font-size: 56px; color: var(--grey-med); margin-bottom: 16px; display: block;">receipt_long</span>
-                    <p style="color: var(--text-muted); font-size: 15px; font-weight: 500; margin: 0;">Fill details and click Generate<br>to view the payment QR code.</p>
+                    <span class="material-symbols-rounded" style="font-size: var(--font-size-56px); color: var(--grey-med); margin-bottom: 16px; display: block;">receipt_long</span>
+                    <p style="color: var(--text-muted); font-size: var(--font-base); font-weight: 500; margin: 0;">Fill details and click Generate<br>to view the payment QR code.</p>
                 </div>
                 <canvas id="compositeCanvas" width="500" height="720" style="width: 100%; max-width: 380px;"></canvas>
             </div>

@@ -78,17 +78,17 @@ import { db } from "../../../js/firebase-config.js";
                     tr.setAttribute("data-search", `${data.name} ${data.txnId} ${data.notes} ${data.ref}`.toLowerCase());
 
                     tr.innerHTML = `
-                        <td data-label="Date/ID"><strong>${data.date}</strong><br><span style="font-size:11px; color:var(--text-muted);">${data.txnId || '--'}</span></td>
+                        <td data-label="Date/ID"><strong>${data.date}</strong><br><span style="font-size:var(--font-size-11px); color:var(--text-muted);">${data.txnId || '--'}</span></td>
                         <td data-label="Payee"><strong>${data.name}</strong></td>
-                        <td data-label="Branch"><span style="font-size:12px; color:var(--primary); font-weight:600;">${data.branch || 'Unassigned'}</span></td>
-                        <td data-label="Type">${typeBadge}<br><span style="font-size:12px; color:var(--text-muted);">${data.mode}</span></td>
-                        <td data-label="Notes"><span style="font-size:12px;">Ref: ${data.ref || '--'}</span><br><span style="font-size:12px; color:var(--secondary);">${data.notes}</span></td>
+                        <td data-label="Branch"><span style="font-size:var(--font-xs); color:var(--primary); font-weight:600;">${data.branch || 'Unassigned'}</span></td>
+                        <td data-label="Type">${typeBadge}<br><span style="font-size:var(--font-xs); color:var(--text-muted);">${data.mode}</span></td>
+                        <td data-label="Notes"><span style="font-size:var(--font-xs);">Ref: ${data.ref || '--'}</span><br><span style="font-size:var(--font-xs); color:var(--secondary);">${data.notes}</span></td>
                         <td data-label="Amount">${amountHtml}</td>
                         <td class="no-print" data-label="Actions" style="text-align: right;">
                             <div style="display:flex; gap: 8px; align-items:center; justify-content: flex-end;">
-                                <span class="material-symbols-rounded" style="color: var(--primary); cursor: pointer; font-size: 20px;" title="Print Voucher" onclick="window.printVoucher('${data.txnId}', '${data.name}', '${data.date}', '${data.type}', '${data.mode}', '${data.cashOut}', '${data.notes}')">receipt_long</span>
-                                <span class="material-symbols-rounded" style="color: var(--secondary); cursor: pointer; font-size: 18px;" title="Edit" onclick="window.editTxn('${docId}')">edit</span>
-                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: 18px;" title="Delete" onclick="window.deleteTxn('${docId}')">delete</span>
+                                <span class="material-symbols-rounded" style="color: var(--primary); cursor: pointer; font-size: var(--font-size-20px);" title="Print Voucher" onclick="window.printVoucher('${data.txnId}', '${data.name}', '${data.date}', '${data.type}', '${data.mode}', '${data.cashOut}', '${data.notes}')">receipt_long</span>
+                                <span class="material-symbols-rounded" style="color: var(--secondary); cursor: pointer; font-size: var(--font-lg);" title="Edit" onclick="window.editTxn('${docId}')">edit</span>
+                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: var(--font-lg);" title="Delete" onclick="window.deleteTxn('${docId}')">delete</span>
                             </div>
                         </td>
                     `;
@@ -144,7 +144,7 @@ import { db } from "../../../js/firebase-config.js";
             const win = window.open('', '_blank');
             win.document.write(`
                 <html>
-                <head>
+                <head><link rel="stylesheet" href="${new URL('../../../css/care-theme.css', import.meta.url).href}"><style>body{font-family:var(--font-family)}</style>
                     <title>Payment Voucher - ${txnId}</title>
                     
                 </head>

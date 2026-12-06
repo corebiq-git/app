@@ -12,9 +12,9 @@
         --stamp-green: #007B5E; /* Authentic Rubber Stamp Green */
     }
 
-        #seal-module { font-family: 'Inter', sans-serif; width: 100%; max-width: 800px; margin: 0 auto; }
+        #seal-module { font-family:var(--font-family); width: 100%; max-width: 800px; margin: 0 auto; }
         
-        #seal-module .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
+        #seal-module .section-title { font-size: var(--font-lg); font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
         #seal-module .form-card { background: var(--surface); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }
         
         /* --- Controls --- */
@@ -24,10 +24,10 @@
         .seal-option.active { border-color: var(--primary); background: var(--primary-light); }
         .seal-option input[type="radio"] { accent-color: var(--primary); transform: scale(1.2); cursor: pointer; }
         .seal-option-details { display: flex; flex-direction: column; }
-        .seal-option-title { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
-        .seal-option-desc { font-size: 12px; color: var(--text-muted); }
+        .seal-option-title { font-size: var(--font-button); font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        .seal-option-desc { font-size: var(--font-xs); color: var(--text-muted); }
 
-        .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 12px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 12px 24px; border-radius: 12px; font-size: var(--font-button); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
         .btn-outline:hover { background: #FAFAFA; }
 
         /* --- Preview Canvas --- */
@@ -43,12 +43,12 @@
             color: var(--stamp-green);
             position: relative;
             overflow: hidden;
-            font-family: "Times New Roman", serif;
+            font-family:var(--font-family);
             display: none; /* Toggled by JS */
         }
-        .seal-box-company .seal-name { text-align: center; font-size: 18px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4mm; line-height: 1; }
+        .seal-box-company .seal-name { text-align: center; font-size: var(--font-lg); font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4mm; line-height: 1; }
         .seal-box-company .signature-line { position: absolute; left: 5mm; right: 5mm; bottom: 8mm; border-top: 1.5px solid var(--stamp-green); }
-        .seal-box-company .seal-role { position: absolute; right: 5mm; bottom: 2.5mm; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--stamp-green); }
+        .seal-box-company .seal-role { position: absolute; right: 5mm; bottom: 2.5mm; font-size: var(--font-size-9px); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--stamp-green); }
 
         /* --- Seal 2: Doctor Seal (Sans-serif, No Border) --- */
         .seal-box-doctor {
@@ -57,14 +57,14 @@
             align-items: center;
             justify-content: center;
             color: var(--stamp-green);
-            font-family: "Arial", "Helvetica", sans-serif; /* Matches the image */
+            font-family:var(--font-family); /* Matches the image */
             text-align: center;
             line-height: 1.4;
         }
-        .seal-box-doctor .doc-name { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
-        .seal-box-doctor .doc-qual { font-size: 15px; font-weight: 700; }
-        .seal-box-doctor .doc-reg { font-size: 14px; font-weight: 700; margin-top: 2px; }
-        .seal-box-doctor .doc-role { font-size: 14px; font-weight: 700; margin-top: 2px; }
+        .seal-box-doctor .doc-name { font-size: var(--font-size-17px); font-weight: 800; letter-spacing: 0.5px; }
+        .seal-box-doctor .doc-qual { font-size: var(--font-base); font-weight: 700; }
+        .seal-box-doctor .doc-reg { font-size: var(--font-button); font-weight: 700; margin-top: 2px; }
+        .seal-box-doctor .doc-role { font-size: var(--font-button); font-weight: 700; margin-top: 2px; }
 
         /* --- Seal 3: Sincerely --- */
         .seal-box-sincerely {
@@ -72,14 +72,14 @@
             width: 63.5mm;
             min-height: 35mm;
             color: #000;
-            font-family: "Times New Roman", serif;
+            font-family:var(--font-family);
             text-align: center;
             line-height: 1.3;
         }
-        .seal-box-sincerely .sincerely-title { font-size: 16px; font-weight: 700; }
+        .seal-box-sincerely .sincerely-title { font-size: var(--font-md); font-weight: 700; }
         .seal-box-sincerely .sincerely-signature-gap { height: 14mm; }
         .seal-box-sincerely .sincerely-administration,
-        .seal-box-sincerely .sincerely-company { font-size: 13px; font-weight: 700; }
+        .seal-box-sincerely .sincerely-company { font-size: var(--font-sm); font-weight: 700; }
 
         /* --- Seal 4: Payment Received --- */
         .seal-box-payment {
@@ -89,8 +89,8 @@
             align-items: center;
             justify-content: center;
             color: #C62828;
-            font-family: "Arial", "Helvetica", sans-serif;
-            font-size: 18px;
+            font-family:var(--font-family);
+            font-size: var(--font-lg);
             font-weight: 800;
             letter-spacing: 1px;
             text-align: center;

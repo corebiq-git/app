@@ -63,8 +63,9 @@
         context.closePath();
     }
 
-    function drawText(value, x, y, maxWidth, font, color, align = 'left') {
-        context.font = font;
+    function drawText(value, x, y, maxWidth, weight, sizeToken, color, align = 'left') {
+        const typography = getComputedStyle(root);
+        context.font = `${weight} ${typography.getPropertyValue(sizeToken)} ${typography.getPropertyValue('--font-family')}`;
         context.fillStyle = color;
         context.textAlign = align;
         context.fillText(value || 'Not provided', x, y, maxWidth);
@@ -80,8 +81,8 @@
         context.fillStyle=header;roundedRect(50,50,1100,120,16);context.fill();
     }
     function drawCompanyName(name) {
-        drawText(name || 'Company name',72,105,1000,'700 34px Inter, Arial, sans-serif','#173C63');
-        drawText('Bank details',72,145,1000,'500 24px Inter, Arial, sans-serif','#64748B');
+        drawText(name || 'Company name',72,105,1000,700, '--font-size-34px','#173C63');
+        drawText('Bank details',72,145,1000,500, '--font-size-24px','#64748B');
     }
     function drawDetailIcon(index,x,y) {
         const paths=[
@@ -107,12 +108,13 @@
         context.fillStyle = '#F1F5F9';
         roundedRect(866, 230, 240, 240, 16);
         context.fill();
-        drawText(message, 986, 357, 210, '600 26px Inter, Arial, sans-serif', '#52677F', 'center');
-        drawText('SCAN TO PAY', 986, 524, 250, '700 26px Inter, Arial, sans-serif', '#137D83', 'center');
-        drawText('Open your UPI app', 986, 562, 250, '500 26px Inter, Arial, sans-serif', '#52677F', 'center');
+        drawText(message, 986, 357, 210, 600, '--font-2xl', '#52677F', 'center');
+        drawText('SCAN TO PAY', 986, 524, 250, 700, '--font-2xl', '#137D83', 'center');
+        drawText('Open your UPI app', 986, 562, 250, 500, '--font-2xl', '#52677F', 'center');
     }
 
     async function renderBankCard() {
+        await document.fonts.ready;
         const sequence = ++renderSequence;
         const upiId = fields.upi.value.trim();
         const validUpi = /^[^@\s]+@[^@\s]+$/.test(upiId);
@@ -131,8 +133,8 @@
         let detailY = 232;
         for (const [index,[label,value]] of details.entries()) {
             drawDetailIcon(index,72,detailY-25);
-            drawText(label,116,detailY,240,'500 22px Inter, Arial, sans-serif','#64748B');
-            drawText(value || 'Not provided',370,detailY,430,'600 26px Inter, Arial, sans-serif','#24364B');
+            drawText(label,116,detailY,240,500, '--font-size-22px','#64748B');
+            drawText(value || 'Not provided',370,detailY,430,600, '--font-2xl','#24364B');
             context.strokeStyle='#EDF1F5';context.lineWidth=1;
             context.beginPath();context.moveTo(72,detailY+20);context.lineTo(800,detailY+20);context.stroke();
             detailY+=68;

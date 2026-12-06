@@ -41,7 +41,7 @@
     justify-content: space-between;
     align-items: center;
 }
-.razorpay-toolbar h2 { margin: 0; font-size: 1.2rem; }
+.razorpay-toolbar h2 { margin: 0; font-size: var(--font-size-1p2rem); }
 .razorpay-row { padding: 12px 0; border-bottom: 1px solid var(--care-line); overflow-wrap: anywhere; }
 .razorpay-row p { margin: 4px 0; }
 .razorpay-row img { display: block; width: min(100%, 160px); margin: 8px 0; }

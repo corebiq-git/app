@@ -151,23 +151,23 @@ import { db } from "../../../js/firebase-config.js";
                     tr.setAttribute("data-search", `${data.name} ${data.mobile} ${data.txnId} ${data.ref}`.toLowerCase());
 
                     tr.innerHTML = `
-                        <td data-label="Date/ID"><strong>${data.date}</strong><br><span style="font-size:11px; color:var(--text-muted);">${data.txnId || '--'}</span></td>
+                        <td data-label="Date/ID"><strong>${data.date}</strong><br><span style="font-size:var(--font-size-11px); color:var(--text-muted);">${data.txnId || '--'}</span></td>
                         <td data-label="Client">
-                            <strong>${data.name}</strong><br><span style="font-size:12px; color:var(--text-muted);">${data.mobile || '--'}</span>
+                            <strong>${data.name}</strong><br><span style="font-size:var(--font-xs); color:var(--text-muted);">${data.mobile || '--'}</span>
                             <div class="no-print" style="margin-top: 6px;">
-                                <a href="https://wa.me/91${data.mobile}?text=${waText}" class="cta-link" target="_blank" title="Send Receipt via WhatsApp"><span class="material-symbols-rounded" style="font-size: 14px; color: var(--success);">chat</span></a>
+                                <a href="https://wa.me/91${data.mobile}?text=${waText}" class="cta-link" target="_blank" title="Send Receipt via WhatsApp"><span class="material-symbols-rounded" style="font-size: var(--font-button); color: var(--success);">chat</span></a>
                             </div>
                         </td>
-                        <td data-label="Branch"><span style="font-size:12px; color:var(--primary); font-weight:600;">${data.branch || 'Unassigned'}</span></td>
-                        <td data-label="Type">${typeBadge}<br><span style="font-size:12px; color:var(--text-muted);">${data.mode}</span></td>
-                        <td data-label="Notes"><span style="font-size:12px;">Ref: ${data.ref || '--'}</span><br><span style="font-size:12px; color:var(--secondary);">${data.notes}</span></td>
+                        <td data-label="Branch"><span style="font-size:var(--font-xs); color:var(--primary); font-weight:600;">${data.branch || 'Unassigned'}</span></td>
+                        <td data-label="Type">${typeBadge}<br><span style="font-size:var(--font-xs); color:var(--text-muted);">${data.mode}</span></td>
+                        <td data-label="Notes"><span style="font-size:var(--font-xs);">Ref: ${data.ref || '--'}</span><br><span style="font-size:var(--font-xs); color:var(--secondary);">${data.notes}</span></td>
                         <td data-label="Amount">${amountHtml}</td>
                         <td class="no-print" data-label="Actions" style="text-align: right;">
                             <div style="display:flex; gap: 8px; align-items:center; justify-content: flex-end;">
-                                <span class="material-symbols-rounded" style="color: #8B5CF6; cursor: pointer; font-size: 20px;" title="Print Statement Ledger" onclick="window.printPatientStatement('${data.mobile}', '${data.name}')">account_box</span>
-                                <span class="material-symbols-rounded" style="color: var(--primary); cursor: pointer; font-size: 20px;" title="Print Receipt" onclick="window.printReceipt('${data.txnId}', '${data.name}', '${data.date}', '${data.type}', '${data.mode}', '${data.cashIn}', '${data.cashOut}')">receipt_long</span>
-                                <span class="material-symbols-rounded" style="color: var(--secondary); cursor: pointer; font-size: 18px;" title="Edit" onclick="window.editTxn('${docId}')">edit</span>
-                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: 18px;" title="Delete" onclick="window.deleteTxn('${docId}')">delete</span>
+                                <span class="material-symbols-rounded" style="color: #8B5CF6; cursor: pointer; font-size: var(--font-size-20px);" title="Print Statement Ledger" onclick="window.printPatientStatement('${data.mobile}', '${data.name}')">account_box</span>
+                                <span class="material-symbols-rounded" style="color: var(--primary); cursor: pointer; font-size: var(--font-size-20px);" title="Print Receipt" onclick="window.printReceipt('${data.txnId}', '${data.name}', '${data.date}', '${data.type}', '${data.mode}', '${data.cashIn}', '${data.cashOut}')">receipt_long</span>
+                                <span class="material-symbols-rounded" style="color: var(--secondary); cursor: pointer; font-size: var(--font-lg);" title="Edit" onclick="window.editTxn('${docId}')">edit</span>
+                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: var(--font-lg);" title="Delete" onclick="window.deleteTxn('${docId}')">delete</span>
                             </div>
                         </td>
                     `;
@@ -255,7 +255,7 @@ import { db } from "../../../js/firebase-config.js";
                 const win = window.open('', '_blank');
                 win.document.write(`
                     <html>
-                    <head>
+                    <head><link rel="stylesheet" href="${new URL('../../../css/care-theme.css', import.meta.url).href}"><style>body{font-family:var(--font-family)}</style>
                         <title>Statement of Account - ${name}</title>
                         
                     </head>
@@ -276,7 +276,7 @@ import { db } from "../../../js/firebase-config.js";
                         </div>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
                             <div>
-                                <strong>Client Name:</strong> <span style="font-size: 16px;">${name}</span><br>
+                                <strong>Client Name:</strong> <span style="font-size: var(--font-md);">${name}</span><br>
                                 <strong>Mobile Number:</strong> +91 ${mobile}
                             </div>
                             <div style="text-align: right;">

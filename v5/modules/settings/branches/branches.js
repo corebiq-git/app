@@ -93,7 +93,7 @@ import { db, app } from "../../../js/firebase-config.js";
                 const isAdmin = !(window.currentUser && window.currentUser.role !== 'admin');
 
                 branchesList.forEach((data) => {
-                    let mapHtml = data.mapLink ? `<a href="${data.mapLink}" target="_blank" rel="noopener noreferrer" class="branch-map-link"><span class="material-symbols-rounded">location_on</span>View Map</a>` : `<span style="color: #999; font-size: 12px;">N/A</span>`;
+                    let mapHtml = data.mapLink ? `<a href="${data.mapLink}" target="_blank" rel="noopener noreferrer" class="branch-map-link"><span class="material-symbols-rounded">location_on</span>View Map</a>` : `<span style="color: #999; font-size: var(--font-xs);">N/A</span>`;
 
                     let actionHtml = '';
                     if (isAdmin) {

@@ -4,7 +4,7 @@
 #view-dashboard .dash-kpi-lucide{width:20px;height:20px;flex:none}
 #view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-icon{color:#08765c;background:#e7f7f0}
 #view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;line-height:1.2}
-#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item strong{margin:0!important;font-size:16px;line-height:1.2}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item strong{margin:0!important;font-size:var(--font-md);line-height:1.2}
 #view-dashboard .attendance .dashboard-chart-legend-item:nth-child(1) :is(svg,strong),#view-dashboard .appointments .dashboard-chart-legend-item:nth-child(2) :is(svg,strong){color:#16803d}
 #view-dashboard .attendance .dashboard-chart-legend-item:nth-child(2) :is(svg,strong),#view-dashboard .appointments .dashboard-chart-legend-item:nth-child(1) :is(svg,strong){color:#c5221f}
 #view-dashboard .attendance .dashboard-chart-legend-item:nth-child(3) :is(svg,strong){color:#b66b00}
@@ -15,12 +15,12 @@
 #view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-heading{align-items:center;gap:5px}
 #view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-icon{width:24px;height:24px;flex-basis:24px}
 #view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-icon svg{width:16px;height:16px}
-#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-heading-title{font-size:clamp(10px,3vw,14px);overflow-wrap:anywhere;line-height:1.2}
-#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-date-label{font-size:10px}
-#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-total{font-size:26px!important;line-height:1.1;margin:4px auto 0;padding:3px 20px;background:#e7f7f0;border-radius:999px}
-#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-caption{display:block!important;text-align:center;font-size:10px;line-height:1.2;margin:0}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-heading-title{font-size:var(--font-size-clamp-10px-3vw-14px);overflow-wrap:anywhere;line-height:1.2}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-date-label{font-size:var(--font-size-10px)}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-total{font-size:var(--font-2xl)!important;line-height:1.1;margin:4px auto 0;padding:3px 20px;background:#e7f7f0;border-radius:999px}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-caption{display:block!important;text-align:center;font-size:var(--font-size-10px);line-height:1.2;margin:0}
 #view-dashboard .dashboard-count-card:not(.finance) .dashboard-count-chart-area{border-top:1px solid #e5e7eb;padding-top:8px;margin-top:auto}
-#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item{font-size:clamp(8px,2.5vw,11px);overflow-wrap:anywhere}
+#view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item{font-size:var(--font-size-clamp-8px-2p5vw-11px);overflow-wrap:anywhere}
 #view-dashboard .dashboard-count-card:not(.finance) .dashboard-chart-legend-item svg{width:17px;height:17px}
 }
 </style>
@@ -241,7 +241,7 @@
                     <div class="dash-card">
                         <div class="card-title">
                             Financial Summary
-                            <span id="dashboard-finance-period-label" style="font-size:11px;font-weight:600;color:var(--text-muted)">Today</span>
+                            <span id="dashboard-finance-period-label" style="font-size:var(--font-size-11px);font-weight:600;color:var(--text-muted)">Today</span>
                         </div>
                         <div class="fin-stat-container">
                             <div class="fin-stat">
@@ -290,7 +290,7 @@
                     <div class="cal-header-row">
                         <div class="cal-month-title" id="calMonthDisplay">This week</div>
                         <button class="dashboard-view-all" type="button" onclick="window.setCalToToday()">
-                            <span class="material-symbols-rounded" style="font-size:16px">today</span> Today
+                            <span class="material-symbols-rounded" style="font-size:var(--font-md)">today</span> Today
                         </button>
                     </div>
                     <div class="calendar-grid" id="calendarGrid"></div>
@@ -298,7 +298,7 @@
 
                 <div class="dash-table-wrapper dashboard-hidden-legacy">
                     <div class="schedule-table-heading">
-                        <h4 style="font-size:14px;font-weight:700;margin:0">
+                        <h4 style="font-size:var(--font-button);font-weight:700;margin:0">
                             Schedule for:
                             <span id="dashListTitle" style="color:var(--primary)">Today</span>
                         </h4>
@@ -306,7 +306,7 @@
                         <button class="dashboard-view-all"
                                 onclick="window.switchView('view-appointments',null)">
                             View Full Module
-                            <span class="material-symbols-rounded" style="font-size:16px">arrow_forward</span>
+                            <span class="material-symbols-rounded" style="font-size:var(--font-md)">arrow_forward</span>
                         </button>
                     </div>
 
@@ -323,7 +323,7 @@
                             </thead>
                             <tbody id="dashAptTableBody">
                                 <tr>
-                                    <td colspan="5" style="text-align:center;padding:30px;font-size:13px;color:var(--text-muted);display:block;width:100%">
+                                    <td colspan="5" style="text-align:center;padding:30px;font-size:var(--font-sm);color:var(--text-muted);display:block;width:100%">
                                         Loading live schedule...
                                     </td>
                                 </tr>

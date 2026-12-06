@@ -43,7 +43,7 @@ body {
 .field label {
     display: block;
     margin-bottom: 6px;
-    font-size: .9375rem;
+    font-size: var(--font-size-p9375rem);
     font-weight: 600;
 }
 
@@ -55,7 +55,7 @@ body {
     border-radius: var(--care-button-radius);
     background: var(--care-canvas);
     color: inherit;
-    font-size: 1rem;
+    font-size: var(--font-size-1rem);
 }
 
 .field textarea { min-height: 96px; resize: vertical; }
@@ -67,7 +67,7 @@ body {
 
 .hint, .privacy-note {
     color: var(--care-icon);
-    font-size: .875rem;
+    font-size: var(--font-size-p875rem);
     line-height: 1.5;
 }
 
@@ -82,7 +82,7 @@ body {
     background: var(--care-icon-surface);
 }
 
-.privacy-note .material-symbols-rounded { font-size: 20px; }
+.privacy-note .material-symbols-rounded { font-size: var(--font-size-20px); }
 
 .booking-submit {
     display: inline-flex;
@@ -106,7 +106,7 @@ body {
 .notice, .booking-noscript {
     margin: 0 var(--booking-card-padding) var(--booking-card-padding);
     border-radius: var(--care-button-radius);
-    font-size: .9375rem;
+    font-size: var(--font-size-p9375rem);
     line-height: 1.5;
 }
 

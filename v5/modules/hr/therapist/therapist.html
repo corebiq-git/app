@@ -18,7 +18,7 @@
         <h2 style="margin: 0;">Manage Therapists</h2>
     </div>
 
-    <button type="button" data-care-add id="therapist-add-popup" class="btn-primary" onclick="window.clearTherapistForm();document.getElementById('therapist-dialog').showModal()">+ Add</button><dialog class="care-entry-modal" id="therapist-dialog" aria-labelledby="therapist-dialog-title" style="width:min(560px,calc(100% - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #e2e8e5;border-radius:16px;padding:16px;background:white;color:#334155"><div class="care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-2a6 6 0 0 1 12 0v2"/></svg><h2 id="therapist-dialog-title" style="font-size:18px;color:#08765c;margin:0">Therapist details</h2><button type="button" aria-label="Close" onclick="document.getElementById('therapist-dialog').close()" style="border:0;background:transparent;padding:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="form-card care-dialog-fields">
+    <button type="button" data-care-add id="therapist-add-popup" class="btn-primary" onclick="window.clearTherapistForm();document.getElementById('therapist-dialog').showModal()">+ Add</button><dialog class="care-entry-modal" id="therapist-dialog" aria-labelledby="therapist-dialog-title" style="width:min(560px,calc(100% - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #e2e8e5;border-radius:16px;padding:16px;background:white;color:#334155"><div class="care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-2a6 6 0 0 1 12 0v2"/></svg><h2 id="therapist-dialog-title" style="font-size:var(--font-lg);color:#08765c;margin:0">Therapist details</h2><button type="button" aria-label="Close" onclick="document.getElementById('therapist-dialog').close()" style="border:0;background:transparent;padding:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="form-card care-dialog-fields">
         <form id="therapist-form" onsubmit="event.preventDefault();">
             <input type="hidden" id="therapistDocId" value="">
 
@@ -67,8 +67,8 @@
         <div class="table-header">
             <h4>Therapist Directory</h4>
             <div style="background: #FAFAFA; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; gap: 6px;">
-                <span class="material-symbols-rounded" style="font-size: 16px; color: var(--text-muted);">search</span>
-                <input type="text" id="therapistSearchInput" onkeyup="window.searchTherapists()" placeholder="Search directory..." style="border: none; background: transparent; outline: none; font-size: 13px; width: 130px;">
+                <span class="material-symbols-rounded" style="font-size: var(--font-md); color: var(--text-muted);">search</span>
+                <input type="text" id="therapistSearchInput" onkeyup="window.searchTherapists()" placeholder="Search directory..." style="border: none; background: transparent; outline: none; font-size: var(--font-sm); width: 130px;">
             </div>
         </div>
         

@@ -728,7 +728,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 let rowHtml = `<tr>
                     <td>${emp.branch || '--'}</td>
                     <td>${emp.name}</td>
-                    <td><span style="font-size:9px; color:#888;">${emp.type}</span></td>`;
+                    <td><span style="font-size:var(--font-size-9px); color:#888;">${emp.type}</span></td>`;
                 
                 for(let i=1; i<=daysInMonth; i++) {
                     let dStr = `${year}-${month}-${String(i).padStart(2, '0')}`;
@@ -755,7 +755,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.getElementById('monthlyBody').innerHTML = bodyHtml;
         }
 
-        window.printMonthlyReport = function() {
+        window.printMonthlyReport = async function() {
             const table = document.getElementById('monthTable');
             if (!table || !document.getElementById('monthlyBody')?.rows.length) return alert('Report is empty.');
             const frame = document.createElement('iframe');
@@ -763,8 +763,16 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.body.append(frame);
             const doc = frame.contentDocument;
             doc.open();
-            doc.write('<!doctype html><html><head><title>Monthly Attendance</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0;font:9px Arial,sans-serif;color:#24364b}h2{font-size:16px;margin:0 0 12px}table{width:100%;table-layout:fixed;border-collapse:collapse}th,td{position:static!important;width:auto!important;min-width:0!important;max-width:none!important;padding:3px 1px;border:1px solid #cbd5e1;text-align:center;overflow-wrap:anywhere}th{background:#eef3f8}th:nth-child(1),td:nth-child(1){width:23mm}th:nth-child(2),td:nth-child(2){width:28mm}th:nth-child(3),td:nth-child(3){width:16mm}th:last-child,td:last-child{width:10mm}thead{display:table-header-group}tr{break-inside:avoid} .m-st-P{color:#08765c}.m-st-L{color:#205da8}</style></head><body></body></html>');
+            doc.write('<!doctype html><html><head><title>Monthly Attendance</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0;font:var(--font-size-9px) var(--font-family);color:#24364b}h2{font-size:var(--font-md);margin:0 0 12px}table{width:100%;table-layout:fixed;border-collapse:collapse}th,td{position:static!important;width:auto!important;min-width:0!important;max-width:none!important;padding:3px 1px;border:1px solid #cbd5e1;text-align:center;overflow-wrap:anywhere}th{background:#eef3f8}th:nth-child(1),td:nth-child(1){width:23mm}th:nth-child(2),td:nth-child(2){width:28mm}th:nth-child(3),td:nth-child(3){width:16mm}th:last-child,td:last-child{width:10mm}thead{display:table-header-group}tr{break-inside:avoid} .m-st-P{color:#08765c}.m-st-L{color:#205da8}</style></head><body></body></html>');
             doc.close();
+            const theme = doc.createElement('link');
+            theme.rel = 'stylesheet';
+            theme.href = new URL('../../../css/care-theme.css', import.meta.url).href;
+            const themed = new Promise((resolve, reject) => {
+                theme.onload = resolve;
+                theme.onerror = reject;
+            });
+            doc.head.appendChild(theme);
             const title=doc.createElement('h2');
             title.textContent=document.getElementById('reportPrintTitle')?.textContent.trim() || 'STRA CARE - Monthly Attendance';
             doc.body.append(title);
@@ -773,7 +781,15 @@ import { auth, db } from "../../../js/firebase-config.js";
             doc.body.append(copy);
             const win=frame.contentWindow;
             win.addEventListener('afterprint',()=>frame.remove(),{once:true});
-            try { win.focus(); win.print(); } catch(e){frame.remove();alert('Unable to print attendance report.');}
+            try {
+                await themed;
+                await doc.fonts.ready;
+                win.focus();
+                win.print();
+            } catch (error) {
+                frame.remove();
+                alert('Unable to print attendance report.');
+            }
         }
 
         window.exportMonthlyCSV = function() {
@@ -853,16 +869,16 @@ import { auth, db } from "../../../js/firebase-config.js";
                     tr.innerHTML = `
                         <td data-label="Date"><strong>${formattedDate}</strong></td>
                         <td data-label="Employee">
-                            <strong style="font-size: 15px;">${data.empName}</strong><br>
-                            <span style="font-size: 12px; color: var(--text-muted);">${data.empType}</span>
+                            <strong style="font-size: var(--font-base);">${data.empName}</strong><br>
+                            <span style="font-size: var(--font-xs); color: var(--text-muted);">${data.empType}</span>
                         </td>
                         <td data-label="Branch">${data.branch || '--'}</td>
                         <td data-label="Status"><span class="badge ${badgeClass}">${data.status}</span></td>
-                        <td data-label="Notes"><span style="font-size: 13px; color: var(--text-muted);">${data.notes || '--'}</span></td>
+                        <td data-label="Notes"><span style="font-size: var(--font-sm); color: var(--text-muted);">${data.notes || '--'}</span></td>
                         <td class="no-print" data-label="Actions" style="text-align: right;">
                                 ${canManageAttendanceRecord(data) ? `
-                                <span class="material-symbols-rounded" style="color: var(--text-muted); cursor: pointer; font-size: 20px; margin-right: 8px;" title="Edit" onclick="window.editAtt('${docId}')">edit</span>
-                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: 20px;" title="Delete" onclick="window.deleteAtt('${docId}')">delete</span>
+                                <span class="material-symbols-rounded" style="color: var(--text-muted); cursor: pointer; font-size: var(--font-size-20px); margin-right: 8px;" title="Edit" onclick="window.editAtt('${docId}')">edit</span>
+                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: var(--font-size-20px);" title="Delete" onclick="window.deleteAtt('${docId}')">delete</span>
                                 ` : '--'}
                             </td>
                         `;
@@ -1030,7 +1046,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 if (window.careNotice) void window.careNotice(message, 'error');
                 else alert(message);
             } finally {
-                saveBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size: 18px;">how_to_reg</span> Save Attendance';
+                saveBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size: var(--font-lg);">how_to_reg</span> Save Attendance';
                 saveBtn.disabled = false;
             }
         }
@@ -1049,7 +1065,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.getElementById('attStatus').value = data.status;
             document.getElementById('attNotes').value = data.notes || '';
 
-            document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: 18px;">update</span> Update Record';
+            document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: var(--font-lg);">update</span> Update Record';
             window.openAttModal();
         }
 
@@ -1073,7 +1089,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.getElementById('attendance-form').reset();
             document.getElementById('attDocId').value = '';
             document.getElementById('attDate').value = window.getLocalDateString(new Date());
-            document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: 18px;">how_to_reg</span> Save Attendance';
+            document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: var(--font-lg);">how_to_reg</span> Save Attendance';
             
             if (!isAdmin && canAccessAttendance) {
                 document.getElementById('attBranch').value = currentUserBranch;

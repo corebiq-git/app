@@ -412,16 +412,16 @@ window.transactionDateFilterChanged=()=>{
                     tr.dataset.amount = String(Math.max(Number(data.cashIn) || 0, Number(data.cashOut) || 0));
 
                     tr.innerHTML = `
-                        <td data-label="Date/ID"><strong>${escapeTxnHtml(data.date || '—')}</strong><br><span style="font-size:11px;color:var(--text-muted)">${escapeTxnHtml(data.txnId || '--')}</span>${data.invoiceNo || data.linkedAptId ? `<br><span style="font-size:11px;color:var(--primary);font-weight:600">${escapeTxnHtml(data.invoiceNo || `INV-${data.linkedAptId}`)}</span>` : ''}</td>
+                        <td data-label="Date/ID"><strong>${escapeTxnHtml(data.date || '—')}</strong><br><span style="font-size:var(--font-size-11px);color:var(--text-muted)">${escapeTxnHtml(data.txnId || '--')}</span>${data.invoiceNo || data.linkedAptId ? `<br><span style="font-size:var(--font-size-11px);color:var(--primary);font-weight:600">${escapeTxnHtml(data.invoiceNo || `INV-${data.linkedAptId}`)}</span>` : ''}</td>
                         <td data-label="Ledger">
-                            <strong>${data.name}</strong><br><span style="font-size:12px; color:var(--text-muted);">${data.mobile || '--'}</span>
+                            <strong>${data.name}</strong><br><span style="font-size:var(--font-xs); color:var(--text-muted);">${data.mobile || '--'}</span>
                             <div class="no-print" style="margin-top: 6px;">
-                                <a href="https://wa.me/91${data.mobile}?text=${waText}" class="cta-link" target="_blank" title="Send Receipt via WhatsApp"><span class="material-symbols-rounded" style="font-size: 14px; color: var(--success);">chat</span></a>
+                                <a href="https://wa.me/91${data.mobile}?text=${waText}" class="cta-link" target="_blank" title="Send Receipt via WhatsApp"><span class="material-symbols-rounded" style="font-size: var(--font-button); color: var(--success);">chat</span></a>
                             </div>
                         </td>
-                        <td data-label="Branch"><span style="font-size:12px; color:var(--primary); font-weight:600;">${data.branch || 'Unassigned'}</span></td>
-                        <td data-label="Type">${typeBadge}<br><span style="font-size:12px; color:var(--text-muted);">${data.mode}</span></td>
-                        <td data-label="Notes"><span style="font-size:12px;">Ref: ${data.ref || '--'}</span><br><span style="font-size:12px; color:var(--secondary);">${data.notes}</span></td>
+                        <td data-label="Branch"><span style="font-size:var(--font-xs); color:var(--primary); font-weight:600;">${data.branch || 'Unassigned'}</span></td>
+                        <td data-label="Type">${typeBadge}<br><span style="font-size:var(--font-xs); color:var(--text-muted);">${data.mode}</span></td>
+                        <td data-label="Notes"><span style="font-size:var(--font-xs);">Ref: ${data.ref || '--'}</span><br><span style="font-size:var(--font-xs); color:var(--secondary);">${data.notes}</span></td>
                         <td data-label="Amount">${amountHtml}</td>
                         <td class="no-print" data-label="Actions" style="text-align: right;">
                             <div class="transaction-row-actions">
@@ -713,8 +713,8 @@ window.transactionDateFilterChanged=()=>{
             </tr>`).join('');
             const dueColor = patient.balance > 0 ? '#B42318' : '#067647';
             detail.innerHTML = `<div class="report-detail-head">
-                <div><h4>${escapeReportHtml(patient.name)} · Account Statement</h4><div style="margin-top:3px;color:var(--text-muted);font-size:12px">Mobile: ${escapeReportHtml(patient.mobile || '—')} · ${escapeReportHtml(patient.period)}</div></div>
-                <div style="text-align:right;font-size:12px"><div>Opening balance ${formatReportMoney(patient.opening)}</div><div>Sales ${formatReportMoney(patient.billed)} · Receipts ${formatReportMoney(patient.received)}</div><div class="report-detail-balance" style="color:${dueColor}">Closing balance ${formatReportMoney(patient.balance)}</div></div>
+                <div><h4>${escapeReportHtml(patient.name)} · Account Statement</h4><div style="margin-top:3px;color:var(--text-muted);font-size:var(--font-xs)">Mobile: ${escapeReportHtml(patient.mobile || '—')} · ${escapeReportHtml(patient.period)}</div></div>
+                <div style="text-align:right;font-size:var(--font-xs)"><div>Opening balance ${formatReportMoney(patient.opening)}</div><div>Sales ${formatReportMoney(patient.billed)} · Receipts ${formatReportMoney(patient.received)}</div><div class="report-detail-balance" style="color:${dueColor}">Closing balance ${formatReportMoney(patient.balance)}</div></div>
             </div>
             <div class="report-table-wrap"><table class="report-table">
                 <thead><tr><th>Date</th><th>Particulars</th><th style="text-align:right">Sales (+)</th><th style="text-align:right">Cash Receipt (−)</th><th style="text-align:right">Bank Receipt (−)</th><th style="text-align:right">Running Balance</th></tr></thead>
@@ -724,7 +724,7 @@ window.transactionDateFilterChanged=()=>{
                     <td style="text-align:right;color:#B42318">${formatReportMoney(patient.billed)}</td>
                     <td style="text-align:right;color:#067647">${formatReportMoney(dailyStatement.reduce((sum, day) => sum + day.cashReceipts, 0))}</td>
                     <td style="text-align:right;color:#0B1F4B">${formatReportMoney(dailyStatement.reduce((sum, day) => sum + day.bankReceipts, 0))}</td>
-                    <td style="text-align:right;color:${dueColor};font-size:14px">${formatReportMoney(patient.balance)}</td>
+                    <td style="text-align:right;color:${dueColor};font-size:var(--font-button)">${formatReportMoney(patient.balance)}</td>
                 </tr></tfoot>
             </table></div>`;
             detail.classList.add('show');
@@ -863,7 +863,7 @@ window.transactionDateFilterChanged=()=>{
                 const win = window.open('', '_blank');
                 win.document.write(`
                     <html>
-                    <head>
+                    <head><link rel="stylesheet" href="${new URL('../../../css/care-theme.css', import.meta.url).href}"><style>body{font-family:var(--font-family)}</style>
                         <title>Statement of Account - ${name}</title>
 
                     </head>
@@ -886,7 +886,7 @@ window.transactionDateFilterChanged=()=>{
 
                         <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
                             <div>
-                                <strong>Patient Name:</strong> <span style="font-size: 16px;">${name}</span><br>
+                                <strong>Patient Name:</strong> <span style="font-size: var(--font-md);">${name}</span><br>
                                 <strong>Mobile Number:</strong> +91 ${mobile}
                             </div>
                             <div style="text-align: right;">

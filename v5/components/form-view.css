@@ -32,7 +32,7 @@
   display: block;
   margin-bottom: 6px;
   color: #444746;
-  font-size: 13px;
+  font-size:var(--font-sm);
   font-weight: 500;
 }
 
@@ -102,7 +102,7 @@
   border-bottom: 1px solid #e3e3e3;
   background: #f0f4f9;
   color: #444746;
-  font-size: 13px;
+  font-size:var(--font-sm);
   font-weight: 600;
   text-align: left;
   text-transform: none;
@@ -148,10 +148,10 @@
   color:#1e293b;
 }
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(.form-label,label:not(:has(input[type=checkbox],input[type=radio]))) {
-  font-family:var(--font-family)!important;font-size:13px!important;font-weight:500!important;line-height:1.5;color:#475569;
+  font-family:var(--font-family)!important;font-size:var(--font-sm)!important;font-weight:500!important;line-height:1.5;color:#475569;
 }
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color],[type=button],[type=submit]),select,textarea) {
-  box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;border:1px solid #dce1e8!important;border-radius:8px!important;background:#fff;font-family:var(--font-family)!important;font-size:14px!important;font-weight:400;line-height:1.5;color:#1e293b;
+  box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;border:1px solid #dce1e8!important;border-radius:8px!important;background:#fff;font-family:var(--font-family)!important;font-size:var(--font-button)!important;font-weight:400;line-height:1.5;color:#1e293b;
 }
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input,select,textarea):focus-visible{outline:2px solid #205da8;outline-offset:1px}
 #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input,select,textarea):is(:disabled,[readonly]){background:#f4f6f9;color:#64748b}
@@ -165,7 +165,7 @@
  #main-content .care-entry-modal :is(.modal-head,.modal-header,.patient-modal-heading,.txn-modal-head){position:sticky;top:0;z-index:2;flex-shrink:0}
  #main-content .care-entry-modal .modal-body,#main-content .care-entry-modal .patient-modal-content > form{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
  #main-content .care-entry-modal .care-form-actions{position:sticky;bottom:0;z-index:2;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));margin-bottom:0}
- #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px!important}
+ #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:var(--font-md)!important}
 }
 
 /* Native dialog variant: no changes to showModal/close or save handlers. */
@@ -205,7 +205,7 @@
 #main-content .care-date-display>input[type=date]::-webkit-datetime-edit-year-field,
 #main-content .care-date-display>input[type=date]::-webkit-datetime-edit-text{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important}
 #main-content .care-date-display>.care-date-text{position:absolute;left:12px;right:32px;top:50%;transform:translateY(-50%);pointer-events:none;color:#334155;font:400 14px/1.4 var(--font-family);white-space:nowrap;overflow:hidden}
-@media(max-width:767px){#main-content .care-date-display>.care-date-text{font-size:16px}}
+@media(max-width:767px){#main-content .care-date-display>.care-date-text{font-size:var(--font-md)}}
 
 /* Respect closed editors and inline visibility toggles before applying action layout. */
 #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[hidden],#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[style*="display: none"],#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[style*="display:none"]{display:none!important}
@@ -239,30 +239,30 @@
   #main-content,
   #main-content .module-container{
     font-family:var(--font-family)!important;
-    font-size:15px;
+    font-size:var(--font-base);
     line-height:1.5;
   }
   #main-content :is(h1,.care-module-card h1){
-    font-size:21px!important;
+    font-size:var(--font-xl)!important;
     line-height:1.2!important;
   }
   #main-content :is(h2,.section-title,.section-header){
-    font-size:18px!important;
+    font-size:var(--font-lg)!important;
     line-height:1.3!important;
   }
   #main-content :is(h3,h4,h5,h6){
-    font-size:16px!important;
+    font-size:var(--font-md)!important;
     line-height:1.35!important;
   }
   #main-content :is(p,td,th,label,li,legend,small,.subtitle,.care-module-path){
-    font-size:14px;
+    font-size:var(--font-button);
     line-height:1.5;
   }
   #main-content th{
-    font-size:12px!important;
+    font-size:var(--font-xs)!important;
   }
   #main-content :is(.form-label,.form-group label,.care-field-phone>span){
-    font-size:13px!important;
+    font-size:var(--font-sm)!important;
   }
   #main-content :is(
     input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color]),
@@ -272,16 +272,16 @@
     .form-control,
     .care-mobile-search-input
   ){
-    font-size:16px!important;
+    font-size:var(--font-md)!important;
   }
   #main-content :is(button,.btn,.btn-primary,.btn-outline,.btn-whatsapp,a.care-module-add){
-    font-size:14px!important;
+    font-size:var(--font-button)!important;
   }
   #main-content :is(.care-mobile-popup-heading,.nav-label,.stat-label,.stat-meta,.sales-trend-total-label,.sales-trend-caption,.care-list-footer){
-    font-size:12px!important;
+    font-size:var(--font-xs)!important;
   }
   #main-content :is(.stat-value,.ledger-card strong,.sales-trend-total-value){
-    font-size:22px!important;
+    font-size:var(--font-size-22px)!important;
   }
   #main-content :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons){
     line-height:1;

@@ -1,3 +1,5 @@
+const careStylesheet = new URL('../css/care-theme.css', import.meta.url);
+
 function safeFileName(value) {
     return String(value || 'Document')
         .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-')
@@ -93,6 +95,14 @@ export async function printA4Document(source, stylesheetUrl, { flattenControls =
         document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]').forEach(font => {
             printDocument.head.appendChild(font.cloneNode());
         });
+        const theme = printDocument.createElement('link');
+        theme.rel = 'stylesheet';
+        theme.href = careStylesheet.href;
+        const themed = new Promise((resolve, reject) => {
+            theme.onload = resolve;
+            theme.onerror = () => reject(new Error('Could not load the Care print theme.'));
+        });
+        printDocument.head.appendChild(theme);
         const stylesheet = printDocument.createElement('link');
         stylesheet.rel = 'stylesheet';
         stylesheet.href = stylesheetUrl;
@@ -115,7 +125,7 @@ export async function printA4Document(source, stylesheetUrl, { flattenControls =
         sizing.textContent = `
             @page { size: A4 portrait; margin: 0; }
             html, body { margin: 0; padding: 0; }
-            body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            body { font-family: var(--font-family); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
             @media print {
                 [data-care-print-paper] {
                     width: 210mm !important;
@@ -133,7 +143,7 @@ export async function printA4Document(source, stylesheetUrl, { flattenControls =
         `;
         printDocument.head.appendChild(sizing);
 
-        await styled;
+        await Promise.all([themed, styled]);
         await Promise.all([...page.querySelectorAll('img')].map(image => image.decode?.().catch(() => {})));
         await printDocument.fonts?.ready;
         if (!frame.isConnected) return;
@@ -320,7 +330,7 @@ export async function downloadA4WordDocument(container, fileName, stylesheetUrl)
         @page Section1 { size: 595.3pt 841.9pt; margin: 0; }
         div.Section1 { page: Section1; }
         html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; }
+        body { font-family: var(--font-family); }
         .a4-word-page { width: 210mm; min-height: 297mm; overflow: visible; page-break-after: auto; }
         #invoice-container, #letterhead-module .a4-canvas {
             width: 210mm !important; height: 297mm !important; min-height: 297mm !important;
@@ -330,13 +340,25 @@ export async function downloadA4WordDocument(container, fileName, stylesheetUrl)
         img { max-width: 100%; }
         .word-form-value { display: inline-block; min-height: 1em; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; white-space: pre-wrap; vertical-align: baseline; }
     `;
+    // Word's HTML importer needs literal font settings in the exported stylesheet.
+    const typography = getComputedStyle(document.documentElement);
+    const resolveTypography = css => css.replace(
+        /var\((--(?:font|ledger)-[\w-]+)\)/g,
+        (reference, token) => typography.getPropertyValue(token).trim() || reference
+    );
+    const wordStyles = resolveTypography([styles, templateStyles, pageSizing].join('\n'));
+    [pageContent, ...pageContent.querySelectorAll('[style]')].forEach(element => {
+        if (element.hasAttribute('style')) {
+            element.setAttribute('style', resolveTypography(element.getAttribute('style')));
+        }
+    });
     const html = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="ProgId" content="Word.Document">
 <title>${safeFileName(fileName).replace(/\.doc$/i, '')}</title>
-<style>${styles}\n${templateStyles}\n${pageSizing}</style>
+<style>${wordStyles}</style>
 </head>
 <body><div class="Section1"><div class="a4-word-page">${pageContent.outerHTML}</div></div></body>
 </html>`;

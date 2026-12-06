@@ -15,14 +15,14 @@
     
 
     <div class="section-title">
-        <span class="material-symbols-rounded" style="font-size: 28px; color: var(--primary);">download</span>
+        <span class="material-symbols-rounded" style="font-size: var(--font-size-28px); color: var(--primary);">download</span>
         Export & Backup Data
     </div>
 
     <!-- 1. CSV EXPORT SECTION -->
     <div class="card">
         <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Module Export (CSV/Excel)</h3>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Download specific tables directly to your device. Staff accounts will only export data related to their assigned branch.</p>
+        <p style="font-size: var(--font-button); color: var(--text-muted); margin-bottom: 24px;">Download specific tables directly to your device. Staff accounts will only export data related to their assigned branch.</p>
         
         <form class="care-entry-form" id="export-form" onsubmit="event.preventDefault(); window.executeExport();">
             <div class="input-group">
@@ -70,13 +70,13 @@
                     <span class="material-symbols-rounded">folder_zip</span> Download All Module Samples (.zip)
                 </button>
             </div>
-            <p style="font-size: 13px; color: var(--text-muted); margin: 10px 0 0;">The ZIP contains one fictional CSV row per supported module. Samples are downloaded only; importing them will create records in Firebase.</p>
+            <p style="font-size: var(--font-sm); color: var(--text-muted); margin: 10px 0 0;">The ZIP contains one fictional CSV row per supported module. Samples are downloaded only; importing them will create records in Firebase.</p>
         </form>
     </div>
 
     <div class="card" id="admin-module-import-card" style="display: none;">
         <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Import Module CSV</h3>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Import a CSV or tab-delimited file for the selected module. Blank IDs are assigned the module prefix and next available number (for example, APT-0001). Existing records are never overwritten.</p>
+        <p style="font-size: var(--font-button); color: var(--text-muted); margin-bottom: 24px;">Import a CSV or tab-delimited file for the selected module. Blank IDs are assigned the module prefix and next available number (for example, APT-0001). Existing records are never overwritten.</p>
         <div class="info-box warning">
             <span class="material-symbols-rounded">warning</span>
             <div>CSV imports are available to administrators only. Check the sample columns before importing. Records already present by ID are skipped. Use dedicated workflows for branches, transactions and ledgers. Import appointments from Appointments → More Actions → Import CSV to keep linked patient and transaction records in sync.</div>
@@ -101,7 +101,7 @@
     <!-- 2. FULL SYSTEM BACKUP SECTION -->
     <div class="card" id="admin-backup-card" style="display: none;">
         <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Application Data Backup (JSON / ZIP / CSV)</h3>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Download selected Firestore collections as JSON or ZIP. This is not a complete Firebase disaster-recovery backup: Authentication, Storage files, rules and indexes are not included. Keep downloaded patient data private and encrypted.</p>
+        <p style="font-size: var(--font-button); color: var(--text-muted); margin-bottom: 24px;">Download selected Firestore collections as JSON or ZIP. This is not a complete Firebase disaster-recovery backup: Authentication, Storage files, rules and indexes are not included. Keep downloaded patient data private and encrypted.</p>
         
         <div class="info-box warning">
             <span class="material-symbols-rounded">warning</span>
@@ -134,7 +134,7 @@
 
     <div class="card" id="admin-import-card" style="display: none;">
         <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Import Data Backup (CSV ZIP)</h3>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Import a supported CSV ZIP. Archives containing protected user, branch, appointment or financial records require controlled server-side migration and are rejected before writing. Only documents with new IDs are added; existing IDs are skipped and counted. No existing documents are overwritten or deleted.</p>
+        <p style="font-size: var(--font-button); color: var(--text-muted); margin-bottom: 24px;">Import a supported CSV ZIP. Archives containing protected user, branch, appointment or financial records require controlled server-side migration and are rejected before writing. Only documents with new IDs are added; existing IDs are skipped and counted. No existing documents are overwritten or deleted.</p>
 
         <div class="info-box warning">
             <span class="material-symbols-rounded">warning</span>

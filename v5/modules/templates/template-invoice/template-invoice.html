@@ -9,10 +9,9 @@
     <!-- Tailwind CSS for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts: Inter and Material Symbols -->
+    <!-- Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
     <link rel="stylesheet" href="../../../css/corebiq.css">
@@ -40,17 +39,17 @@
 
         <!-- Direct Download PDF Button -->
         <button id="download-invoice-btn" onclick="downloadPDF()" class="m3-btn m3-btn-secondary" title="Download invoice PDF" aria-label="Download invoice PDF">
-            <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#ef4444"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">PDF</text></svg>
+            <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#ef4444"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" style="font-size:var(--font-size-7px)" font-weight="700" text-anchor="middle" fill="white">PDF</text></svg>
             <span>PDF</span>
         </button>
 
         <button id="download-invoice-word-btn" onclick="downloadInvoiceWord()" class="m3-btn m3-btn-secondary" title="Download A4 Word document" aria-label="Download invoice as Word document">
-            <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#4389ef"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">W</text></svg>
+            <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#4389ef"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" style="font-size:var(--font-size-7px)" font-weight="700" text-anchor="middle" fill="white">W</text></svg>
             <span>Word</span>
         </button>
 
         <button id="download-invoice-jpeg-btn" onclick="downloadJPEG()" class="m3-btn m3-btn-secondary" title="Download invoice as JPEG image" aria-label="Download invoice as JPEG image">
-            <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#eab308"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">JPG</text></svg>
+            <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#eab308"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" style="font-size:var(--font-size-7px)" font-weight="700" text-anchor="middle" fill="white">JPG</text></svg>
             <span>JPEG</span>
         </button>
 

@@ -5,7 +5,7 @@
     margin: 0 auto;
     padding: 10px 0 32px;
     color: #202633;
-    font: 14px Inter, Arial, sans-serif;
+    font: var(--font-button) var(--font-family);
 }
 
 #bank-card-module .bank-card-title {
@@ -13,13 +13,13 @@
     align-items: center;
     gap: 12px;
     margin: 0 0 20px;
-    font-size: 23px;
+    font-size: var(--font-size-23px);
     font-weight: 700;
 }
 
 #bank-card-module .bank-card-title .material-symbols-rounded {
     color: var(--bank-navy);
-    font-size: 26px;
+    font-size: var(--font-2xl);
 }
 
 #bank-card-module .bank-card-layout {
@@ -38,7 +38,7 @@
 
 #bank-card-module .bank-card-panel h2 {
     margin: 0 0 16px;
-    font-size: 16px;
+    font-size: var(--font-md);
     font-weight: 650;
 }
 
@@ -54,7 +54,7 @@
 
 #bank-card-module .bank-card-field label {
     color: #5F6368;
-    font-size: 11px;
+    font-size: var(--font-size-11px);
     font-weight: 650;
 }
 
@@ -66,7 +66,7 @@
     border-radius: 8px;
     background: #fff;
     color: #202633;
-    font: 13px Inter, Arial, sans-serif;
+    font: var(--font-sm) var(--font-family);
 }
 
 #bank-card-module .bank-card-field input:focus {
@@ -93,7 +93,7 @@
     border-radius: 9px;
     background: #fff;
     color: #0B1F4B;
-    font: 600 12px Inter, Arial, sans-serif;
+    font:600 var(--font-xs) var(--font-family);
     cursor: pointer;
 }
 
@@ -104,7 +104,7 @@
 
 #bank-card-module .bank-card-actions button .material-symbols-rounded {
     color: #0B1F4B;
-    font-size: 18px;
+    font-size: var(--font-lg);
 }
 
 #bank-card-module .bank-card-actions #bankCardDownload .material-symbols-rounded {
@@ -124,7 +124,7 @@
     min-height: 18px;
     margin: 10px 0 0;
     color: #5F6368;
-    font-size: 11px;
+    font-size: var(--font-size-11px);
     line-height: 1.45;
 }
 
@@ -150,7 +150,7 @@
 #bank-card-module .bank-card-preview-note {
     margin: 0;
     color: #6B7280;
-    font-size: 11px;
+    font-size: var(--font-size-11px);
 }
 
 #bank-card-module .bank-card-hidden-qr {
@@ -178,6 +178,6 @@
     }
 
     #bank-card-module .bank-card-title {
-        font-size: 20px;
+        font-size: var(--font-size-20px);
     }
 }

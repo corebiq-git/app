@@ -40,7 +40,7 @@
 </section>
 
 <div class="appointment-toolbar no-print">
-  <div class="searchbar" id="searchBar"><div class="searchbox"><span class="material-symbols-rounded">search</span><input id="aptSearchInput" placeholder="Search appointments..." oninput="window.filterTable()"><button class="close" style="width:28px;height:28px;border:0" aria-label="Clear search" onclick="document.getElementById('aptSearchInput').value='';window.filterTable()"><span class="material-symbols-rounded" style="font-size:17px">close</span></button></div></div>
+  <div class="searchbar" id="searchBar"><div class="searchbox"><span class="material-symbols-rounded">search</span><input id="aptSearchInput" placeholder="Search appointments..." oninput="window.filterTable()"><button class="close" style="width:28px;height:28px;border:0" aria-label="Clear search" onclick="document.getElementById('aptSearchInput').value='';window.filterTable()"><span class="material-symbols-rounded" style="font-size:var(--font-size-17px)">close</span></button></div></div>
   <label class="appointment-filter-select" aria-label="Filter appointments by status">
     <select id="filterStatus" onchange="window.filterTable()"><option value="">All Statuses</option><option>Pending</option><option>Reported</option><option>Completed</option><option>Rescheduled</option><option>Cancelled</option></select>
     <span class="material-symbols-rounded">expand_more</span>
@@ -84,7 +84,7 @@
   </header>
   <div class="filters no-print" id="filtersBar">
     <input type="date" id="filterDateFrom" class="form-input filter-input" onchange="window.appointmentDateFilterChanged()">
-    <span style="font-size:12px;color:var(--muted)">to</span>
+    <span style="font-size:var(--font-xs);color:var(--muted)">to</span>
     <input type="date" id="filterDateTo" class="form-input filter-input" onchange="window.appointmentDateFilterChanged()">
     <button class="btn small" onclick="window.setFilterToday()">Today</button>
     <select id="filterCategory" class="form-input filter-input" onchange="window.filterTable()"><option value="">All Categories</option><option>Normal</option><option>Regular</option><option>Both</option></select>
@@ -95,7 +95,7 @@
   <input id="aptCsvInput" type="file" accept=".csv,text/csv" style="display:none" onchange="window.importAppointmentsCSV(this.files[0])">
   <div id="appointmentMobileList" class="appointment-mobile-list" aria-label="Appointments list"></div>
   <div id="therapistWiseReportContent"></div>
-  <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;flex-wrap:wrap"><span id="appointmentPageStatus" aria-live="polite" style="color:var(--text-muted);font-size:13px"></span><button type="button" id="loadMoreAppointments" class="btn btn-outline" hidden>Load more appointments</button></div>
+  <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;flex-wrap:wrap"><span id="appointmentPageStatus" aria-live="polite" style="color:var(--text-muted);font-size:var(--font-sm)"></span><button type="button" id="loadMoreAppointments" class="btn btn-outline" hidden>Load more appointments</button></div>
 </section>
 
 <section class="public-booking-panel">
@@ -145,7 +145,7 @@
           <div class="money-box field"><label>Receipt Received Today (₹)</label><input type="number" id="aptAdvance" class="form-input" step="0.01" oninput="window.calcBalance()"></div>
           <div class="field" id="aptPaymentModeField" style="display:none"><label>Mode (Cash / Bank Ledger)</label><select id="aptPaymentMode" class="form-input"><option>Cash</option><optgroup label="Bank Ledger"><option>UPI</option><option>Card</option><option>Bank Transfer</option></optgroup><option>Mixed</option><option>Credit</option></select></div>
           <div class="money-box field"><label>Previous O/S (₹)</label><input type="number" id="aptPrevDues" class="form-input readonly" readonly></div>
-          <div class="money-box field"><label>Net Balance</label><input type="text" id="aptBalance" class="form-input readonly" readonly><div id="aptBalanceState" style="font-size:12px;margin-top:5px;font-weight:700"></div></div>
+          <div class="money-box field"><label>Net Balance</label><input type="text" id="aptBalance" class="form-input readonly" readonly><div id="aptBalanceState" style="font-size:var(--font-xs);margin-top:5px;font-weight:700"></div></div>
           <div class="field"><label>Payment Reference / UTR</label><input id="aptPaymentReference" class="form-input"></div>
           <div class="field"><label>Payment Remarks</label><input id="aptPaymentRemarks" class="form-input"></div>
         </div>

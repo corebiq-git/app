@@ -25,9 +25,9 @@ import { auth, db } from '../../../js/firebase-config.js';
             if (!user) {
                 document.getElementById('export-module').innerHTML = `
                     <div style="text-align: center; padding: 60px 20px; background: #FEF2F2; border-radius: 16px; border: 1px solid #FCA5A5; margin-top: 20px;">
-                        <span class="material-symbols-rounded" style="font-size: 48px; color: #EF4444; margin-bottom: 12px;">gpp_bad</span>
+                        <span class="material-symbols-rounded" style="font-size: var(--font-size-48px); color: #EF4444; margin-bottom: 12px;">gpp_bad</span>
                         <h2 style="color: #991B1B; margin-bottom: 8px;">Access Denied</h2>
-                        <p style="color: #7F1D1D; font-size: 14px;">You must be logged into the administrative dashboard to view this module.</p>
+                        <p style="color: #7F1D1D; font-size: var(--font-button);">You must be logged into the administrative dashboard to view this module.</p>
                     </div>
                 `;
                 return; 

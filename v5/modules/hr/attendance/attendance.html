@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
 <link rel="stylesheet" href="../../../css/corebiq.css">
     <link rel="stylesheet" href="./attendance.css" data-module-style>
-<style>#monthlyReportContainer .attendance-export-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#475569!important;font-size:10px!important;white-space:nowrap;border-radius:6px}#monthlyReportContainer .attendance-export-icon:hover{background:#eef2f6!important}#monthlyReportContainer .attendance-export-icon svg{flex-shrink:0}@media print{.attendance-export-icon{display:none!important}}</style></head>
+<style>#monthlyReportContainer .attendance-export-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#475569!important;font-size:var(--font-size-10px)!important;white-space:nowrap;border-radius:6px}#monthlyReportContainer .attendance-export-icon:hover{background:#eef2f6!important}#monthlyReportContainer .attendance-export-icon svg{flex-shrink:0}@media print{.attendance-export-icon{display:none!important}}</style></head>
 <body>
 
 <div class="module-container" id="attendance-module">
@@ -17,13 +17,13 @@
         <h2 style="margin: 0;">Attendance Management</h2>
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
             <button class="btn-outline no-print" onclick="window.openLeaveModal()">
-                <span class="material-symbols-rounded" style="font-size: 18px;">event_busy</span> Request Leave
+                <span class="material-symbols-rounded" style="font-size: var(--font-lg);">event_busy</span> Request Leave
             </button>
             <button class="btn-primary no-print" onclick="window.openAttModal()">
-                <span class="material-symbols-rounded" style="font-size: 18px;">how_to_reg</span> Mark Attendance
+                <span class="material-symbols-rounded" style="font-size: var(--font-lg);">how_to_reg</span> Mark Attendance
             </button>
             <button class="btn-outline no-print" onclick="window.openBulkAttendance()">
-                <span class="material-symbols-rounded" style="font-size: 18px;">checklist</span> Bulk Post Attendance
+                <span class="material-symbols-rounded" style="font-size: var(--font-lg);">checklist</span> Bulk Post Attendance
             </button>
         </div>
     </div>
@@ -43,21 +43,21 @@
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <h4 style="margin: 0;">Monthly Attendance Matrix</h4>
                 <div style="display: flex; gap: 8px;">
-                    <button type="button" class="attendance-export-icon no-print" onclick="window.exportMonthlyCSV()" title="Download CSV" aria-label="Download CSV"><svg width="23" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#159b78"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">CSV</text></svg><span>CSV</span></button>
-                    <button type="button" class="attendance-export-icon no-print" onclick="window.printMonthlyReport()" title="Print or save as PDF" aria-label="Print or save as PDF"><svg width="23" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#ef4444"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">PDF</text></svg><span>PDF / Print</span></button>
+                    <button type="button" class="attendance-export-icon no-print" onclick="window.exportMonthlyCSV()" title="Download CSV" aria-label="Download CSV"><svg width="23" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#159b78"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" style="font-size:var(--font-size-7px)" font-weight="700" text-anchor="middle" fill="white">CSV</text></svg><span>CSV</span></button>
+                    <button type="button" class="attendance-export-icon no-print" onclick="window.printMonthlyReport()" title="Print or save as PDF" aria-label="Print or save as PDF"><svg width="23" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#ef4444"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" style="font-size:var(--font-size-7px)" font-weight="700" text-anchor="middle" fill="white">PDF</text></svg><span>PDF / Print</span></button>
                 </div>
             </div>
             
             <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #FAFAFA; padding: 12px; border-radius: 8px; border: 1px solid var(--border); width: 100%;">
-                <input type="month" id="reportMonth" class="form-input" style="padding: 8px; font-size: 12px; width: auto;" title="Select Month">
-                <select id="reportBranch" class="form-input" style="padding: 8px; font-size: 12px; width: auto;">
+                <input type="month" id="reportMonth" class="form-input" style="padding: 8px; font-size: var(--font-xs); width: auto;" title="Select Month">
+                <select id="reportBranch" class="form-input" style="padding: 8px; font-size: var(--font-xs); width: auto;">
                     <option value="">All Branches</option>
                 </select>
-                <button class="btn-outline" onclick="window.generateMonthlyReport()" style="padding: 8px 16px; font-size: 12px; background: var(--primary); color: white; border: none;">Generate Report</button>
+                <button class="btn-outline" onclick="window.generateMonthlyReport()" style="padding: 8px 16px; font-size: var(--font-xs); background: var(--primary); color: white; border: none;">Generate Report</button>
             </div>
         </div>
 
-        <div style="padding: 16px 20px; font-weight: 700; color: var(--primary); font-size: 16px; display: none;" id="reportPrintTitle" class="print-only">
+        <div style="padding: 16px 20px; font-weight: 700; color: var(--primary); font-size: var(--font-md); display: none;" id="reportPrintTitle" class="print-only">
             STRA CARE - Monthly Attendance (<span id="reportPrintMonthTxt"></span>)
         </div>
 
@@ -66,7 +66,7 @@
                 <thead id="monthlyHead"></thead>
                 <tbody id="monthlyBody"></tbody>
             </table>
-            <div id="monthlyEmptyMsg" style="text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px;">Loading Matrix...</div>
+            <div id="monthlyEmptyMsg" style="text-align: center; padding: 30px; color: var(--text-muted); font-size: var(--font-sm);">Loading Matrix...</div>
         </div>
     </div>
 
@@ -101,11 +101,11 @@
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <h4 style="margin: 0;">Daily Attendance Log</h4>
                 <div style="display: flex; gap: 8px;">
-                    <button class="btn-outline no-print" onclick="window.exportDailyAttCSV()" style="padding: 6px 12px; font-size: 12px;">
-                        <span class="material-symbols-rounded" style="font-size: 14px; color: var(--success);">description</span> CSV
+                    <button class="btn-outline no-print" onclick="window.exportDailyAttCSV()" style="padding: 6px 12px; font-size: var(--font-xs);">
+                        <span class="material-symbols-rounded" style="font-size: var(--font-button); color: var(--success);">description</span> CSV
                     </button>
-                    <button class="btn-outline no-print" onclick="window.print()" style="padding: 6px 12px; font-size: 12px;">
-                        <span class="material-symbols-rounded" style="font-size: 14px; color: var(--primary);">picture_as_pdf</span> PDF Log
+                    <button class="btn-outline no-print" onclick="window.print()" style="padding: 6px 12px; font-size: var(--font-xs);">
+                        <span class="material-symbols-rounded" style="font-size: var(--font-button); color: var(--primary);">picture_as_pdf</span> PDF Log
                     </button>
                 </div>
             </div>
@@ -126,19 +126,19 @@
             </div>
 
             <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; width: 100%;">
-                <select id="filterAttPeriod" class="form-input" onchange="window.handleAttPeriodChange()" style="padding: 8px; font-size: 12px; width: auto;" aria-label="Attendance date range">
+                <select id="filterAttPeriod" class="form-input" onchange="window.handleAttPeriodChange()" style="padding: 8px; font-size: var(--font-xs); width: auto;" aria-label="Attendance date range">
                     <option value="today" selected>Today</option>
                     <option value="this-week">This week</option>
                     <option value="this-month">This month</option>
                     <option value="selected-month">Select month and year</option>
                 </select>
-                <input type="month" id="filterAttMonth" class="form-input" style="display: none; padding: 8px; font-size: 12px; width: auto;" title="Select month and year" aria-label="Select month and year">
+                <input type="month" id="filterAttMonth" class="form-input" style="display: none; padding: 8px; font-size: var(--font-xs); width: auto;" title="Select month and year" aria-label="Select month and year">
                 
-                <select id="filterAttBranch" class="form-input" onchange="window.filterAttTable()" style="padding: 8px; font-size: 12px; width: auto;">
+                <select id="filterAttBranch" class="form-input" onchange="window.filterAttTable()" style="padding: 8px; font-size: var(--font-xs); width: auto;">
                     <option value="">All Branches</option>
                 </select>
 
-                <select id="filterAttStatus" class="form-input" onchange="window.filterAttTable()" style="padding: 8px; font-size: 12px; width: auto;">
+                <select id="filterAttStatus" class="form-input" onchange="window.filterAttTable()" style="padding: 8px; font-size: var(--font-xs); width: auto;">
                     <option value="">All Statuses</option>
                     <option value="present">Present</option>
                     <option value="leave">On Leave</option>
@@ -146,12 +146,12 @@
                 </select>
 
                 <div style="display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; flex: 1; min-width: 150px;">
-                    <span class="material-symbols-rounded" style="font-size: 16px; color: var(--text-muted);">search</span>
-                    <input type="text" id="attSearchInput" onkeyup="window.filterAttTable()" placeholder="Search Employee..." style="border: none; background: transparent; outline: none; font-size: 12px; width: 100%; margin-left: 6px;">
+                    <span class="material-symbols-rounded" style="font-size: var(--font-md); color: var(--text-muted);">search</span>
+                    <input type="text" id="attSearchInput" onkeyup="window.filterAttTable()" placeholder="Search Employee..." style="border: none; background: transparent; outline: none; font-size: var(--font-xs); width: 100%; margin-left: 6px;">
                 </div>
                 
-                <button class="btn-outline" onclick="window.clearAttFilters()" style="padding: 8px; font-size: 12px;" title="Clear Filters">
-                    <span class="material-symbols-rounded" style="font-size: 16px;">close</span>
+                <button class="btn-outline" onclick="window.clearAttFilters()" style="padding: 8px; font-size: var(--font-xs);" title="Clear Filters">
+                    <span class="material-symbols-rounded" style="font-size: var(--font-md);">close</span>
                 </button>
             </div>
         </div>
@@ -249,7 +249,7 @@
                         <select id="bulkAttendanceBranch" class="form-input" required></select>
                     </div>
                 </div>
-                <div id="bulkAttendanceMessage" role="status" style="margin-bottom:10px;color:var(--text-muted);font-size:13px;"></div>
+                <div id="bulkAttendanceMessage" role="status" style="margin-bottom:10px;color:var(--text-muted);font-size:var(--font-sm);"></div>
                 <div class="table-responsive" style="max-height:50vh;overflow:auto;">
                     <table class="saas-table" style="min-width:500px;">
                         <thead><tr><th>Employee Name</th><th>Role</th><th>Attendance (P / L)</th></tr></thead>

@@ -41,7 +41,7 @@
     <pre id="patientReconciliationResult" hidden aria-live="polite" style="white-space:pre-wrap"></pre>
     <div class="transactions-toolbar no-print">
         <label class="txn-search">
-            <span class="material-symbols-rounded" style="font-size:18px">search</span>
+            <span class="material-symbols-rounded" style="font-size:var(--font-lg)">search</span>
             <input type="search" id="txnSearchInput" oninput="window.filterTxnTable()" placeholder="Search name, mobile, ID, reference…">
         </label>
         <label class="txn-toolbar-control txn-date-control" aria-label="From date">
@@ -72,8 +72,8 @@
         <button type="button" class="clear-filters" onclick="window.clearTxnFilters()" title="Clear Filters" aria-label="Clear filters"><span class="material-symbols-rounded">filter_alt_off</span></button>
         <div class="txn-toolbar-actions">
             <button type="button" class="txn-add-btn" id="patientReconciliationPreview" onclick="window.previewHistoricalPatientLinks()">Admin reconciliation preview</button>
-            <button type="button" class="btn-outline" onclick="window.openPatientTxnReport()"><span class="material-symbols-rounded" style="font-size:18px;color:#0B1F4B">groups</span>Patient Report</button>
-            <button type="button" class="btn-outline" onclick="window.print()" title="Export current view" aria-label="Export current view"><span class="material-symbols-rounded" style="font-size:18px;color:#0B1F4B">picture_as_pdf</span></button>
+            <button type="button" class="btn-outline" onclick="window.openPatientTxnReport()"><span class="material-symbols-rounded" style="font-size:var(--font-lg);color:#0B1F4B">groups</span>Patient Report</button>
+            <button type="button" class="btn-outline" onclick="window.print()" title="Export current view" aria-label="Export current view"><span class="material-symbols-rounded" style="font-size:var(--font-lg);color:#0B1F4B">picture_as_pdf</span></button>
             <button type="button" class="txn-add-btn" onclick="window.openTxnForm()"><span class="material-symbols-rounded">add</span>Add Transaction</button>
         </div>
     </div>
@@ -208,14 +208,14 @@
             </table>
         </div>
     </div>
-    <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;flex-wrap:wrap"><span id="transactionPageStatus" aria-live="polite" style="color:var(--text-muted);font-size:13px"></span><button type="button" id="loadMoreTransactions" class="btn btn-outline" hidden>Load more transactions</button></div>
+    <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;flex-wrap:wrap"><span id="transactionPageStatus" aria-live="polite" style="color:var(--text-muted);font-size:var(--font-sm)"></span><button type="button" id="loadMoreTransactions" class="btn btn-outline" hidden>Load more transactions</button></div>
 
     <div id="patientReportModal" class="patient-report-modal no-print" onclick="if(event.target===this)window.closePatientTxnReport()">
         <section class="patient-report-card" role="dialog" aria-modal="true" aria-labelledby="patientReportTitle">
             <header class="patient-report-head">
                 <div>
                     <h3 id="patientReportTitle">Patient-wise Report</h3>
-                    <div style="margin-top:3px;color:var(--text-muted);font-size:12px">Bills, receipts, and outstanding balance by patient for the selected date range</div>
+                    <div style="margin-top:3px;color:var(--text-muted);font-size:var(--font-xs)">Bills, receipts, and outstanding balance by patient for the selected date range</div>
                 </div>
                 <button type="button" class="txn-close-btn" onclick="window.closePatientTxnReport()" aria-label="Close patient-wise report" title="Close">
                     <span class="material-symbols-rounded">close</span>

@@ -15,7 +15,7 @@
         /* --- Global & Container --- */
         body:not(:has(#app-container)) { background-color: #F8FAFC; margin: 0; }
         #report-module {
-            font-family: 'Inter', sans-serif; 
+            font-family:var(--font-family); 
             display: flex; 
             flex-direction: column; 
             align-items: center; 
@@ -46,9 +46,9 @@
             width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; 
             border-radius: 10px; background: var(--bg-light); color: var(--primary); 
         }
-        #report-module .studio-icon .material-symbols-rounded { font-size: 24px; }
-        #report-module .studio-heading h1 { margin: 0; font-size: 16px; font-weight: 700; color: #111827; }
-        #report-module .studio-heading p { margin: 4px 0 0; color: #6B7280; font-size: 12px; }
+        #report-module .studio-icon .material-symbols-rounded { font-size: var(--font-size-24px); }
+        #report-module .studio-heading h1 { margin: 0; font-size: var(--font-md); font-weight: 700; color: #111827; }
+        #report-module .studio-heading p { margin: 4px 0 0; color: #6B7280; font-size: var(--font-xs); }
         
         #report-module .studio-actions {
             display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: nowrap;
@@ -64,7 +64,7 @@
         #report-module .studio-actions button.action-button:hover,
         #report-module .studio-actions button.action-button[aria-expanded="true"] { border-color: #C4C7C5; background: #F8F9FA; box-shadow: 0 1px 2px rgba(60,64,67,.18); }
         #report-module .studio-actions button.action-button:focus-visible { outline: 3px solid rgba(26,115,232,.24); outline-offset: 2px; }
-        #report-module .studio-actions button.action-button .material-symbols-rounded { font-size: 18px; color: #202124; }
+        #report-module .studio-actions button.action-button .material-symbols-rounded { font-size: var(--font-lg); color: #202124; }
         #report-module .studio-actions .action-button-label,
         #report-module .studio-actions .dropdown-caret { display: none; }
         #report-module .action-menu {
@@ -76,20 +76,20 @@
         #report-module .action-menu button,
         #report-module .placement-choice {
             min-height: 38px; padding: 8px 10px; border: 0; border-radius: 7px; background: #fff;
-            color: var(--text-main); font: 600 12px 'Inter', sans-serif; text-align: left; cursor: pointer;
+            color: var(--text-main); font:600 var(--font-xs) var(--font-family); text-align: left; cursor: pointer;
         }
         #report-module .action-menu button { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
         #report-module .action-menu button:hover,
         #report-module .placement-choice:hover { border-color: var(--primary); background: var(--primary-light); }
-        #report-module .action-menu .material-symbols-rounded { font-size: 18px; color: var(--primary); }
+        #report-module .action-menu .material-symbols-rounded { font-size: var(--font-lg); color: var(--primary); }
         #report-module .placement-modal { display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; padding: 16px; background: rgba(15,23,42,.5); }
         #report-module .placement-modal.visible { display: flex; }
         #report-module .placement-dialog { width: min(100%, 360px); padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px rgba(15,23,42,.2); }
-        #report-module .placement-dialog h3 { margin: 0 0 8px; color: var(--primary); font-size: 17px; }
-        #report-module .placement-dialog p { margin: 0 0 16px; color: var(--text-muted); font-size: 13px; }
+        #report-module .placement-dialog h3 { margin: 0 0 8px; color: var(--primary); font-size: var(--font-size-17px); }
+        #report-module .placement-dialog p { margin: 0 0 16px; color: var(--text-muted); font-size: var(--font-sm); }
         #report-module .placement-actions { display: flex; gap: 10px; }
         #report-module .placement-choice { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-        #report-module .placement-cancel { width: 100%; margin-top: 10px; min-height: 36px; border: 0; background: transparent; color: var(--text-muted); font: 600 13px 'Inter', sans-serif; cursor: pointer; }
+        #report-module .placement-cancel { width: 100%; margin-top: 10px; min-height: 36px; border: 0; background: transparent; color: var(--text-muted); font:600 var(--font-sm) var(--font-family); cursor: pointer; }
 
         /* --- A4 Screen Canvas --- */
         #report-module .a4-canvas {
@@ -143,10 +143,10 @@
             display: flex; align-items: flex-start; gap: 8px;
         }
         #report-module .company-contact .material-symbols-rounded {
-            font-size: 15px; color: #80868B; margin-top: 1px; flex-shrink: 0;
+            font-size: var(--font-base); color: #80868B; margin-top: 1px; flex-shrink: 0;
         }
         #report-module .company-contact-value {
-            font-size: 11px; line-height: 1.4; color: var(--text-muted); font-weight: 500;
+            font-size: var(--font-size-11px); line-height: 1.4; color: var(--text-muted); font-weight: 500;
             word-break: break-word;
         }
         #report-module .address-lines { display: flex; flex-direction: column; }
@@ -186,7 +186,7 @@
         /* --- Physiotherapy Form Styles (Aligned Column) --- */
         #report-module .report-title {
             text-align: center;
-            font-size: 14pt;
+            font-size: var(--font-size-14pt);
             font-weight: 700;
             color: var(--primary);
             text-decoration: underline;
@@ -211,7 +211,7 @@
 
         #report-module .form-group label {
             font-weight: 600;
-            font-size: 11pt;
+            font-size: var(--font-size-11pt);
             color: var(--text-main);
             margin: 0;
             white-space: nowrap;
@@ -230,8 +230,8 @@
             border: none;
             border-bottom: 1px dashed #9CA3AF;
             background: transparent;
-            font-family: 'Inter', sans-serif;
-            font-size: 11pt;
+            font-family:var(--font-family);
+            font-size: var(--font-size-11pt);
             color: var(--text-main);
             padding: 2px 4px 2px 0;
             outline: none;
@@ -243,7 +243,7 @@
             display: flex; flex-direction: column; flex: 1; gap: 12px;
         }
         #report-module .report-notes-section label {
-            font-weight: 600; font-size: 11pt; color: var(--text-main); margin-bottom: 4px;
+            font-weight: 600; font-size: var(--font-size-11pt); color: var(--text-main); margin-bottom: 4px;
         }
         #report-module .report-notes-label-row {
             display: grid;
@@ -253,7 +253,7 @@
         #report-module .report-notes-section textarea {
             flex: 1; width: 100%; min-height: 250px;
             padding: 0; border: none; outline: none; resize: none;
-            font-family: 'Inter', sans-serif; font-size: 11pt; line-height: 1.7; color: var(--text-main);
+            font-family:var(--font-family); font-size: var(--font-size-11pt); line-height: 1.7; color: var(--text-main);
             background: transparent;
         }
         #report-module .therapist-search {
@@ -261,8 +261,8 @@
             border: none;
             border-bottom: 1px dashed #9CA3AF;
             background: transparent;
-            font-family: 'Inter', sans-serif;
-            font-size: 11pt;
+            font-family:var(--font-family);
+            font-size: var(--font-size-11pt);
             color: var(--text-main);
             padding: 2px 4px 2px 0;
             outline: none;
@@ -287,39 +287,39 @@
         #report-module .seal-box-company {
             box-sizing: border-box; width: 65mm; max-width: 100%; height: auto; aspect-ratio: 65 / 26;
             border: 2px solid var(--stamp-green); border-radius: 4px;
-            color: var(--stamp-green); position: relative; overflow: hidden; font-family: "Times New Roman", serif;
+            color: var(--stamp-green); position: relative; overflow: hidden; font-family:var(--font-family);
         }
         #report-module .seal-box-company .seal-name {
             position: absolute; top: 15%; left: 4%; right: 4%; margin: 0;
-            text-align: center; font-size: clamp(8px, 2.14vw, 17px); font-weight: 900;
+            text-align: center; font-size: var(--font-size-clamp-8px-2p14vw-17px); font-weight: 900;
             letter-spacing: .04em; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere;
         }
         #report-module .seal-box-company .signature-line {
             position: absolute; left: 7.7%; right: 7.7%; bottom: 30.8%; border-top: 1.5px solid var(--stamp-green);
         }
         #report-module .seal-box-company .seal-role {
-            position: absolute; right: 7.7%; bottom: 9.6%; max-width: 80%; font-size: clamp(7px, 1.13vw, 9px);
+            position: absolute; right: 7.7%; bottom: 9.6%; max-width: 80%; font-size: var(--font-size-clamp-7px-1p13vw-9px);
             font-weight: 700; line-height: 1.1; text-align: right; text-transform: uppercase; letter-spacing: .04em; overflow-wrap: anywhere;
         }
         #report-module .seal-box-doctor {
             display: flex; max-width: 100%; min-width: 0; flex-direction: column; align-items: center;
-            color: var(--stamp-green); font-family: Arial, sans-serif; line-height: 1.3; text-align: center; overflow-wrap: anywhere;
+            color: var(--stamp-green); font-family:var(--font-family); line-height: 1.3; text-align: center; overflow-wrap: anywhere;
         }
-        #report-module .seal-box-doctor .doc-name { font-size: clamp(11px, 2vw, 16px); font-weight: 800; letter-spacing: 0.5px; }
-        #report-module .seal-box-doctor .doc-qual { font-size: clamp(10px, 1.76vw, 14px); font-weight: 700; }
-        #report-module .seal-box-doctor .doc-reg, #report-module .seal-box-doctor .doc-role { font-size: clamp(9px, 1.64vw, 13px); font-weight: 700; }
+        #report-module .seal-box-doctor .doc-name { font-size: var(--font-size-clamp-11px-2vw-16px); font-weight: 800; letter-spacing: 0.5px; }
+        #report-module .seal-box-doctor .doc-qual { font-size: var(--font-size-clamp-10px-1p76vw-14px); font-weight: 700; }
+        #report-module .seal-box-doctor .doc-reg, #report-module .seal-box-doctor .doc-role { font-size: var(--font-size-clamp-9px-1p64vw-13px); font-weight: 700; }
         #report-module .seal-box-sincerely {
-            width: 63.5mm; max-width: 100%; color: #000; font-family: "Times New Roman", serif;
+            width: 63.5mm; max-width: 100%; color: #000; font-family:var(--font-family);
             text-align: center; line-height: 1.3;
         }
-        #report-module .seal-box-sincerely .sincerely-title { font-size: clamp(11px, 2vw, 16px); font-weight: 700; }
+        #report-module .seal-box-sincerely .sincerely-title { font-size: var(--font-size-clamp-11px-2vw-16px); font-weight: 700; }
         #report-module .seal-box-sincerely .sincerely-signature-gap { height: clamp(8mm, 6vw, 14mm); }
         #report-module .seal-box-sincerely .sincerely-administration,
-        #report-module .seal-box-sincerely .sincerely-company { font-size: clamp(9px, 1.64vw, 13px); font-weight: 700; }
+        #report-module .seal-box-sincerely .sincerely-company { font-size: var(--font-size-clamp-9px-1p64vw-13px); font-weight: 700; }
         #report-module .seal-box-payment {
             box-sizing: border-box; display: flex; width: 63.5mm; max-width: 100%; min-height: 0;
             aspect-ratio: 63.5 / 25.4; align-items: center; justify-content: center;
-            color: #C62828; font-family: Arial, sans-serif; font-size: clamp(11px, 2.27vw, 18px); font-weight: 800;
+            color: #C62828; font-family:var(--font-family); font-size: var(--font-size-clamp-11px-2p27vw-18px); font-weight: 800;
             letter-spacing: .05em; text-align: center; text-transform: uppercase; overflow-wrap: anywhere;
         }
         #report-module .seal-box-signature {
@@ -348,12 +348,12 @@
 
         #report-module .footer-branches-heading {
             padding: 3px 12px; border: 1px solid var(--primary); border-radius: 12px;
-            color: var(--primary); font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+            color: var(--primary); font-size: var(--font-size-9px); font-weight: 700; letter-spacing: 1.5px;
         }
         
         #report-module .footer-branch-names {
             color: #1F2937;
-            font-size: 13px; 
+            font-size: var(--font-sm); 
             font-weight: 600; 
             text-align: center; 
             line-height: 1.4;
@@ -379,8 +379,8 @@
         /* Export text and paper layout */
 #report-module .form-group input{min-width:0;box-sizing:border-box}
 #report-module .report-notes-section textarea{box-sizing:border-box}
-#report-module .form-group .word-form-value{min-width:0;font:400 11pt/1.5 Inter,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
-#report-module .report-notes-section .word-form-value{display:block;flex:1;min-width:0;font:400 11pt/1.7 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#report-module .form-group .word-form-value{min-width:0;font:400 var(--font-size-11pt)/1.5 var(--font-family);overflow-wrap:anywhere;white-space:pre-wrap}
+#report-module .report-notes-section .word-form-value{display:block;flex:1;min-width:0;font:400 var(--font-size-11pt)/1.7 var(--font-family);white-space:pre-wrap;overflow-wrap:anywhere}
 #report-module .letter-body{flex:1 0 auto}
 #report-module .report-notes-section{min-height:45mm}
 #report-module .footer-section{flex-shrink:0}
