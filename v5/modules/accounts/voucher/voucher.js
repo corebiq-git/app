@@ -1,6 +1,6 @@
 import { collection, documentId, getDocs, limit, orderBy, query, startAfter, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { auth, db } from '../../../js/firebase-config.js';
-import { formatDisplayDate, normalizeDateKey } from '../../../js/date-utils.js';
+import { formatDisplayDate, legacyDateValues } from '../../../js/date-utils.js';
 import { pageSize, recordPageButton } from '../../../js/module-page.mjs';
 import { readTransactionTypePage } from '../../../js/transaction-queries.js';
 
@@ -14,16 +14,18 @@ const dates = panel.querySelector('#voucher-dates');
 const from = dates.querySelector('#voucher-from');
 const to = dates.querySelector('#voucher-to');
 const openModule = panel.querySelector('#voucher-open-module');
+const appointmentDay = panel.querySelector('#voucher-appointment-day');
 const status = panel.querySelector('#voucher-status');
 const retry = panel.querySelector('#voucher-retry');
 const previous = recordPageButton('previous');
 const next = recordPageButton('next');
 panel.querySelector('#voucher-pagination').append(previous, next);
 
-const today = new Date();
-from.value = normalizeDateKey(new Date(today.getFullYear(), today.getMonth(), 1));
-to.value = normalizeDateKey(today);
-let range = { from: from.value, to: to.value };
+const clinicDate = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+let today;
+let range;
 let activeTab = tabs[0];
 let pageCursors = [null];
 let pageIndex = 0;
@@ -36,10 +38,17 @@ const formatMoney = value => value != null && value !== '' && Number.isFinite(Nu
 
 async function readAppointments(cursor, profile) {
     const branch = profile.role === 'admin' ? [] : [where('branch', '==', profile.branch)];
-    const snapshot = await getDocs(query(collection(db, 'appointments'), ...branch,
-        orderBy(documentId(), 'desc'), ...(cursor ? [startAfter(cursor)] : []), limit(pageSize + 1)));
-    const docs = snapshot.docs.slice(0, pageSize);
-    return { docs, nextCursor: snapshot.size > pageSize ? docs.at(-1) : null };
+    const dateValues = [today, ...legacyDateValues(today, today)];
+    // Query both saved date formats and use the same ID boundary for each.
+    const pages = await Promise.all(dateValues.map(date => getDocs(query(
+        collection(db, 'appointments'), ...branch, where('date', '==', date),
+        orderBy('date', 'desc'), orderBy(documentId(), 'desc'),
+        ...(cursor ? [startAfter(date, cursor)] : []), limit(pageSize + 1)
+    ))));
+    const records = pages.flatMap(page => page.docs)
+        .sort((first, second) => first.id < second.id ? 1 : first.id > second.id ? -1 : 0);
+    const docs = records.slice(0, pageSize);
+    return { docs, nextCursor: records.length > pageSize ? docs.at(-1).id : null };
 }
 
 function renderRow(record, appointments) {
@@ -105,6 +114,14 @@ async function loadPage(index) {
 }
 
 function reloadRecords() {
+    const currentDay = clinicDate.format(new Date());
+    if (!range || (range.from === today && range.to === today && currentDay !== today)) {
+        from.value = to.value = currentDay;
+        range = { from: currentDay, to: currentDay };
+    }
+    today = currentDay;
+    appointmentDay.dateTime = today;
+    appointmentDay.textContent = `Today · ${formatDisplayDate(today)}`;
     pageCursors = [null];
     void loadPage(0);
 }
@@ -118,6 +135,7 @@ function selectTab(tab) {
     panel.setAttribute('aria-labelledby', tab.id);
     const appointments = tab.id === 'voucher-appointments';
     dates.hidden = appointments;
+    appointmentDay.hidden = !appointments;
     openModule.textContent = appointments ? 'Open Appointments' : 'Open Transactions';
     reloadRecords();
 }

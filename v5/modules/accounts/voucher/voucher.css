@@ -35,7 +35,7 @@
     gap: var(--space-md);
 }
 
-#voucher-module #voucher-dates {
+#voucher-module :is(#voucher-dates, #voucher-appointment-day) {
     margin-inline-end: auto;
 }
 
