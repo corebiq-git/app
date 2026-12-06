@@ -1,7 +1,7 @@
 import { readEmployees, readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { chunkValues, legacyDateValues, normalizeDateKey, formatDisplayDate } from "../../../js/date-utils.js";
+        import { clinicDateKey, chunkValues, legacyDateValues, normalizeDateKey, formatDisplayDate } from "../../../js/date-utils.js";
         import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, orderBy, setDoc, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         
         window.attDataCache = {};
@@ -154,8 +154,8 @@ import { auth, db } from "../../../js/firebase-config.js";
         }
 
         // Set Default Date to Today
-        const now = new Date();
-        const todayString = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const todayString = clinicDateKey();
+        const now = new Date(`${todayString}T12:00:00`);
         document.getElementById("attDate").value = todayString;
         document.getElementById("filterAttMonth").value = todayString.slice(0, 7);
 

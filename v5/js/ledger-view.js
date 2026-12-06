@@ -1,5 +1,5 @@
-import { compareRecordIdsDescending, pageSize, recordPageButton } from './module-page.mjs';
-import { normalizeDateKey } from './date-utils.js';
+import { compareRecordIdsDescending, createRecordPager, pageSize } from './module-page.mjs';
+import { clinicDateKey, formatDisplayDate, normalizeDateKey } from './date-utils.js';
 import { auth, db } from './firebase-config.js';
 import { getDocsPaged, readBranches, sharedRead } from './firebase-reads.js';
 import { collection, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
@@ -49,9 +49,7 @@ export function initializeLedgerView(kind) {
         balance: root.querySelector(`#${prefix}LedgerBalance`)
     };
 
-    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-        .toISOString()
-        .split('T')[0];
+    const today = clinicDateKey();
     elements.from.value = today;
     elements.to.value = today;
 
@@ -105,16 +103,18 @@ export function initializeLedgerView(kind) {
 
         previous.disabled = page === 0 || loading;
         next.disabled = !hasMore || loading;
-        pager.hidden = page === 0 && !hasMore;
+        const start = page * pageSize + 1;
+        pageLabel.textContent = loading ? 'Loading transactions…' :
+            term ? `${visible.length} matches on page ${page + 1}` :
+            visible.length ? `Showing ${start}–${start + visible.length - 1}` : 'No matching records';
         if (!visible.length) {
             elements.body.innerHTML = `<tr><td colspan="7" class="empty">${records.length ? 'No transactions match this page search.' : `No ${kind} transactions found.`}</td></tr>`;
             return;
         }
-        pageLabel.textContent = `Page ${page + 1}`;
         elements.body.innerHTML = visible.map(({ id, data }) => {
             const amounts = getLedgerAmounts(data);
             return `<tr>
-            <td><strong>${escapeHtml(data.date || '—')}</strong><br><span style="color:#64748b;font-size:10px">${escapeHtml(data.txnId || '—')}</span></td>
+            <td><strong>${escapeHtml(formatDisplayDate(data.dateKey || data.date) || '—')}</strong><br><span style="color:#64748b;font-size:10px">${escapeHtml(data.txnId || '—')}</span></td>
             <td><strong>${escapeHtml(data.name || '—')}</strong><br><span style="color:#64748b;font-size:11px">${escapeHtml(data.mobile || '—')}</span></td>
             <td>${escapeHtml(data.branch || 'Unassigned')}</td>
             <td><span class="tag">${escapeHtml(data.type || 'Transaction')}</span><br><span style="color:#64748b;font-size:11px">${escapeHtml(data.mode || '—')}</span></td>
@@ -125,24 +125,14 @@ export function initializeLedgerView(kind) {
         }).join('');
     }
 
-    const pager = document.createElement('div');
-    pager.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:8px';
-    const previous = recordPageButton('previous');
-    const next = recordPageButton('next');
-    const pageLabel = document.createElement('span');
-    for (const button of [previous,next]) { button.type = 'button'; button.classList.add('ledger-btn'); }
+    const { footer: pager, status: pageLabel, previous, next } = createRecordPager();
     previous.addEventListener('click', () => { if (page > 0) void loadLedger(auth.currentUser, true, page - 1); });
     next.addEventListener('click', () => { if (hasMore) void loadLedger(auth.currentUser, true, page + 1); });
-    pager.append(previous,pageLabel,next);
-    const table = elements.body.closest('table');
-    if (table) table.insertAdjacentElement('afterend',pager);
-    else root.appendChild(pager);
-    pager.hidden = true;
+    root.querySelector('.table-wrap').after(pager);
     const previousClear = window.clearLedgerFilters;
     window.clearLedgerFilters = requestedKind => {
         if (requestedKind !== kind) return previousClear?.(requestedKind);
-        elements.from.value = '';
-        elements.to.value = '';
+        elements.from.value = elements.to.value = clinicDateKey();
         elements.type.value = '';
         elements.branch.value = '';
         elements.search.value = '';

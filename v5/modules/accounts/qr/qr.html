@@ -19,7 +19,7 @@
         UPI Payment QR
     </div>
     <div class="qr-add-row"><button type="button" class="btn-primary qr-add" onclick="window.openQRForm()"><span class="material-symbols-rounded">add</span> Add UPI</button></div>
-    <div class="qr-list-toolbar"><input type="search" id="qrSavedSearch" class="form-input" placeholder="Search saved QR" oninput="window.renderSavedQR()"><select id="qrSavedFilter" class="form-input" onchange="window.renderSavedQR()"><option value="all">All requests</option><option value="today">Today</option><option value="week">Last 7 days</option></select></div>
+    <div class="qr-list-toolbar"><input type="search" id="qrSavedSearch" class="form-input" placeholder="Search saved QR" oninput="window.renderSavedQR()"><select id="qrSavedFilter" aria-label="Saved QR date range" class="form-input" onchange="window.renderSavedQR()"><option value="today" selected>Today</option><option value="all">All requests</option><option value="week">Last 7 days</option></select></div>
     <div class="qr-saved-panel"><h3>Saved QR Requests</h3><div id="qrSavedList" aria-live="polite"></div></div>
 
     <div class="grid-layout care-entry-form" id="qrEditor" hidden>

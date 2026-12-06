@@ -1,3 +1,4 @@
+import { clinicDateKey, formatDisplayDate } from '../../../js/date-utils.js';
 import { auth } from '../../../js/firebase-config.js';
         import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 
@@ -5,6 +6,7 @@ import { auth } from '../../../js/firebase-config.js';
         const taskFormPanel = document.getElementById('task-form-panel');
         const taskList = document.getElementById('task-list');
         const taskItems = new Map();
+        const periodFilter = document.getElementById('task-filter-period');
         let activeUser = null;
         let editingTaskId = null;
 
@@ -42,13 +44,6 @@ import { auth } from '../../../js/firebase-config.js';
             }
         }
 
-        function getLocalDateString(date = new Date()) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
         function showMessage(message, isError = false) {
             taskList.replaceChildren();
             const element = document.createElement('div');
@@ -59,10 +54,8 @@ import { auth } from '../../../js/firebase-config.js';
 
         function formatDueDate(dateValue) {
             if (!dateValue) return 'No due date';
-            const date = new Date(`${dateValue}T00:00:00`);
-            return Number.isNaN(date.getTime())
-                ? 'Invalid due date'
-                : `Due ${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)}`;
+            const date = formatDisplayDate(dateValue);
+            return date ? `Due ${date}` : 'Invalid due date';
         }
 
         function setCount(id, count) {
@@ -73,7 +66,7 @@ import { auth } from '../../../js/firebase-config.js';
             const items = Array.from(taskItems.values());
             const completed = items.filter(item => item.status === 'completed').length;
             const open = items.length - completed;
-            const today = getLocalDateString();
+            const today = clinicDateKey();
             const dueToday = items.filter(item =>
                 item.status !== 'completed' && item.dueDate === today
             ).length;
@@ -93,8 +86,10 @@ import { auth } from '../../../js/firebase-config.js';
         function renderTasks() {
             const searchValue = document.getElementById('task-search').value.trim().toLowerCase();
             const statusFilter = document.getElementById('task-filter-status').value;
-            const today = getLocalDateString();
+            const dueToday = periodFilter.value === 'today';
+            const today = clinicDateKey();
             const filtered = Array.from(taskItems.values())
+                .filter(task => !dueToday || task.dueDate === today)
                 .filter(task => statusFilter === 'all' || task.status === statusFilter)
                 .filter(task => `${task.title} ${task.description}`.toLowerCase().includes(searchValue))
                 .sort((a, b) => {
@@ -111,8 +106,11 @@ import { auth } from '../../../js/firebase-config.js';
                 const empty = document.createElement('div');
                 empty.className = 'task-empty';
                 empty.textContent = taskItems.size
-                    ? 'No tasks match your search or filter.'
+                    ? 'No tasks match your filters.'
                     : 'No tasks yet. Create one to get started.';
+                if (taskItems.size && dueToday && !searchValue && statusFilter === 'all') {
+                    empty.textContent = 'No tasks due today.';
+                }
                 taskList.appendChild(empty);
                 return;
             }
@@ -197,7 +195,7 @@ import { auth } from '../../../js/firebase-config.js';
             document.getElementById('task-save-button').textContent = task ? 'Save changes' : 'Save task';
             document.getElementById('task-title').value = task?.title || '';
             document.getElementById('task-description').value = task?.description || '';
-            document.getElementById('task-due-date').value = task?.dueDate || '';
+            document.getElementById('task-due-date').value = task ? task.dueDate || '' : clinicDateKey();
             document.getElementById('task-priority').value = task?.priority || 'medium';
             document.getElementById('task-status').value = task?.status || 'todo';
             taskFormPanel.hidden = false;
@@ -310,6 +308,10 @@ import { auth } from '../../../js/firebase-config.js';
                     taskItems.set(payload.id, payload);
                 }
                 writeStoredTasks(Array.from(taskItems.values()));
+                if (payload.dueDate !== clinicDateKey()) {
+                    periodFilter.value = 'all';
+                    periodFilter.dispatchEvent(new Event('change', { bubbles: true }));
+                }
                 closeForm();
                 updateSummary();
                 await loadTasks();
@@ -327,6 +329,7 @@ import { auth } from '../../../js/firebase-config.js';
         document.getElementById('task-cancel-button').addEventListener('click', closeForm);
         document.getElementById('task-search').addEventListener('input', renderTasks);
         document.getElementById('task-filter-status').addEventListener('change', renderTasks);
+        periodFilter.addEventListener('change', renderTasks);
 
         onAuthStateChanged(auth, user => {
             if (!user) {

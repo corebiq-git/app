@@ -1,14 +1,17 @@
+import { clinicDateKey, formatDisplayDate } from '../../../js/date-utils.js';
 import { careProfileKey } from '../../../js/care-access.js';
 import { auth, db } from '../../../js/firebase-config.js';
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
     const root = document.getElementById('calendar-module');
+    const initialDay = clinicDateKey();
+    const initialDate = new Date(`${initialDay}T12:00:00`);
     const state = {
       appointments: [],
-      year: new Date().getFullYear(),
-      month: new Date().getMonth(),
-      selectedDate: localDateKey(new Date()),
+      year: initialDate.getFullYear(),
+      month: initialDate.getMonth(),
+      selectedDate: initialDay,
       appointmentsByMonth: new Map(),
       appointmentRequests: new Map()
     };
@@ -92,7 +95,7 @@ import { auth, db } from '../../../js/firebase-config.js';
       const count = appointmentsByDate.get(key) || 0;
       const classes = ['day-cell'];
       if (outsideMonth) classes.push('outside-month');
-      if (key === localDateKey(new Date())) classes.push('today');
+      if (key === clinicDateKey()) classes.push('today');
       if (key === state.selectedDate) classes.push('selected');
       if (count) classes.push('has-appointments');
       return `<button class="${classes.join(' ')}" type="button" role="gridcell" aria-label="${escapeHtml(formatDate(key))}${count ? `, ${count} appointment${count === 1 ? '' : 's'}` : ', no appointments'}" aria-pressed="${key === state.selectedDate}" data-date="${key}"><span class="day-number">${date.getDate()}</span><span class="day-count">${count ? `${count} apt${count === 1 ? '' : 's'}` : '0'}</span></button>`;
@@ -106,7 +109,7 @@ import { auth, db } from '../../../js/firebase-config.js';
       const dayAppointments = state.appointments
         .filter(appointment => appointment.date === state.selectedDate)
         .sort((first, second) => String(first.time || '').localeCompare(String(second.time || '')));
-      if (selectedDate) selectedDate.textContent = formatDate(state.selectedDate);
+      if (selectedDate) selectedDate.textContent = formatDisplayDate(state.selectedDate);
       if (agendaCount) agendaCount.textContent = String(dayAppointments.length);
       root.querySelector('#calendarDayCount').textContent = String(dayAppointments.length);
       root.querySelector('#calendarPendingCount').textContent = String(dayAppointments.filter(item => String(item.status || 'Pending').toLowerCase() === 'pending').length);
@@ -228,8 +231,8 @@ import { auth, db } from '../../../js/firebase-config.js';
       if (user) loadAppointments(user);
     });
     root.querySelector('#calendarTodayButton').addEventListener('click', () => {
-      const today = new Date();
-      state.selectedDate = localDateKey(today);
+      state.selectedDate = clinicDateKey();
+      const today = new Date(`${state.selectedDate}T12:00:00`);
       state.year = today.getFullYear();
       state.month = today.getMonth();
       renderCalendar();

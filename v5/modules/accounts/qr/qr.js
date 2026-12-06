@@ -1,6 +1,6 @@
 import { patientAppointmentPages } from '../../../js/appointment-queries.js';
 import '../../../js/corebiq-locale.js';
-import { normalizeDateKey, formatDisplayDate } from '../../../js/date-utils.js';
+import { clinicDateKey, normalizeDateKey, formatDisplayDate } from '../../../js/date-utils.js';
 import { auth, db } from '../../../js/firebase-config.js';
         import { collection, query, where, getDocs, orderBy, startAt, endAt, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -260,7 +260,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 ctx.font = `700 ${typography.getPropertyValue('--font-size-11px')} ${fontFamily}`;
                 ctx.fillText("COREBIQ", startX + textWidth + spacing, 705);
 
-                generatedRequest={id:crypto.randomUUID(),date:normalizeDateKey(new Date()),amount,upi:upiId,payee:payeeName};
+                generatedRequest={id:crypto.randomUUID(),date:clinicDateKey(),amount,upi:upiId,payee:payeeName};
                 // Reveal UI
                 document.getElementById('preview-placeholder').style.display = 'none';
                 cvs.style.display = 'block';
@@ -348,9 +348,10 @@ import { auth, db } from '../../../js/firebase-config.js';
             try {
                 const search=document.getElementById('qrSavedSearch').value.toLowerCase();
                 const filter=document.getElementById('qrSavedFilter').value;
-                const today=normalizeDateKey(new Date());
-                const start=new Date();start.setDate(start.getDate()-6);
-                const records=readSaved().filter(r=>(filter==='all'||(filter==='today'?r.date===today:r.date>=normalizeDateKey(start))) && [r.payee,r.upi,r.amount,r.date].join(' ').toLowerCase().includes(search));
+                const now = new Date();
+                const today = clinicDateKey(now);
+                const weekStart = clinicDateKey(new Date(now.getTime() - 6 * 86400000));
+                const records=readSaved().filter(r=>(filter==='all'||(filter==='today'?r.date===today:r.date>=weekStart)) && [r.payee,r.upi,r.amount,r.date].join(' ').toLowerCase().includes(search));
                 if(!records.length)list.textContent='No saved QR requests.';
                 for(const r of records){
                     const row=document.createElement('div');row.className='qr-saved-row';

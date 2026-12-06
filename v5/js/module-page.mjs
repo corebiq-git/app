@@ -51,6 +51,9 @@ const lists = {
     'view-appointments': ['#therapistWiseReportContent', '.therapist-report-table tbody tr'],
     'view-contacts': ['#contacts-list', '.contact-row'],
     'view-my-tasks': ['#task-list', '.task-card'],
+    'view-qr': ['#qrSavedList', '.qr-saved-row'],
+    'view-calender': ['#calendarAgenda', '.appointment-card'],
+    'view-developer': ['#developer-approval-list', '.developer-approval-row'],
     'view-transaction': ['#txnTableBody'],
     'view-ledgers': ['#ledgerTableBody', 'tbody > tr', 'table'],
     'view-attendance': ['#attTableBody'],
@@ -126,6 +129,20 @@ export function recordPageButton(direction) {
     button.className = 'care-page-arrow';
     button.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${previous ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'}"/></svg>`;
     return button;
+}
+
+export function createRecordPager() {
+    const footer = document.createElement('div');
+    footer.className = 'care-list-footer no-print';
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    const previous = recordPageButton('previous');
+    const next = recordPageButton('next');
+    const buttons = document.createElement('div');
+    buttons.append(previous, next);
+    footer.append(status, buttons);
+    previous.disabled = next.disabled = true;
+    return { footer, status, previous, next };
 }
 
 const idCollator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -353,7 +370,7 @@ const mobileToolConfigs = {
     'view-ledgers': {container:'.care-list-tools',search:'#searchLedger',filters:['.care-list-tools select']},
     'view-qr': {container:'.qr-list-toolbar',search:'#qrSavedSearch',filters:['#qrSavedFilter']},
     'view-contacts': {container:'.contacts-search',search:'#contacts-search-input',extra:['.contacts-tabs']},
-    'view-my-tasks': {container:'.task-filters',search:'#task-search',filters:['#task-filter-status']}
+    'view-my-tasks': {container:'.task-filters',search:'#task-search',filters:['#task-filter-status','#task-filter-period']}
 };
 const rowIcons = {
     search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
@@ -536,7 +553,11 @@ function mountMobileListTools(view, listEnd) {
 
 export function mountModuleList(view) {
     const settings = lists[view.id];
-    if (!settings) return;
+    if (!settings) {
+        const ledgerTable = view.querySelector('[data-ledger-kind] .table-wrap');
+        if (ledgerTable) mountMobileListTools(view, ledgerTable);
+        return;
+    }
     mountRecordList(view, settings, directoryControls[view.id], true);
     for (const list of extraLists[view.id] || []) mountRecordList(view, list);
 }
@@ -550,15 +571,7 @@ function mountRecordList(view, settings, controls, primary = false) {
     const listEnd = table?.parentElement.matches('div, section') && table.parentElement.children.length === 1
         ? table.parentElement : table || anchor;
 
-    const footer = document.createElement('div');
-    footer.className = 'care-list-footer no-print';
-    const status = document.createElement('p');
-    status.setAttribute('role', 'status');
-    const previous = recordPageButton('previous');
-    const next = recordPageButton('next');
-    const buttons = document.createElement('div');
-    buttons.append(previous, next);
-    footer.append(status, buttons);
+    const { footer, status, previous, next } = createRecordPager();
     listEnd.after(footer);
 
     const source = moreSources[selector] || (primary ? moreSources[view.id] : null);
@@ -601,6 +614,7 @@ function mountRecordList(view, settings, controls, primary = false) {
         const groups = [...activeRoot.querySelectorAll('.therapist-report-group,.apt-mobile-group')];
         const isRecord = row => row.tagName !== 'TR' || row.cells.length > 1;
         const explicitSort = primary && (
+            ['view-qr', 'view-calender', 'view-developer'].includes(view.id) ||
             (view.id === 'view-patients' && table?.querySelector('[aria-sort="ascending"], [aria-sort="descending"]')) ||
             (view.id === 'view-appointments' && view.querySelector('#aptSortSelect')?.value !== 'dateDesc') ||
             (view.id === 'view-transaction' && view.querySelector('#sortTxnBy')?.value !== 'newest')
@@ -633,8 +647,7 @@ function mountRecordList(view, settings, controls, primary = false) {
             group.toggleAttribute('data-care-page-hidden',
                 ![...group.querySelectorAll(activeRowSelector)].some(row => shown.has(row)));
         });
-        footer.hidden = candidates.length === 0 && !canLoadMore() && !loadingMore;
-        status.textContent = rows.length ? `${range.start + 1}–${range.end} of ${rows.length}` : 'No matching records';
+        status.textContent = rows.length ? `Showing ${range.start + 1}–${range.end}` : 'No matching records';
         previous.disabled = loadingMore || page === 0;
         next.disabled = loadingMore || (page + 1 >= range.pages && !canLoadMore());
         next.dataset.localPage = String(page + 1 < range.pages);
@@ -676,7 +689,11 @@ function mountRecordList(view, settings, controls, primary = false) {
         }
     });
     const observer = new MutationObserver(records => {
-        if (records.some(record => record.type === 'childList' || record.type === 'attributes')) schedule();
+        if (!loadingMore && records.some(record => [...record.removedNodes].some(node =>
+            node instanceof Element && !node.isConnected &&
+            node.matches(`${rowSelector}, .apt-mobile-row, .therapist-report-group, .apt-mobile-group`)
+        ))) page = 0;
+        schedule();
     });
     const options = {childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden']};
     observer.observe(root,options);

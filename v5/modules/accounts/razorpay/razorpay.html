@@ -24,13 +24,14 @@
     <section class="razorpay-panel" aria-labelledby="razorpay-list-title">
         <header class="razorpay-toolbar">
             <h2 id="razorpay-list-title">Payment requests</h2>
+            <select id="razorpay-period" aria-label="Payment request date range">
+                <option value="today">Today</option>
+                <option value="all">All requests</option>
+            </select>
             <button type="button" data-razorpay-refresh>Refresh status</button>
         </header>
         <div id="razorpay-list"></div>
-        <div class="razorpay-toolbar">
-            <button type="button" data-page="-1" disabled>Previous</button>
-            <button type="button" data-page="1" disabled>Next</button>
-        </div>
+
     </section>
 </section>
 <script type="module" src="./razorpay.js"></script>

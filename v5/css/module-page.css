@@ -45,6 +45,7 @@
     color: var(--care-charcoal);
     font-size:var(--font-button);
 }
+.care-list-footer > p { flex: 1 1 auto; margin: 0; }
 .care-list-footer > div { display: flex; gap: 6px; }
 #main-content .care-list-footer button {
     min-height: 44px;
