@@ -1,0 +1,79 @@
+#voucher-module .voucher-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+#voucher-module .voucher-tabs button {
+    flex: 1 1 auto;
+    min-height: var(--button-height);
+    padding: 8px 12px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-button);
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#voucher-module .voucher-tabs button[aria-selected="true"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+#voucher-module .voucher-tabs button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+#voucher-module :is(.voucher-toolbar, #voucher-dates) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-md);
+}
+
+#voucher-module #voucher-dates {
+    margin-inline-end: auto;
+}
+
+#voucher-module .voucher-toolbar :is(input, button) {
+    min-height: var(--input-height);
+}
+
+#voucher-module #voucher-dates input {
+    width: 9.5rem;
+    padding-inline: 8px;
+}
+
+#voucher-module #voucher-panel [hidden] {
+    display: none;
+}
+
+#voucher-module .saas-table {
+    min-width: 570px;
+}
+
+#voucher-module .care-list-footer {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--care-line);
+    border-radius: 0;
+}
+
+#voucher-module .care-list-footer p {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+@media (max-width: 480px) {
+    #voucher-module #voucher-dates > div {
+        flex: 1 1 120px;
+    }
+
+    #voucher-module #voucher-dates input {
+        width: 100%;
+    }
+}
