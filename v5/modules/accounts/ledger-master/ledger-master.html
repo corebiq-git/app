@@ -1,1 +1,60 @@
-<!doctype html><html lang="en"><head><link rel="stylesheet" href="../../../css/corebiq.css"><meta charset="utf-8"><title>Ledger Master</title><link rel="stylesheet" href="./ledger-master.css" data-module-style></head><body><div class="module-container" id="ledger-master-module"><div class="lm-toolbar"><h2>Ledger Master</h2><button type="button" id="lmAdd"><i data-lucide="plus"></i> Add master</button></div><p>Link existing ledger and directory records without changing their balances.</p><p id="lmStatus" role="status"></p><div id="lmList"></div><dialog id="lmDialog" class="care-entry-modal" aria-labelledby="lmTitle"><form id="lmForm"><header class="care-dialog-head"><i data-lucide="book-open" aria-hidden="true"></i><h3 id="lmTitle">Add Ledger Master</h3><button type="button" aria-label="Close" onclick="document.getElementById('lmCancel').click()">×</button></header><div class="care-dialog-fields"><label>Master ID<input readonly placeholder="Assigned on save"></label><label>Source<select id="lmSource"><option value="ledgers">Ledger</option><option value="patients">Patient</option><option value="staff">Staff</option><option value="therapists">Therapist</option><option value="appointments">Appointment</option></select></label><label>Existing record ID<input id="lmRef" required maxlength="200"></label><label>Display name<input id="lmName" required maxlength="150"></label></div><div class="lm-toolbar care-form-actions"><button type="button" id="lmCancel">Cancel</button><button type="submit" id="lmSave">Save</button></div></form></dialog><script type="module" src="./ledger-master.js"></script></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ledger Master</title>
+    <link rel="stylesheet" href="../../../css/corebiq.css">
+    <link rel="stylesheet" href="./ledger-master.css" data-module-style>
+</head>
+<body>
+    <div class="module-container" id="ledger-master-module">
+        <section class="card lm-card" aria-labelledby="lmListTitle">
+            <header class="lm-card-head">
+                <span class="page-title-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                <div class="lm-card-copy">
+                    <h2 id="lmListTitle">Linked records</h2>
+                    <p>Link existing ledger and directory records without changing their balances.</p>
+                </div>
+                <button class="btn btn-primary" type="button" id="lmAdd" data-care-add aria-label="Add Ledger Master">
+                    <i data-lucide="plus" aria-hidden="true"></i> Add master
+                </button>
+            </header>
+            <p class="lm-status" id="lmStatus" role="status"></p>
+            <ul class="lm-list" id="lmList" aria-labelledby="lmListTitle"></ul>
+        </section>
+
+        <dialog class="lm-dialog" id="lmDialog" aria-labelledby="lmTitle">
+            <form id="lmForm">
+                <header class="lm-dialog-head">
+                    <span class="page-title-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                    <h2 id="lmTitle">Add Ledger Master</h2>
+                    <button class="btn lm-close" type="button" id="lmClose" aria-label="Close">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
+                </header>
+                <div class="lm-fields">
+                    <label>Master ID<input class="form-input" readonly placeholder="Assigned on save"></label>
+                    <label>Source
+                        <select class="form-input" id="lmSource">
+                            <option value="ledgers">Ledger</option>
+                            <option value="patients">Patient</option>
+                            <option value="staff">Staff</option>
+                            <option value="therapists">Therapist</option>
+                            <option value="appointments">Appointment</option>
+                        </select>
+                    </label>
+                    <label>Existing record ID<input class="form-input" id="lmRef" required maxlength="200"></label>
+                    <label>Display name<input class="form-input" id="lmName" required maxlength="150"></label>
+                </div>
+                <p class="lm-status" id="lmFormStatus" role="status"></p>
+                <footer class="lm-dialog-actions">
+                    <button class="btn btn-outline" type="button" id="lmCancel">Cancel</button>
+                    <button class="btn btn-primary" type="submit" id="lmSave">Save</button>
+                </footer>
+            </form>
+        </dialog>
+        <script type="module" src="./ledger-master.js"></script>
+    </div>
+</body>
+</html>
