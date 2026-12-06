@@ -115,6 +115,19 @@ import { auth, db } from '../../../js/firebase-config.js';
             }
         }
 
+        async function safeLedgerTotals(kind, user, profile) {
+            try {
+                return await readLedgerTotals({ user, profile, kind });
+            } catch (error) {
+                const message = String(error?.message || '').toLowerCase();
+                if (error?.code === 'failed-precondition' && message.includes('index')) {
+                    console.warn(`Skipping ${kind} ledger totals until the optional Firestore index is available.`);
+                    return { balance: 0, exact: false, unsupportedModeRecords: 0 };
+                }
+                throw error;
+            }
+        }
+
         async function patientReceivable(branch, mobile, migrationReady) {
             const digits = normalizeMobileKey(mobile);
             if (!migrationReady) return { sales: 0, receipts: 0, exact: false };
@@ -161,8 +174,8 @@ import { auth, db } from '../../../js/firebase-config.js';
                         const branchScope = user.role === 'admin' ? [] : [where('branch', '==', user.branch)];
                         const base = collection(db, 'transactions');
                         [cash,bank,sales,receipts,payroll]=await Promise.all([
-                            readLedgerTotals({ user: auth.currentUser, profile: user, kind: 'cash' }),
-                            readLedgerTotals({ user: auth.currentUser, profile: user, kind: 'bank' }),
+                            safeLedgerTotals('cash', auth.currentUser, user),
+                            safeLedgerTotals('bank', auth.currentUser, user),
                             safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Sales')),{ amount: sum('cashOut') })),
                             safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Receipt')),{ amount: sum('cashIn') })),
                             safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('linkedPayrollId', '>', '')),{ records: count() }))
