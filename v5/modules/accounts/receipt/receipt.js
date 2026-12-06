@@ -146,6 +146,7 @@ import { db } from "../../../js/firebase-config.js";
                     const waText = encodeURIComponent(`Hello ${data.name}, your payment receipt for ${receiptAmount} has been successfully processed at STRA CARE. Thank you!`);
 
                     const tr = document.createElement('tr');
+                    tr.dataset.recordId = data.txnId || docId;
                     tr.setAttribute("data-type", data.type.toLowerCase());
                     tr.setAttribute("data-date", data.date);
                     tr.setAttribute("data-search", `${data.name} ${data.mobile} ${data.txnId} ${data.ref}`.toLowerCase());

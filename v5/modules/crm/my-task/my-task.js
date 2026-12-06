@@ -120,6 +120,7 @@ import { auth } from '../../../js/firebase-config.js';
             filtered.forEach(task => {
                 const card = document.createElement('article');
                 card.className = `task-card${task.status === 'completed' ? ' completed' : ''}`;
+                card.dataset.recordId = task.id;
 
                 const top = document.createElement('div');
                 top.className = 'task-card-top';

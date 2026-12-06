@@ -546,6 +546,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                         td.textContent = String(value ?? '');
                         return td;
                     };
+                    tr.dataset.recordId = data.leaveId || req.id;
                     const dateCell = cell('Date', window.formatDateToDDMMMYYYY(data.date));
                     const idLabel = document.createElement('small');
                     idLabel.style.display = 'block';
@@ -859,6 +860,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     if (data.status === 'Leave' || data.status === 'Half-Day') badgeClass = 'badge-leave';
 
                     const tr = document.createElement('tr');
+                    tr.dataset.recordId = data.attId || data.attendanceId || docId;
                     tr.setAttribute("data-date", normalizeDateKey(data.date) || data.date);
                     tr.setAttribute("data-branch", (data.branch || '').toLowerCase());
                     tr.setAttribute("data-status", data.status.toLowerCase());

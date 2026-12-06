@@ -117,6 +117,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                     }
 
                     const tr = document.createElement('tr');
+                    tr.dataset.recordId = data.therapistId || docId;
                     tr.innerHTML = `
                         <td data-label="Name">
                             <div style="display: flex; align-items: center; gap: 8px;">

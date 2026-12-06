@@ -103,6 +103,7 @@ import { db, app } from "../../../js/firebase-config.js";
                     }
 
                     const tr = document.createElement('tr');
+                    tr.dataset.recordId = data.branchId || docSnap.id;
                     tr.innerHTML = `
                         <td data-label="Branch"><div class="branch-info"><span class="bid">${data.branchId || 'B-000'}</span><strong>${data.name || 'Unknown'}</strong></div></td>
                         <td data-label="Contact">${data.contact || '--'}</td>

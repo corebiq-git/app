@@ -1,3 +1,4 @@
+import { compareRecordIdsDescending } from '../../../js/module-page.mjs';
 import { formatDisplayDate } from '../../../js/date-utils.js';
 import { forEachQueryPage, getDocsPaged, readBranches, readEmployees, sharedRead } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
@@ -427,7 +428,7 @@ window.renderPublicBookingRequests=()=>{
   document.getElementById('publicBookingList').innerHTML=requests.map(([id,request])=>{
     const matchLabel='Client match checked during conversion';
       const time=formatTime12Hour(request.time);
-    return `<article class="public-booking-request">
+    return `<article class="public-booking-request" data-record-id="${esc(id)}">
       <div class="public-booking-request-top">
         <div><div class="public-booking-request-name">${esc(request.name||'')}</div><div class="public-booking-request-meta">${esc(request.mobile||'')}<br>${esc(request.branch||'')} · ${window.formatIndianDate(request.date)} ${esc(time)}${request.notes?`<br>Message: ${esc(request.notes)}`:''}</div></div>
         <span class="patient-match">${matchLabel}</span>
@@ -727,8 +728,28 @@ function updateKPIs(appointments=allAppointments){
 function filteredAppointments(){
   const fr=document.getElementById('filterDateFrom').value,to=document.getElementById('filterDateTo').value,st=document.getElementById('filterStatus').value.toLowerCase(),cat=document.getElementById('filterCategory').value.toLowerCase(),pay=document.getElementById('filterPayment').value,br=document.getElementById('filterBranch').value.toLowerCase(),term=document.getElementById('aptSearchInput').value.toLowerCase().trim();
   let a=allAppointments.filter(x=>{const d=x.data,date=normalizeDateKey(d.date),b=(d.branch||'').toLowerCase(),s=(d.status||'Pending').toLowerCase(),c=(d.category||'Normal').toLowerCase(),bal=parseFloat(d.balance)||0,text=`${d.name||''} ${d.mobile||''} ${d.therapist||''} ${d.branch||''} ${d.date||''}`.toLowerCase();return(!fr||date>=fr)&&(!to||date<=to)&&(!st||s===st)&&(!cat||c===cat)&&(!br||b===br)&&(!term||text.includes(term))&&(!pay||(pay==='pending'&&bal>0)||(pay==='paid'&&bal<=0))});
-  a.sort((x,y)=>{const A=x.data,B=y.data;switch(sortMode){case'nameAsc':return String(A.name||'').localeCompare(String(B.name||''));case'doctorAsc':return String(A.therapist||'').localeCompare(String(B.therapist||''));case'balanceDesc':return (parseFloat(B.balance)||0)-(parseFloat(A.balance)||0);case'balanceAsc':return (parseFloat(A.balance)||0)-(parseFloat(B.balance)||0);case'dateAsc':return String(A.date||'').localeCompare(String(B.date||''))||String(A.time||'').localeCompare(String(B.time||''));default:return String(B.date||'').localeCompare(String(A.date||''))||String(B.time||'').localeCompare(String(A.time||''))}});
+  a.sort((x,y)=>{const A=x.data,B=y.data;switch(sortMode){case'nameAsc':return String(A.name||'').localeCompare(String(B.name||''));case'doctorAsc':return String(A.therapist||'').localeCompare(String(B.therapist||''));case'balanceDesc':return (parseFloat(B.balance)||0)-(parseFloat(A.balance)||0);case'balanceAsc':return (parseFloat(A.balance)||0)-(parseFloat(B.balance)||0);case'dateAsc':return String(A.date||'').localeCompare(String(B.date||''))||String(A.time||'').localeCompare(String(B.time||''));default:return compareRecordIdsDescending(x.id, y.id)}});
   return a;
+}
+function groupAppointmentRows(appointments) {
+  const therapistOf = ({ data }) => String(data.therapist || '').trim() || 'Unassigned';
+  if (sortMode === 'dateDesc') {
+    // In ID order, a therapist can reappear later. Keep each run in sequence.
+    const runs = [];
+    for (const appointment of appointments) {
+      const therapist = therapistOf(appointment);
+      if (runs.at(-1)?.[0] !== therapist) runs.push([therapist, []]);
+      runs.at(-1)[1].push(appointment);
+    }
+    return runs;
+  }
+  const grouped = new Map();
+  for (const appointment of appointments) {
+    const therapist = therapistOf(appointment);
+    if (!grouped.has(therapist)) grouped.set(therapist, []);
+    grouped.get(therapist).push(appointment);
+  }
+  return [...grouped];
 }
 function renderTherapistWiseReport(appointments){
   const content=document.getElementById('therapistWiseReportContent');
@@ -736,13 +757,7 @@ function renderTherapistWiseReport(appointments){
     content.innerHTML='<div class="empty">No appointments match the selected date and filters.</div>';
     return;
   }
-  const grouped=new Map();
-  appointments.forEach(appointment=>{
-    const therapist=String(appointment.data.therapist||'Unassigned').trim()||'Unassigned';
-    if(!grouped.has(therapist))grouped.set(therapist,[]);
-    grouped.get(therapist).push(appointment);
-  });
-  const groups=[...grouped.entries()].sort(([a],[b])=>a.localeCompare(b));
+  const groups = groupAppointmentRows(appointments);
   const reportGroups=groups.map(([therapist,items])=>`
     <section class="therapist-report-group">
       <h3>${esc(therapist)} <span>${items.length} appointment${items.length===1?'':'s'}</span></h3>
@@ -771,7 +786,7 @@ function renderTherapistWiseReport(appointments){
     </section>
   `).join('');
   content.innerHTML=
-    `<p class="therapist-report-meta">${appointments.length} appointments · ${groups.length} therapists</p>${reportGroups}`;
+    `<p class="therapist-report-meta">${appointments.length} appointments · ${new Set(groups.map(([therapist]) => therapist)).size} therapists</p>${reportGroups}`;
 }
 // Mobile-specific flat list: no wide table, horizontal swiping, or card-form layout.
 function renderMobileAppointmentList(appointments) {
@@ -781,15 +796,10 @@ function renderMobileAppointmentList(appointments) {
     root.innerHTML = '<p class="appointment-mobile-empty">No appointments match the selected filters.</p>';
     return;
   }
-  const grouped = new Map();
-  appointments.forEach(entry => {
-    const doctor = String(entry.data.therapist || 'Unassigned').trim() || 'Unassigned';
-    if (!grouped.has(doctor)) grouped.set(doctor, []);
-    grouped.get(doctor).push(entry);
-  });
+  const groups = groupAppointmentRows(appointments);
   const iconValue = (icon, value, extra = '') =>
     `<span class="apt-mobile-detail ${extra}"><span class="material-symbols-rounded" aria-hidden="true">${icon}</span><span>${esc(value ?? '—')}</span></span>`;
-  root.innerHTML = [...grouped].map(([therapist, entries]) => `
+  root.innerHTML = groups.map(([therapist, entries]) => `
     <section class="apt-mobile-group" aria-label="Appointments for ${esc(therapist)}">
       <div class="apt-mobile-group-heading">
         ${iconValue('medical_services', therapist)}

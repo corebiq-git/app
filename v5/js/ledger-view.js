@@ -1,3 +1,4 @@
+import { compareRecordIdsDescending, pageSize, recordPageButton } from './module-page.mjs';
 import { normalizeDateKey } from './date-utils.js';
 import { auth, db } from './firebase-config.js';
 import { getDocsPaged, readBranches, sharedRead } from './firebase-reads.js';
@@ -62,7 +63,6 @@ export function initializeLedgerView(kind) {
     let hasMore = false;
     let totals = null;
     let loading = false;
-    const pageSize = 25;
     let searchTimer;
     function rebuildIndex() {
         indexedRecords = records.map(item => {
@@ -88,7 +88,8 @@ export function initializeLedgerView(kind) {
 
     function render() {
         const term = elements.search.value.trim().toLowerCase();
-        const visible = indexedRecords.filter(item => !term || item.searchable.includes(term));
+        const visible = indexedRecords.filter(item => !term || item.searchable.includes(term))
+            .sort((a, b) => compareRecordIdsDescending(a.data.txnId || a.id, b.data.txnId || b.id));
 
         const validTotals = Boolean(totals?.exact);
         elements.totalIn.textContent = validTotals ? currency(totals.cashIn) : 'Review required';
@@ -126,12 +127,10 @@ export function initializeLedgerView(kind) {
 
     const pager = document.createElement('div');
     pager.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:8px';
-    const previous = document.createElement('button');
-    const next = document.createElement('button');
+    const previous = recordPageButton('previous');
+    const next = recordPageButton('next');
     const pageLabel = document.createElement('span');
-    for (const button of [previous,next]) { button.type = 'button'; button.className = 'ledger-btn'; }
-    previous.textContent = 'Previous';
-    next.textContent = 'Next';
+    for (const button of [previous,next]) { button.type = 'button'; button.classList.add('ledger-btn'); }
     previous.addEventListener('click', () => { if (page > 0) void loadLedger(auth.currentUser, true, page - 1); });
     next.addEventListener('click', () => { if (hasMore) void loadLedger(auth.currentUser, true, page + 1); });
     pager.append(previous,pageLabel,next);

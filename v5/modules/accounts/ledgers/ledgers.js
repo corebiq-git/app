@@ -56,6 +56,7 @@ import { auth, db } from '../../../js/firebase-config.js';
         const linkedPageSize = 50;
         const linkedLedgerMore = document.createElement('button');
         linkedLedgerMore.type = 'button';
+    linkedLedgerMore.id = 'loadMoreLinkedLedgers';
         linkedLedgerMore.className = 'btn-outline';
         linkedLedgerMore.textContent = 'Load more patient accounts';
         linkedLedgerMore.hidden = true;
@@ -134,7 +135,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 const branch = user.role === 'admin' ? '' : user.branch;
                 let patientsQuery = collection(db, 'patients');
                 if (branch) patientsQuery = query(patientsQuery, where('branch', '==', branch));
-                patientsQuery = query(patientsQuery, orderBy(documentId()), limit(linkedPageSize), ...(loadMore && linkedPatientCursor ? [startAfter(linkedPatientCursor)] : []));
+                patientsQuery = query(patientsQuery, orderBy(documentId(), 'desc'), limit(linkedPageSize), ...(loadMore && linkedPatientCursor ? [startAfter(linkedPatientCursor)] : []));
                 const patientSnapshot = await getDocs(patientsQuery);
                 linkedPatientCursor = patientSnapshot.size === linkedPageSize ? patientSnapshot.docs.at(-1) : null;
                 for (let offset = 0; offset < patientSnapshot.docs.length; offset += 5) {
@@ -147,7 +148,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                         const balanceType = due < 0 ? 'Cr' : 'Dr';
                         const info = totals.exact ? `Sales ${formatCurrency(totals.sales)} · Receipts ${formatCurrency(totals.receipts)} · ${mobile || 'No mobile'}` : `Payroll-linked mobile entries need review · ${mobile || 'No mobile'}`;
                         const search = `${patient.name || ''} ${mobile} Sundry Debtors sales patients`.toLowerCase();
-                        return `<tr class="ledger-row" data-search="${escapeHtml(search)}">
+                        return `<tr class="ledger-row" data-record-id="${escapeHtml(patient.patientId || patient.id || '')}" data-search="${escapeHtml(search)}">
                             <td><strong>${escapeHtml(patient.patientId || 'PATIENT')}</strong></td>
                             <td><strong style="color:var(--primary)">${escapeHtml(patient.name || 'Unnamed patient')}</strong></td>
                             <td><span class="badge badge-cat">Sundry Debtors</span></td>

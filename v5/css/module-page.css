@@ -317,3 +317,6 @@
 #main-content .care-template-action:hover{background:var(--primary-soft)!important}
 #main-content .studio-toolbar button[hidden],#main-content .pt-tools button[hidden],#main-content #bank-card-module button[hidden]{display:none!important}
 @media print{.care-template-actions{display:none!important}}
+
+#main-content .care-page-arrow { display: inline-grid; place-items: center; min-width: 44px; }
+#main-content .care-pager-source { display: none !important; }

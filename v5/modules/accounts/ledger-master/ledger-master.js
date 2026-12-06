@@ -8,6 +8,7 @@ function renderRecord(item) {
     const record = item.data();
     const row = document.createElement('li');
     row.className = 'lm-record';
+    row.dataset.recordId = item.id;
     const name = document.createElement('strong');
     name.className = 'lm-record-name';
     name.textContent = record.name || item.id;

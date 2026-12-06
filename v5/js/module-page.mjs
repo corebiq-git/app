@@ -1,4 +1,4 @@
-const pageSize = 10;
+export const pageSize = 10;
 
 // Existing module actions, or the first editable field of an inline create form.
 const addTargets = {
@@ -52,21 +52,37 @@ const lists = {
     'view-contacts': ['#contacts-list', '.contact-row'],
     'view-my-tasks': ['#task-list', '.task-card'],
     'view-transaction': ['#txnTableBody'],
-    'view-cash-ledger': ['#cashLedgerRows'],
-    'view-bank-ledger': ['#bankLedgerRows'],
     'view-ledgers': ['#ledgerTableBody', 'tbody > tr', 'table'],
     'view-attendance': ['#attTableBody'],
     'view-branches': ['#branchTableBody'],
     'view-staff': ['#staffTableBody'],
     'view-therapist': ['#therapistTableBody'],
-    'view-users': ['#usersTableBody']
+    'view-users': ['#usersTableBody'],
+    'view-ledger-master': ['#lmList', '.lm-record'],
+    'view-payroll': ['#payroll-records', '.payroll-person'],
+    'view-payments': ['#txnTableBody'],
+    'view-receipt': ['#txnTableBody']
+};
+const extraLists = {
+    'view-attendance': [['#leaveReqBody']],
+    'view-appointments': [['#publicBookingList', '.public-booking-request']],
+    'view-ledgers': [['#linkedLedgerTableBody', 'tr[data-record-id]']],
+    'view-payroll': [['#payroll-directory', '.payroll-person']]
+};
+const moreSources = {
+    '#patientTableBody': ['#loadMorePatients', () => window.loadPatients(true)],
+    '#therapistWiseReportContent': ['#loadMoreAppointments', () => window.loadAppointments(true)],
+    '#linkedLedgerTableBody': ['#loadMoreLinkedLedgers', () => window.loadLinkedLedgers(false, true)],
+    'view-transaction': ['#loadMoreTransactions', () => window.loadTransactions(true)],
+    'view-payments': ['#paymentsLoadMore', () => window.loadTransactions(true)],
+    'view-receipt': ['#receiptLoadMore', () => window.loadTransactions(true)]
 };
 const directoryControls = {
     'view-users': { search: true, filterColumn: 1, filterLabel: 'Role' },
     'view-staff': { filterColumn: 2, filterLabel: 'Branch' },
     'view-therapist': { filterColumn: 2, filterLabel: 'Branch' },
     'view-branches': {},
-    'view-ledgers': { filterColumn: 2, filterLabel: 'Category', sort: false }
+    'view-ledgers': { filterColumn: 2, filterLabel: 'Category' }
 };
 const inlineResets = {
     'view-staff': 'button[onclick*="clearStaffForm"]',
@@ -100,6 +116,54 @@ function addButton(label) {
     button.type = 'button';
     button.textContent = label;
     return button;
+}
+
+export function recordPageButton(direction) {
+    const button = addButton('');
+    const previous = direction === 'previous';
+    button.setAttribute('aria-label', previous ? 'Previous 10 records' : 'Next 10 records');
+    button.title = button.getAttribute('aria-label');
+    button.className = 'care-page-arrow';
+    button.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${previous ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'}"/></svg>`;
+    return button;
+}
+
+const idCollator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
+export function compareRecordIdsDescending(a, b) {
+    const first = String(a || '').trim();
+    const second = String(b || '').trim();
+    const number = id => id.match(/^(?:[a-z]+[-_ ]?)?(\d+(?:[-_]\d+)*)$/i)?.[1] ||
+        id.match(/^task_(\d+)_/i)?.[1];
+    const aNumber = number(first);
+    const bNumber = number(second);
+    if (aNumber && bNumber) return idCollator.compare(bNumber, aNumber) || idCollator.compare(second, first);
+    if (aNumber || bNumber) return aNumber ? -1 : 1;
+    return idCollator.compare(second, first);
+}
+
+function recordKey(row) {
+    return row.dataset.recordId || row.dataset.patientId || row.dataset.id ||
+        row.querySelector('.apt-checkbox')?.value ||
+        row.cells?.[0]?.textContent.trim().match(/\b[A-Z]{2,8}[-_]?\d+(?:[-_]\d+)*\b/i)?.[0] || '';
+}
+
+function reorderRows(rows) {
+    const byParent = new Map();
+    for (const row of rows) {
+        if (!byParent.has(row.parentElement)) byParent.set(row.parentElement, []);
+        byParent.get(row.parentElement).push(row);
+    }
+    for (const siblings of byParent.values()) {
+        const ordered = siblings.slice().sort((a, b) => compareRecordIdsDescending(recordKey(a), recordKey(b)));
+        if (ordered.every((row, index) => row === siblings[index])) continue;
+        let cursor = siblings[0];
+        for (const row of ordered) {
+            if (row !== cursor) cursor.before(row);
+            cursor = row.nextElementSibling;
+            if (!cursor) break;
+        }
+    }
 }
 
 function buttonLabel(button) {
@@ -473,6 +537,11 @@ function mountMobileListTools(view, listEnd) {
 export function mountModuleList(view) {
     const settings = lists[view.id];
     if (!settings) return;
+    mountRecordList(view, settings, directoryControls[view.id], true);
+    for (const list of extraLists[view.id] || []) mountRecordList(view, list);
+}
+
+function mountRecordList(view, settings, controls, primary = false) {
     const [selector, rowSelector = 'tr', groupSelector] = settings;
     const anchor = view.querySelector(selector);
     if (!anchor) return;
@@ -485,15 +554,19 @@ export function mountModuleList(view) {
     footer.className = 'care-list-footer no-print';
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
-    const previous = addButton('Previous');
-    const next = addButton('Next');
+    const previous = recordPageButton('previous');
+    const next = recordPageButton('next');
     const buttons = document.createElement('div');
     buttons.append(previous, next);
     footer.append(status, buttons);
     listEnd.after(footer);
 
-    const controls = directoryControls[view.id];
-    let search, filter, sort, originalOrder;
+    const source = moreSources[selector] || (primary ? moreSources[view.id] : null);
+    const sourceButton = source && view.querySelector(source[0]);
+    sourceButton?.classList.add('care-pager-source');
+    const canLoadMore = () => Boolean(sourceButton && !sourceButton.hidden && !sourceButton.disabled);
+    let loadingMore = false;
+    let search, filter;
     if (controls) {
         const toolbar = document.createElement('div');
         toolbar.className = 'care-list-tools no-print';
@@ -509,20 +582,11 @@ export function mountModuleList(view) {
             filter.setAttribute('aria-label', 'Filter by ' + controls.filterLabel.toLowerCase());
             toolbar.append(filter);
         }
-        if (controls.sort !== false) {
-            sort = document.createElement('select');
-            sort.setAttribute('aria-label', 'Sort records');
-            sort.add(new Option('Default order', ''));
-            sort.add(new Option('A to Z', 'asc'));
-            sort.add(new Option('Z to A', 'desc'));
-            toolbar.append(sort);
-        }
-        listEnd.before(toolbar);
+        if (toolbar.childElementCount) listEnd.before(toolbar);
     }
 
     if (table) markFlatReport(table);
-    if (view.id === 'view-attendance') markFlatReport(view.querySelector('#leaveReqTable'));
-    mountMobileListTools(view, listEnd);
+    if (primary) mountMobileListTools(view, listEnd);
     let page = 0;
     let frame = null;
     let searchTimer;
@@ -530,29 +594,20 @@ export function mountModuleList(view) {
         if (frame !== null) cancelAnimationFrame(frame);
         frame = null;
         if (table) markFlatReport(table);
-        const mobileAppointment = view.id === 'view-appointments' && matchMedia('(max-width:700px)').matches;
+        const mobileAppointment = primary && view.id === 'view-appointments' && matchMedia('(max-width:700px)').matches;
         const activeRoot = mobileAppointment ? view.querySelector('#appointmentMobileList') : root;
         const activeRowSelector = mobileAppointment ? '.apt-mobile-row' : rowSelector;
         if (!activeRoot) return;
         const groups = [...activeRoot.querySelectorAll('.therapist-report-group,.apt-mobile-group')];
-        let allRows = [...activeRoot.querySelectorAll(activeRowSelector)];
-        if (sort) {
-            const records = allRows.filter(row => row.cells.length > 1);
-            const originalSet = new Set(originalOrder || []);
-            if (!originalOrder || records.length !== originalOrder.length ||
-                records.some(row => !originalSet.has(row))) originalOrder = records;
-            const ordered = sort.value
-                ? [...records].sort((a, b) => a.cells[0].textContent.trim().localeCompare(
-                    b.cells[0].textContent.trim(), undefined, { numeric: true, sensitivity: 'base' }
-                ) * (sort.value === 'asc' ? 1 : -1))
-                : originalOrder;
-            if (ordered.some((row, index) => row !== records[index])) {
-                root.append(...ordered);
-                allRows = [...root.querySelectorAll(rowSelector)];
-            }
-        }
-        const candidates = allRows.filter(row =>
-            (row.tagName !== 'TR' || row.cells.length > 1) && !row.hidden && row.style.display !== 'none');
+        const isRecord = row => row.tagName !== 'TR' || row.cells.length > 1;
+        const explicitSort = primary && (
+            (view.id === 'view-patients' && table?.querySelector('[aria-sort="ascending"], [aria-sort="descending"]')) ||
+            (view.id === 'view-appointments' && view.querySelector('#aptSortSelect')?.value !== 'dateDesc') ||
+            (view.id === 'view-transaction' && view.querySelector('#sortTxnBy')?.value !== 'newest')
+        );
+        if (!explicitSort) reorderRows([...activeRoot.querySelectorAll(activeRowSelector)].filter(isRecord));
+        const allRows = [...activeRoot.querySelectorAll(activeRowSelector)];
+        const candidates = allRows.filter(row => isRecord(row) && !row.hidden && row.style.display !== 'none');
         const filterValue = row => row.cells[controls.filterColumn]?.textContent.trim() || '';
         if (filter) {
             const selected = filter.value;
@@ -566,6 +621,7 @@ export function mountModuleList(view) {
         const rows = candidates.filter(row =>
             (!term || row.textContent.toLowerCase().includes(term)) &&
             (!filter?.value || filterValue(row) === filter.value));
+        if (!explicitSort) rows.sort((a, b) => compareRecordIdsDescending(recordKey(a), recordKey(b)));
         const inScope = new Set(candidates);
         const range = paginateRecords(rows.length, page);
         page = range.current;
@@ -577,16 +633,18 @@ export function mountModuleList(view) {
             group.toggleAttribute('data-care-page-hidden',
                 ![...group.querySelectorAll(activeRowSelector)].some(row => shown.has(row)));
         });
-        footer.hidden = candidates.length === 0 || (view.id === 'view-contacts' && range.pages <= 1);
+        footer.hidden = candidates.length === 0 && !canLoadMore() && !loadingMore;
         status.textContent = rows.length ? `${range.start + 1}–${range.end} of ${rows.length}` : 'No matching records';
-        previous.disabled = page === 0;
-        next.disabled = page + 1 >= range.pages;
+        previous.disabled = loadingMore || page === 0;
+        next.disabled = loadingMore || (page + 1 >= range.pages && !canLoadMore());
+        next.dataset.localPage = String(page + 1 < range.pages);
+        next.dataset.fullPage = String(range.end - range.start === pageSize);
     };
     const schedule = () => {
         if (frame === null) frame = requestAnimationFrame(refresh);
     };
     function reset(event) {
-        if (event.target.closest('tbody, #contacts-list, #task-list, #therapistWiseReportContent')) return;
+        if (event.target.closest('tbody, #contacts-list, #task-list, #therapistWiseReportContent') || root.contains(event.target)) return;
         page = 0;
         clearTimeout(searchTimer);
         if (event.type === 'input' && event.target === search) {
@@ -596,20 +654,37 @@ export function mountModuleList(view) {
     view.addEventListener('input', reset);
     view.addEventListener('change', reset);
     previous.addEventListener('click', () => { page--; refresh(); });
-    next.addEventListener('click', () => { page++; refresh(); });
+    next.addEventListener('click', async () => {
+        if (next.dataset.localPage === 'true') {
+            page++;
+            refresh();
+            return;
+        }
+        if (loadingMore || !canLoadMore()) return;
+        const targetPage = page + (next.dataset.fullPage === 'true' ? 1 : 0);
+        const before = root.querySelectorAll(rowSelector).length;
+        loadingMore = true;
+        refresh();
+        try {
+            await source[1]();
+            if (root.querySelectorAll(rowSelector).length > before) page = targetPage;
+        } catch (error) {
+            console.error('Unable to load more records:', error);
+        } finally {
+            loadingMore = false;
+            refresh();
+        }
+    });
     const observer = new MutationObserver(records => {
         if (records.some(record => record.type === 'childList' || record.type === 'attributes')) schedule();
     });
     const options = {childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden']};
     observer.observe(root,options);
-    if (view.id === 'view-appointments') {
+    if (sourceButton) observer.observe(sourceButton, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
+    if (primary && view.id === 'view-appointments') {
         const mobileRoot=view.querySelector('#appointmentMobileList');
         if(mobileRoot)observer.observe(mobileRoot,options);
         matchMedia('(max-width:700px)').addEventListener('change',()=>{page=0;schedule();});
-    }
-    if (view.id === 'view-attendance') {
-        const leave=view.querySelector('#leaveReqTable');
-        if(leave)new MutationObserver(()=>markFlatReport(leave)).observe(leave,{childList:true,subtree:true});
     }
     refresh();
 }

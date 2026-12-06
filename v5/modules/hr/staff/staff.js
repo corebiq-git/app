@@ -95,6 +95,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     const safeContact = data.mobile || data.contact || 'N/A';
 
                     const tr = document.createElement('tr');
+                    tr.dataset.recordId = safeId;
                     tr.innerHTML = `
                         <td data-label="Name">
                             <div style="display: flex; align-items: center; gap: 8px;">

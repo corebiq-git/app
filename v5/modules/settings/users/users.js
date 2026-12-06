@@ -101,7 +101,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
                     ? 'background: #ECFDF5; color: #10B981;'
                     : 'background: #E8EEF7; color: #0B1F4B;';
                 tbody.insertAdjacentHTML('beforeend', `
-                    <tr style="border-bottom: 1px solid var(--border);">
+                    <tr data-record-id="${escapeHtml(data.userId || email)}" style="border-bottom: 1px solid var(--border);">
                         <td data-label="Email" style="padding: 12px; font-weight: bold;">${escapeHtml(data.phone || email)}</td>
                         <td data-label="Role" style="padding: 12px;"><span style="padding: 4px 8px; border-radius: 6px; font-size: var(--font-size-11px); text-transform: uppercase; font-weight: bold; ${badgeStyle}">${escapeHtml(data.role || 'user')}</span></td>
                         <td data-label="Branch" style="padding: 12px; font-weight: 600;">${escapeHtml(data.role === 'admin' ? 'All Branches' : data.branch || '-')}</td>

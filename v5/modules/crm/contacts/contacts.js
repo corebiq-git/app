@@ -49,6 +49,7 @@ import { auth, db } from '../../../js/firebase-config.js';
         function appendContact(contact) {
             const row = document.createElement('article');
             row.className = 'contact-row';
+        row.dataset.recordId = contact.recordId || '';
 
             const avatar = document.createElement('span');
             avatar.className = 'contact-avatar';

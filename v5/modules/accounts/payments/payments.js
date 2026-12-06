@@ -73,6 +73,7 @@ import { db } from "../../../js/firebase-config.js";
                     let amountHtml = `<strong style="color: var(--danger);">- ₹${data.cashOut || 0}</strong>`;
 
                     const tr = document.createElement('tr');
+                    tr.dataset.recordId = data.txnId || docId;
                     tr.setAttribute("data-type", data.type.toLowerCase());
                     tr.setAttribute("data-date", data.date);
                     tr.setAttribute("data-search", `${data.name} ${data.txnId} ${data.notes} ${data.ref}`.toLowerCase());
