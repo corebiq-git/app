@@ -60,6 +60,15 @@
     width: clamp(128px, 29vw, 172px);
     height: clamp(128px, 29vw, 172px);
 }
+.care-startup-footer {
+    position: absolute;
+    inset-inline: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+}
+.care-startup-footer a { display: block; width: min(40vw, 150px); }
+.care-startup-footer img { display: block; width: 100%; height: auto; }
 .care-startup-retry { max-width: 290px; color: #334155; text-align: center; }
 .care-startup-retry a {
     display: inline-flex;
