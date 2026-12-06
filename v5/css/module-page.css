@@ -8,7 +8,7 @@
     margin: 0 auto 18px;
     width: min(100%, 1200px);
     border-radius: 16px;
-    color: #fff;
+    color: var(--care-charcoal);
 }
 .care-module-card > div { min-width: 0; }
 .care-module-card h1 {
@@ -18,7 +18,7 @@
     font-size:var(--font-size-clamp-21px-3vw-30px);
     line-height: 1.15;
 }
-.care-module-path { margin: 0; color: #dddcd7; font-size:var(--font-sm); line-height: 1.4; }
+.care-module-path { margin: 0; color: var(--muted); font-size:var(--font-sm); line-height: 1.4; }
 .care-module-path a { color: inherit; text-underline-offset: 3px; }
 .care-module-add {
     flex: 0 0 auto;
@@ -284,14 +284,14 @@
 }
 
 /* Shared hero: compact Lucide title and quiet breadcrumb, neutral grey add control. */
-#main-content .care-module-card h1 {display:flex;align-items:center;gap:10px;color:#fff;min-width:0;}
+#main-content .care-module-card h1 {display:flex;align-items:center;gap:10px;color:var(--care-charcoal);min-width:0;}
 #main-content .care-module-card h1 > span {min-width:0;overflow-wrap:anywhere;}
-#main-content .care-module-card .care-module-title-icon {width:1.03em;height:1.03em;flex:0 0 1.03em;color:#edf0f4;}
-#main-content .care-module-card .care-module-path {color:rgba(235,240,246,.58);font-weight:400;margin-top:5px;}
+#main-content .care-module-card .care-module-title-icon {width:1.03em;height:1.03em;flex:0 0 1.03em;color:var(--care-icon);}
+#main-content .care-module-card .care-module-path {color:var(--muted);font-weight:400;margin-top:5px;}
 #main-content .care-module-card .care-module-path a {color:inherit;text-decoration:none;}
-#main-content .care-module-card .care-module-path a:hover,#main-content .care-module-card .care-module-path a:focus-visible {color:#edf0f4;text-decoration:underline;}
-#main-content .care-module-card :is(.care-module-add,.care-module-secondary) {background:#D1D5DB!important;border-color:#C5CAD1!important;color:#27313d!important;}
-#main-content .care-module-card :is(.care-module-add,.care-module-secondary):not(:disabled):hover {background:#E2E5E9!important;}
+#main-content .care-module-card .care-module-path a:hover,#main-content .care-module-card .care-module-path a:focus-visible {color:var(--care-charcoal);text-decoration:underline;}
+#main-content .care-module-card :is(.care-module-add,.care-module-secondary) {background:var(--care-panel-surface)!important;border-color:var(--outline)!important;color:var(--care-charcoal)!important;}
+#main-content .care-module-card :is(.care-module-add,.care-module-secondary):not(:disabled):hover {background:var(--primary-soft)!important;}
 @media(max-width:768px){#main-content .care-module-card h1{gap:8px;}#main-content .care-module-card .care-module-title-icon{width:22px;height:22px;flex-basis:22px;}#main-content .care-module-card .care-module-path{margin-top:3px;}}
 @media(max-width:360px){#main-content .care-module-card h1{gap:6px;}#main-content .care-module-card .care-module-title-icon{width:19px;height:19px;flex-basis:19px;}}
 
@@ -311,9 +311,9 @@
 #main-content .care-list-footer[hidden]{display:none!important}
 
 #main-content .care-template-hero{flex-wrap:wrap;gap:12px}
-#main-content .care-template-actions{display:flex;flex:1 0 100%;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid #ffffff25;padding-top:10px;min-width:0}
-#main-content .care-template-actions .care-template-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;flex:1;padding:4px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#e5e7eb!important;font-size:var(--font-size-10px)!important;border-radius:6px!important}
+#main-content .care-template-actions{display:flex;flex:1 0 100%;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid var(--care-line);padding-top:10px;min-width:0}
+#main-content .care-template-actions .care-template-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;flex:1;padding:4px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--care-charcoal)!important;font-size:var(--font-size-10px)!important;border-radius:6px!important}
 #main-content .care-template-action svg{width:23px;height:25px;flex-shrink:0}
-#main-content .care-template-action:hover{background:#ffffff12!important}
+#main-content .care-template-action:hover{background:var(--primary-soft)!important}
 #main-content .studio-toolbar button[hidden],#main-content .pt-tools button[hidden],#main-content #bank-card-module button[hidden]{display:none!important}
 @media print{.care-template-actions{display:none!important}}

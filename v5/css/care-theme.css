@@ -120,7 +120,8 @@
   --brand-primary-soft: #eeeee9;
   --accent: #159B78;
   --accent-soft: #DDF4E9;
-  --canvas: #f8f7f2;
+  --care-panel-surface: #fff;
+  --canvas: var(--care-panel-surface);
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
@@ -193,51 +194,13 @@
   border-radius: 6px;
 }
 
-/* Shared charcoal hero with an optional artwork variant per module. */
+/* The dashboard and module headers use the same surface as their panels. */
 :is(.care-dashboard-hero, .care-module-card) {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 86% 18%, rgb(89 117 163 / .23), transparent 55%),
-    linear-gradient(112deg, #212522 15%, #272e32 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 4px 16px rgb(18 24 22 / .09);
-}
-
-:is(.care-dashboard-hero, .care-module-card)::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--care-card-art, url("../assets/card-bg2.webp"))
-    no-repeat right center / clamp(124px, 36%, 268px) auto;
-  mask-image: linear-gradient(to right, transparent 48%, #000 83%);
-  mix-blend-mode: var(--care-card-art-blend, screen);
-  opacity: .18;
-  pointer-events: none;
-  content: "";
-}
-
-:is(#view-patients, #view-contacts, #view-therapist, #view-staff) {
-  --care-card-art: url("../assets/card-bg1.webp");
-  --care-card-art-blend: multiply;
-}
-
-:is(#view-transaction, #view-cash-ledger, #view-bank-ledger, #view-ledgers, #view-invoice, #view-report) {
-  --care-card-art: url("../assets/card-bg3.webp");
-}
-
-:is(#view-appointments, #view-calender, #view-attendance, #view-my-tasks) {
-  --care-card-art: url("../assets/card-bg4.webp");
-  --care-card-art-blend: multiply;
-}
-
-:is(.booking-shell, #view-corebiq-ai, #view-developer, #view-aboutapp) {
-  --care-card-art: url("../assets/card-bg5.webp");
-  --care-card-art-blend: multiply;
-}
-
-@media (max-width: 480px) {
-  :is(.care-dashboard-hero, .care-module-card)::before { opacity: .13; }
+  background: var(--care-panel-surface);
+  border: 1px solid var(--care-line);
+  box-shadow: var(--shadow);
 }
 
 .care-dashboard-hero:has(.care-hero-add[open]) { z-index: 2; }

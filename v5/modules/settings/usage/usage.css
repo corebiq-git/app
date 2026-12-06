@@ -1,6 +1,6 @@
 .usage-page{color-scheme:light;--usage-ink:#172033;--usage-muted:#68758a;--usage-border:#e3e8f0;--usage-blue:var(--care-blue,#175cd3);--usage-bg:#f5f7fb}
     .usage-page,.usage-page *{box-sizing:border-box}
-    body:has(> .usage-page){margin:0;background:#f5f7fb}
+    body:has(> .usage-page){margin:0;background:var(--care-panel-surface)}
     .usage-page{color:var(--usage-ink);font-family:var(--font-family)}
     .usage-page{max-width:1220px;margin:0 auto;padding:28px 22px 48px}
     .usage-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px;padding:20px 22px;background:#fff;border:1px solid var(--usage-border);border-radius:20px}

@@ -105,7 +105,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
   --primary-hover:var(--care-blue-hover)!important;
   --primary-soft:var(--care-blue-soft)!important;
   --primary-light:var(--primary-soft)!important;
-  --surface:#FFFFFF!important;
+  --surface:var(--care-panel-surface)!important;
   --surface-soft:var(--care-canvas)!important;
   --surface-container:#F0F4F9!important;
   --bg:var(--surface-soft)!important;
@@ -316,4 +316,24 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
             font-size: max(var(--font-md), 1em) !important;
         }
     }
+}
+
+/* Workspace panels share one surface at every viewport size. */
+:is(#app-container, #main-content, .view-section, .module-container) {
+  background-color: var(--care-panel-surface);
+}
+
+:is(.module-container, .view-section) :is(
+  .card, .panel, .section-card, .stat-card, .info-card, .form-card,
+  .form-section, .form-panel, .company-form-section, .task-panel,
+  .table-container, .table-wrapper, .table-wrap, .report-table-wrap,
+  .dash-table-wrapper, .ledger-card, .ledger-panel, .kpi,
+  .dashboard-count-card, .dashboard-week-card, .dashboard-quick-tools,
+  .dashboard-quick-tool, .dashboard-activity, .dashboard-entry-card,
+  .appointment-toolbar, .patients-toolbar, .txn-toolbar, .care-mobile-tools,
+  .ledger-summary-banner, #patientSummaryDash, .qr-preview-container,
+  .public-booking-panel, .public-booking-request, .razorpay-panel,
+  .receipt-wrap, .a4-wrapper, .invoice-actions-card, .studio-toolbar
+) {
+  background: var(--care-panel-surface) !important;
 }
