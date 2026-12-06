@@ -15,7 +15,6 @@ const addTargets = {
     'view-staff': '#staff-add-popup',
     'view-payroll': '#payroll-add',
     'view-therapist': '#therapist-add-popup',
-    'view-ledgers': '#lName',
     'view-users': '#addUserPopup'
 };
 const legacyHeadings = {
@@ -28,7 +27,6 @@ const legacyHeadings = {
     'view-staff': '#staff-module > .section-title',
     'view-therapist': '#therapist-module > .section-title',
     'view-branches': '.branches-heading',
-    'view-ledgers': '#ledger-module > .section-title',
     'view-users': '.users-page > h2',
     'view-company': '.company-page-header',
     'view-cash-ledger': '#cash-ledger-module h1',
@@ -87,7 +85,6 @@ const directoryControls = {
 const inlineResets = {
     'view-staff': 'button[onclick*="clearStaffForm"]',
     'view-therapist': 'button[onclick*="clearTherapistForm"]',
-    'view-ledgers': 'button[onclick*="resetLedgerForm"]',
     'view-users': '#clearUserBtn'
 };
 const titleOverrides = {

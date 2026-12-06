@@ -4,7 +4,48 @@ import { auth, db } from '../../../js/firebase-config.js';
         import { collection, addDoc, query, where, getDocs, getDoc, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction, orderBy, documentId, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { getNextDocumentIdPreview, reserveNextDocumentIds } from '../../../js/document-ids.js';
 
-                window.ledgerDataCache = {};
+        const ledgerForm = document.getElementById('ledger-form');
+        const categoryForm = document.getElementById('ledger-category-form');
+        const ledgerEditor = document.getElementById('ledgerEditor');
+        const categoryEditor = document.getElementById('ledgerCategoryEditor');
+        const ledgerTitle = document.getElementById('ledgerEditorTitle');
+        const saveLedgerButton = document.getElementById('saveLedgerBtn');
+        const saveCategoryButton = document.getElementById('saveCatBtn');
+        const ledgerNoInput = document.getElementById('lNo');
+        const ledgerDocId = document.getElementById('docId');
+        let nextLedgerNo = '';
+
+        window.ledgerDataCache = {};
+
+        function showFormError(form, message = '') {
+            const feedback = form.querySelector('.ledger-form-error');
+            feedback.textContent = message;
+            feedback.hidden = !message;
+        }
+
+        for (const editor of [ledgerEditor, categoryEditor]) {
+            const submitButton = editor.querySelector('button[type="submit"]');
+            const cancelButton = editor.querySelector('[data-ledger-cancel]');
+            cancelButton.addEventListener('click', () => editor.close());
+            editor.addEventListener('cancel', event => {
+                if (submitButton.disabled) event.preventDefault();
+            });
+        }
+
+        document.getElementById('addLedger').addEventListener('click', () => {
+            ledgerForm.reset();
+            ledgerDocId.value = '';
+            ledgerNoInput.value = nextLedgerNo;
+            ledgerTitle.textContent = 'Add Ledger';
+            saveLedgerButton.textContent = 'Save Ledger';
+            showFormError(ledgerForm);
+            ledgerEditor.showModal();
+        });
+        document.getElementById('addLedgerCategory').addEventListener('click', () => {
+            categoryForm.reset();
+            showFormError(categoryForm);
+            categoryEditor.showModal();
+        });
         const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[character]);
@@ -91,7 +132,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                     <td><span class="badge badge-cat">${escapeHtml(category)}</span></td>
                     <td><span class="badge badge-dr">${!exact ? 'Review required' : balance === undefined ? 'Open ledger for balance' : formatCurrency(balance)}</span></td>
                     <td><span style="font-size:var(--font-xs);color:var(--secondary)">${escapeHtml(details)}</span></td>
-                    <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('${target}',null)">Open ledger</button></td>
+                    <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('${target}',null)">Open ledger</button></td>
                 </tr>`;
             try {
                 const user = window.currentUser;
@@ -129,7 +170,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                         <td><span class="badge badge-cat">Sundry Debtors</span></td>
                         <td><span class="badge ${due < 0 ? 'badge-cr' : 'badge-dr'}">${receivablesExact ? `${due < 0 ? 'Cr' : 'Dr'} ${formatCurrency(Math.abs(due))}` : 'Review required'}</span></td>
                         <td><span style="font-size:var(--font-xs);color:var(--secondary)">${escapeHtml(receivablesExact ? salesInfo : 'Payroll-linked transactions with patient mobile need reconciliation.')}</span></td>
-                        <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-transaction',null)">Sales & receipts</button></td></tr>`;
+                        <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('view-transaction',null)">Sales & receipts</button></td></tr>`;
                     linkedTopRows = accountRows.map(renderAccount).join('') + salesRow;
                 }
                 const branch = user.role === 'admin' ? '' : user.branch;
@@ -154,7 +195,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                             <td><span class="badge badge-cat">Sundry Debtors</span></td>
                             <td><span class="badge ${totals.exact ? (balanceType === 'Dr' ? 'badge-dr' : 'badge-cr') : 'badge-dr'}">${totals.exact ? `${balanceType} ${formatCurrency(Math.abs(due))}` : 'Review required'}</span></td>
                             <td><span style="font-size:var(--font-xs);color:var(--secondary)">${escapeHtml(info)}</span></td>
-                            <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td></tr>`;
+                            <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td></tr>`;
                     }));
                     linkedPatientRows.push(...rows);
                 }
@@ -174,11 +215,15 @@ import { auth, db } from '../../../js/firebase-config.js';
         window.saveCategory = async function() {
             const input = document.getElementById('newCategoryName');
             const name = input.value.trim();
-            const btn = document.getElementById('saveCatBtn');
-
-            if(!name || btn.disabled) return;
-            if(Array.from(document.getElementById('lCategory').options).some(option => option.value.trim().toLowerCase() === name.toLowerCase())) return alert('This ledger category already exists.');
-            btn.disabled = true; btn.innerText = "Adding...";
+            if (saveCategoryButton.disabled) return;
+            showFormError(categoryForm);
+            if (!name) return showFormError(categoryForm, 'Enter a category name.');
+            if (Array.from(document.getElementById('lCategory').options).some(option => option.value.trim().toLowerCase() === name.toLowerCase())) {
+                return showFormError(categoryForm, 'This ledger category already exists.');
+            }
+            const cancelButton = categoryForm.querySelector('[data-ledger-cancel]');
+            cancelButton.disabled = saveCategoryButton.disabled = true;
+            saveCategoryButton.textContent = 'Saving…';
 
             try {
                 const normalizedName = name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -192,13 +237,16 @@ import { auth, db } from '../../../js/firebase-config.js';
                     if (snapshot.exists()) throw new Error('This ledger category already exists.');
                     transaction.set(categoryRef, { name, normalizedName, categoryId });
                 });
-                input.value = '';
                 await window.loadCategories();
+                categoryEditor.close();
                 alert(`Category '${name}' added successfully: ${categoryId}`);
-            } catch(e) { console.error(e); alert(e.message || "Failed to add category."); }
-            
-            btn.disabled = false; 
-            btn.innerHTML = `<span class="material-symbols-rounded" style="font-size: var(--font-lg);">add</span> Add Category`;
+            } catch (error) {
+                console.error(error);
+                showFormError(categoryForm, error.message || 'Failed to add category.');
+            } finally {
+                cancelButton.disabled = saveCategoryButton.disabled = false;
+                saveCategoryButton.textContent = 'Save Category';
+            }
         };
 
         // 3. Load Ledgers & Auto-generate Ledger No.
@@ -210,17 +258,16 @@ import { auth, db } from '../../../js/firebase-config.js';
                 window.ledgerDataCache = {};
                 
                 try {
-                    document.getElementById('lNo').value = await getNextDocumentIdPreview(
+                    nextLedgerNo = await getNextDocumentIdPreview(
                         db, 'ledgers', 'LDR', window.currentUser?.role === 'admin'
                     );
+                    if (!ledgerDocId.value) ledgerNoInput.value = nextLedgerNo;
                 } catch (error) {
                     console.error('Unable to preview the next ledger number:', error);
-                    document.getElementById('lNo').value = '';
-                    alert(`Unable to load the next ledger number: ${error.message}`);
                 }
 
                 if(snap.empty) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">No ledgers found. Create one above.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="6" class="ledger-empty">No ledgers found.</td></tr>';
                     return;
                 }
 
@@ -245,13 +292,17 @@ import { auth, db } from '../../../js/firebase-config.js';
                         <td><span class="badge badge-cat">${escapeHtml(data.category)}</span></td>
                         <td>${balHtml}</td>
                         <td><span style="font-size: var(--font-xs); color: var(--secondary); display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(data.otherInfo || '')}">${escapeHtml(data.otherInfo || '--')}</span></td>
-                        <td style="text-align: right;">
-                            <div style="display:flex; gap: 10px; align-items:center; justify-content: flex-end;">
-                                <span class="material-symbols-rounded" style="color: var(--secondary); cursor: pointer; font-size: var(--font-lg);" onclick="window.editLedger('${data.id}')" title="Edit">edit</span>
-                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: var(--font-lg);" onclick="window.deleteLedger('${data.id}')" title="Delete">delete</span>
-                            </div>
+                        <td class="ledger-row-actions">
+                            <button type="button" class="btn btn-outline ledger-edit" aria-label="Edit ledger" title="Edit ledger">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5M4 20l4-1 13-13-4-4L4 15z"/></svg>
+                            </button>
+                            <button type="button" class="btn btn-outline ledger-delete" aria-label="Delete ledger" title="Delete ledger">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>
+                            </button>
                         </td>
                     `;
+                    tr.querySelector('.ledger-edit').addEventListener('click', () => window.editLedger(data.id));
+                    tr.querySelector('.ledger-delete').addEventListener('click', () => window.deleteLedger(data.id));
                     tbody.appendChild(tr);
                 });
 
@@ -260,23 +311,24 @@ import { auth, db } from '../../../js/firebase-config.js';
 
         // 4. Save Ledger
         window.saveLedger = async function() {
-            const docId = document.getElementById('docId').value;
-            let ledgerNo = document.getElementById('lNo').value;
+            const docId = ledgerDocId.value;
             const name = document.getElementById('lName').value.trim();
             const category = document.getElementById('lCategory').value;
             const opType = document.getElementById('lOpType').value;
             const opAmt = Number(document.getElementById('lOpAmt').value || 0);
             const otherInfo = document.getElementById('lOtherInfo').value.trim();
             
-            const btn = document.getElementById('saveLedgerBtn');
+            if (saveLedgerButton.disabled) return;
+            showFormError(ledgerForm);
+            if (!name || !category) return showFormError(ledgerForm, 'Fill in the required fields.');
+            if (!Number.isFinite(opAmt) || opAmt < 0) return showFormError(ledgerForm, 'Enter a valid non-negative opening balance.');
 
-            if(!name || !category) return alert("Please fill the required fields.");
-            if(!Number.isFinite(opAmt) || opAmt < 0) return alert('Enter a valid non-negative opening balance.');
-
-            btn.disabled = true; btn.innerText = "Saving...";
+            const cancelButton = ledgerForm.querySelector('[data-ledger-cancel]');
+            cancelButton.disabled = saveLedgerButton.disabled = true;
+            saveLedgerButton.textContent = 'Saving…';
 
             const payload = {
-                ledgerNo: docId ? window.ledgerDataCache[docId]?.ledgerNo : ledgerNo,
+                ledgerNo: window.ledgerDataCache[docId]?.ledgerNo,
                 name: name,
                 category: category,
                 opType: opType,
@@ -289,29 +341,34 @@ import { auth, db } from '../../../js/firebase-config.js';
                 if(docId) {
                     if(!payload.ledgerNo) throw new Error('Existing ledger number unavailable. Reload the ledger.');
                     await updateDoc(doc(db, "ledgers", docId), payload);
-                    alert("Ledger updated!");
                 } else {
-                    [ledgerNo] = await reserveNextDocumentIds(
+                    const [ledgerNo] = await reserveNextDocumentIds(
                         db, 'ledgers', 'LDR', 1, window.currentUser?.role === 'admin'
                     );
                     payload.ledgerNo = ledgerNo;
                     payload.createdAt = new Date();
                     await addDoc(collection(db, "ledgers"), payload);
-                    alert("New Ledger saved!");
+                    nextLedgerNo = '';
                 }
-                await window.resetLedgerForm();
-                await window.loadLedgers();
-            } catch(e) { console.error(e); alert("Error saving ledger."); }
+            } catch (error) {
+                console.error(error);
+                showFormError(ledgerForm, 'Error saving ledger.');
+                return;
+            } finally {
+                cancelButton.disabled = saveLedgerButton.disabled = false;
+                saveLedgerButton.textContent = docId ? 'Update Ledger' : 'Save Ledger';
+            }
 
-            btn.disabled = false;
-            btn.innerHTML = `<span class="material-symbols-rounded">save</span> Save Ledger`;
+            ledgerEditor.close();
+            alert(docId ? 'Ledger updated!' : 'New ledger saved!');
+            await window.loadLedgers();
         };
 
         // 5. Edit / Delete / Reset / Filter
         window.editLedger = function(id) {
             const data = window.ledgerDataCache[id];
             if(!data) return;
-            document.getElementById('docId').value = id;
+            ledgerDocId.value = id;
             document.getElementById('lNo').value = data.ledgerNo;
             document.getElementById('lName').value = data.name;
             document.getElementById('lCategory').value = data.category;
@@ -319,8 +376,10 @@ import { auth, db } from '../../../js/firebase-config.js';
             document.getElementById('lOpAmt').value = data.opAmt || '';
             document.getElementById('lOtherInfo').value = data.otherInfo || '';
             
-            document.getElementById('saveLedgerBtn').innerHTML = `<span class="material-symbols-rounded">update</span> Update Ledger`;
-            document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+            ledgerTitle.textContent = 'Edit Ledger';
+            saveLedgerButton.textContent = 'Update Ledger';
+            showFormError(ledgerForm);
+            ledgerEditor.showModal();
         };
 
         window.deleteLedger = async function(id) {
@@ -329,20 +388,6 @@ import { auth, db } from '../../../js/firebase-config.js';
                     await deleteDoc(doc(db, "ledgers", id));
                     window.loadLedgers();
                 } catch(e) { alert("Error deleting ledger."); }
-            }
-        };
-
-        window.resetLedgerForm = async function() {
-            document.getElementById('ledger-form').reset();
-            document.getElementById('docId').value = '';
-            document.getElementById('saveLedgerBtn').innerHTML = `<span class="material-symbols-rounded">save</span> Save Ledger`;
-            try {
-                document.getElementById('lNo').value = await getNextDocumentIdPreview(
-                    db, 'ledgers', 'LDR', window.currentUser?.role === 'admin'
-                );
-            } catch (error) {
-                console.error('Unable to preview the next ledger number:', error);
-                alert(`Unable to load the next ledger number: ${error.message}`);
             }
         };
 
