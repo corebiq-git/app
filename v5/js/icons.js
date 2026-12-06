@@ -70,6 +70,15 @@ const careLucidePaths = {
         print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 15h12v6H6zM18 12h.01"/>',
         expand_more: '<path d="m6 9 6 6 6-6"/>',
         close: '<path d="m18 6-12 12M6 6l12 12"/>',
+        add: '<path d="M12 5v14M5 12h14"/>',
+        chevron_left: '<path d="m15 18-6-6 6-6"/>',
+        chevron_right: '<path d="m9 18 6-6-6-6"/>',
+        notifications: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>',
+        account_circle: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6 18a6 6 0 0 1 12 0"/>',
+        logout: '<path d="M10 17l5-5-5-5m5 5H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>',
+        install_mobile: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 6v9m-3-3 3 3 3-3M11 18h2"/>',
+        support_agent: '<path d="M3 14v-2a9 9 0 0 1 18 0v2m0 2v2a3 3 0 0 1-3 3h-4"/><rect x="3" y="12" width="4" height="6" rx="1"/><rect x="17" y="12" width="4" height="6" rx="1"/>',
+        chat: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/>',
         apps: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'
 };
 const careModuleHeaderSelector = [
@@ -85,6 +94,8 @@ const careModuleHeaderSelector = [
     ].map(selector => `.module-container ${selector}`).join(',');
 const careLucideSelector = [
         '#sidebar-container .material-symbols-rounded',
+        '#header-container .material-symbols-rounded',
+        '#view-dashboard .material-symbols-rounded',
         '#top-module-nav .top-nav-category-icon',
         '#top-module-nav .top-nav-link > .material-symbols-rounded:first-child',
         '#top-module-nav .top-nav-submenu-trigger > .material-symbols-rounded:first-child',
@@ -101,9 +112,9 @@ export function applyLucideIcons(root = document) {
     if (root instanceof Element && root.matches(selector)) targets.push(root);
     targets.push(...root.querySelectorAll(selector));
     targets.forEach(icon => {
-        const color = icon.closest('#sidebar-container')
-            ? 'var(--care-sidebar-icon)'
-            : icon.classList.contains('bottom-nav-icon') ? 'inherit' : 'var(--care-icon)';
+        const color = icon.closest('#sidebar-container, #header-container, #view-dashboard, #bottomnav-container')
+            ? 'var(--care-navigation-icon)'
+            : 'var(--care-icon)';
         icon.style.setProperty('color', color, 'important');
         if (!(icon instanceof SVGElement)) {
             icon.style.setProperty('font-variation-settings', '"FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24', 'important');
