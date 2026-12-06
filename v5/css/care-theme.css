@@ -121,6 +121,7 @@
   --accent: #159B78;
   --accent-soft: #DDF4E9;
   --care-panel-surface: #fff;
+  --care-hero-surface: #eaf3ff;
   --canvas: var(--care-panel-surface);
   --space-xs: 4px;
   --space-sm: 8px;
@@ -194,11 +195,11 @@
   border-radius: 6px;
 }
 
-/* The dashboard and module headers use the same surface as their panels. */
+/* Shared light-blue surface for dashboard and module headers. */
 :is(.care-dashboard-hero, .care-module-card) {
   position: relative;
   isolation: isolate;
-  background: var(--care-panel-surface);
+  background: var(--care-hero-surface);
   border: 1px solid var(--care-line);
   box-shadow: var(--shadow);
 }
