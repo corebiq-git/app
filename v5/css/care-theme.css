@@ -20,6 +20,20 @@
   --font-caption: 12px;
   --font-kpi: 26px;
   --font-navigation: 13px;
+
+  /* Shared Bank and Cash Ledger type scale. */
+  --ledger-title: 25px;
+  --ledger-button: 12px;
+  --ledger-label: 12px;
+  --ledger-kpi: 24px;
+  --ledger-filter: 12px;
+  --ledger-table-heading: 10px;
+  --ledger-table: 12px;
+  --ledger-badge: 10px;
+  --ledger-label-mobile: 10px;
+  --ledger-kpi-mobile: 16px;
+  --ledger-kpi-compact: 14px;
+
   --weight-light: 300;
   --weight-normal: 400;
   --weight-medium: 500;
