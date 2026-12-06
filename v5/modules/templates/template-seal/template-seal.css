@@ -31,7 +31,7 @@
         .btn-outline:hover { background: #FAFAFA; }
 
         /* --- Preview Canvas --- */
-        .canvas-area { background: #F0F0F0; border-radius: 16px; padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 300px; border: 1px dashed #CCC; }
+        .canvas-area { background: var(--care-panel-surface); border-radius: 16px; padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 300px; border: 1px dashed #CCC; }
 
         /* --- Seal 1: Company Seal (2.5" x 1") --- */
         .seal-box-company {

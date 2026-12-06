@@ -13,7 +13,7 @@
         }
 
         /* --- Global & Container --- */
-        body:not(:has(#app-container)) { background-color: #F8FAFC; margin: 0; }
+        body:not(:has(#app-container)) { background-color: var(--care-panel-surface); margin: 0; }
         #letterhead-module { 
             font-family:var(--font-family); 
             display: flex; 

@@ -35,7 +35,7 @@
         #estimate-module .btn-action{ flex: 1; min-width: 100px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: #FAFAFA; border: 1px solid var(--border); padding: 12px; border-radius: 10px; font-size: var(--font-sm); font-weight: 600; color: var(--text-main); cursor: pointer; transition: 0.2s; }
         #estimate-module .btn-action:hover{ background: var(--surface); border-color: var(--primary); color: var(--primary); }
 
-        #estimate-module .a4-wrapper{ background: #E8E5E1; padding: 20px; border-radius: 20px; overflow-x: auto; display: flex; justify-content: center; }
+        #estimate-module .a4-wrapper{ background: var(--care-panel-surface); padding: 20px; border-radius: 20px; overflow-x: auto; display: flex; justify-content: center; }
         #estimate-module .a4-paper{ background: white; width: 210mm; min-height: 297mm; padding: 40px; box-sizing: border-box; box-shadow: 0 8px 24px rgba(0,0,0,0.1); color: #0a0a0a; flex-shrink: 0; }
         
         #estimate-module .a4-header{ display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 24px; margin-bottom: 30px; }

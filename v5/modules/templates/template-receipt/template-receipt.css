@@ -1,6 +1,6 @@
 :root { color-scheme: light; --ink: #172033; --muted: #64748B; --line: #DCE3ED; --brand: #0B1F4B; }
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 24px; background: #F3F6FA; color: var(--ink); font-family:var(--font-family); }
+        body { margin: 0; padding: 24px; background: var(--care-panel-surface); color: var(--ink); font-family:var(--font-family); }
         .page { width: min(100%, 1120px); margin: 0 auto; }
         .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
         .heading h1 { margin: 0; color: var(--brand); font-size: var(--font-size-23px); }
@@ -16,7 +16,7 @@
         .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: var(--font-size-11px); font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
         .field input, .field textarea { width: 100%; min-height: 40px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: var(--font-sm) var(--font-family); }
         .field textarea { min-height: 70px; resize: vertical; }
-        .receipt-wrap { display: flex; justify-content: center; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #E9EEF5; }
+        .receipt-wrap { display: flex; justify-content: center; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--care-panel-surface); }
         #receipt { width: 4in; max-width: 100%; padding: 24px 20px; background: #fff; color: #111827; box-shadow: 0 8px 26px rgba(15, 23, 42, .12); overflow-wrap: anywhere; }
         #receipt .brand { margin: 0; color: var(--brand); font-size: var(--font-size-19px); font-weight: 800; text-align: center; }
         #receipt .tagline { margin: 3px 0 0; color: #64748B; font-size: var(--font-size-10px); text-align: center; }

@@ -93,7 +93,7 @@
         #transaction-module .patient-report-head h3 { margin:0;font-size:var(--font-lg);font-weight:750; }
         #transaction-module .patient-report-body { padding:16px; }
         #transaction-module .report-summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px; }
-        #transaction-module .report-metric { padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:#F8FAFC; }
+        #transaction-module .report-metric { padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--care-panel-surface); }
         #transaction-module .report-metric span { display:block;color:var(--text-muted);font-size:var(--font-size-11px);font-weight:650; }
         #transaction-module .report-metric strong { display:block;margin-top:4px;font-size:var(--font-lg);font-weight:800; }
         #transaction-module .patient-report-search { display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface,#fff);color:var(--text-muted); }
