@@ -16,6 +16,8 @@ const careLucidePaths = {
         account_balance: '<path d="m3 10 9-7 9 7M4 10h16M6 10v9M10 10v9M14 10v9M18 10v9M3 21h18"/>',
         account_tree: '<rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><path d="M6 8v4h12v4M6 12v4"/>',
         qr_code_scanner: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx=".5"/><path d="M17 7h-2v4h4M7 17h4v-2M15 15h2v2h-2zM19 19h.01"/>',
+        qr_code_2: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM21 15v2m0 4v.01M17 21h-2m-4-9h2m-1-8v5m5 3h4M3 12h5m4 4v5"/>',
+        book_open: '<path d="M12 7v14M3 4h4a5 5 0 0 1 5 5 5 5 0 0 1 5-5h4v14h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3H3z"/>',
         medical_services: '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M12 11v6M9 14h6"/>',
         badge: '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17a5 5 0 0 1 9 0"/>',
         how_to_reg: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
@@ -82,9 +84,7 @@ const careModuleHeaderSelector = [
         '.bank-card-title .material-symbols-rounded'
     ].map(selector => `.module-container ${selector}`).join(',');
 const careLucideSelector = [
-        '#sidebar-container .nav-link > .material-symbols-rounded:first-child',
-        '#sidebar-container .sidebar-nav-trigger > .material-symbols-rounded:first-child',
-        '#sidebar-container .sidebar-nav-submenu-trigger > .material-symbols-rounded:first-child',
+        '#sidebar-container .material-symbols-rounded',
         '#top-module-nav .top-nav-category-icon',
         '#top-module-nav .top-nav-link > .material-symbols-rounded:first-child',
         '#top-module-nav .top-nav-submenu-trigger > .material-symbols-rounded:first-child',
@@ -101,7 +101,9 @@ export function applyLucideIcons(root = document) {
     if (root instanceof Element && root.matches(selector)) targets.push(root);
     targets.push(...root.querySelectorAll(selector));
     targets.forEach(icon => {
-        const color = icon.classList.contains('bottom-nav-icon') ? 'inherit' : 'var(--care-icon)';
+        const color = icon.closest('#sidebar-container')
+            ? 'var(--care-sidebar-icon)'
+            : icon.classList.contains('bottom-nav-icon') ? 'inherit' : 'var(--care-icon)';
         icon.style.setProperty('color', color, 'important');
         if (!(icon instanceof SVGElement)) {
             icon.style.setProperty('font-variation-settings', '"FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24', 'important');
