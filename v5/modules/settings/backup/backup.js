@@ -13,7 +13,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             estimates: { label: 'Estimates', prefix: 'EST', fields: ['name', 'mobile', 'date', 'branch', 'description', 'fee', 'advance', 'balance', 'createdAt'] },
             leave_requests: { label: 'Leave Requests', prefix: 'LVR', fields: ['date', 'empId', 'empName', 'empType', 'branch', 'reason', 'status', 'createdAt'] },
             ledger_categories: { label: 'Ledger Categories', prefix: 'LCT', fields: ['name', 'type', 'branch'] },
-            ledgers: { label: 'Ledgers', prefix: 'LDG', fields: ['ledgerNo', 'name', 'category', 'opType', 'opAmt', 'otherInfo', 'createdAt', 'updatedAt'] },
+        ledgers: { label: 'Ledgers', prefix: 'LDG', fields: ['ledgerNo', 'name', 'group', 'subgroup', 'category', 'opType', 'opAmt', 'otherInfo', 'createdAt', 'updatedAt'] },
             patients: { label: 'Patients', prefix: 'PAT', idField: 'patientId', fields: ['patientId', 'name', 'mobile', 'age', 'gender', 'category', 'branch', 'address', 'location', 'notes', 'createdAt'] },
             staff: { label: 'Staff', prefix: 'STA', idField: 'empId', fields: ['empId', 'name', 'mobile', 'email', 'role', 'branch', 'contact', 'createdAt', 'updatedAt'] },
             therapists: { label: 'Therapists', prefix: 'THE', idField: 'therapistId', fields: ['therapistId', 'name', 'specialisation', 'branch', 'contact', 'mobile', 'createdAt', 'updatedAt'] },

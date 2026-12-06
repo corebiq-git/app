@@ -9,7 +9,13 @@
 </head>
 <body>
 <section class="module-container" id="razorpay-module">
+    <header class="razorpay-hero">
+        <div><span class="material-symbols-rounded" aria-hidden="true">payments</span><div><h1>Payment Gateway</h1><p>Create and monitor Razorpay payment requests.</p></div></div>
+        <button type="button" class="btn-primary" data-care-add id="razorpay-add"><span class="material-symbols-rounded" aria-hidden="true">add</span> Add Payment Request</button>
+    </header>
+    <dialog class="razorpay-editor care-entry-modal" id="razorpayEditor" aria-labelledby="razorpayEditorTitle">
     <form class="razorpay-panel care-entry-form" id="razorpay-form">
+        <header class="care-dialog-head"><h2 id="razorpayEditorTitle">New Payment Request</h2><button type="button" class="icon-btn" aria-label="Close payment form" onclick="document.getElementById('razorpayEditor').close()"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></header>
         <label>Payment type
             <select name="kind">
                 <option value="link">Payment link</option>
@@ -20,6 +26,7 @@
         <label>Description<input name="description" maxlength="80" placeholder="Invoice reference" required></label>
         <button type="submit">Create</button>
     </form>
+    </dialog>
     <p id="razorpay-status" role="status"></p>
     <section class="razorpay-panel" aria-labelledby="razorpay-list-title">
         <header class="razorpay-toolbar">

@@ -1,64 +1,323 @@
-#ledger-module {
-        --primary: #0B1F4B;
-        --primary-light: #E8EEF7;
-        --bg: #F8FAFC;
-        --surface: #FFFFFF;
-        --text-main: #0F172A;
-        --text-muted: #64748B;
-        --border: #E2E8F0;
-        --grey-med: #CBD5E1;
-        --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-        --success: #10B981;
-        --danger: #EF4444;
-        --secondary: #64748B;
+#ledger-module .ledger-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid var(--care-line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+#ledger-module .ledger-hero-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    min-width: 0;
+}
+
+#ledger-module .ledger-hero-icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 14px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    font-size: 26px;
+}
+
+#ledger-module .ledger-hero h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--font-page-title);
+}
+
+#ledger-module .ledger-hero p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: var(--font-sm);
+}
+
+#ledger-module .new-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 17px;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-input);
+    background: var(--primary);
+    color: #fff;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+#ledger-module .ledger-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px solid var(--care-line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+#ledger-module .ledger-search {
+    display: flex;
+    align-items: center;
+    flex: 1 1 280px;
+    min-width: 180px;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--primary-soft);
+    color: var(--muted);
+}
+
+#ledger-module .ledger-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+}
+
+#ledger-module .ledger-search button {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+#ledger-module .ledger-filter-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 160px;
+}
+
+#ledger-module .ledger-filter-select select {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 34px 0 14px;
+    appearance: none;
+    border: 1px solid var(--outline-soft);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+#ledger-module .ledger-filter-select > span {
+    position: absolute;
+    right: 10px;
+    pointer-events: none;
+    color: var(--muted);
+}
+
+#ledger-module .ledger-more-actions {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+#ledger-module .ledger-more-actions > .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid var(--outline-soft);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+}
+
+#ledger-module .ledger-actions-menu {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 190px;
+    padding: 6px;
+    border: 1px solid var(--outline-soft);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+#ledger-module .ledger-actions-menu button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+#ledger-module .ledger-actions-menu button:hover { background: var(--primary-soft); }
+
+#ledger-module .ledger-directory-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+#ledger-module .ledger-directory-header h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--primary);
+    font-size: var(--font-card-title);
+}
+
+#ledger-module .ledger-view-status {
+    color: var(--muted);
+    font-size: var(--font-sm);
+}
+
+#ledger-module .saas-table {
+    min-width: 670px;
+}
+
+#ledger-module .saas-table td {
+    vertical-align: middle;
+}
+
+#ledger-module :is(.ledger-actions-heading, .ledger-row-actions) {
+    text-align: right;
+}
+
+#ledger-module .ledger-row-actions button + button {
+    margin-inline-start: var(--space-xs);
+}
+
+#ledger-module .ledger-empty {
+    text-align: center;
+    color: var(--muted);
+}
+
+#ledger-module .ledger-editor {
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+}
+
+#ledger-module .ledger-editor::backdrop {
+    background: rgb(15 23 42 / 45%);
+}
+
+#ledger-module .ledger-fields,
+#ledger-module .ledger-opening-balance {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#ledger-module .ledger-opening-balance {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-sm);
+}
+
+#ledger-module .ledger-field-wide {
+    grid-column: 1 / -1;
+}
+
+#ledger-module .ledger-editor .form-input {
+    width: 100%;
+    margin: 0;
+    padding-inline: 12px;
+}
+
+#ledger-module .ledger-editor textarea {
+    resize: vertical;
+}
+
+#ledger-module .ledger-form-error {
+    margin: 8px 0 0;
+    color: var(--danger);
+}
+
+#ledger-module .badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: var(--radius-input);
+    font-size: var(--font-sm);
+    font-weight: 650;
+}
+
+#ledger-module .badge-dr {
+    background: #fef2f2;
+    color: #a52820;
+}
+
+#ledger-module .badge-cr {
+    background: #ecfdf5;
+    color: #187647;
+}
+
+#ledger-module .badge-cat {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+@media (max-width: 767px) {
+    #ledger-module .ledger-hero {
+        align-items: flex-start;
     }
 
-        #ledger-module { font-family:var(--font-family); width: 100%; max-width: 1120px; margin: 0 auto; padding-bottom: 40px; }
-        
-        #ledger-module .section-title { font-size: var(--font-size-24px); font-weight: 800; margin-bottom: 24px; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
-        
-        #ledger-module .grid-layout { display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 24px; }
-        @media (min-width: 992px) { #ledger-module .grid-layout { grid-template-columns: 300px 1fr; } }
+    #ledger-module .ledger-hero .new-btn {
+        flex: 0 0 auto;
+    }
 
-        #ledger-module .card { background: var(--surface); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
-        
-        #ledger-module .form-label { display: block; font-size: var(--font-size-11px); font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
-        
-        #ledger-module .input-group { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
-        @media (min-width: 768px) { #ledger-module .input-group.two-cols { grid-template-columns: 1fr 1fr; } }
-        @media (min-width: 1024px) { #ledger-module .input-group.three-cols { grid-template-columns: 1fr 1fr 1fr; } }
+    #ledger-module .ledger-toolbar {
+        align-items: stretch;
+        flex-wrap: wrap;
+    }
 
-        #ledger-module .form-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); font-size: var(--font-button); color: var(--text-main); background: #FAFAFA; outline: none; transition: border 0.2s; appearance: auto; margin-bottom: 16px;}
-        #ledger-module .form-input:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--primary-light); }
-        #ledger-module .form-input:read-only { background: #E2E8F0; color: var(--text-muted); cursor: not-allowed; font-weight: 700; }
-        
-        #ledger-module .btn-primary { background: var(--primary); color: white; border: none; padding: 14px 24px; border-radius: 12px; font-size: var(--font-button); font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;}
-        #ledger-module .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
-        
-        #ledger-module .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px; font-size: var(--font-sm); font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;}
-        #ledger-module .btn-outline:hover { background: #FAFAFA; border-color: var(--primary); color: var(--primary); }
+    #ledger-module .ledger-search {
+        flex-basis: 100%;
+    }
 
-        /* Table Styles */
-        #ledger-module .table-container { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
-        #ledger-module .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        #ledger-module .saas-table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
-        #ledger-module .saas-table th { padding: 16px 20px; font-size: var(--font-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; background: #FAFAFA; border-bottom: 1px solid var(--border); white-space: nowrap; }
-        #ledger-module .saas-table td { padding: 16px 20px; font-size: var(--font-button); font-weight: 500; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+    #ledger-module .ledger-filter-select {
+        flex: 1 1 calc(50% - var(--space-sm));
+        min-width: 0;
+    }
 
-        #ledger-module .badge { padding: 6px 12px; border-radius: 8px; font-size: var(--font-size-11px); font-weight: 700; text-transform: uppercase; display: inline-block; }
+    #ledger-module .ledger-editor form {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 100%;
+    }
 
-        #ledger-module .badge-dr { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
-
-        #ledger-module .badge-cr { background: rgba(16, 185, 129, 0.1); color: var(--success); }
-
-        #ledger-module .badge-cat { background: var(--bg); border: 1px solid var(--border); color: var(--text-main); }
-
-@media screen and (max-width: 1023px) {
-  #ledger-module .input-group.three-cols > div { grid-column: auto !important; min-width: 0; }
-  #ledger-module .grid-layout > .card { min-width: 0; }
+    #ledger-module .ledger-fields {
+        align-content: start;
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
-@media screen and (max-width: 768px) {
-  #ledger-module .card { padding: 14px; }
-  #ledger-module .table-container > div:first-child { flex-wrap: wrap; gap: 8px; }
-  #ledger-module .form-input { min-width: 0; box-sizing: border-box; }
+
+@media (max-width: 420px) {
+    #ledger-module .ledger-hero h1 { font-size: var(--font-lg); }
+    #ledger-module .ledger-hero p { font-size: var(--font-xs); }
+    #ledger-module .ledger-hero-icon { width: 40px; height: 40px; font-size: 22px; }
+    #ledger-module .ledger-hero .new-btn span:last-child { display: none; }
+    #ledger-module .ledger-filter-select { flex-basis: calc(100% - 54px); }
 }

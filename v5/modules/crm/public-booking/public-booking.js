@@ -12,8 +12,9 @@ const notice = document.getElementById('bookingNotice');
 const mobileInput = document.getElementById('bookingMobile');
 
 const localToday = () => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date());
 };
 document.getElementById('bookingDate').min = localToday();
 
@@ -71,8 +72,8 @@ form.addEventListener('submit', async event => {
     const date = document.getElementById('bookingDate').value;
     const time = document.getElementById('bookingTime').value;
     const notes = document.getElementById('bookingNotes').value.trim();
-    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || date < localToday() || !time || !/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(time)) {
-        showNotice('Please check the patient name, 10-digit mobile, branch, future date, and time between 9:00 AM and 9:00 PM.', true);
+    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || !date || date < localToday() || !time || !/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(time)) {
+        showNotice('Please check the patient name, 10-digit mobile, branch, today or a future date, and time between 9:00 AM and 9:00 PM.', true);
         return;
     }
 

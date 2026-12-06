@@ -6,6 +6,14 @@
     color: var(--care-charcoal);
 }
 
+#razorpay-module .razorpay-hero h1 { margin: 0; font-size: var(--font-page-title); color: var(--text); }
+#razorpay-module .razorpay-hero > div { display: flex; align-items: center; gap: 12px; }
+#razorpay-module .razorpay-hero > div > .material-symbols-rounded { color: var(--primary); }
+#razorpay-module .razorpay-hero p { margin: 4px 0 0; color: var(--muted); font-size: var(--font-sm); }
+#razorpay-module .razorpay-editor { width: min(560px, calc(100% - 24px)); max-height: 90dvh; margin: auto; padding: 0; border: 1px solid var(--care-line); border-radius: var(--radius-md); background: var(--surface); }
+#razorpay-module .razorpay-editor::backdrop { background: rgb(15 23 42 / 42%); }
+#razorpay-module .razorpay-editor #razorpay-form { margin: 0; border: 0; }
+
 .razorpay-panel {
     min-width: 0;
     padding: clamp(14px, 3vw, 22px);

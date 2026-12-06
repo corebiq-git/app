@@ -22,7 +22,7 @@ let clientSearchTimer;
 let clientSearchVersion=0;
 let clientDueVersion=0;
 const clientSearchCache=new Map();
-let allAppointments=[]; let sortMode='dateDesc'; let appointmentCursor=null; let appointmentHasMore=false; let appointmentDateSources=[];
+let allAppointments=[]; let sortMode='dateDesc'; let appointmentCursor=null; let appointmentHasMore=false; let appointmentDateSources=[]; let appointmentTherapistNames=new Set();
 const appointmentsRequestCache=new Map();
 let appointmentsLoadVersion=0;
 
@@ -52,10 +52,18 @@ function paymentStatusDisplay(v){
   if(n<0) return {text:'Excess',cls:'payment-excess',detail:displayMoney(Math.abs(n))};
   return {text:'Not Paid',cls:'payment-not-paid',detail:`Due ${displayMoney(n)}`};
 }
-const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const todayISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const setAppointmentDateBounds=()=>{
+  const today=todayISO();
+  for(const id of ['aptDate','aptRescheduleDate']){
+    const input=document.getElementById(id);
+    if(input) input.min=today;
+  }
+};
 document.getElementById('filterDateFrom').value=todayISO();
 document.getElementById('filterDateTo').value=todayISO();
 let selectedAppointmentDate=todayISO();
+setAppointmentDateBounds();
 function appointmentDateFromKey(dateKey){
   const [year,month,day]=dateKey.split('-').map(Number);
   return new Date(year,month-1,day);
@@ -288,10 +296,23 @@ window.loadBranchesForApt=async()=>{
   if(window.currentUser&&window.currentUser.role!=='admin'){const b=window.currentUser.branch;a.innerHTML=`<option value="${esc(b)}">${esc(b)}</option>`;f.innerHTML=`<option value="${esc(b)}">${esc(b)}</option>`;a.disabled=true;window.allBranchesString=b;return}
   try{const s=await readBranches();let l=[];s.forEach(d=>{if(d.data().name)l.push(d.data().name)});l.sort();window.allBranchesString=l.join(' | ');a.innerHTML='<option value="">Select Branch</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');f.innerHTML='<option value="">All Branches</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('')}catch(e){console.error(e)}
 };
-window.loadTherapistsForApt=async()=>{
+window.loadTherapistsForApt=async(selectedBranch='')=>{
   const dl=document.getElementById('therapists-datalist');if(!dl)return;
-  try{const s=await readEmployees('therapists',!window.currentUser||window.currentUser.role==='admin',window.currentUser?.branch||'');let l=[];s.forEach(d=>{if(d.data().name)l.push(d.data().name)});dl.innerHTML=l.sort().map(x=>`<option value="${esc(x)}"></option>`).join('')}catch(e){console.error(e)}
+  const profile=window.currentUser,admin=!profile||profile.role==='admin',branch=String(selectedBranch||(!admin?profile?.branch:'')||'').trim();
+  appointmentTherapistNames=new Set();
+  if(!branch){dl.replaceChildren();return;}
+  try{
+    const s=await readEmployees('therapists',admin,branch);
+    const names=[...new Set(s.docs.map(d=>String(d.data().name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    appointmentTherapistNames=new Set(names.map(name=>name.toLowerCase()));
+    dl.innerHTML=names.map(x=>`<option value="${esc(x)}"></option>`).join('');
+  }catch(e){console.error('Unable to load branch therapists:',e);dl.replaceChildren()}
 };
+document.getElementById('aptBranch')?.addEventListener('change', async event=>{
+  const therapist=document.getElementById('aptTherapist');
+  if(therapist) therapist.value='';
+  await window.loadTherapistsForApt(event.target.value);
+});
 async function applyAppointmentClient(item){
   clearClientSearch();
   const version=clientDueVersion;
@@ -299,7 +320,7 @@ async function applyAppointmentClient(item){
   document.getElementById('aptPatientSearch').dataset.patientId=item.id;
   document.getElementById('aptPatientSearch').value=p.name||'';
   const ids=['aptName','aptMobile','aptAge','aptGender','aptLocation','aptPatientNotes'],keys=['name','mobile','age','gender','location','notes'];ids.forEach((id,i)=>document.getElementById(id).value=p[keys[i]]||'');
-  document.getElementById('aptCategory').value=p.category||'Normal';if(p.branch&&!document.getElementById('aptBranch').disabled)document.getElementById('aptBranch').value=p.branch;
+  document.getElementById('aptCategory').value=p.category||'Normal';if(p.branch&&!document.getElementById('aptBranch').disabled){document.getElementById('aptBranch').value=p.branch;await window.loadTherapistsForApt(p.branch);}
   const previousDues=document.getElementById('aptPrevDues');
   previousDues.value='0.00';
   window.calcBalance();
@@ -358,8 +379,9 @@ window.resetAptForm=()=>{
   document.getElementById('add-appointment-form').reset();document.getElementById('aptDocId').value='';document.getElementById('aptPatientSearch').value='';
   document.getElementById('aptCategory').value='Normal';document.getElementById('aptStatus').value='Pending';document.getElementById('aptPaymentMode').value='Cash';
   document.getElementById('aptPrevDues').value='0.00';document.getElementById('aptBalance').value='0.00';document.getElementById('aptBalanceState').textContent='No Due';document.getElementById('aptBalanceState').className='no-due';document.getElementById('saveAptBtn').textContent='Save Appointment';document.getElementById('formTitle').textContent='New Appointment';
-  document.getElementById('aptDate').value=todayISO();document.getElementById('aptRescheduleDate').value='';document.getElementById('reschedule-container').style.display='none';
+  setAppointmentDateBounds();document.getElementById('aptDate').value=todayISO();document.getElementById('aptRescheduleDate').value='';document.getElementById('reschedule-container').style.display='none';
   if(window.currentUser&&window.currentUser.role!=='admin')document.getElementById('aptBranch').value=window.currentUser.branch;
+  void window.loadTherapistsForApt(document.getElementById('aptBranch').value);
   window.calcBalance();
 };
 let checkingAppointmentMasters = false;
@@ -373,8 +395,8 @@ window.openAppointmentForm=async()=>{
     const admin=profile.role==='admin';
     const branches=await readBranches();
     const available=branches.docs.some(d=>d.data().name && (admin||d.data().name===profile.branch));
-    const therapists=available ? await readEmployees('therapists',admin,profile.branch||'') : null;
-    const missing=!available ? {name:'branch',view:'view-branches'} : !therapists.docs.some(d=>String(d.data().name||'').trim()) ? {name:'therapist',view:'view-therapist'} : null;
+    const therapists=available && !admin ? await readEmployees('therapists',false,profile.branch||'') : null;
+    const missing=!available ? {name:'branch',view:'view-branches'} : !admin && !therapists.docs.some(d=>String(d.data().name||'').trim()) ? {name:'therapist',view:'view-therapist'} : null;
     if(missing){
       if(admin && window.careConfirm){
         const add=await window.careConfirm('No '+missing.name+' registered. Add one before creating an appointment.',{title:'Required master data',action:'Add '+missing.name});
@@ -882,9 +904,11 @@ window.openSelectedNew=()=>{
 window.editAppointmentData=async(d,id=null,isNew=false)=>{
   if(!d.branch)return alert('This appointment has no branch. Assign a branch before editing its balance.');
   clearClientSearch();
+  setAppointmentDateBounds();
   delete document.getElementById('aptPatientSearch').dataset.patientId;
   const fields={aptDocId:id||'',aptMobile:d.mobile||'',aptName:d.name||'',aptAge:d.age||'',aptGender:d.gender||'',aptCategory:d.category||'Normal',aptLocation:d.location||'',aptPatientNotes:d.patientNotes||'',aptBranch:d.branch||'',aptDate:isNew?todayISO():(d.date||''),aptTime:isNew?'':(d.time||''),aptPreviousDate:d.previousDate||'',aptPreviousTime:d.previousTime||'',aptDuration:d.duration||'',aptSessionsPerDay:d.sessionsPerDay||'',aptTherapist:d.therapist||'',aptStatus:isNew?'Pending':(d.status||'Pending'),aptFee:d.fee??'',aptAdvance:isNew?'':(d.advance??''),aptNotes:d.notes||'',aptPaymentMode:d.paymentMode||'Cash',aptPaymentReference:isNew?'':(d.paymentReference||''),aptPaymentRemarks:isNew?'':(d.paymentRemarks||'')};
   Object.entries(fields).forEach(([k,v])=>document.getElementById(k).value=v);
+  await window.loadTherapistsForApt(d.branch);
   document.getElementById('aptPatientSearch').value=d.name||'';document.getElementById('saveAptBtn').textContent=isNew?'Save Appointment':'Update Appointment';document.getElementById('formTitle').textContent=isNew?'New Appointment from Selected':'Edit Appointment';
   let due=0;try{
     const scope=[where('mobile','==',d.mobile),where('branch','==',d.branch)];
@@ -918,9 +942,13 @@ window.saveAppointment=async()=>{
   const btn=document.getElementById('saveAptBtn'),id=document.getElementById('aptDocId').value,get=x=>document.getElementById(x).value.trim(),fee=parseFloat(get('aptFee'))||0,advance=parseFloat(get('aptAdvance'))||0,prev=parseFloat(get('aptPrevDues'))||0;
   if(btn.disabled)return;
   let status=get('aptStatus'),date=get('aptDate'),notes=get('aptNotes'),res=get('aptRescheduleDate');const req=['aptMobile','aptName','aptBranch','aptDate','aptTime','aptTherapist','aptCategory'];if(req.some(x=>!get(x)))return alert('Please fill all required (*) fields.');
+  const today=todayISO();
+  if(date<today)return alert('Previous-day appointments are not allowed. Choose today or a future date.');
+  const therapist=get('aptTherapist');
+  if(!appointmentTherapistNames.has(therapist.toLowerCase()))return alert('Select a saved therapist from the selected branch.');
   const appointmentTime=get('aptTime');if(!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(appointmentTime))return alert('Appointment time must be between 9:00 AM and 9:00 PM.');
-  if(status==='Rescheduled'){if(!res)return alert('Please pick a new reschedule date.');notes=notes.replace(/\[Moved from: .*?\]/g,'').trim()+(notes.trim()?'\n':'')+`[Moved from: ${window.formatIndianDate(date)}]`;date=res}
-  const payload={mobile:get('aptMobile'),name:get('aptName'),age:get('aptAge'),gender:get('aptGender'),category:get('aptCategory'),location:get('aptLocation'),patientNotes:get('aptPatientNotes'),branch:get('aptBranch'),date,time:appointmentTime,previousDate:get('aptPreviousDate'),previousTime:get('aptPreviousTime'),duration:get('aptDuration'),sessionsPerDay:get('aptSessionsPerDay'),therapist:get('aptTherapist'),status,statusKey:String(status||'').trim().toLowerCase(),fee,advance,balance:fee+prev-advance,prevDues:prev,notes,paymentMode:get('aptPaymentMode'),paymentReference:get('aptPaymentReference'),paymentRemarks:get('aptPaymentRemarks'),updatedAt:new Date()};
+  if(status==='Rescheduled'){if(!res)return alert('Please pick a new reschedule date.');if(res<today)return alert('Previous-day appointments are not allowed. Choose today or a future date.');notes=notes.replace(/\[Moved from: .*?\]/g,'').trim()+(notes.trim()?'\n':'')+`[Moved from: ${window.formatIndianDate(date)}]`;date=res}
+  const payload={mobile:get('aptMobile'),name:get('aptName'),age:get('aptAge'),gender:get('aptGender'),category:get('aptCategory'),location:get('aptLocation'),patientNotes:get('aptPatientNotes'),branch:get('aptBranch'),date,time:appointmentTime,previousDate:get('aptPreviousDate'),previousTime:get('aptPreviousTime'),duration:get('aptDuration'),sessionsPerDay:get('aptSessionsPerDay'),therapist,status,statusKey:String(status||'').trim().toLowerCase(),fee,advance,balance:fee+prev-advance,prevDues:prev,notes,paymentMode:get('aptPaymentMode'),paymentReference:get('aptPaymentReference'),paymentRemarks:get('aptPaymentRemarks'),updatedAt:new Date()};
   btn.disabled=true;btn.textContent='Saving...';
   let savedAppointmentId = null;
   try{

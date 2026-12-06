@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Care | Voucher</title>
+    <link rel="stylesheet" href="../../../css/corebiq.css">
+    <link rel="stylesheet" href="./voucher.css" data-module-style>
+</head>
+<body>
+<div class="module-container" id="voucher-module">
+    <div class="voucher-tabs" role="tablist" aria-label="Voucher types">
+        <button type="button" role="tab" id="voucher-contra" data-voucher-type="Contra" aria-controls="voucher-panel" aria-selected="true">Contra</button>
+        <button type="button" role="tab" id="voucher-payment" data-voucher-type="Payment" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Payment</button>
+        <button type="button" role="tab" id="voucher-receipt" data-voucher-type="Receipt" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Receipt</button>
+        <button type="button" role="tab" id="voucher-journal" data-voucher-type="Journal" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Journal</button>
+        <button type="button" role="tab" id="voucher-appointments" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Appointments</button>
+    </div>
+
+    <section class="table-container" id="voucher-panel" role="tabpanel" aria-labelledby="voucher-contra">
+        <header class="table-header voucher-toolbar">
+            <form id="voucher-dates" class="care-entry-form">
+                <div>
+                    <label class="form-label" for="voucher-from">From</label>
+                    <input class="form-input" type="date" id="voucher-from" required>
+                </div>
+                <div>
+                    <label class="form-label" for="voucher-to">To</label>
+                    <input class="form-input" type="date" id="voucher-to" required>
+                </div>
+                <button class="btn btn-primary" type="submit">Apply</button>
+            </form>
+            <time id="voucher-appointment-day" hidden></time>
+            <button class="btn btn-outline" id="voucher-open-module" type="button">Open Transactions</button>
+        </header>
+        <div class="table-responsive" role="region" aria-label="Records" tabindex="0">
+            <table class="saas-table">
+                <thead><tr></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class="care-list-footer">
+            <p id="voucher-status" role="status"></p>
+            <button class="btn btn-outline" type="button" id="voucher-retry" hidden>Retry</button>
+            <div id="voucher-pagination"></div>
+        </div>
+    </section>
+    <script type="module" src="./voucher.js"></script>
+</div>
+</body>
+</html>

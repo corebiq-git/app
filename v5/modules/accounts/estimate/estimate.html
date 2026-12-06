@@ -12,14 +12,14 @@
 <body>
 
 <div class="module-container" id="estimate-module">
-    
-    
+    <header class="estimate-hero no-print">
+        <div><span class="material-symbols-rounded" aria-hidden="true">request_quote</span><div><h1>Estimates</h1><p>Create and share patient service estimates.</p></div></div>
+        <button type="button" class="btn-primary" data-care-add id="estimate-add" onclick="window.openEstimateForm()"><span class="material-symbols-rounded" aria-hidden="true">add</span> Add Estimate</button>
+    </header>
 
-    <div class="section-title no-print">
-        <h2 style="margin: 0;">Estimate Generator</h2>
-    </div>
-
-    <div class="form-card no-print care-entry-form">
+    <dialog class="estimate-editor care-entry-modal no-print" id="estimateEditor" aria-labelledby="estimateEditorTitle">
+    <div class="form-card care-entry-form">
+        <header class="care-dialog-head"><h2 id="estimateEditorTitle">New Estimate</h2><button type="button" class="icon-btn" aria-label="Close estimate form" onclick="window.closeEstimateForm()"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></header>
         <h4 style="color: var(--primary); margin: 0 0 16px 0; border-bottom: 1px solid var(--border); padding-bottom: 8px;">Estimate Details</h4>
         <label class="form-label" for="estId">Estimate ID</label><input id="estId" class="form-input" readonly placeholder="Auto assigned on save">
         
@@ -82,6 +82,7 @@
             </button>
         </div>
     </div>
+    </dialog>
 
     <div class="a4-wrapper no-print">
         <div class="a4-paper" id="printable-estimate">

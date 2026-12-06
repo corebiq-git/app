@@ -17,6 +17,14 @@
         #estimate-module { font-family:var(--font-family); width: 100%; max-width: 1120px; margin: 0 auto; }
         
         #estimate-module .section-title{ font-size: var(--font-lg); font-weight: 700; margin-bottom: 16px; color: var(--text-main); }
+        #estimate-module .estimate-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;margin-bottom:18px;border:1px solid var(--care-line);border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow)}
+        #estimate-module .estimate-hero>div{display:flex;align-items:center;gap:12px}
+        #estimate-module .estimate-hero h1{margin:0;font-size:var(--font-page-title);color:var(--text)}
+        #estimate-module .estimate-hero p{margin:4px 0 0;color:var(--muted);font-size:var(--font-sm)}
+        #estimate-module .estimate-hero .material-symbols-rounded{color:var(--primary);font-size:26px}
+        #estimate-module .estimate-hero .btn-primary{width:auto;white-space:nowrap}
+        #estimate-module .estimate-editor{width:min(760px,calc(100% - 24px));max-height:90dvh;margin:auto;border:1px solid var(--care-line);border-radius:var(--radius-md);padding:0;background:var(--surface);color:var(--text)}
+        #estimate-module .estimate-editor::backdrop{background:rgb(15 23 42 / 42%)}
         #estimate-module .form-card{ background: var(--surface); border-radius: 20px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 24px; }
         #estimate-module .form-label{ display: block; font-size: var(--font-size-11px); font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
         
@@ -59,6 +67,8 @@
         #estimate-module .a4-footer-text{ margin-top: 40px; text-align: center; font-size: var(--font-size-9px); color: #999; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.5px; }
 
         @media (max-width: 768px) {
+            #estimate-module .estimate-hero{padding:16px;align-items:flex-start}
+            #estimate-module .estimate-hero p{font-size:var(--font-xs)}
             #estimate-module .a4-wrapper{ padding: 10px; justify-content: flex-start; }
             #estimate-module .a4-paper{ transform: scale(0.85); transform-origin: top left; }
         }

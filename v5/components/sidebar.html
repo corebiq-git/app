@@ -747,6 +747,27 @@
 
         <div class="nav-section-label">Accounts</div>
 
+        <button class="nav-link" type="button" data-target="view-voucher" data-voucher-tab="contra" onclick="window.openVoucherTab('contra', this)">
+            <span class="material-symbols-rounded" aria-hidden="true">swap_horiz</span>
+            Contra
+        </button>
+        <button class="nav-link" type="button" data-target="view-voucher" data-voucher-tab="payment" onclick="window.openVoucherTab('payment', this)">
+            <span class="material-symbols-rounded" aria-hidden="true">payments</span>
+            Payment
+        </button>
+        <button class="nav-link" type="button" data-target="view-voucher" data-voucher-tab="receipt" onclick="window.openVoucherTab('receipt', this)">
+            <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span>
+            Receipt
+        </button>
+        <button class="nav-link" type="button" data-target="view-voucher" data-voucher-tab="journal" onclick="window.openVoucherTab('journal', this)">
+            <span class="material-symbols-rounded" aria-hidden="true">menu_book</span>
+            Journal
+        </button>
+        <button class="nav-link" type="button" data-target="view-voucher" data-voucher-tab="appointments" onclick="window.openVoucherTab('appointments', this)">
+            <span class="material-symbols-rounded" aria-hidden="true">event_note</span>
+            Appointments
+        </button>
+
         <button
             class="nav-link"
             data-target="view-transaction"
@@ -795,11 +816,6 @@
             </span>
             Ledgers
         </button>
-        <button class="nav-link" data-target="view-ledger-master" onclick="window.switchView('view-ledger-master', this)"><span class="material-symbols-rounded" aria-hidden="true">book_open</span> Ledger Master</button>
-
-
-        
-
         <div class="nav-section-label">HR</div>
 
         <button

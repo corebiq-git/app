@@ -85,7 +85,8 @@ export function readBranches(ordered = false) {
 
 export function readEmployees(kind, isAdmin, branch) {
     if (!['staff', 'therapists'].includes(kind)) throw new Error('Invalid employee collection');
-    return directoryRead([kind, isAdmin, branch], () => getDocs(isAdmin
-        ? collection(db, kind)
-        : query(collection(db, kind), where('branch', '==', branch))));
+    const scopedBranch = String(branch || '').trim();
+    return directoryRead([kind, isAdmin, scopedBranch], () => getDocs(scopedBranch
+        ? query(collection(db, kind), where('branch', '==', scopedBranch))
+        : isAdmin ? collection(db, kind) : query(collection(db, kind), where('branch', '==', scopedBranch))));
 }

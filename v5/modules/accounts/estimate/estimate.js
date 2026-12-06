@@ -5,6 +5,14 @@ import { collection, doc, runTransaction, getDocs } from "https://www.gstatic.co
         // FIXED DATE BUG
         document.getElementById("estDate").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
 
+        window.openEstimateForm = function() {
+            const editor = document.getElementById('estimateEditor');
+            if (!editor.open) editor.showModal();
+        };
+        window.closeEstimateForm = function() {
+            document.getElementById('estimateEditor')?.close();
+        };
+
         // --- 0. SAFE DYNAMIC BRANCH LOADER (WITH RBAC) ---
         window.loadBranchesForEst = async function() {
             const select = document.getElementById('estBranch');

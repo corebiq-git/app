@@ -10,6 +10,7 @@ const refresh = document.querySelector('[data-razorpay-refresh]');
 const previous = document.querySelector('[data-page="-1"]');
 const next = document.querySelector('[data-page="1"]');
 const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+document.getElementById('razorpay-add')?.addEventListener('click', () => document.getElementById('razorpayEditor')?.showModal());
 let skip = 0;
 let count = 0;
 let busy = false;
@@ -93,6 +94,7 @@ async function run(operation, offset = 0) {
                 skip = 0;
                 count = 0;
                 status.textContent = `${data.mode} mode · Payment request created. Refresh to view all requests.`;
+                document.getElementById('razorpayEditor')?.close();
                 return;
             }
         }

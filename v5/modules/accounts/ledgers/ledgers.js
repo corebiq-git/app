@@ -1,10 +1,80 @@
 import { readLedgerTotals } from '../../../js/ledger-query-service.js';
 import { normalizeMobileKey } from '../../../js/date-utils.js';
 import { auth, db } from '../../../js/firebase-config.js'; 
-        import { collection, addDoc, query, where, getDocs, getDoc, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction, orderBy, documentId, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, addDoc, query, where, getDocs, getDoc, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, orderBy, documentId, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { getNextDocumentIdPreview, reserveNextDocumentIds } from '../../../js/document-ids.js';
 
-                window.ledgerDataCache = {};
+        const ledgerForm = document.getElementById('ledger-form');
+        const ledgerEditor = document.getElementById('ledgerEditor');
+        const ledgerTitle = document.getElementById('ledgerEditorTitle');
+        const saveLedgerButton = document.getElementById('saveLedgerBtn');
+        const ledgerNoInput = document.getElementById('lNo');
+        const ledgerDocId = document.getElementById('docId');
+        const ledgerGroup = document.getElementById('lGroup');
+        const ledgerSubgroup = document.getElementById('lSubgroup');
+        let nextLedgerNo = '';
+
+        // Ledger classification is stable application master data. It is deliberately
+        // kept local so opening the ledger form does not read or write helper records.
+        const LEDGER_GROUPS = Object.freeze({
+            Assets: ['Cash in Hand', 'Bank Account', 'Sundry Debtors', 'Fixed Assets', 'Investments'],
+            Liability: ['Capital Account', 'Sundry Creditors', 'Loans & Borrowings', 'Duties & Taxes'],
+            Income: ['Sales', 'Direct Income', 'Indirect Income', 'Other Income'],
+            Expenses: ['Purchase', 'Direct Expenses', 'Indirect Expenses', 'Finance Expenses']
+        });
+        const subgroupToGroup = new Map(Object.entries(LEDGER_GROUPS).flatMap(([group, subgroups]) => subgroups.map(subgroup => [subgroup.toLowerCase(), group])));
+        const legacySubgroups = Object.freeze({
+            'cash-in-hand': 'Cash in Hand',
+            'bank accounts': 'Bank Account',
+            'indirect expense': 'Indirect Expenses',
+            'direct expense': 'Direct Expenses'
+        });
+        const normalizeSubgroup = value => legacySubgroups[String(value || '').trim().toLowerCase()] || String(value || '').trim();
+        const groupForSubgroup = value => {
+            const subgroup = normalizeSubgroup(value);
+            return subgroupToGroup.get(subgroup.toLowerCase()) || '';
+        };
+
+        window.ledgerDataCache = {};
+
+        function showFormError(form, message = '') {
+            const feedback = form.querySelector('.ledger-form-error');
+            feedback.textContent = message;
+            feedback.hidden = !message;
+        }
+
+        for (const editor of [ledgerEditor]) {
+            const submitButton = editor.querySelector('button[type="submit"]');
+            const cancelButton = editor.querySelector('[data-ledger-cancel]');
+            cancelButton.addEventListener('click', () => editor.close());
+            editor.addEventListener('cancel', event => {
+                if (submitButton.disabled) event.preventDefault();
+            });
+        }
+
+        document.getElementById('addLedger').addEventListener('click', () => {
+            ledgerForm.reset();
+            ledgerDocId.value = '';
+            ledgerNoInput.value = nextLedgerNo;
+            populateLedgerGroups();
+            ledgerTitle.textContent = 'Add Ledger';
+            saveLedgerButton.textContent = 'Save Ledger';
+            showFormError(ledgerForm);
+            ledgerEditor.showModal();
+        });
+        function populateLedgerGroups(selected = '') {
+            ledgerGroup.innerHTML = '<option value="">Select a group</option>';
+            Object.keys(LEDGER_GROUPS).forEach(group => ledgerGroup.add(new Option(group, group)));
+            ledgerGroup.value = selected;
+            populateLedgerSubgroups(selected);
+        }
+        function populateLedgerSubgroups(group, selected = '') {
+            ledgerSubgroup.innerHTML = '<option value="">Select a subgroup</option>';
+            ledgerSubgroup.disabled = !group;
+            (LEDGER_GROUPS[group] || []).forEach(subgroup => ledgerSubgroup.add(new Option(subgroup, subgroup)));
+            ledgerSubgroup.value = selected;
+        }
+        ledgerGroup.addEventListener('change', () => populateLedgerSubgroups(ledgerGroup.value));
         const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[character]);
@@ -13,41 +83,8 @@ import { auth, db } from '../../../js/firebase-config.js';
             maximumFractionDigits: 2
         })}`;
 
-        // 1. Load Categories
-        window.loadCategories = async function() {
-            const select = document.getElementById('lCategory');
-            try {
-                const snap = await getDocs(collection(db, "ledger_categories"));
-
-                const defaults = ['Indirect Expense', 'Direct Expense', 'Purchase', 'Sales', 'Fixed Assets', 'Sundry Creditors', 'Sundry Debtors', 'Cash-in-Hand', 'Bank Accounts'];
-                const categoryIds = new Map();
-                const existingNames = new Set();
-                const catList = [];
-                snap.forEach(category => {
-                    const name = String(category.data().name || '').trim();
-                    if(name) {
-                        if (category.data().categoryId) categoryIds.set(name.toLowerCase(), category.data().categoryId);
-                        existingNames.add(name.toLowerCase());
-                        if (!catList.some(item => item.toLowerCase() === name.toLowerCase())) catList.push(name);
-                    }
-                });
-                for(const category of defaults) {
-                    if(!existingNames.has(category.toLowerCase())) {
-                        // Built-in categories are display defaults, not writes on page load.
-                        existingNames.add(category.toLowerCase());
-                        catList.push(category);
-                    }
-                }
-
-                catList.sort((a, b) => a.localeCompare(b));
-
-                select.innerHTML = '<option value="">Select a Category</option>';
-                catList.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c; opt.text = categoryIds.has(c.toLowerCase()) ? `${c} · ${categoryIds.get(c.toLowerCase())}` : c; select.appendChild(opt);
-                });
-            } catch(e) { console.error("Error loading categories", e); }
-        };
+        // 1. Load local ledger master data.
+        populateLedgerGroups();
 
         let linkedLedgersLoaded = false;
         let linkedPatientCursor = null;
@@ -63,6 +100,21 @@ import { auth, db } from '../../../js/firebase-config.js';
         document.getElementById('linkedLedgerTableBody')?.closest('table')?.insertAdjacentElement('afterend', linkedLedgerMore);
         linkedLedgerMore.addEventListener('click', () => window.loadLinkedLedgers(false, true));
 
+        // Linked patient balances are an optional enrichment of the ledger list.
+        // Do not let a missing Firestore composite index block the whole ledger page.
+        async function safeAggregate(factory) {
+            try {
+                return (await factory()).data();
+            } catch (error) {
+                const message = String(error?.message || '').toLowerCase();
+                if (error?.code === 'failed-precondition' && message.includes('index')) {
+                    console.warn('Skipping linked ledger aggregate until the optional Firestore index is available.');
+                    return null;
+                }
+                throw error;
+            }
+        }
+
         async function patientReceivable(branch, mobile, migrationReady) {
             const digits = normalizeMobileKey(mobile);
             if (!migrationReady) return { sales: 0, receipts: 0, exact: false };
@@ -70,11 +122,12 @@ import { auth, db } from '../../../js/firebase-config.js';
             const base = collection(db, 'transactions');
             const scope = [where('branch', '==', branch), where('mobileKey', '==', digits)];
             const [sales, receipts, payroll] = await Promise.all([
-                getAggregateFromServer(query(base, ...scope, where('type', '==', 'Sales')),{ amount: sum('cashOut') }),
-                getAggregateFromServer(query(base, ...scope, where('type', '==', 'Receipt')),{ amount: sum('cashIn') }),
-                getAggregateFromServer(query(base, ...scope, where('linkedPayrollId', '>', '')),{ records: count() })
+                safeAggregate(() => getAggregateFromServer(query(base, ...scope, where('type', '==', 'Sales')),{ amount: sum('cashOut') })),
+                safeAggregate(() => getAggregateFromServer(query(base, ...scope, where('type', '==', 'Receipt')),{ amount: sum('cashIn') })),
+                safeAggregate(() => getAggregateFromServer(query(base, ...scope, where('linkedPayrollId', '>', '')),{ records: count() }))
             ]);
-            return { sales: Number(sales.data().amount || 0), receipts: Number(receipts.data().amount || 0), exact: Number(payroll.data().records || 0) === 0 };
+            if (!sales || !receipts || !payroll) return { sales: 0, receipts: 0, exact: false };
+            return { sales: Number(sales.amount || 0), receipts: Number(receipts.amount || 0), exact: Number(payroll.records || 0) === 0 };
         }
 
         window.loadLinkedLedgers = async function(force = false, loadMore = false) {
@@ -91,7 +144,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                     <td><span class="badge badge-cat">${escapeHtml(category)}</span></td>
                     <td><span class="badge badge-dr">${!exact ? 'Review required' : balance === undefined ? 'Open ledger for balance' : formatCurrency(balance)}</span></td>
                     <td><span style="font-size:var(--font-xs);color:var(--secondary)">${escapeHtml(details)}</span></td>
-                    <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('${target}',null)">Open ledger</button></td>
+                    <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('${target}',null)">Open ledger</button></td>
                 </tr>`;
             try {
                 const user = window.currentUser;
@@ -110,9 +163,9 @@ import { auth, db } from '../../../js/firebase-config.js';
                         [cash,bank,sales,receipts,payroll]=await Promise.all([
                             readLedgerTotals({ user: auth.currentUser, profile: user, kind: 'cash' }),
                             readLedgerTotals({ user: auth.currentUser, profile: user, kind: 'bank' }),
-                            getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Sales')),{ amount: sum('cashOut') }),
-                            getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Receipt')),{ amount: sum('cashIn') }),
-                            getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('linkedPayrollId', '>', '')),{ records: count() })
+                            safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Sales')),{ amount: sum('cashOut') })),
+                            safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Receipt')),{ amount: sum('cashIn') })),
+                            safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('linkedPayrollId', '>', '')),{ records: count() }))
                         ]);
                     }
                     const renderAccount = account => renderAccountRow({
@@ -120,8 +173,8 @@ import { auth, db } from '../../../js/firebase-config.js';
                         balance: account.target === 'view-cash-ledger' ? cash.balance : bank.balance,
                         exact: account.target === 'view-cash-ledger' ? cash.exact : bank.exact
                     });
-                    const salesTotal = Number(sales?.data().amount || 0), receiptTotal = Number(receipts?.data().amount || 0);
-                    const receivablesExact = migrationReady && Number(payroll?.data().records || 0) === 0;
+                    const salesTotal = Number(sales?.amount || 0), receiptTotal = Number(receipts?.amount || 0);
+                    const receivablesExact = migrationReady && sales && receipts && payroll && Number(payroll.records || 0) === 0;
                     const due = salesTotal - receiptTotal;
                     const salesInfo = `Sales ${formatCurrency(salesTotal)} · Receipts ${formatCurrency(receiptTotal)} · Patient receivables`;
                     const salesRow = `<tr class="ledger-row" data-search="sales sundry debtors patients">
@@ -129,7 +182,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                         <td><span class="badge badge-cat">Sundry Debtors</span></td>
                         <td><span class="badge ${due < 0 ? 'badge-cr' : 'badge-dr'}">${receivablesExact ? `${due < 0 ? 'Cr' : 'Dr'} ${formatCurrency(Math.abs(due))}` : 'Review required'}</span></td>
                         <td><span style="font-size:var(--font-xs);color:var(--secondary)">${escapeHtml(receivablesExact ? salesInfo : 'Payroll-linked transactions with patient mobile need reconciliation.')}</span></td>
-                        <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-transaction',null)">Sales & receipts</button></td></tr>`;
+                        <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('view-transaction',null)">Sales & receipts</button></td></tr>`;
                     linkedTopRows = accountRows.map(renderAccount).join('') + salesRow;
                 }
                 const branch = user.role === 'admin' ? '' : user.branch;
@@ -154,7 +207,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                             <td><span class="badge badge-cat">Sundry Debtors</span></td>
                             <td><span class="badge ${totals.exact ? (balanceType === 'Dr' ? 'badge-dr' : 'badge-cr') : 'badge-dr'}">${totals.exact ? `${balanceType} ${formatCurrency(Math.abs(due))}` : 'Review required'}</span></td>
                             <td><span style="font-size:var(--font-xs);color:var(--secondary)">${escapeHtml(info)}</span></td>
-                            <td style="text-align:right"><button type="button" class="btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td></tr>`;
+                            <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td></tr>`;
                     }));
                     linkedPatientRows.push(...rows);
                 }
@@ -170,115 +223,136 @@ import { auth, db } from '../../../js/firebase-config.js';
             }
         };
 
-        // 2. Save New Category
-        window.saveCategory = async function() {
-            const input = document.getElementById('newCategoryName');
-            const name = input.value.trim();
-            const btn = document.getElementById('saveCatBtn');
+        let ledgerRecords = [];
+        let ledgerCreatedFilter = 'today';
 
-            if(!name || btn.disabled) return;
-            if(Array.from(document.getElementById('lCategory').options).some(option => option.value.trim().toLowerCase() === name.toLowerCase())) return alert('This ledger category already exists.');
-            btn.disabled = true; btn.innerText = "Adding...";
+        function createdDateKey(value) {
+            if (!value) return '';
+            if (value && typeof value.toDate === 'function') value = value.toDate();
+            if (value instanceof Date && !Number.isNaN(value.getTime())) {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+                }).format(value);
+            }
+            const text = String(value).trim();
+            const parsed = new Date(text);
+            if (!Number.isNaN(parsed.getTime())) {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+                }).format(parsed);
+            }
+            return text.slice(0, 10);
+        }
 
-            try {
-                const normalizedName = name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
-                if (normalizedName.length > 100) throw new Error('Category name is too long.');
-                const existing = await getDocs(collection(db, 'ledger_categories'));
-                if (existing.docs.some(item => String(item.data().name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase() === normalizedName)) throw new Error('This ledger category already exists.');
-                const categoryRef = doc(db, 'ledger_categories', 'category-' + encodeURIComponent(normalizedName));
-                const [categoryId] = await reserveNextDocumentIds(db, 'ledger_categories', 'LDC', 1, window.currentUser?.role === 'admin');
-                await runTransaction(db, async transaction => {
-                    const snapshot = await transaction.get(categoryRef);
-                    if (snapshot.exists()) throw new Error('This ledger category already exists.');
-                    transaction.set(categoryRef, { name, normalizedName, categoryId });
-                });
-                input.value = '';
-                await window.loadCategories();
-                alert(`Category '${name}' added successfully: ${categoryId}`);
-            } catch(e) { console.error(e); alert(e.message || "Failed to add category."); }
-            
-            btn.disabled = false; 
-            btn.innerHTML = `<span class="material-symbols-rounded" style="font-size: var(--font-lg);">add</span> Add Category`;
-        };
+        function todayIndiaKey() {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).format(new Date());
+        }
 
-        // 3. Load Ledgers & Auto-generate Ledger No.
-        window.loadLedgers = async function() {
+        function compareLedgerIds(a, b) {
+            return String(b.ledgerNo || b.id || '').localeCompare(String(a.ledgerNo || a.id || ''), undefined, { numeric: true });
+        }
+
+        function renderLedgers() {
             const tbody = document.getElementById('ledgerTableBody');
+            const search = String(document.getElementById('searchLedger')?.value || '').trim().toLowerCase();
+            const groupFilter = document.getElementById('filterLedgerGroup')?.value || '';
+            const sort = document.getElementById('ledgerSortSelect')?.value || 'idDesc';
+            const today = todayIndiaKey();
+            let rows = ledgerRecords.filter(data => {
+                const subgroup = normalizeSubgroup(data.subgroup || data.subGroup || data.category || '');
+                const group = data.group || groupForSubgroup(subgroup);
+                const text = `${data.ledgerNo || ''} ${data.name || ''} ${group} ${subgroup} ${data.otherInfo || ''}`.toLowerCase();
+                const created = createdDateKey(data.createdAt || data.createdOn || data.updatedAt);
+                const dateMatch = ledgerCreatedFilter !== 'today' || created === today;
+                return dateMatch && (!groupFilter || group === groupFilter) && (!search || text.includes(search));
+            });
+            rows.sort((a, b) => {
+                if (sort === 'idAsc') return compareLedgerIds(b, a);
+                if (sort === 'nameAsc') return String(a.name || '').localeCompare(String(b.name || ''));
+                if (sort === 'createdDesc') return createdDateKey(b.createdAt || b.createdOn || b.updatedAt).localeCompare(createdDateKey(a.createdAt || a.createdOn || a.updatedAt));
+                return compareLedgerIds(a, b);
+            });
+            tbody.innerHTML = '';
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="ledger-empty">${ledgerCreatedFilter === 'today' ? 'No ledgers created today.' : 'No matching ledgers found.'}</td></tr>`;
+            }
+            rows.forEach(data => {
+                window.ledgerDataCache[data.id] = data;
+                const badgeClass = data.opType === 'Dr' ? 'badge-dr' : 'badge-cr';
+                const balHtml = data.opAmt > 0 ? `<span class="badge ${badgeClass}">${data.opType} ${Number(data.opAmt).toFixed(2)}</span>` : '<span style="color: var(--text-muted); font-size: var(--font-xs);">Nil</span>';
+                const subgroup = normalizeSubgroup(data.subgroup || data.subGroup || data.category || '');
+                const group = data.group || groupForSubgroup(subgroup);
+                const tr = document.createElement('tr');
+                tr.className = 'ledger-row';
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(data.ledgerNo)}</strong></td>
+                    <td><strong style="color: var(--primary);">${escapeHtml(data.name)}</strong></td>
+                    <td><span class="badge badge-cat">${escapeHtml(group || '—')} · ${escapeHtml(subgroup || '—')}</span></td>
+                    <td>${balHtml}</td>
+                    <td><span class="ledger-info" title="${escapeHtml(data.otherInfo || '')}">${escapeHtml(data.otherInfo || '--')}</span></td>
+                    <td class="ledger-row-actions">
+                        <button type="button" class="btn btn-outline ledger-edit" aria-label="Edit ledger" title="Edit ledger"><span class="material-symbols-rounded" aria-hidden="true">edit</span></button>
+                        <button type="button" class="btn btn-outline ledger-delete" aria-label="Delete ledger" title="Delete ledger"><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>
+                    </td>`;
+                tr.querySelector('.ledger-edit').addEventListener('click', () => window.editLedger(data.id));
+                tr.querySelector('.ledger-delete').addEventListener('click', () => window.deleteLedger(data.id));
+                tbody.appendChild(tr);
+            });
+            const status = document.getElementById('ledgerViewStatus');
+            if (status) status.textContent = ledgerCreatedFilter === 'today' ? `Today · ${rows.length} saved` : `${rows.length} saved ledgers`;
+        }
+
+        // 2. Load Ledgers & Auto-generate Ledger No.
+        window.loadLedgers = async function() {
             try {
                 const snap = await getDocs(collection(db, "ledgers"));
-                tbody.innerHTML = '';
                 window.ledgerDataCache = {};
                 
                 try {
-                    document.getElementById('lNo').value = await getNextDocumentIdPreview(
+                    nextLedgerNo = await getNextDocumentIdPreview(
                         db, 'ledgers', 'LDR', window.currentUser?.role === 'admin'
                     );
+                    if (!ledgerDocId.value) ledgerNoInput.value = nextLedgerNo;
                 } catch (error) {
                     console.error('Unable to preview the next ledger number:', error);
-                    document.getElementById('lNo').value = '';
-                    alert(`Unable to load the next ledger number: ${error.message}`);
                 }
 
-                if(snap.empty) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">No ledgers found. Create one above.</td></tr>';
-                    return;
-                }
-
-                let arr = [];
+                const arr = [];
                 snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-                // Sort by Ledger No
-                arr.sort((a, b) => (a.ledgerNo || '').localeCompare(b.ledgerNo || ''));
-
-                arr.forEach(data => {
-                    window.ledgerDataCache[data.id] = data;
-                    
-                    const badgeClass = data.opType === 'Dr' ? 'badge-dr' : 'badge-cr';
-                    const balHtml = data.opAmt > 0 ? `<span class="badge ${badgeClass}">${data.opType} ${Number(data.opAmt).toFixed(2)}</span>` : '<span style="color: var(--text-muted); font-size: var(--font-xs);">Nil</span>';
-
-                    const tr = document.createElement('tr');
-                    tr.className = "ledger-row";
-                    tr.setAttribute("data-search", `${data.ledgerNo} ${data.name} ${data.category} ${data.otherInfo}`.toLowerCase());
-
-                    tr.innerHTML = `
-                        <td><strong>${escapeHtml(data.ledgerNo)}</strong></td>
-                        <td><strong style="color: var(--primary);">${escapeHtml(data.name)}</strong></td>
-                        <td><span class="badge badge-cat">${escapeHtml(data.category)}</span></td>
-                        <td>${balHtml}</td>
-                        <td><span style="font-size: var(--font-xs); color: var(--secondary); display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(data.otherInfo || '')}">${escapeHtml(data.otherInfo || '--')}</span></td>
-                        <td style="text-align: right;">
-                            <div style="display:flex; gap: 10px; align-items:center; justify-content: flex-end;">
-                                <span class="material-symbols-rounded" style="color: var(--secondary); cursor: pointer; font-size: var(--font-lg);" onclick="window.editLedger('${data.id}')" title="Edit">edit</span>
-                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: var(--font-lg);" onclick="window.deleteLedger('${data.id}')" title="Delete">delete</span>
-                            </div>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
+                ledgerRecords = arr;
+                renderLedgers();
 
             } catch (error) { console.error("Error loading ledgers", error); }
         };
 
-        // 4. Save Ledger
+        // 3. Save Ledger
         window.saveLedger = async function() {
-            const docId = document.getElementById('docId').value;
-            let ledgerNo = document.getElementById('lNo').value;
+            const docId = ledgerDocId.value;
             const name = document.getElementById('lName').value.trim();
-            const category = document.getElementById('lCategory').value;
+            const group = ledgerGroup.value;
+            const subgroup = ledgerSubgroup.value;
             const opType = document.getElementById('lOpType').value;
             const opAmt = Number(document.getElementById('lOpAmt').value || 0);
             const otherInfo = document.getElementById('lOtherInfo').value.trim();
             
-            const btn = document.getElementById('saveLedgerBtn');
+            if (saveLedgerButton.disabled) return;
+            showFormError(ledgerForm);
+            if (!name || !group || !subgroup) return showFormError(ledgerForm, 'Fill in the required fields.');
+            if (!Number.isFinite(opAmt) || opAmt < 0) return showFormError(ledgerForm, 'Enter a valid non-negative opening balance.');
 
-            if(!name || !category) return alert("Please fill the required fields.");
-            if(!Number.isFinite(opAmt) || opAmt < 0) return alert('Enter a valid non-negative opening balance.');
-
-            btn.disabled = true; btn.innerText = "Saving...";
+            const cancelButton = ledgerForm.querySelector('[data-ledger-cancel]');
+            cancelButton.disabled = saveLedgerButton.disabled = true;
+            saveLedgerButton.textContent = 'Saving…';
 
             const payload = {
-                ledgerNo: docId ? window.ledgerDataCache[docId]?.ledgerNo : ledgerNo,
+                ledgerNo: window.ledgerDataCache[docId]?.ledgerNo,
                 name: name,
-                category: category,
+                group,
+                subgroup,
+                // Keep category for older reports, exports and saved records.
+                category: subgroup,
                 opType: opType,
                 opAmt: opAmt,
                 otherInfo: otherInfo,
@@ -289,38 +363,48 @@ import { auth, db } from '../../../js/firebase-config.js';
                 if(docId) {
                     if(!payload.ledgerNo) throw new Error('Existing ledger number unavailable. Reload the ledger.');
                     await updateDoc(doc(db, "ledgers", docId), payload);
-                    alert("Ledger updated!");
                 } else {
-                    [ledgerNo] = await reserveNextDocumentIds(
+                    const [ledgerNo] = await reserveNextDocumentIds(
                         db, 'ledgers', 'LDR', 1, window.currentUser?.role === 'admin'
                     );
                     payload.ledgerNo = ledgerNo;
                     payload.createdAt = new Date();
                     await addDoc(collection(db, "ledgers"), payload);
-                    alert("New Ledger saved!");
+                    nextLedgerNo = '';
                 }
-                await window.resetLedgerForm();
-                await window.loadLedgers();
-            } catch(e) { console.error(e); alert("Error saving ledger."); }
+            } catch (error) {
+                console.error(error);
+                showFormError(ledgerForm, 'Error saving ledger.');
+                return;
+            } finally {
+                cancelButton.disabled = saveLedgerButton.disabled = false;
+                saveLedgerButton.textContent = docId ? 'Update Ledger' : 'Save Ledger';
+            }
 
-            btn.disabled = false;
-            btn.innerHTML = `<span class="material-symbols-rounded">save</span> Save Ledger`;
+            ledgerEditor.close();
+            alert(docId ? 'Ledger updated!' : 'New ledger saved!');
+            await window.loadLedgers();
         };
 
-        // 5. Edit / Delete / Reset / Filter
+        // 4. Edit / Delete / Reset / Filter
         window.editLedger = function(id) {
             const data = window.ledgerDataCache[id];
             if(!data) return;
-            document.getElementById('docId').value = id;
+            ledgerDocId.value = id;
             document.getElementById('lNo').value = data.ledgerNo;
             document.getElementById('lName').value = data.name;
-            document.getElementById('lCategory').value = data.category;
+            const subgroup = normalizeSubgroup(data.subgroup || data.subGroup || data.category || '');
+            const group = data.group || groupForSubgroup(subgroup);
+            populateLedgerGroups(group);
+            populateLedgerSubgroups(group, subgroup);
             document.getElementById('lOpType').value = data.opType || 'Dr';
             document.getElementById('lOpAmt').value = data.opAmt || '';
             document.getElementById('lOtherInfo').value = data.otherInfo || '';
             
-            document.getElementById('saveLedgerBtn').innerHTML = `<span class="material-symbols-rounded">update</span> Update Ledger`;
-            document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+            ledgerTitle.textContent = 'Edit Ledger';
+            saveLedgerButton.textContent = 'Update Ledger';
+            showFormError(ledgerForm);
+            ledgerEditor.showModal();
         };
 
         window.deleteLedger = async function(id) {
@@ -332,31 +416,35 @@ import { auth, db } from '../../../js/firebase-config.js';
             }
         };
 
-        window.resetLedgerForm = async function() {
-            document.getElementById('ledger-form').reset();
-            document.getElementById('docId').value = '';
-            document.getElementById('saveLedgerBtn').innerHTML = `<span class="material-symbols-rounded">save</span> Save Ledger`;
-            try {
-                document.getElementById('lNo').value = await getNextDocumentIdPreview(
-                    db, 'ledgers', 'LDR', window.currentUser?.role === 'admin'
-                );
-            } catch (error) {
-                console.error('Unable to preview the next ledger number:', error);
-                alert(`Unable to load the next ledger number: ${error.message}`);
-            }
+        window.filterLedgers = function() { renderLedgers(); };
+        window.clearLedgerSearch = function() {
+            document.getElementById('searchLedger').value = '';
+            renderLedgers();
         };
-
-        window.filterLedgers = function() {
-            const query = document.getElementById('searchLedger').value.toLowerCase();
-            const rows = document.querySelectorAll('#ledger-module .ledger-row');
-            rows.forEach(row => {
-                const txt = row.getAttribute('data-search') || '';
-                row.style.display = txt.includes(query) ? '' : 'none';
-            });
+        window.setLedgerToday = function() {
+            ledgerCreatedFilter = 'today';
+            document.getElementById('ledgerActionsMenu').hidden = true;
+            renderLedgers();
+        };
+        window.showAllLedgers = function() {
+            ledgerCreatedFilter = 'all';
+            document.getElementById('ledgerActionsMenu').hidden = true;
+            renderLedgers();
+        };
+        window.clearLedgerFilters = function() {
+            document.getElementById('searchLedger').value = '';
+            document.getElementById('filterLedgerGroup').value = '';
+            document.getElementById('ledgerSortSelect').value = 'idDesc';
+            ledgerCreatedFilter = 'today';
+            document.getElementById('ledgerActionsMenu').hidden = true;
+            renderLedgers();
+        };
+        window.toggleLedgerActions = function() {
+            const menu = document.getElementById('ledgerActionsMenu');
+            menu.hidden = !menu.hidden;
         };
 
         // Bootstrap Module
-        window.loadCategories();
         window.loadLedgers();
         const ledgerView = document.getElementById('ledger-module')?.closest('.view-section');
         const loadLinkedLedgersWhenVisible = () => {

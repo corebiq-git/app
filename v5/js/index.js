@@ -223,6 +223,10 @@ function updateSidebarSelection(targetId) {
         if (selected) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     });
+    const selectedLink = document.querySelector(`#sidebar-nav .nav-link[data-target="${targetId}"]`);
+    selectedLink?.closest('.sidebar-nav-subgroup, .sidebar-nav-group')?.classList.add('open');
+    selectedLink?.closest('.sidebar-nav-subgroup')?.querySelector(':scope > .sidebar-nav-submenu-trigger')?.setAttribute('aria-expanded', 'true');
+    selectedLink?.closest('.sidebar-nav-group')?.querySelector(':scope > .sidebar-nav-trigger')?.setAttribute('aria-expanded', 'true');
 }
 
 window.buildSidebarNavigation = function() {
@@ -235,6 +239,7 @@ window.buildSidebarNavigation = function() {
         'view-patients': 'CRM',
         'view-appointments': 'CRM',
         'view-public-booking': 'CRM',
+        'view-voucher': 'Accounts',
         'view-transaction': 'Accounts',
         'view-razorpay': 'Accounts',
         'view-cash-ledger': 'Accounts',
@@ -331,7 +336,19 @@ window.buildSidebarNavigation = function() {
     ['CRM', 'Accounts', 'HR', 'Templates', 'Tools', 'Settings', 'App Info', 'Export & Backup'].forEach(category => {
         const links = entries.get(category) || [];
         if (links.length) {
-            nav.appendChild(createGroup(category, icons[category], links, 'sidebar-nav-group', 'sidebar-nav-content'));
+            const voucherLinks = category === 'Accounts' ? links.filter(link => link.dataset.voucherTab) : [];
+            const regularLinks = voucherLinks.length ? links.filter(link => !link.dataset.voucherTab) : links;
+            const group = createGroup(category, icons[category], regularLinks, 'sidebar-nav-group', 'sidebar-nav-content');
+            if (voucherLinks.length) {
+                const voucherGroup = createGroup('Vouchers', 'receipt_long', voucherLinks, 'sidebar-nav-subgroup', 'sidebar-submenu-content');
+                group.querySelector('.sidebar-nav-content').prepend(voucherGroup);
+                // Keep the Accounts label and its Vouchers submenu discoverable on mobile.
+                if (category === 'Accounts') {
+                    group.classList.add('open');
+                    group.querySelector(':scope > .sidebar-nav-trigger')?.setAttribute('aria-expanded', 'true');
+                }
+            }
+            nav.appendChild(group);
         }
     });
     if (email) nav.appendChild(email);
@@ -356,6 +373,7 @@ window.buildTopNavigation = function() {
         'view-patients': 'CRM',
         'view-appointments': 'CRM',
         'view-public-booking': 'CRM',
+        'view-voucher': 'Accounts',
         'view-transaction': 'Accounts',
         'view-razorpay': 'Accounts',
         'view-cash-ledger': 'Accounts',
@@ -392,7 +410,12 @@ window.buildTopNavigation = function() {
         menu?.querySelectorAll('.top-nav-link').forEach(link => link.remove());
     });
 
+    const voucherLinks = [];
     source.querySelectorAll('.nav-link').forEach(sourceLink => {
+        if (sourceLink.dataset.voucherTab) {
+            voucherLinks.push(sourceLink);
+            return;
+        }
         const target = sourceLink.dataset.target;
         const category = categoryByTarget[target] || (sourceLink.id === 'nav-usage-btn' ? 'Settings' : '');
         if (category === 'Email') return;
@@ -408,6 +431,34 @@ window.buildTopNavigation = function() {
         link.setAttribute('role', 'menuitem');
         menu.appendChild(link);
     });
+
+    if (voucherLinks.length) {
+        const accountsMenu = menus.get('Accounts')?.querySelector('.top-nav-menu');
+        if (accountsMenu) {
+            const group = document.createElement('div');
+            group.className = 'top-nav-submenu-group';
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'top-nav-submenu-trigger';
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.setAttribute('aria-haspopup', 'true');
+            trigger.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">receipt_long</span><span>Vouchers</span><span class="material-symbols-rounded top-nav-submenu-chevron" aria-hidden="true">expand_more</span>';
+            const submenu = document.createElement('div');
+            submenu.className = 'top-nav-submenu-menu';
+            voucherLinks.forEach(sourceLink => {
+                const link = sourceLink.cloneNode(true);
+                link.removeAttribute('id');
+                link.removeAttribute('title');
+                link.removeAttribute('aria-label');
+                link.className = 'top-nav-link';
+                link.setAttribute('role', 'menuitem');
+                submenu.appendChild(link);
+            });
+            trigger.addEventListener('click', () => window.toggleTopNavSubmenu(trigger));
+            group.append(trigger, submenu);
+            accountsMenu.prepend(group);
+        }
+    }
 
     const appInfoMenu = menus.get('App Info')?.querySelector('.top-nav-menu');
     ['#notification-button', '#install-app-button', '.top-nav-support-actions'].forEach(selector => {
@@ -907,6 +958,14 @@ window.openModuleFromSearch = function(targetId) {
 
     window.switchView(targetId, navElement || null);
     window.toggleModuleSearch(false);
+};
+
+// Voucher submenu links can be used before the voucher module has been mounted.
+// Switch the view first, then let voucher.js activate the requested tab.
+window.openVoucherTab = async function(tabName) {
+    await window.switchView('view-voucher', null);
+    const tab = document.getElementById(`voucher-${tabName}`);
+    tab?.click();
 };
 
 window.handleModuleSearchKeydown = function(event) {
