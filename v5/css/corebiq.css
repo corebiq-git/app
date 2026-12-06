@@ -302,3 +302,18 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 #main-content .module-container .care-form-actions{gap:var(--space-sm,8px);}
 #main-content .module-container .care-form-actions > :is(button,.btn){min-width:0;white-space:normal;}
 }
+
+/* Allow one-finger scrolling while disabling browser touch zoom. */
+@media (pointer: coarse) {
+    html, body { touch-action: pan-x pan-y; }
+}
+
+/* iOS Safari zooms when focusing editable controls below 16px. */
+@supports (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+        input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"]),
+        textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"] {
+            font-size: max(var(--font-md), 1em) !important;
+        }
+    }
+}
