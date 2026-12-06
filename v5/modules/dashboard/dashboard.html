@@ -26,16 +26,15 @@
 </style>
 
 
-                <div id="dash-error-banner" class="dash-error">
+                <div id="dash-error-banner" class="dash-error" role="alert">
                     <span class="material-symbols-rounded">error</span>
-                    <span id="dash-error-text">Database connection failed.</span>
+                    <span id="dash-error-text">Couldn’t load dashboard data.</span>
                 </div>
 
                 <section class="care-dashboard-hero" aria-labelledby="dash-company-name">
                     <div class="care-hero-copy">
                         <p class="care-hero-greeting">Welcome back</p>
                         <h1 id="dash-company-name" data-no-translate>Care</h1>
-                        <p class="care-hero-overview">Here is your Service Overview Today.</p>
                     </div>
                     <div class="care-hero-footer">
                         <div class="care-hero-date" aria-label="Current date and time">
@@ -118,7 +117,6 @@
                             </span>
                         </div>
                         <div class="dashboard-count-total" id="dashboardAttendanceTotal">0</div>
-                        <div class="dashboard-count-caption">Attendance records</div>
                         <div class="dashboard-count-chart-area">
                             <div class="dashboard-attendance-chart" role="img" aria-label="Attendance by status">
                                 <div class="dashboard-attendance-bar" aria-hidden="true">
@@ -143,7 +141,6 @@
                             </span>
                         </div>
                         <div class="dashboard-count-total" id="dashboardAppointmentTotal">0</div>
-                        <div class="dashboard-count-caption" id="dashboardAppointmentCountCaption">Scheduled for selected date</div>
                         <div class="dashboard-count-chart-area">
                             <div class="dashboard-appointment-donut" id="dashboardAppointmentDonut" role="img" aria-label="Appointment status chart">
                                 <span class="dashboard-appointment-donut-center" id="dashboardAppointmentDonutTotal">0</span>

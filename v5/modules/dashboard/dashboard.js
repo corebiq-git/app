@@ -58,10 +58,7 @@ function renderDashboardWeek() {
         const dayNumber = document.createElement('span');
         dayNumber.className = 'dashboard-week-day-number';
         dayNumber.textContent = String(date.getDate());
-        const year = document.createElement('span');
-        year.className = 'dashboard-week-day-year';
-        year.textContent = `'${String(date.getFullYear()).slice(-2)}`;
-        button.append(dayName, dayNumber, year);
+        button.append(dayName, dayNumber);
         button.addEventListener('click', () => {
             window.selectedDashboardDate = dateKey;
             renderDashboardWeek();
@@ -990,7 +987,6 @@ window.fetchDashboardData = async function() {
         if (errorBanner) errorBanner.style.display = 'none';
         document.getElementById('dashboardAttendanceCountHeading').textContent = selectedLabel;
         document.getElementById('dashboardAppointmentCountHeading').textContent = selectedLabel;
-        document.getElementById('dashboardAppointmentCountCaption').textContent = `Scheduled for ${selectedLabel}`;
         document.getElementById('dashboardFeeSummaryHeading').textContent = selectedLabel;
         
         
@@ -1088,12 +1084,11 @@ window.fetchDashboardData = async function() {
         const paise=value=>{if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0&&Number.isSafeInteger(Math.round(n*100))&&Math.abs(n*100-Math.round(n*100))<=0.000001?Math.round(n*100):null;};
         let revenue=0,received=0,due=0,invalid=0,issues=0;
         const linked=new Map(), ids=billableAppointments.map(x=>x.id);
-        const profile=window.currentUser, admin=profile?.role==='admin';
         let receiptsAvailable=true;
         try{
             for(let i=0;i<ids.length;i+=30){
                 const batch=ids.slice(i,i+30);
-                const snap=await sharedDashboardRead(['fee-reconcile',batch],()=>getDocs(query(collection(db,'transactions'),where('linkedAptId','in',batch),...(!admin?[where('branch','==',profile.branch)]:[]))));
+                const snap=await sharedDashboardRead(['fee-reconcile',batch],()=>getDocs(query(collection(db,'transactions'),where('linkedAptId','in',batch),...(branch ? [where('branch', '==', branch)] : []))));
                 if(requestSequence!==dashboardRequestSequence || auth.currentUser?.uid !== uid || window.currentUser !== profile)return;
                 for(const doc of snap.docs){const d=doc.data();if(d.linkedPayrollId)continue;const records=linked.get(d.linkedAptId)||[];records.push(d);linked.set(d.linkedAptId,records);}
             }
@@ -1144,8 +1139,8 @@ window.fetchDashboardData = async function() {
         if (requestSequence !== dashboardRequestSequence) return;
         console.error('Dashboard Load Error:', error);
         if (errorBanner) errorBanner.style.display = 'flex';
-        if (errorText) errorText.textContent = `Data Sync Error: ${error.message || 'Unknown error'}`;
-        document.getElementById('dashboardActivityList').textContent = 'Unable to load activity.';
+        if (errorText) errorText.textContent = 'Couldn’t load dashboard data. Refresh to try again.';
+        document.getElementById('dashboardActivityList').replaceChildren();
     }
 };
 

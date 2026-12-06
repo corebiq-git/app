@@ -893,3 +893,43 @@
 #view-dashboard .dashboard-activity{padding:14px;border:1px solid #e2e8ec;border-radius:16px;background:var(--surface,#fff);box-shadow:0 3px 12px #0f172a08}#view-dashboard .activity-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #edf0f2}#view-dashboard .activity-count{font-size:var(--font-size-11px);color:#64748b;white-space:nowrap}#view-dashboard .dashboard-activity-bar{display:grid;grid-template-columns:36px minmax(0,1fr) 12px;align-items:center;gap:10px;padding:10px 0!important;border:0;border-bottom:1px solid #edf0f2;border-radius:0!important;box-shadow:none!important;background:transparent;min-height:58px}#view-dashboard .dashboard-activity-bar .activity-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#e7f7f0;color:#08765c}#view-dashboard .dashboard-activity-bar[data-kind="calendar-check"] .activity-icon{background:#eaf3ff;color:#3478d4}#view-dashboard .dashboard-activity-bar svg{width:19px;height:19px;color:inherit}#view-dashboard .dashboard-activity-bar strong{font-size:var(--font-sm);font-weight:600;line-height:1.35;overflow-wrap:anywhere}#view-dashboard .dashboard-activity-bar small{font-size:var(--font-size-11px);line-height:1.4;color:#64748b}#view-dashboard .activity-chevron{color:#94a3b8;font-size:var(--font-size-20px)}#view-dashboard .activity-more{display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:8px;background:#f0f7f4;color:#08765c;font-size:var(--font-xs);font-weight:600;cursor:pointer}
 
 #view-dashboard .dashboard-mini-kpi.finance{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:14px!important;height:auto!important;min-height:0!important;grid-column:1/-1}#view-dashboard .finance .dashboard-count-heading{width:100%;justify-content:flex-start}#view-dashboard .finance .dashboard-fee-rows{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;border-top:1px solid #e5e7eb;padding-top:12px}#view-dashboard .finance .dashboard-fee-row{padding:4px 2px;text-align:center;min-width:0}#view-dashboard .finance .dashboard-fee-row+.dashboard-fee-row{border-left:1px solid #e5e7eb}#view-dashboard .finance .dashboard-fee-row-copy{display:flex;flex-direction:column;align-items:center;gap:5px}#view-dashboard .finance .dashboard-fee-row strong{font-size:var(--font-size-clamp-11px-3p1vw-18px)!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}#view-dashboard #dashboardFeeRevenue{color:#3478d4}#view-dashboard #dashboardFeeWarning{font-size:var(--font-size-11px);line-height:1.4;color:#92400e;margin:0}#view-dashboard #dashboardFeeWarning[hidden]{display:none!important}
+
+/* Readable mobile dashboard labels and figures use the shared Care type scale. */
+@media (max-width: 768px) {
+    #view-dashboard .care-dashboard-hero .care-hero-copy h1 { font-size: var(--font-3xl); }
+    #view-dashboard :is(.care-hero-greeting, .care-hero-date-item, .dashboard-week-control) {
+        font-size: var(--font-base);
+    }
+
+    #view-dashboard :is(.dashboard-week-title, .dashboard-quick-tools-title, .activity-heading h2) {
+        font-size: var(--font-xl) !important;
+    }
+    #view-dashboard :is(.dashboard-week-range, .activity-heading p, .activity-count) {
+        font-size: var(--font-sm) !important;
+    }
+    #view-dashboard .dashboard-week-day-name { font-size: var(--font-sm) !important; }
+    #view-dashboard .dashboard-week-day-number { font-size: var(--font-lg) !important; }
+
+    #view-dashboard .dashboard-quick-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #view-dashboard .dashboard-quick-tool { aspect-ratio: auto; min-height: 84px; }
+    #view-dashboard .dashboard-quick-tool-name {
+        font-size: var(--font-base) !important;
+        overflow-wrap: normal;
+    }
+
+    #view-dashboard .dashboard-mini-kpi .dashboard-count-heading-title { font-size: var(--font-md); }
+    #view-dashboard .dashboard-mini-kpi .dashboard-count-date-label { font-size: var(--font-xs); }
+    #view-dashboard .dashboard-mini-kpi:not(.finance) .dashboard-count-total { font-size: var(--font-3xl) !important; }
+    #view-dashboard .dashboard-mini-kpi .dashboard-chart-legend-item,
+    #view-dashboard .dashboard-fee-row-label {
+        font-size: var(--font-xs) !important;
+    }
+    #view-dashboard .dashboard-mini-kpi .dashboard-chart-legend-item strong,
+    #view-dashboard .finance .dashboard-fee-row strong {
+        font-size: var(--font-md) !important;
+    }
+    #view-dashboard .dashboard-activity-bar strong,
+    #view-dashboard .activity-more,
+    #view-dashboard #dashboardFeeWarning { font-size: var(--font-button); }
+    #view-dashboard .dashboard-activity-bar small { font-size: var(--font-sm); }
+}
