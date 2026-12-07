@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 10738)
-Total output lines: 723
-
 export const pageSize = 10;
 
 // Existing module actions, or the first editable field of an inline create form.
@@ -359,7 +356,27 @@ export function mountModuleCard(view, title, home) {
 
 const mobileListQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 768px)') : null;
 const mobileToolConfigs = {
-    'view-patients': {container:'.patients-toolbar',search:'#patientSearchIn…738 tokens truncated…,
+    'view-patients': {container:'.patients-toolbar',search:'#patientSearchInput',filters:['#filterBranch','#filterCategory'],extra:['#filterRecentPatients','.patient-date-filter'],actions:['.patient-clear-filters','.patient-more-actions']},
+    'view-transaction': {container:'.transactions-toolbar',search:'#txnSearchInput',filters:['#filterTxnType','#filterTxnBranch'],extra:['#filterTxnDateFrom','#filterTxnDateTo','#filterTxnMode','#sortTxnBy'],actions:['.clear-filters','button[onclick*="openPatientTxnReport"]','.txn-toolbar-actions button[onclick*="print"]']},
+    'view-attendance': {container:'#attSearchInput',search:'#attSearchInput',filters:['#filterAttPeriod','#filterAttStatus'],extra:['#filterAttBranch','#filterAttMonth'],actions:['button[onclick*="clearAttFilters"]','button[onclick*="exportDailyAttCSV"]','#daily-log-container button[onclick*="window.print()"]']},
+    'view-cash-ledger': {container:'.ledger-panel .filters',search:'#cashLedgerSearch',filters:['#cashLedgerType','#cashLedgerBranch'],extra:['#cashLedgerFrom','#cashLedgerTo'],actions:['button[onclick*="clearLedgerFilters"]','.head-actions button[onclick*="window.print()"]']},
+    'view-bank-ledger': {container:'.ledger-panel .filters',search:'#bankLedgerSearch',filters:['#bankLedgerType','#bankLedgerBranch'],extra:['#bankLedgerFrom','#bankLedgerTo'],actions:['button[onclick*="clearLedgerFilters"]','.head-actions button[onclick*="window.print()"]']},
+    'view-staff': {container:'.care-list-tools',search:'#staffSearchInput',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
+    'view-therapist': {container:'.care-list-tools',search:'#therapistSearchInput',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
+    'view-branches': {container:'.care-list-tools',search:'#branchSearchInput',filters:['.care-list-tools select']},
+    'view-users': {container:'.care-list-tools',search:'.care-list-tools input',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
+    'view-ledgers': {container:'.care-list-tools',search:'#searchLedger',filters:['#filterLedgerGroup'],extra:['#ledgerSortSelect','#ledgerActionsMenu']},
+    'view-qr': {container:'.qr-list-toolbar',search:'#qrSavedSearch',filters:['#qrSavedFilter']},
+    'view-contacts': {container:'.contacts-search',search:'#contacts-search-input',extra:['.contacts-tabs']},
+    'view-my-tasks': {container:'.task-filters',search:'#task-search',filters:['#task-filter-status']}
+};
+const rowIcons = {
+    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
+    more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    close:'<path d="m18 6-12 12M6 6l12 12"/>',
+    filter:'<path d="M4 7h16M7 12h10M10 17h4"/>',
+    calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72l.54 3.27a2 2 0 0 1-.57 2.11l-1.27 1.27a16 16 0 0 0 5.85 5.85l1.27-1.27a2 2 0 0 1 2.11-.57l3.27.54A2 2 0 0 1 22 16.92z"/>',
     pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
     rupee:'<path d="M6 3h12M6 8h12M6 13l8 8M6 13h3a5 5 0 0 0 0-10"/>',
