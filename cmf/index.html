@@ -345,7 +345,7 @@
               </span>
             </div>
             <div id="kpi-credentials" class="font-mono-num text-2xl font-semibold">0</div>
-            <div class="text-[11px] text-[#7627bb] dark:text-[#d7aefb] font-medium mt-0.5">Encrypted keys</div>
+            <div class="text-[11px] text-[#7627bb] dark:text-[#d7aefb] font-medium mt-0.5">Local vault entries</div>
           </div>
         </div>
 
@@ -386,9 +386,12 @@
               </span>
               <div>
                 <h2 class="font-display text-[17px] font-semibold text-[#1f1f1f] dark:text-[#e3e3e3]">Recent Files</h2>
-                <p class="text-[11px] text-[#444746] dark:text-[#c4c7c5]">Latest synced Drive filings</p>
+                <p class="text-[11px] text-[#444746] dark:text-[#c4c7c5]">Files in the connected Drive folder</p>
               </div>
             </div>
+          </div>
+          <div class="flex justify-end mb-2">
+            <button onclick="refreshDriveFiles()" class="px-3 py-1.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-[11px] font-semibold">Refresh Drive</button>
           </div>
 
           <div id="dashboard-recent-files" class="divide-y divide-[#e0e3e7]/70 dark:divide-[#333537]/70"></div>
@@ -498,65 +501,64 @@
       <section id="view-settings" class="hidden space-y-4">
         <div class="pt-1">
           <h1 class="font-display text-[22px] font-medium">Settings (Company)</h1>
-          <p class="text-xs text-[#444746] dark:text-[#c4c7c5]">Google Sheet Sync, practice profile &amp; billing</p>
+          <p class="text-xs text-[#444746] dark:text-[#c4c7c5]">Google Sheets, Drive, practice profile &amp; billing</p>
         </div>
 
-        <!-- GOOGLE SHEET LIVE SYNC CARD -->
+        <!-- GOOGLE WORKSPACE CONNECTION -->
         <form id="sheet-sync-form" onsubmit="handleSaveSheetConfig(event)" class="bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-[24px] p-5 space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-9 h-9 rounded-full bg-[#e6f4ea] dark:bg-[#34a853]/20 text-[#188038] dark:text-[#81c995] flex items-center justify-center shrink-0">
-                <i data-lucide="sheet" class="w-4 h-4"></i>
+                <i data-lucide="cloud" class="w-4 h-4"></i>
               </span>
-              <div>
-                <h2 class="font-display text-[16px] font-semibold leading-tight">Google Sheet Sync</h2>
-                <p id="sheet-sync-status-text" class="text-[11px] text-[#444746] dark:text-[#c4c7c5]">TAXODIT-Admin Workspace (Local Mode)</p>
+              <div class="min-w-0">
+                <h2 class="font-display text-[16px] font-semibold leading-tight">Google Sheets &amp; Drive</h2>
+                <p id="sheet-sync-status-text" class="text-[11px] text-[#444746] dark:text-[#c4c7c5]">Connect your Google account</p>
               </div>
             </div>
-            <button type="button" onclick="syncWithGoogleSheet()" class="px-3 py-1.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold active:scale-95 transition inline-flex items-center gap-1">
-              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sync
-            </button>
           </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Apps Script Web App URL</label>
-            <input id="set-sheet-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Clients Tab Name</label>
-              <input id="set-tab-clients" type="text" class="w-full px-3 py-2 rounded-xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Compliances Tab</label>
-              <input id="set-tab-compliances" type="text" class="w-full px-3 py-2 rounded-xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Credentials Tab</label>
-              <input id="set-tab-credentials" type="text" class="w-full px-3 py-2 rounded-xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">GST Filings Tab</label>
-              <input id="set-tab-gst" type="text" class="w-full px-3 py-2 rounded-xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5]">Google Cloud web app settings</label>
+            <input id="set-google-client-id" type="text" autocomplete="off" placeholder="OAuth Web Client ID" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="set-google-api-key" type="password" autocomplete="off" placeholder="Referrer-restricted API key" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+              <input id="set-google-project-number" type="text" inputmode="numeric" autocomplete="off" placeholder="Cloud project number" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
             </div>
           </div>
-
-          <div class="flex gap-2">
-            <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-semibold text-xs shadow-sm active:scale-[0.98] transition">
-              Save &amp; Connect
-            </button>
-            <button type="button" onclick="copyAppsScriptCode()" class="flex-1 py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold active:scale-[0.98] transition inline-flex items-center justify-center gap-1.5">
-              <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Copy Code.gs
-            </button>
+          <div class="rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold">Google Sheet</div>
+                <div id="selected-sheet-label" class="text-[11px] text-[#444746] dark:text-[#c4c7c5] truncate">No spreadsheet selected</div>
+              </div>
+              <button type="button" onclick="openGooglePicker('sheet')" class="shrink-0 px-3 py-2 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] text-xs font-semibold">Select</button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold">Drive folder</div>
+                <div id="selected-drive-label" class="text-[11px] text-[#444746] dark:text-[#c4c7c5] truncate">No folder selected</div>
+              </div>
+              <button type="button" onclick="openGooglePicker('folder')" class="shrink-0 px-3 py-2 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] text-xs font-semibold">Select</button>
+            </div>
           </div>
-
-          <div class="p-3 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] text-[11px] text-[#444746] dark:text-[#c4c7c5] space-y-1">
-            <div class="font-semibold text-[#1f1f1f] dark:text-[#e3e3e3]">3-Step Setup in TAXODIT-Admin Workspace:</div>
-            <div>1. Open your Sheet &rarr; <b>Extensions &rarr; Apps Script</b>.</div>
-            <div>2. Tap <b>Copy Code.gs</b> above, paste into <code>Code.gs</code>, and click <b>Save</b>.</div>
-            <div>3. Click <b>Deploy &rarr; New deployment &rarr; Web app</b> (Access: <i>Anyone</i>), then paste the URL above.</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="connectGoogleWorkspace()" class="py-2.5 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-semibold text-xs shadow-sm active:scale-[0.98] transition">Connect Google</button>
+            <button type="submit" class="py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold active:scale-[0.98] transition">Save Setup</button>
+            <button type="button" onclick="syncWithGoogleSheet()" class="py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold active:scale-[0.98] transition">Pull from Sheet</button>
+            <button type="button" onclick="pushAllToSheet()" class="py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold active:scale-[0.98] transition">Push App Data</button>
+            <button type="button" onclick="refreshDriveFiles()" class="py-2.5 rounded-full bg-[#e6f4ea] dark:bg-[#34a853]/20 text-[#188038] dark:text-[#81c995] text-xs font-semibold active:scale-[0.98] transition">Refresh Drive</button>
+            <button type="button" onclick="disconnectGoogleWorkspace()" class="py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold active:scale-[0.98] transition">Disconnect</button>
           </div>
+          <details class="p-3 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] text-[11px] text-[#444746] dark:text-[#c4c7c5]">
+            <summary class="cursor-pointer font-semibold text-[#1f1f1f] dark:text-[#e3e3e3]">One-time Google Cloud setup</summary>
+            <div class="mt-2 space-y-1.5">
+              <div>Enable Google Sheets API, Google Drive API and Google Picker API in your Cloud project.</div>
+              <div>Create an OAuth Web Client ID and a browser API key. Add this app’s current origin as an authorized JavaScript origin; restrict the API key to your app domain and allow docs.google.com for Picker.</div>
+              <div>Enter the client ID, API key and project number above, then connect and select the spreadsheet and Drive folder. The app creates a TAXODIT_Data tab and requests file-level Google Drive access.</div>
+              <div>App origin: <code id="google-app-origin" class="font-mono-num"></code>. If the OAuth consent screen is in Testing, add your Google account as a test user.</div>
+              <div class="font-medium">Client passwords in the Credentials Vault and payment keys stay out of Google sync.</div>
+            </div>
+          </details>
         </form>
 
         <form id="settings-form" onsubmit="handleSaveSettings(event)" class="bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-[24px] p-5 space-y-3.5">
@@ -977,6 +979,7 @@
     </div>
 
     <!-- ==================== MATERIAL 3 SNACKBAR / TOAST ==================== -->
+    <input id="drive-upload-input" type="file" class="hidden" onchange="handleDriveUpload(event)" />
     <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#1f1f1f] dark:bg-[#e3e3e3] text-white dark:text-[#1f1f1f] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap">
       Saved
     </div>
@@ -1003,11 +1006,11 @@
         { id: 'CL-105', name: 'Zamorin Logistics Pvt Ltd', type: 'Pvt Ltd', gstin: '32AABCZ1190M1Z1', pan: 'AABCZ1190M', phone: '919846512340' }
       ],
       compliances: [
-        { id: 'TXD-1041', client: 'Malabar Spice Exports Pvt Ltd', service: 'GSTR-9 & 9C Annual Return', status: 'In Progress', amount: 14500, dueDate: '2026-12-10', phone: '919847011223', driveUrl: 'https://drive.google.com/drive/folders/txd-1041' },
-        { id: 'TXD-1042', client: 'Kochi TechLabs LLP', service: 'LLP Form 8 & Form 11 ROC', status: 'New', amount: 8500, dueDate: '2026-12-12', phone: '919895044556', driveUrl: 'https://drive.google.com/drive/folders/txd-1042' },
-        { id: 'TXD-1043', client: 'Dr. Arun Krishnan', service: 'ITR-3 Revised & Tax Audit', status: 'Quoted', amount: 9000, dueDate: '2026-12-15', phone: '919447188990', driveUrl: 'https://drive.google.com/drive/folders/txd-1043' },
-        { id: 'TXD-1044', client: 'Calicut Brews & Roasters', service: 'Trademark Class 30 & 43', status: 'Paid', amount: 11800, dueDate: '2026-12-09', phone: '919745233445', driveUrl: 'https://drive.google.com/drive/folders/txd-1044' },
-        { id: 'TXD-1045', client: 'Zamorin Logistics Pvt Ltd', service: 'AOC-4 & MGT-7 Annual Filing', status: 'Filed', amount: 9500, dueDate: '2026-12-02', phone: '919846512340', driveUrl: 'https://drive.google.com/drive/folders/txd-1045' }
+        { id: 'TXD-1041', client: 'Malabar Spice Exports Pvt Ltd', service: 'GSTR-9 & 9C Annual Return', status: 'In Progress', amount: 14500, dueDate: '2026-12-10', phone: '919847011223', driveUrl: '' },
+        { id: 'TXD-1042', client: 'Kochi TechLabs LLP', service: 'LLP Form 8 & Form 11 ROC', status: 'New', amount: 8500, dueDate: '2026-12-12', phone: '919895044556', driveUrl: '' },
+        { id: 'TXD-1043', client: 'Dr. Arun Krishnan', service: 'ITR-3 Revised & Tax Audit', status: 'Quoted', amount: 9000, dueDate: '2026-12-15', phone: '919447188990', driveUrl: '' },
+        { id: 'TXD-1044', client: 'Calicut Brews & Roasters', service: 'Trademark Class 30 & 43', status: 'Paid', amount: 11800, dueDate: '2026-12-09', phone: '919745233445', driveUrl: '' },
+        { id: 'TXD-1045', client: 'Zamorin Logistics Pvt Ltd', service: 'AOC-4 & MGT-7 Annual Filing', status: 'Filed', amount: 9500, dueDate: '2026-12-02', phone: '919846512340', driveUrl: '' }
       ],
       credentials: [
         { id: 'CR-01', client: 'Malabar Spice Exports Pvt Ltd', portal: 'GST Portal (gst.gov.in)', user: 'malabar_spice32', pass: 'Spice@2026#GST' },
@@ -1025,10 +1028,10 @@
         { id: 'INV-2026-091', client: 'Kochi TechLabs LLP', desc: 'LLP Statutory Compliance Retainer', taxable: 7203, gst: 1297, total: 8500, status: 'Unpaid', date: '2026-12-06' }
       ],
       recentFiles: [
-        { name: 'GSTR9C_MalabarSpice_FY26.pdf', client: 'Malabar Spice Exports', size: '1.4 MB', date: 'Today, 2:15 PM', type: 'pdf', url: 'https://drive.google.com/drive/folders/txd-1041' },
-        { name: 'ITR3_Computation_ArunK.xlsx', client: 'Dr. Arun Krishnan', size: '420 KB', date: 'Yesterday', type: 'xls', url: 'https://drive.google.com/drive/folders/txd-1043' },
-        { name: 'TM_Receipt_CalicutBrews.pdf', client: 'Calicut Brews', size: '680 KB', date: '05 Dec 2026', type: 'pdf', url: 'https://drive.google.com/drive/folders/txd-1044' },
-        { name: 'AOC4_SRN_ZamorinLog.pdf', client: 'Zamorin Logistics', size: '910 KB', date: '02 Dec 2026', type: 'pdf', url: 'https://drive.google.com/drive/folders/txd-1045' }
+        { name: 'GSTR9C_MalabarSpice_FY26.pdf', client: 'Malabar Spice Exports', size: '1.4 MB', date: 'Today, 2:15 PM', type: 'pdf', url: '' },
+        { name: 'ITR3_Computation_ArunK.xlsx', client: 'Dr. Arun Krishnan', size: '420 KB', date: 'Yesterday', type: 'xls', url: '' },
+        { name: 'TM_Receipt_CalicutBrews.pdf', client: 'Calicut Brews', size: '680 KB', date: '05 Dec 2026', type: 'pdf', url: '' },
+        { name: 'AOC4_SRN_ZamorinLog.pdf', client: 'Zamorin Logistics', size: '910 KB', date: '02 Dec 2026', type: 'pdf', url: '' }
       ],
       notifications: [
         { id: 'N1', title: 'GSTR-1 Due in 4 Days', desc: '14 monthly clients pending invoice upload before Dec 11.', time: '10m ago', unread: true },
@@ -1040,11 +1043,14 @@
         { appNo: 'GST-2602', name: 'Kochi TechLabs LLP', mobile: '919895044556', gstin: '32AAKFK2039Q1Z2', fy: '2025-26', returnMonth: 'November', status: 'Filed', fee: 1200, aknNo: 'AA321126094821', salesUrl: '', bankUrl: '', purchaseUrl: '', othersUrl: '' }
       ],
       sheetConfig: {
-        webAppUrl: '',
-        clientsTab: 'Clients',
-        compliancesTab: 'Compliances',
-        credentialsTab: 'Credentials',
-        gstTab: 'GST Filings',
+        clientId: '',
+        apiKey: '',
+        projectNumber: '',
+        spreadsheetId: '',
+        spreadsheetName: '',
+        driveFolderId: '',
+        driveFolderName: '',
+        dataTab: 'TAXODIT_Data',
         lastSynced: ''
       },
       settings: {
@@ -1091,6 +1097,9 @@
       } catch (e) {
         console.warn('Could not load saved state', e);
       }
+      normalizedSheetConfig();
+      loadPendingSheetChanges();
+      lastRemoteSnapshot = buildRemoteSnapshot();
       applyTheme(state.theme);
     }
 
@@ -1101,6 +1110,11 @@
       } catch (e) {
         console.warn('Could not save state', e);
       }
+      if (suppressRemoteTracking) {
+        lastRemoteSnapshot = buildRemoteSnapshot();
+        return;
+      }
+      trackRemoteChanges();
     }
 
     // ------------------------------------------------------------------
@@ -1498,7 +1512,7 @@
       // Update Hero Sheet Sync Pill
       const syncLabel = document.getElementById('hero-sync-label');
       if (syncLabel) {
-        syncLabel.textContent = (state.sheetConfig && state.sheetConfig.webAppUrl)
+        syncLabel.textContent = (state.sheetConfig && state.sheetConfig.spreadsheetId)
           ? (state.sheetConfig.lastSynced ? 'Synced' : 'Sync Sheet')
           : 'Connect Sheet';
       }
@@ -1556,11 +1570,11 @@
               <i data-lucide="${f.type === 'pdf' ? 'file-text' : 'file-spreadsheet'}" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-[13px] font-medium truncate">${f.name}</div>
-              <div class="text-[11px] text-[#444746] dark:text-[#c4c7c5] truncate">${f.client} • ${f.size} • ${f.date}</div>
+              <div class="text-[13px] font-medium truncate">${escapeHtmlText(f.name || 'Drive file')}</div>
+              <div class="text-[11px] text-[#444746] dark:text-[#c4c7c5] truncate">${escapeHtmlText(f.client || 'Drive')} • ${escapeHtmlText(f.size || '')} • ${escapeHtmlText(f.date || '')}</div>
             </div>
           </div>
-          <button onclick="window.open('${f.url}', '_blank', 'noopener')" class="w-8 h-8 rounded-full border border-[#e0e3e7] dark:border-[#333537] flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 shrink-0">
+          <button onclick="openDriveFile('${f.id || ''}')" aria-label="Open Drive file" class="w-8 h-8 rounded-full border border-[#e0e3e7] dark:border-[#333537] flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 shrink-0">
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -1734,19 +1748,30 @@
       document.getElementById('set-upi').value = state.settings.upi || '';
       document.getElementById('set-rzp').value = state.settings.rzpKey || '';
 
-      // Populate Google Sheet Sync fields
+      // Populate Google Workspace connection fields
       const cfg = state.sheetConfig || SEED_DATA.sheetConfig;
-      const urlEl = document.getElementById('set-sheet-url');
-      if (urlEl) {
-        urlEl.value = cfg.webAppUrl || '';
-        document.getElementById('set-tab-clients').value = cfg.clientsTab || 'Clients';
-        document.getElementById('set-tab-compliances').value = cfg.compliancesTab || 'Compliances';
-        document.getElementById('set-tab-credentials').value = cfg.credentialsTab || 'Credentials';
-        document.getElementById('set-tab-gst').value = cfg.gstTab || 'GST Filings';
-        document.getElementById('sheet-sync-status-text').textContent = cfg.webAppUrl
-          ? (cfg.lastSynced ? `Connected • Last synced ${cfg.lastSynced}` : 'URL saved • Tap Sync')
-          : 'TAXODIT-Admin Workspace (Local Mode)';
+      const setField = (id, value) => { const el = document.getElementById(id); if (el) el.value = value || ''; };
+      setField('set-google-client-id', cfg.clientId);
+      setField('set-google-api-key', cfg.apiKey);
+      setField('set-google-project-number', cfg.projectNumber);
+      const sheetLabel = document.getElementById('selected-sheet-label');
+      const driveLabel = document.getElementById('selected-drive-label');
+      const statusEl = document.getElementById('sheet-sync-status-text');
+      if (sheetLabel) sheetLabel.textContent = cfg.spreadsheetName || (cfg.spreadsheetId ? 'Selected spreadsheet' : 'No spreadsheet selected');
+      if (driveLabel) driveLabel.textContent = cfg.driveFolderName || (cfg.driveFolderId ? 'Selected Drive folder' : 'No folder selected');
+      if (statusEl) {
+        const googleConnected = !!googleAccessToken && Date.now() < googleTokenExpiresAt;
+        const statusParts = [
+          googleConnected ? 'Google connected' : 'Google not connected',
+          cfg.spreadsheetId ? 'Sheet selected' : 'Sheet not selected',
+          cfg.driveFolderId ? 'Drive folder selected' : 'Drive folder not selected',
+          pendingSheetChanges.length ? pendingSheetChanges.length + ' changes queued' : '',
+          cfg.lastSynced ? 'Last sync ' + cfg.lastSynced : ''
+        ].filter(Boolean);
+        statusEl.textContent = statusParts.join(' • ');
       }
+      const originEl = document.getElementById('google-app-origin');
+      if (originEl) originEl.textContent = window.location.origin;
     }
 
     function renderGstFilings() {
@@ -1862,7 +1887,7 @@
         amount: Number(document.getElementById('comp-amount').value || 0),
         phone: document.getElementById('comp-phone').value.trim(),
         status: 'New',
-        driveUrl: 'https://drive.google.com/drive/my-drive'
+        driveUrl: ''
       };
       state.compliances.unshift(newComp);
       saveState();
@@ -2030,8 +2055,11 @@
           </div>
         </div>
         <div class="flex gap-2.5 pt-2">
-          <button onclick="window.open('${c.driveUrl}', '_blank', 'noopener')" class="flex-1 py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+          <button onclick="openComplianceDrive('${c.id}')" class="flex-1 py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold inline-flex items-center justify-center gap-1.5">
             <i data-lucide="folder-open" class="w-4 h-4"></i> Drive Docs
+          </button>
+          <button onclick="startDriveUpload('${c.id}')" class="flex-1 py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload File
           </button>
           <button onclick="openWhatsApp('${c.phone}', 'Hello ${c.client}, status update for ${c.service} (${c.id}): ${c.status}.')" class="flex-1 py-2.5 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm">
             ${WHATSAPP_ICON_SVG} WhatsApp
@@ -2074,218 +2102,644 @@
     // ------------------------------------------------------------------
     // 9B. GOOGLE SHEETS LIVE SYNC ENGINE (TAXODIT-Admin Workspace)
     // ------------------------------------------------------------------
-    function handleHeroSyncClick() {
-      if (state.sheetConfig && state.sheetConfig.webAppUrl) {
-        syncWithGoogleSheet();
-      } else {
-        switchModule('settings');
-        showToast('Paste your Google Apps Script URL to connect');
+    function escapeHtmlText(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    const TAXODIT_DATA_HEADERS = ['module', 'recordId', 'updatedAt', 'deleted', 'payloadJson'];
+    const SYNC_COLLECTIONS = ['clients', 'compliances', 'payments', 'invoices', 'recentFiles', 'gstFilings', 'notifications'];
+    let googleAccessToken = '';
+    let googleTokenExpiresAt = 0;
+    let remoteFlushTimer = null;
+    let remoteFlushInProgress = false;
+    let suppressRemoteTracking = false;
+    let lastRemoteSnapshot = null;
+    let pendingSheetChanges = [];
+
+    function normalizedSheetConfig() {
+      if (!state.sheetConfig) state.sheetConfig = { ...SEED_DATA.sheetConfig };
+      state.sheetConfig = { ...SEED_DATA.sheetConfig, ...state.sheetConfig, dataTab: 'TAXODIT_Data' };
+      delete state.sheetConfig.webAppUrl;
+      delete state.sheetConfig.clientsTab;
+      delete state.sheetConfig.compliancesTab;
+      delete state.sheetConfig.credentialsTab;
+      delete state.sheetConfig.gstTab;
+      return state.sheetConfig;
+    }
+
+    function remoteRecordId(collection, record, index) {
+      if (record && record.id) return String(record.id);
+      if (record && record.appNo) return String(record.appNo);
+      if (record && record.driveFileId) return String(record.driveFileId);
+      if (record && record.name) return String(record.name) + '|' + String(record.client || '') + '|' + String(index);
+      return collection + '-' + String(index);
+    }
+
+    function buildRemoteSnapshot() {
+      const snapshot = {};
+      SYNC_COLLECTIONS.forEach(collection => {
+        snapshot[collection] = {};
+        const records = Array.isArray(state[collection]) ? state[collection] : [];
+        records.forEach((record, index) => {
+          const id = remoteRecordId(collection, record, index);
+          snapshot[collection][id] = JSON.parse(JSON.stringify(record));
+        });
+      });
+      return snapshot;
+    }
+
+    function persistPendingSheetChanges() {
+      try {
+        localStorage.setItem('taxodit_sheet_outbox_v1', JSON.stringify(pendingSheetChanges));
+      } catch (e) {
+        console.warn('Could not save pending Google sync changes', e);
       }
+    }
+
+    function loadPendingSheetChanges() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('taxodit_sheet_outbox_v1') || '[]');
+        pendingSheetChanges = Array.isArray(saved) ? saved.filter(item => item && SYNC_COLLECTIONS.includes(item.collection) && item.id) : [];
+      } catch (e) {
+        pendingSheetChanges = [];
+      }
+    }
+
+    function queueSheetChange(change) {
+      const key = change.collection + '|' + change.id;
+      const existing = pendingSheetChanges.findIndex(item => item.collection + '|' + item.id === key);
+      if (existing >= 0) pendingSheetChanges[existing] = change;
+      else pendingSheetChanges.push(change);
+    }
+
+    function trackRemoteChanges() {
+      const current = buildRemoteSnapshot();
+      if (!lastRemoteSnapshot) {
+        lastRemoteSnapshot = current;
+        return;
+      }
+      const changes = [];
+      SYNC_COLLECTIONS.forEach(collection => {
+        const before = lastRemoteSnapshot[collection] || {};
+        const after = current[collection] || {};
+        Object.keys(after).forEach(id => {
+          if (!Object.prototype.hasOwnProperty.call(before, id) || JSON.stringify(before[id]) !== JSON.stringify(after[id])) {
+            changes.push({ collection: collection, id: id, updatedAt: new Date().toISOString(), deleted: false, payload: after[id] });
+          }
+        });
+        Object.keys(before).forEach(id => {
+          if (!Object.prototype.hasOwnProperty.call(after, id)) {
+            changes.push({ collection: collection, id: id, updatedAt: new Date().toISOString(), deleted: true, payload: null });
+          }
+        });
+      });
+      lastRemoteSnapshot = current;
+      if (!changes.length) return;
+      changes.forEach(queueSheetChange);
+      persistPendingSheetChanges();
+      const cfg = normalizedSheetConfig();
+      if (googleAccessToken && Date.now() < googleTokenExpiresAt && cfg.spreadsheetId) scheduleRemoteFlush();
+    }
+
+    function handleHeroSyncClick() {
+      const cfg = normalizedSheetConfig();
+      if (cfg.spreadsheetId) syncWithGoogleSheet();
+      else {
+        switchModule('settings');
+        showToast('Select a Google Sheet in Settings first');
+      }
+    }
+
+    function saveGoogleConfigFromForm() {
+      const cfg = normalizedSheetConfig();
+      const read = id => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
+      cfg.clientId = read('set-google-client-id');
+      cfg.apiKey = read('set-google-api-key');
+      cfg.projectNumber = read('set-google-project-number');
+      saveState();
+      renderSettings();
+      return cfg;
     }
 
     function handleSaveSheetConfig(e) {
       e.preventDefault();
-      state.sheetConfig = {
-        webAppUrl: document.getElementById('set-sheet-url').value.trim(),
-        clientsTab: document.getElementById('set-tab-clients').value.trim() || 'Clients',
-        compliancesTab: document.getElementById('set-tab-compliances').value.trim() || 'Compliances',
-        credentialsTab: document.getElementById('set-tab-credentials').value.trim() || 'Credentials',
-        gstTab: document.getElementById('set-tab-gst').value.trim() || 'GST Filings',
-        lastSynced: state.sheetConfig?.lastSynced || ''
-      };
-      saveState();
+      saveGoogleConfigFromForm();
+      showToast('Google connection settings saved');
+    }
+
+    function loadExternalGoogleScript(url, id, readyCheck) {
+      if (readyCheck()) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        let script = document.getElementById(id);
+        if (!script) {
+          script = document.createElement('script');
+          script.id = id;
+          script.src = url;
+          script.async = true;
+          script.defer = true;
+          document.head.appendChild(script);
+        }
+        const done = () => readyCheck() ? resolve() : reject(new Error('Google library did not initialize'));
+        script.addEventListener('load', done, { once: true });
+        script.addEventListener('error', () => reject(new Error('Google library could not be loaded')), { once: true });
+        if (readyCheck()) resolve();
+      });
+    }
+
+    async function ensureGoogleIdentity() {
+      await loadExternalGoogleScript('https://accounts.google.com/gsi/client', 'google-identity-library', () => !!(window.google && google.accounts && google.accounts.oauth2));
+    }
+
+    async function getGoogleAccessToken() {
+      const cfg = normalizedSheetConfig();
+      if (!cfg.clientId) throw new Error('Enter a Google OAuth Web Client ID in Settings');
+      if (googleAccessToken && Date.now() < googleTokenExpiresAt - 30000) return googleAccessToken;
+      await ensureGoogleIdentity();
+      return new Promise((resolve, reject) => {
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: cfg.clientId,
+          scope: GOOGLE_DRIVE_SCOPE,
+          callback: response => {
+            if (!response || response.error || !response.access_token) {
+              reject(new Error(response && response.error_description ? response.error_description : 'Google authorization was not completed'));
+              return;
+            }
+            googleAccessToken = response.access_token;
+            googleTokenExpiresAt = Date.now() + (Number(response.expires_in) || 3600) * 1000;
+            renderSettings();
+            resolve(googleAccessToken);
+          },
+          error_callback: error => reject(new Error(error && error.message ? error.message : 'Google authorization failed'))
+        });
+        tokenClient.requestAccessToken({ prompt: '' });
+      });
+    }
+
+    async function googleApiRequest(url, options) {
+      if (!googleAccessToken || Date.now() >= googleTokenExpiresAt - 5000) throw new Error('Google session expired. Tap Connect Google to reconnect.');
+      const opts = options || {};
+      const headers = Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + googleAccessToken });
+      const response = await fetch(url, { ...opts, headers: headers });
+      const raw = await response.text();
+      let result = {};
+      try { result = raw ? JSON.parse(raw) : {}; } catch (e) { result = { message: raw }; }
+      if (!response.ok) {
+        const message = result && result.error && result.error.message ? result.error.message : (result.message || ('Google API error ' + response.status));
+        throw new Error(message);
+      }
+      return result;
+    }
+
+    function quoteSheetRange(tabName, cellRange) {
+      const safeTab = String(tabName || 'TAXODIT_Data').replace(/'/g, "''");
+      return "'" + safeTab + "'!" + cellRange;
+    }
+
+    function sheetValuesUrl(spreadsheetId, range) {
+      return 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(spreadsheetId) + '/values/' + encodeURIComponent(range);
+    }
+
+    async function ensureRemoteDataSheet() {
+      const cfg = normalizedSheetConfig();
+      if (!cfg.spreadsheetId) throw new Error('Select a Google Sheet first');
+      const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(cfg.spreadsheetId);
+      const meta = await googleApiRequest(base + '?fields=sheets.properties.title');
+      const exists = (meta.sheets || []).some(item => item.properties && item.properties.title === cfg.dataTab);
+      if (!exists) {
+        await googleApiRequest(base + ':batchUpdate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requests: [{ addSheet: { properties: { title: cfg.dataTab } } }] })
+        });
+      }
+      const headerRange = quoteSheetRange(cfg.dataTab, 'A1:E1');
+      const header = await googleApiRequest(sheetValuesUrl(cfg.spreadsheetId, headerRange));
+      const values = header.values && header.values[0] ? header.values[0] : [];
+      if (!values.length) {
+        await googleApiRequest(sheetValuesUrl(cfg.spreadsheetId, headerRange) + '?valueInputOption=RAW', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ values: [TAXODIT_DATA_HEADERS] })
+        });
+      } else if (TAXODIT_DATA_HEADERS.some((name, index) => values[index] !== name)) {
+        throw new Error('The TAXODIT_Data tab exists with different headers. Rename it or choose another spreadsheet.');
+      }
+    }
+
+    async function openGooglePicker(kind) {
+      try {
+        return await openGooglePickerImpl(kind);
+      } catch (e) {
+        console.error('Google Picker error:', e);
+        showToast(e.message || 'Could not open Google Picker');
+        return null;
+      }
+    }
+
+    async function openGooglePickerImpl(kind) {
+      const cfg = saveGoogleConfigFromForm();
+      if (!cfg.apiKey || !cfg.projectNumber) throw new Error('Enter the Google API key and Cloud project number in Settings');
+      const token = await getGoogleAccessToken();
+      await loadExternalGoogleScript('https://apis.google.com/js/api.js', 'google-api-library', () => !!window.gapi);
+      if (!window.__taxoditPickerLoaded) {
+        await new Promise((resolve, reject) => {
+          try {
+            gapi.load('picker', { callback: resolve, onerror: () => reject(new Error('Google Picker could not be loaded')) });
+          } catch (e) { reject(e); }
+        });
+        window.__taxoditPickerLoaded = true;
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const view = kind === 'sheet'
+            ? new google.picker.DocsView(google.picker.ViewId.SPREADSHEETS).setSelectFolderEnabled(false)
+            : new google.picker.DocsView(google.picker.ViewId.FOLDERS).setSelectFolderEnabled(true).setMimeTypes('application/vnd.google-apps.folder');
+          const picker = new google.picker.PickerBuilder()
+            .addView(view)
+            .setOAuthToken(token)
+            .setDeveloperKey(cfg.apiKey)
+            .setAppId(cfg.projectNumber)
+            .setOrigin(window.location.origin)
+            .setTitle(kind === 'sheet' ? 'Select the TAXODIT data spreadsheet' : 'Select the TAXODIT Drive folder')
+            .setCallback(data => {
+              if (data.action === google.picker.Action.CANCEL) { resolve(null); return; }
+              if (data.action !== google.picker.Action.PICKED || !data.docs || !data.docs[0]) return;
+              const doc = data.docs[0];
+              if (kind === 'sheet') {
+                cfg.spreadsheetId = doc.id;
+                cfg.spreadsheetName = doc.name || 'Selected spreadsheet';
+              } else {
+                cfg.driveFolderId = doc.id;
+                cfg.driveFolderName = doc.name || 'Selected Drive folder';
+              }
+              saveState();
+              renderSettings();
+              resolve(doc);
+            })
+            .build();
+          picker.setVisible(true);
+        } catch (e) { reject(e); }
+      });
+    }
+
+    async function connectGoogleWorkspace() {
+      try {
+        const cfg = saveGoogleConfigFromForm();
+        await getGoogleAccessToken();
+        if (!cfg.spreadsheetId) await openGooglePicker('sheet');
+        if (!cfg.driveFolderId) await openGooglePicker('folder');
+        renderSettings();
+        if (cfg.spreadsheetId) await syncWithGoogleSheet();
+        else showToast('Google connected. Select a spreadsheet to sync.');
+      } catch (e) {
+        console.error('Google connection error:', e);
+        showToast(e.message || 'Could not connect Google Workspace');
+      }
+    }
+
+    function disconnectGoogleWorkspace() {
+      googleAccessToken = '';
+      googleTokenExpiresAt = 0;
       renderSettings();
-      if (state.sheetConfig.webAppUrl) {
-        syncWithGoogleSheet();
-      } else {
-        showToast('Switched to Local Mode');
+      showToast('Google disconnected; local records remain on this device');
+    }
+
+    function remoteCollectionKey(collection, id) {
+      return collection + '|' + String(id);
+    }
+
+    function scheduleRemoteFlush() {
+      clearTimeout(remoteFlushTimer);
+      remoteFlushTimer = setTimeout(() => {
+        flushPendingSheetChanges(true).catch(error => console.warn('Google Sheet sync is queued:', error));
+      }, 700);
+    }
+
+    async function flushPendingSheetChanges(silent) {
+      if (remoteFlushInProgress || !pendingSheetChanges.length) return false;
+      const cfg = normalizedSheetConfig();
+      if (!cfg.spreadsheetId || !googleAccessToken || Date.now() >= googleTokenExpiresAt - 5000) return false;
+      remoteFlushInProgress = true;
+      const sending = pendingSheetChanges.slice();
+      try {
+        await ensureRemoteDataSheet();
+        const range = quoteSheetRange(cfg.dataTab, 'A2:E');
+        const data = await googleApiRequest(sheetValuesUrl(cfg.spreadsheetId, range));
+        const rows = data.values || [];
+        const existingRows = new Map();
+        rows.forEach((row, index) => {
+          const collection = String(row[0] || '');
+          const id = String(row[1] || '');
+          if (collection && id) existingRows.set(remoteCollectionKey(collection, id), index + 2);
+        });
+        const updates = [];
+        const appends = [];
+        sending.forEach(change => {
+          const row = [change.collection, change.id, change.updatedAt, change.deleted ? 'TRUE' : 'FALSE', change.deleted ? '' : JSON.stringify(change.payload || {})];
+          const rowNumber = existingRows.get(remoteCollectionKey(change.collection, change.id));
+          if (rowNumber) updates.push({ range: quoteSheetRange(cfg.dataTab, 'A' + rowNumber + ':E' + rowNumber), values: [row] });
+          else appends.push(row);
+        });
+        if (updates.length) {
+          await googleApiRequest('https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(cfg.spreadsheetId) + '/values:batchUpdate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ valueInputOption: 'RAW', data: updates })
+          });
+        }
+        if (appends.length) {
+          const appendUrl = sheetValuesUrl(cfg.spreadsheetId, quoteSheetRange(cfg.dataTab, 'A:E')) + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS';
+          await googleApiRequest(appendUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ values: appends })
+          });
+        }
+        const sentChanges = new Map(sending.map(change => [remoteCollectionKey(change.collection, change.id), JSON.stringify(change)]));
+        pendingSheetChanges = pendingSheetChanges.filter(change => sentChanges.get(remoteCollectionKey(change.collection, change.id)) !== JSON.stringify(change));
+        persistPendingSheetChanges();
+        cfg.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        renderSettings();
+        if (!silent) showToast('App changes saved to Google Sheets');
+        return true;
+      } catch (e) {
+        console.error('Google Sheets sync error:', e);
+        if (!silent) showToast(e.message || 'Google Sheets sync failed');
+        return false;
+      } finally {
+        remoteFlushInProgress = false;
       }
     }
 
     async function syncWithGoogleSheet() {
-      const cfg = state.sheetConfig;
-      if (!cfg || !cfg.webAppUrl) {
+      const cfg = normalizedSheetConfig();
+      if (!cfg.spreadsheetId) {
         switchModule('settings');
-        showToast('Add your Google Sheet Web App URL first');
+        showToast('Select a Google Sheet in Settings first');
         return;
       }
-
       const icon = document.getElementById('hero-sync-icon');
       if (icon) icon.classList.add('animate-spin');
-      showToast('Syncing with TAXODIT-Admin Workspace...');
-
       try {
-        const params = new URLSearchParams({
-          action: 'readAll',
-          clientsTab: cfg.clientsTab || 'Clients',
-          compliancesTab: cfg.compliancesTab || 'Compliances',
-          credentialsTab: cfg.credentialsTab || 'Credentials',
-          gstTab: cfg.gstTab || 'GST Filings'
+        await getGoogleAccessToken();
+        await ensureRemoteDataSheet();
+        const range = quoteSheetRange(cfg.dataTab, 'A2:E');
+        const result = await googleApiRequest(sheetValuesUrl(cfg.spreadsheetId, range));
+        const rows = result.values || [];
+        const remote = new Map();
+        rows.forEach(row => {
+          const collection = String(row[0] || '');
+          const id = String(row[1] || '');
+          if (!SYNC_COLLECTIONS.includes(collection) || !id) return;
+          const item = {
+            collection: collection,
+            id: id,
+            updatedAt: String(row[2] || ''),
+            deleted: String(row[3] || '').toLowerCase() === 'true',
+            payload: null
+          };
+          try { item.payload = item.deleted ? null : JSON.parse(String(row[4] || '{}')); } catch (e) { return; }
+          const key = remoteCollectionKey(collection, id);
+          const prior = remote.get(key);
+          if (!prior || Date.parse(item.updatedAt || '') >= Date.parse(prior.updatedAt || '')) remote.set(key, item);
         });
-
-        const res = await fetch(`${cfg.webAppUrl}?${params.toString()}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-
-        if (Array.isArray(data.clients)) {
-          state.clients = data.clients.map((r, i) => ({
-            id: r.clientId || `CL-${100 + i}`,
-            name: r.clientName || 'Unnamed Client',
-            type: r.constitution || 'Proprietorship',
-            gstin: r.gstin || 'Unregistered',
-            pan: r.pan || 'N/A',
-            phone: String(r.clientMobile || '').replace(/\D/g, '')
-          }));
+        if (remote.size) {
+          const pulled = {};
+          SYNC_COLLECTIONS.forEach(collection => { pulled[collection] = []; });
+          remote.forEach(item => {
+            const pending = pendingSheetChanges.find(change => remoteCollectionKey(change.collection, change.id) === remoteCollectionKey(item.collection, item.id));
+            if (pending && Date.parse(pending.updatedAt || '') > Date.parse(item.updatedAt || '')) {
+              if (!pending.deleted) pulled[item.collection].push(pending.payload);
+              return;
+            }
+            if (pending) {
+              pendingSheetChanges = pendingSheetChanges.filter(change => !(change.collection === pending.collection && change.id === pending.id));
+            }
+            if (!item.deleted && item.payload) pulled[item.collection].push(item.payload);
+          });
+          pendingSheetChanges.forEach(change => {
+            const key = remoteCollectionKey(change.collection, change.id);
+            if (remote.has(key)) return;
+            if (!change.deleted) pulled[change.collection].push(change.payload);
+          });
+          persistPendingSheetChanges();
+          SYNC_COLLECTIONS.forEach(collection => { state[collection] = pulled[collection]; });
+          suppressRemoteTracking = true;
+          saveState();
+          suppressRemoteTracking = false;
+          lastRemoteSnapshot = buildRemoteSnapshot();
         }
-
-        if (Array.isArray(data.compliances)) {
-          state.compliances = data.compliances.map((r, i) => ({
-            id: r.complianceId || `TXD-${1000 + i}`,
-            client: r.clientName || 'Unknown Client',
-            service: [r.complianceName, r.CompliancePeriod].filter(Boolean).join(' — ') || 'Compliance Task',
-            status: r.complianceStatus || 'Pending',
-            amount: Number(r.complianceFee || 0) + Number(r.complianceGovtFee || 0),
-            dueDate: String(r.dueDate || '').slice(0, 10) || '—',
-            phone: '',
-            driveUrl: r.taskFolderLink || 'https://drive.google.com/drive/my-drive'
-          }));
-        }
-
-        if (Array.isArray(data.credentials)) {
-          state.credentials = data.credentials.map((r, i) => ({
-            id: r.credentialId || `CR-${i + 1}`,
-            client: r.clientName || 'Unknown Client',
-            portal: r.PortalName || 'Portal',
-            user: r.UserName || '—',
-            pass: r.Password || '—'
-          }));
-        }
-
-        if (Array.isArray(data.gstFilings)) {
-          state.gstFilings = data.gstFilings.map(r => ({
-            appNo: r.ApplicationNo || '',
-            name: r.Name || '',
-            mobile: String(r.Mobile || ''),
-            gstin: r.GSTIN || '',
-            fy: r.FY || '',
-            returnMonth: r.ReturnMonth || '',
-            status: r.StatusAdmin || 'Pending',
-            fee: Number(r.PaymentStatusAdmin || 0),
-            aknNo: r.AknNoAdmin || '',
-            salesUrl: r.SalesStatementUrl || '',
-            bankUrl: r.BankStatementUrl || '',
-            purchaseUrl: r.PurchaseStatementUrl || '',
-            othersUrl: r.OthersUrl || ''
-          }));
-        }
-
-        state.sheetConfig.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        if (pendingSheetChanges.length) await flushPendingSheetChanges(true);
+        cfg.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
         saveState();
         renderAll();
-        showToast('Synced with Google Sheet!');
-      } catch (err) {
-        console.error('Sheet sync error:', err);
-        showToast('Sync failed. Check Web App URL & Access = Anyone');
+        renderSettings();
+        showToast(remote.size ? 'Google Sheets data synced' : 'Sheet connected; no remote records yet');
+      } catch (e) {
+        suppressRemoteTracking = false;
+        console.error('Google Sheets pull error:', e);
+        showToast(e.message || 'Google Sheets sync failed');
       } finally {
         if (icon) icon.classList.remove('animate-spin');
       }
     }
 
-    async function pushSheetAction(sheetKey, action, payload) {
-      const cfg = state.sheetConfig;
-      if (!cfg || !cfg.webAppUrl) return;
-      const tabMap = {
-        clients: cfg.clientsTab || 'Clients',
-        compliances: cfg.compliancesTab || 'Compliances',
-        credentials: cfg.credentialsTab || 'Credentials',
-        gst: cfg.gstTab || 'GST Filings'
-      };
+    async function pushAllToSheet() {
+      const cfg = normalizedSheetConfig();
+      if (!cfg.spreadsheetId) {
+        switchModule('settings');
+        showToast('Select a Google Sheet in Settings first');
+        return;
+      }
+      if (!window.confirm('Push the current app records to the selected Google Sheet? This includes any sample or demo rows currently visible.')) return;
       try {
-        await fetch(cfg.webAppUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action,
-            tabName: tabMap[sheetKey] || sheetKey,
-            payload
-          })
+        await getGoogleAccessToken();
+        SYNC_COLLECTIONS.forEach(collection => {
+          (Array.isArray(state[collection]) ? state[collection] : []).forEach((record, index) => {
+            queueSheetChange({
+              collection: collection,
+              id: remoteRecordId(collection, record, index),
+              updatedAt: new Date().toISOString(),
+              deleted: false,
+              payload: record
+            });
+          });
         });
-      } catch (err) {
-        console.warn('Background sheet push failed:', err);
+        persistPendingSheetChanges();
+        await flushPendingSheetChanges(false);
+      } catch (e) {
+        console.error('Google Sheets push error:', e);
+        showToast(e.message || 'Google Sheets push failed');
       }
     }
 
-    function copyAppsScriptCode() {
-      const code = [
-        '// TAXODIT-Admin Workspace — Google Apps Script Bridge (Code.gs)',
-        '// Deploy: Extensions -> Apps Script -> Deploy -> New deployment -> Web app (Who has access: Anyone)',
-        '',
-        'function readSheetAsObjects_(ss, tabName, fallbackIndex) {',
-        '  var sheet = ss.getSheetByName(tabName) || ss.getSheets()[fallbackIndex];',
-        '  if (!sheet) return [];',
-        '  var values = sheet.getDataRange().getValues();',
-        '  if (values.length < 2) return [];',
-        '  var headers = values[0];',
-        '  var out = [];',
-        '  for (var r = 1; r < values.length; r++) {',
-        '    var obj = {};',
-        '    var hasVal = false;',
-        '    for (var c = 0; c < headers.length; c++) {',
-        '      var h = headers[c];',
-        '      if (!h) continue;',
-        '      var v = values[r][c];',
-        '      if (v instanceof Date) v = Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd");',
-        '      if (v !== "" && v !== null) hasVal = true;',
-        '      obj[h] = v;',
-        '    }',
-        '    if (hasVal) out.push(obj);',
-        '  }',
-        '  return out;',
-        '}',
-        '',
-        'function doGet(e) {',
-        '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
-        '  var p = (e && e.parameter) ? e.parameter : {};',
-        '  var result = {',
-        '    clients: readSheetAsObjects_(ss, p.clientsTab || "Clients", 0),',
-        '    compliances: readSheetAsObjects_(ss, p.compliancesTab || "Compliances", 1),',
-        '    credentials: readSheetAsObjects_(ss, p.credentialsTab || "Credentials", 2),',
-        '    gstFilings: readSheetAsObjects_(ss, p.gstTab || "GST Filings", 3)',
-        '  };',
-        '  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);',
-        '}',
-        '',
-        'function doPost(e) {',
-        '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
-        '  var req = JSON.parse(e.postData.contents);',
-        '  var sheet = ss.getSheetByName(req.tabName);',
-        '  if (!sheet) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Sheet not found" })).setMimeType(ContentService.MimeType.JSON);',
-        '  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];',
-        '  if (req.action === "insert") {',
-        '    var row = headers.map(function(h) { return req.payload.hasOwnProperty(h) ? req.payload[h] : ""; });',
-        '    sheet.appendRow(row);',
-        '  } else if (req.action === "update") {',
-        '    var keyColIdx = headers.indexOf(req.payload.keyCol);',
-        '    if (keyColIdx >= 0) {',
-        '      var data = sheet.getDataRange().getValues();',
-        '      for (var r = 1; r < data.length; r++) {',
-        '        if (String(data[r][keyColIdx]) === String(req.payload.keyVal)) {',
-        '          var fields = req.payload.fields || {};',
-        '          Object.keys(fields).forEach(function(k) {',
-        '            var colIdx = headers.indexOf(k);',
-        '            if (colIdx >= 0) sheet.getRange(r + 1, colIdx + 1).setValue(fields[k]);',
-        '          });',
-        '          break;',
-        '        }',
-        '      }',
-        '    }',
-        '  }',
-        '  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);',
-        '}'
-      ].join('\n');
+    async function driveListFiles(folderId) {
+      const params = new URLSearchParams({
+        q: "'" + String(folderId).replace(/'/g, "\\'") + "' in parents and trashed = false",
+        fields: 'files(id,name,mimeType,size,modifiedTime,webViewLink,description,appProperties)',
+        pageSize: '100',
+        orderBy: 'modifiedTime desc'
+      });
+      return googleApiRequest('https://www.googleapis.com/drive/v3/files?' + params.toString());
+    }
 
-      copyText(code, 'Apps Script Code.gs copied!');
+    async function refreshDriveFiles() {
+      const cfg = normalizedSheetConfig();
+      if (!cfg.driveFolderId) {
+        switchModule('settings');
+        showToast('Select a Drive folder in Settings first');
+        return;
+      }
+      try {
+        await getGoogleAccessToken();
+        const result = await driveListFiles(cfg.driveFolderId);
+        const files = (result.files || []).filter(file => file.mimeType !== 'application/vnd.google-apps.folder').map(file => {
+          const ext = (String(file.name || '').split('.').pop() || '').toLowerCase();
+          return {
+            id: file.id,
+            driveFileId: file.id,
+            name: file.name || 'Drive file',
+            client: (file.appProperties && file.appProperties.taxoditClient) || 'Drive',
+            complianceId: (file.appProperties && file.appProperties.taxoditComplianceId) || '',
+            size: file.size ? (Number(file.size) / (1024 * 1024)).toFixed(2) + ' MB' : 'Google file',
+            date: file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString('en-IN') : '',
+            type: ext === 'pdf' ? 'pdf' : 'file',
+            url: file.webViewLink || ('https://drive.google.com/file/d/' + encodeURIComponent(file.id) + '/view')
+          };
+        });
+        state.recentFiles = files;
+        saveState();
+        renderAll();
+        showToast('Drive files refreshed');
+      } catch (e) {
+        console.error('Google Drive refresh error:', e);
+        showToast(e.message || 'Google Drive refresh failed');
+      }
+    }
+
+    function openComplianceDrive(complianceId) {
+      const cfg = normalizedSheetConfig();
+      const compliance = state.compliances.find(item => item.id === complianceId);
+      const folderId = (compliance && compliance.driveFolderId) || cfg.driveFolderId;
+      if (!folderId) {
+        switchModule('settings');
+        showToast('Select a Drive folder in Settings first');
+        return;
+      }
+      window.open('https://drive.google.com/drive/folders/' + encodeURIComponent(folderId), '_blank', 'noopener');
+    }
+
+    function openDriveFile(fileId) {
+      const file = state.recentFiles.find(item => item.id === fileId || item.driveFileId === fileId);
+      if (!file || !file.url) {
+        showToast('Select a real Drive file first');
+        return;
+      }
+      window.open(file.url, '_blank', 'noopener');
+    }
+
+    let pendingDriveComplianceId = '';
+
+    async function startDriveUpload(complianceId) {
+      const cfg = normalizedSheetConfig();
+      if (!cfg.driveFolderId) {
+        switchModule('settings');
+        showToast('Select a Drive folder in Settings first');
+        return;
+      }
+      try {
+        await getGoogleAccessToken();
+        pendingDriveComplianceId = complianceId;
+        const input = document.getElementById('drive-upload-input');
+        if (input) { input.value = ''; input.click(); }
+      } catch (e) {
+        showToast(e.message || 'Connect Google before uploading');
+      }
+    }
+
+    async function handleDriveUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 25 * 1024 * 1024) {
+        showToast('Choose a file smaller than 25 MB');
+        return;
+      }
+      const compliance = state.compliances.find(item => item.id === pendingDriveComplianceId);
+      if (!compliance) {
+        showToast('Open a compliance record before uploading');
+        return;
+      }
+      const cfg = normalizedSheetConfig();
+      try {
+        await getGoogleAccessToken();
+        const mime = file.type || 'application/octet-stream';
+        const boundary = 'taxodit_' + Date.now() + '_' + Math.random().toString(16).slice(2);
+        const metadata = {
+          name: compliance.id + ' - ' + compliance.client + ' - ' + file.name,
+          mimeType: mime,
+          parents: [cfg.driveFolderId],
+          description: 'TAXODIT compliance document for ' + compliance.id,
+          appProperties: {
+            taxoditComplianceId: String(compliance.id),
+            taxoditClient: String(compliance.client || '')
+          }
+        };
+        const body = new Blob([
+          '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(metadata) + '\r\n',
+          '--' + boundary + '\r\nContent-Type: ' + mime + '\r\n\r\n',
+          file,
+          '\r\n--' + boundary + '--'
+        ], { type: 'multipart/related; boundary=' + boundary });
+        const created = await googleApiRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink,modifiedTime,appProperties', {
+          method: 'POST',
+          headers: { 'Content-Type': body.type },
+          body: body
+        });
+        const ext = (String(file.name).split('.').pop() || '').toLowerCase();
+        const item = {
+          id: created.id,
+          driveFileId: created.id,
+          name: created.name || file.name,
+          client: compliance.client || '',
+          complianceId: compliance.id,
+          size: (file.size / (1024 * 1024)).toFixed(2) + ' MB',
+          date: new Date().toLocaleDateString('en-IN'),
+          type: ext === 'pdf' ? 'pdf' : 'file',
+          url: created.webViewLink || ('https://drive.google.com/file/d/' + encodeURIComponent(created.id) + '/view')
+        };
+        state.recentFiles = [item, ...(state.recentFiles || []).filter(existing => existing.id !== item.id)];
+        compliance.driveFolderId = cfg.driveFolderId;
+        compliance.driveUrl = 'https://drive.google.com/drive/folders/' + encodeURIComponent(cfg.driveFolderId);
+        saveState();
+        renderAll();
+        openComplianceDetail(compliance.id);
+        showToast('File uploaded to Drive');
+      } catch (e) {
+        console.error('Google Drive upload error:', e);
+        showToast(e.message || 'Drive upload failed');
+      } finally {
+        pendingDriveComplianceId = '';
+      }
+    }
+
+    async function pushSheetAction(sheetKey, action, payload) {
+      if (sheetKey === 'credentials') {
+        showToast('Credentials Vault entries are not sent to Google Sheets');
+        return;
+      }
+      if (googleAccessToken && Date.now() < googleTokenExpiresAt) scheduleRemoteFlush();
     }
 
     function handleSaveSettings(e) {
