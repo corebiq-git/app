@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>QR Studio — Mobile QR Generator</title>
+  <title>QR Pro — Powered by CM</title>
 
   <!-- Google Fonts: Outfit, Inter, Roboto Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -147,13 +147,32 @@
 
       <!-- TOP INLINE BACK ACTION ROW -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <a href="index.html" aria-label="Back to Home" class="w-10 h-10 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] flex items-center justify-center text-[#1f1f1f] dark:text-[#e3e3e3] shadow-sm active:scale-95 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <a href="index.html" aria-label="Back to Home" class="w-10 h-10 shrink-0 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] flex items-center justify-center text-[#1f1f1f] dark:text-[#e3e3e3] shadow-sm active:scale-95 transition">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </a>
-          <div>
-            <h1 class="font-display text-[19px] font-semibold leading-tight">QR Studio</h1>
-            <p class="text-[11px] text-[#444746] dark:text-[#c4c7c5]">Dynamic &amp; Branded QR Generator</p>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- CM Brand Logo -->
+            <svg class="w-12 h-7 shrink-0" viewBox="0 0 160 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CM Logo">
+              <defs>
+                <linearGradient id="cmRedBorderGrad" x1="0" y1="44" x2="160" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="55%" stop-color="#b91c1c" />
+                  <stop offset="100%" stop-color="#6b0707" />
+                </linearGradient>
+              </defs>
+              <rect x="4" y="4" width="152" height="80" rx="22" fill="#ffffff" stroke="url(#cmRedBorderGrad)" stroke-width="5" />
+              <rect x="54" y="20" width="26" height="48" fill="#000000" />
+              <circle cx="54" cy="44" r="19" fill="none" stroke="#ffffff" stroke-width="10" />
+              <circle cx="54" cy="44" r="14" fill="#000000" />
+              <rect x="54" y="38.5" width="26" height="11" fill="#000000" />
+              <polygon points="89,20 119,20 104,42" fill="#000000" />
+              <polygon points="89,36 100.5,53 107.5,53 119,36 119,68 89,68" fill="#000000" />
+            </svg>
+            <div class="min-w-0">
+              <h1 class="font-display text-[19px] font-semibold leading-tight truncate">QR Pro</h1>
+              <p class="text-[11px] text-[#444746] dark:text-[#c4c7c5] truncate">Powered by CM</p>
+            </div>
           </div>
         </div>
 
@@ -743,7 +762,7 @@
       } else if (kind === 'wifi') {
         appState.logoDataUrl = svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#34a853"/><path d="M22 42a37 37 0 0 1 52 0M32 54a23 23 0 0 1 32 0M42 66a9 9 0 0 1 12 0" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="48" cy="74" r="4.5" fill="#fff"/></svg>`);
       } else if (kind === 'cm') {
-        appState.logoDataUrl = svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect x="4" y="4" width="88" height="88" rx="22" fill="#ffffff" stroke="#94392D" stroke-width="6"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#1f1f1f" font-family="sans-serif" font-weight="800" font-size="34">CM</text></svg>`);
+        appState.logoDataUrl = svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="88" viewBox="0 0 160 88"><defs><linearGradient id="g" x1="0" y1="44" x2="160" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ef4444"/><stop offset="55%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#6b0707"/></linearGradient></defs><rect x="4" y="4" width="152" height="80" rx="22" fill="#ffffff" stroke="url(#g)" stroke-width="6"/><rect x="54" y="20" width="26" height="48" fill="#000000"/><circle cx="54" cy="44" r="19" fill="none" stroke="#ffffff" stroke-width="10"/><circle cx="54" cy="44" r="14" fill="#000000"/><rect x="54" y="38.5" width="26" height="11" fill="#000000"/><polygon points="89,20 119,20 104,42" fill="#000000"/><polygon points="89,36 100.5,53 107.5,53 119,36 119,68 89,68" fill="#000000"/></svg>`);
       }
       if (appState.logoDataUrl) {
         document.getElementById('opt-ecl').value = 'H';
