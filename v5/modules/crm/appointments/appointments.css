@@ -499,6 +499,125 @@
 #appointment-module .apt-mobile-detail.payment-excess > span:last-child,
 #appointment-module .apt-mobile-finance.excess > span:last-child {color:#245DA8;font-weight:700;}
 
+/* Appointment saved records: roomy cards like the supplied list reference. */
+@media screen and (max-width:700px) {
+  #appointment-module .apt-mobile-group {
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    overflow:visible;
+    background:transparent;
+    box-shadow:none;
+  }
+  #appointment-module .apt-mobile-group-rows {display:grid;gap:12px;}
+  #appointment-module .apt-mobile-row {
+    display:block;
+    min-width:0;
+    padding:16px 17px 15px;
+    border:1px solid #E1E4E2;
+    border-radius:20px;
+    background:var(--surface,#fff);
+    box-shadow:0 1px 3px rgba(31,35,40,.07),0 5px 16px rgba(31,35,40,.035);
+  }
+  #appointment-module .apt-mobile-card-top {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+  }
+  #appointment-module .apt-mobile-select {display:flex;flex:0 0 18px;align-items:center;padding:0;}
+  #appointment-module .apt-mobile-select input {width:16px;height:16px;margin:0;accent-color:#0B1F4B;}
+  #appointment-module .apt-mobile-id {
+    flex:1 1 auto;
+    min-width:0;
+    overflow:hidden;
+    color:#5F6671;
+    font-size:var(--font-sm);
+    font-weight:550;
+    letter-spacing:.2px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  #appointment-module .apt-mobile-row-status {flex:0 0 auto;margin:0;}
+  #appointment-module .apt-mobile-row-status .badge {
+    padding:5px 10px;
+    border:0;
+    border-radius:999px;
+    font-size:var(--font-xs);
+    font-weight:700;
+    text-transform:none;
+    white-space:nowrap;
+  }
+  #appointment-module .apt-mobile-row-actions {flex:0 0 auto;padding:0;border:0;}
+  #appointment-module .apt-mobile-row-actions .actions {gap:5px;}
+  #appointment-module .apt-mobile-row-actions .act {
+    width:32px;
+    min-width:32px;
+    height:32px;
+    min-height:32px;
+    border-color:#E1E4E2;
+    border-radius:9px;
+    background:#fff;
+  }
+  #appointment-module .apt-mobile-patient {
+    margin:12px 0 3px;
+    color:#15171A;
+    font-size:var(--font-lg);
+    font-weight:700;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+  }
+  #appointment-module .apt-mobile-subtitle {
+    color:#59616B;
+    font-size:var(--font-base);
+    font-weight:450;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+  }
+  #appointment-module .apt-mobile-divider {height:1px;margin:13px 0 11px;background:#E5E7EB;}
+  #appointment-module .apt-mobile-card-footer {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-width:0;
+  }
+  #appointment-module .apt-mobile-schedule {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+    color:#505762;
+    font-size:var(--font-sm);
+    font-weight:500;
+    line-height:1.4;
+  }
+  #appointment-module .apt-mobile-schedule .material-symbols-rounded,
+  #appointment-module .apt-mobile-schedule svg {
+    flex:0 0 19px;
+    width:19px;
+    height:19px;
+    color:#0B1F4B!important;
+    font-size:19px;
+  }
+  #appointment-module .apt-mobile-amount {display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;gap:2px;}
+  #appointment-module .apt-mobile-amount strong {color:#15171A;font-size:var(--font-lg);font-weight:750;white-space:nowrap;}
+  #appointment-module .apt-mobile-amount small {font-size:var(--font-size-10px);font-weight:650;text-align:right;white-space:nowrap;}
+}
+
+@media screen and (max-width:380px) {
+  #appointment-module .apt-mobile-row {padding:14px 13px;border-radius:18px;}
+  #appointment-module .apt-mobile-card-top {gap:6px;}
+  #appointment-module .apt-mobile-id {font-size:var(--font-xs);}
+  #appointment-module .apt-mobile-row-actions .act {width:29px;min-width:29px;height:29px;min-height:29px;}
+  #appointment-module .apt-mobile-row-actions .actions {gap:4px;}
+  #appointment-module .apt-mobile-patient {font-size:var(--font-md);}
+  #appointment-module .apt-mobile-subtitle {font-size:var(--font-sm);}
+  #appointment-module .apt-mobile-schedule {font-size:var(--font-xs);}
+  #appointment-module .apt-mobile-amount strong {font-size:var(--font-md);}
+}
+
 .apt-date-display{position:relative;display:block;min-width:0;width:100%}
 .apt-date-display>input[type=date]{width:100%;color:transparent!important;min-width:0}
 .apt-date-display>input[type=date]::-webkit-datetime-edit{color:transparent!important}

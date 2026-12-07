@@ -810,7 +810,7 @@ function renderTherapistWiseReport(appointments){
   content.innerHTML=
     `<p class="therapist-report-meta">${appointments.length} appointments · ${new Set(groups.map(([therapist]) => therapist)).size} therapists</p>${reportGroups}`;
 }
-// Mobile-specific flat list: no wide table, horizontal swiping, or card-form layout.
+// Mobile saved appointments use a compact record card while keeping selection and row actions.
 function renderMobileAppointmentList(appointments) {
   const root = document.getElementById('appointmentMobileList');
   if (!root) return;
@@ -818,45 +818,31 @@ function renderMobileAppointmentList(appointments) {
     root.innerHTML = '<p class="appointment-mobile-empty">No appointments match the selected filters.</p>';
     return;
   }
-  const groups = groupAppointmentRows(appointments);
-  const iconValue = (icon, value, extra = '') =>
-    `<span class="apt-mobile-detail ${extra}"><span class="material-symbols-rounded" aria-hidden="true">${icon}</span><span>${esc(value ?? '—')}</span></span>`;
-  root.innerHTML = groups.map(([therapist, entries]) => `
-    <section class="apt-mobile-group" aria-label="Appointments for ${esc(therapist)}">
-      <div class="apt-mobile-group-heading">
-        ${iconValue('medical_services', therapist)}
-        <span class="apt-mobile-group-count">${entries.length}</span>
-      </div>
-      <div class="apt-mobile-group-rows">
-      ${entries.map(({id, data:item}) => {
-        const status = String(item.status || 'Pending');
-        const payment = paymentStatusDisplay(item.balance);
-        const statusClass = {Completed:'completed',Reported:'reported',Rescheduled:'rescheduled',Cancelled:'cancelled',Pending:'pending'}[status] || 'pending';
-        const ageGender = [item.age ? `${item.age} yrs` : '', item.gender || ''].filter(Boolean).join(' · ');
-        return `<div class="apt-mobile-row">
-          <div class="apt-mobile-row-main">
-            <label class="apt-mobile-select"><input type="checkbox" class="apt-checkbox" value="${esc(id)}" aria-label="Select appointment for ${esc(item.name || 'Unnamed patient')}" onchange="window.updateSelectionBar()"></label>
-            <div class="apt-mobile-row-details">
-              <div class="apt-mobile-patient">${iconValue('person', item.name || 'Unnamed patient')}</div>
-              <div class="apt-mobile-detail-grid">
-                ${iconValue('event', [window.formatIndianDate(item.date), formatTime12Hour(item.time)].filter(Boolean).join(' · '))}
-                ${ageGender ? iconValue('wc', ageGender) : ''}
-                ${iconValue('location_on', item.branch || '—')}
-                ${item.mobile ? iconValue('call', item.mobile) : ''}
-                ${iconValue('currency_rupee', money(item.fee))}
-                ${iconValue('payments', payment.text + (payment.detail ? ' · ' + payment.detail : ''), 'apt-mobile-payment ' + payment.cls)}
-                ${iconValue('history', 'Previous: ' + (item.prevDues == null ? '—' : balanceDisplay(item.prevDues).text), 'apt-mobile-finance ' + (item.prevDues == null ? '' : balanceDisplay(item.prevDues).cls))}
-                ${iconValue('account_balance_wallet', 'Balance: ' + (item.balance == null ? '—' : balanceDisplay(item.balance).text), 'apt-mobile-finance ' + (item.balance == null ? '' : balanceDisplay(item.balance).cls))}
-              </div>
-              <div class="apt-mobile-row-status"><span class="badge ${statusClass}">${esc(status)}</span></div>
-            </div>
-          </div>
+  root.innerHTML = `<section class="apt-mobile-group" aria-label="Saved appointments"><div class="apt-mobile-group-rows">
+    ${appointments.map(({id, data:item}) => {
+      const status = String(item.status || 'Pending');
+      const payment = paymentStatusDisplay(item.balance);
+      const balance = balanceDisplay(item.balance);
+      const statusClass = {Completed:'completed',Reported:'reported',Rescheduled:'rescheduled',Cancelled:'cancelled',Pending:'pending'}[status] || 'pending';
+      const subtitle = [item.therapist || 'Unassigned', item.branch, item.mobile].filter(Boolean).join(' · ');
+      const schedule = [window.formatIndianDate(item.date), formatTime12Hour(item.time)].filter(Boolean).join(' · ');
+      return `<article class="apt-mobile-row">
+        <div class="apt-mobile-card-top">
+          <label class="apt-mobile-select"><input type="checkbox" class="apt-checkbox" value="${esc(id)}" aria-label="Select appointment for ${esc(item.name || 'Unnamed patient')}" onchange="window.updateSelectionBar()"></label>
+          <span class="apt-mobile-id">${esc(id)}</span>
+          <span class="apt-mobile-row-status"><span class="badge ${statusClass}">${esc(status)}</span></span>
           <div class="apt-mobile-row-actions">${actionHTML(id)}</div>
-        </div>`;
-      }).join('')}
-      </div>
-    </section>
-  `).join('');
+        </div>
+        <div class="apt-mobile-patient">${esc(item.name || 'Unnamed patient')}</div>
+        <div class="apt-mobile-subtitle">${esc(subtitle || 'Therapist not assigned')}</div>
+        <div class="apt-mobile-divider"></div>
+        <div class="apt-mobile-card-footer">
+          <span class="apt-mobile-schedule"><span class="material-symbols-rounded" aria-hidden="true">event</span><span>${esc(schedule || 'Date not set')}</span></span>
+          <span class="apt-mobile-amount"><strong>${esc(displayMoney(item.fee))}</strong><small class="${balance.cls}">${esc(payment.text + (payment.detail ? ' · ' + payment.detail : ' · ' + balance.text))}</small></span>
+        </div>
+      </article>`;
+    }).join('')}
+  </div></section>`;
 }
 
 function actionHTML(id){
