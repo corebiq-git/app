@@ -1,6 +1,6 @@
 # CMF Firebase, Razorpay, Sheets and Drive setup
 
-The CMF app is configured for Firebase project `cmb-40001` (the web configuration shared earlier).
+The CMF app is configured for Firebase project `cmp0002-cmfilings` (the web configuration shared earlier).
 
 ## What the app stores
 
@@ -12,7 +12,7 @@ The CMF app is configured for Firebase project `cmb-40001` (the web configuratio
 
 ## One-time Firebase setup
 
-1. In Firebase Console, open `cmb-40001`. Enable **Authentication → Google** and create/enable the Cloud Firestore database.
+1. In Firebase Console, open `cmp0002-cmfilings`. Enable **Authentication → Google** and create/enable the Cloud Firestore database.
 2. Add the deployed app's domain to Authentication **Authorized domains** (for example, `app.corebiq.com` and `corebiq-git.github.io`).
 3. Sign in from the CMF Settings → Firebase card. Copy the UID displayed by the app.
 4. In Firestore Console create document `cmf_admins/<UID>` with these fields:
@@ -23,7 +23,7 @@ The CMF app is configured for Firebase project `cmb-40001` (the web configuratio
 
 ### Firestore rules
 
-`firestore-cmf.rules` contains CMF's rules. If `cmb-40001` is shared with Care or any other app, **merge the CMF matches into its existing rules**. Firestore security rules are project-wide; replacing the whole rule set can block the other apps. The rules file is intentionally not included in the default `firebase deploy` target.
+`firestore-cmf.rules` contains CMF's rules. If `cmp0002-cmfilings` is shared with Care or any other app, **merge the CMF matches into its existing rules**. Firestore security rules are project-wide; replacing the whole rule set can block the other apps. The rules file is intentionally not included in the default `firebase deploy` target.
 
 The admin document is created in Firebase Console, not by a browser action. This prevents a signed-in user from granting themselves admin access.
 
@@ -33,7 +33,7 @@ The admin document is created in Firebase Console, not by a browser action. This
 2. From a local terminal with Firebase CLI installed, run these from the `cmf` folder:
    ```sh
    firebase login
-   firebase use cmb-40001
+   firebase use cmp0002-cmfilings
    firebase functions:secrets:set RAZORPAY_KEY_ID
    firebase functions:secrets:set RAZORPAY_KEY_SECRET
    firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
