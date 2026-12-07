@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "TAXODIT Admin — Compliance & Tax Ecosystem",
+  "short_name": "TAXODIT",
+  "description": "Manage tax, compliance, clients, credentials, and documents in your TAXODIT workspace.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f4f9",
+  "theme_color": "#f0f4f9",
+  "icons": [
+    {
+      "src": "./assets/app-icon.jpg",
+      "sizes": "1836x1772",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/favicon.png",
+      "sizes": "1848x1768",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
