@@ -407,7 +407,7 @@
           <details class="p-3 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] text-[11px] text-[#444746] dark:text-[#c4c7c5]">
             <summary class="cursor-pointer font-semibold text-[#1f1f1f] dark:text-[#e3e3e3]">One-time Firebase setup</summary>
             <div class="mt-2 space-y-1.5">
-              <div>Project: <code>cmp0002-cmfilings</code>. Enable Google sign-in and create the <code>(default)</code> Firestore database (leave Database ID blank). CMF connects to <code>(default)</code>.</div>
+              <div>Project: <code>cmp0002-cmfilings</code>. CMF Firestore database ID: <code>cmdb0002-cmfilings</code>.</div>
               <div>Add the app's hosting domain to Firebase Authentication's authorized domains. Sign in here once, then copy the UID shown above.</div>
               <div>In Firestore Console create <code>cmf_admins/{uid}</code> with <code>active: true</code> and <code>role: "admin"</code>. The app cannot grant itself admin access.</div>
               <div>After admin approval, refresh Firebase. If the cloud is empty, upload local records once; later changes sync automatically. Credentials Vault entries stay on this device.</div>
@@ -897,8 +897,8 @@
   </div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
-  <script src="./firebase-config.js?v=cmf-authfix-20261207b"></script>
+  <script src="./firebase-config.js?v=cmf-named-db-20261208"></script>
   <script src="./app.js"></script>
-  <script type="module" src="./firebase-runtime.js?v=cmf-auth-popup-20261207"></script>
+  <script type="module" src="./firebase-runtime.js?v=cmf-named-db-20261208"></script>
 </body>
 </html>
