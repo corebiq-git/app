@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 10738)
+Total output lines: 723
+
 export const pageSize = 10;
 
 // Existing module actions, or the first editable field of an inline create form.
@@ -65,7 +68,6 @@ const extraLists = {
     'view-attendance': [['#leaveReqBody']],
     'view-appointments': [['#publicBookingList', '.public-booking-request']],
     'view-ledgers': [['#linkedLedgerTableBody', 'tr[data-record-id]']],
-    'view-payroll': [['#payroll-directory', '.payroll-person']]
 };
 const moreSources = {
     '#patientTableBody': ['#loadMorePatients', () => window.loadPatients(true)],
@@ -222,6 +224,7 @@ const moduleHeroIcons = {
     "calender": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 11h18\"/>",
     "staff": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/><circle cx=\"10\" cy=\"7\" r=\"4\"/>",
     "attendance": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>",
+    "payroll": "<path d=\"M4 2h16v20l-4-2-4 2-4-2-4 2z\"/><path d=\"M8 7h8M8 11h8M8 15h5\"/>",
     "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m15-10 2 2 4-4\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
     "developer": "<path d=\"m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16\"/>",
     "clinic-details": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 5V3h6v2M12 9v6m-3-3h6\"/>",
@@ -259,14 +262,14 @@ function mountTemplateActions(view, header) {
         'view-letterhead': [['pdf','button[onclick*="downloadLetterheadPdf"]'],['word','button[onclick*="downloadLetterheadWord"]'],['jpeg','button[onclick*="downloadLetterheadJpeg"]'],['print','button[onclick*="printLetterhead"]']],
         'view-report': [['pdf','button[onclick*="downloadReportPdf"]'],['word','button[onclick*="downloadReportWord"]'],['jpeg','button[onclick*="downloadReportJpeg"]'],['print','button[onclick*="printReport"]']],
         'view-bank-card': [['jpeg','#bankCardDownload'],['whatsapp','#bankCardWhatsApp'],['email','#bankCardEmail']],
-        'view-payroll-template': [['pdf','#pt-download'],['word','#pt-word'],['jpeg','#pt-jpeg'],['print','#pt-print']],
+        'view-payroll-template': [['pdf','#pt-download'],['share','#pt-share'],['word','#pt-word'],['jpeg','#pt-jpeg'],['print','#pt-print']],
         'view-seal': [['print','button[onclick*="window.print"]']]
     };
     const config = configs[view.id]; if(!config)return;
     const bar=document.createElement('div');bar.className='care-template-actions no-print';
     for(const [kind,selector] of config){
         const original=view.querySelector(selector);if(!original)continue;
-        const label=({pdf:'PDF',word:'Word',jpeg:'JPEG',whatsapp:'WhatsApp',email:'Email',print:'Print'})[kind];
+        const label=view.id==='view-payroll-template'&&kind==='pdf'?'Download PDF':({pdf:'PDF',share:'Send',word:'Word',jpeg:'JPEG',whatsapp:'WhatsApp',email:'Email',print:'Print'})[kind];
         const btn=addButton('');btn.className='care-template-action';btn.dataset.format=kind;btn.title=label;btn.setAttribute('aria-label',label);
         btn.innerHTML=templateActionIcon(kind)+'<span>'+label+'</span>';
         btn.addEventListener('click',()=>{if(!original.disabled)original.click();});
@@ -282,7 +285,7 @@ function mountTemplateActions(view, header) {
 function templateActionIcon(kind){
     const colors={pdf:'#ef4444',word:'#4389ef',jpeg:'#eab308'};
     if(colors[kind])return '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="'+colors[kind]+'"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">'+({pdf:'PDF',word:'W',jpeg:'JPG'})[kind]+'</text></svg>';
-    const paths={whatsapp:'<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/><path d="m9 8 1 3-1 1 3 3 1-1 3 1"/>',email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/>'};
+    const paths={whatsapp:'<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/><path d="m9 8 1 3-1 1 3 3 1-1 3 1"/>',email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/>',share:'<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>'};
     return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(kind==='whatsapp'?'#25d366':'#e5e7eb')+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[kind]+'</svg>';
 }
 
@@ -356,27 +359,7 @@ export function mountModuleCard(view, title, home) {
 
 const mobileListQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 768px)') : null;
 const mobileToolConfigs = {
-    'view-patients': {container:'.patients-toolbar',search:'#patientSearchInput',filters:['#filterBranch','#filterCategory'],extra:['#filterRecentPatients','.patient-date-filter'],actions:['.patient-clear-filters','.patient-more-actions']},
-    'view-transaction': {container:'.transactions-toolbar',search:'#txnSearchInput',filters:['#filterTxnType','#filterTxnBranch'],extra:['#filterTxnDateFrom','#filterTxnDateTo','#filterTxnMode','#sortTxnBy'],actions:['.clear-filters','button[onclick*="openPatientTxnReport"]','.txn-toolbar-actions button[onclick*="print"]']},
-    'view-attendance': {container:'#attSearchInput',search:'#attSearchInput',filters:['#filterAttPeriod','#filterAttStatus'],extra:['#filterAttBranch','#filterAttMonth'],actions:['button[onclick*="clearAttFilters"]','button[onclick*="exportDailyAttCSV"]','#daily-log-container button[onclick*="window.print()"]']},
-    'view-cash-ledger': {container:'.ledger-panel .filters',search:'#cashLedgerSearch',filters:['#cashLedgerType','#cashLedgerBranch'],extra:['#cashLedgerFrom','#cashLedgerTo'],actions:['button[onclick*="clearLedgerFilters"]','.head-actions button[onclick*="window.print()"]']},
-    'view-bank-ledger': {container:'.ledger-panel .filters',search:'#bankLedgerSearch',filters:['#bankLedgerType','#bankLedgerBranch'],extra:['#bankLedgerFrom','#bankLedgerTo'],actions:['button[onclick*="clearLedgerFilters"]','.head-actions button[onclick*="window.print()"]']},
-    'view-staff': {container:'.care-list-tools',search:'#staffSearchInput',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
-    'view-therapist': {container:'.care-list-tools',search:'#therapistSearchInput',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
-    'view-branches': {container:'.care-list-tools',search:'#branchSearchInput',filters:['.care-list-tools select']},
-    'view-users': {container:'.care-list-tools',search:'.care-list-tools input',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
-    'view-ledgers': {container:'.care-list-tools',search:'#searchLedger',filters:['#filterLedgerGroup'],extra:['#ledgerSortSelect','#ledgerActionsMenu']},
-    'view-qr': {container:'.qr-list-toolbar',search:'#qrSavedSearch',filters:['#qrSavedFilter']},
-    'view-contacts': {container:'.contacts-search',search:'#contacts-search-input',extra:['.contacts-tabs']},
-    'view-my-tasks': {container:'.task-filters',search:'#task-search',filters:['#task-filter-status']}
-};
-const rowIcons = {
-    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
-    more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
-    close:'<path d="m18 6-12 12M6 6l12 12"/>',
-    filter:'<path d="M4 7h16M7 12h10M10 17h4"/>',
-    calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-    user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    'view-patients': {container:'.patients-toolbar',search:'#patientSearchIn…738 tokens truncated…,
     phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72l.54 3.27a2 2 0 0 1-.57 2.11l-1.27 1.27a16 16 0 0 0 5.85 5.85l1.27-1.27a2 2 0 0 1 2.11-.57l3.27.54A2 2 0 0 1 22 16.92z"/>',
     pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
     rupee:'<path d="M6 3h12M6 8h12M6 13l8 8M6 13h3a5 5 0 0 0 0-10"/>',

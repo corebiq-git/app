@@ -1,3 +1,138 @@
-<!doctype html><html><head><link rel="stylesheet" href="../../../css/corebiq.css"><style>
-#payroll-module{font-family:var(--font-family);color:#334155;padding:12px;max-width:1000px;margin:auto}#payroll-module .payroll-hero,#payroll-module .payroll-panel{background:#fff;border:1px solid #e2e8ec;border-radius:12px;padding:16px;margin-bottom:12px}#payroll-module h2{margin:0;color:#08765c;font-size:var(--font-size-20px)}#payroll-module h3{font-size:var(--font-base);margin:0 0 8px}#payroll-module p{font-size:var(--font-sm);line-height:1.5;margin:6px 0;color:#64748b}#payroll-module .payroll-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#payroll-module .payroll-tile{border:1px solid #e2e8ec;border-radius:10px;padding:12px;min-width:0}#payroll-module .payroll-tile strong{display:block;font-size:var(--font-size-20px);margin-top:8px}#payroll-module svg{width:22px;height:22px;vertical-align:middle;margin-right:8px}#payroll-module .payroll-status{color:#08765c;font-weight:600}
-#payroll-module .payroll-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#payroll-module button{border:0;border-radius:8px;padding:10px 12px;background:#08765c;color:white;font:600 var(--font-sm) var(--font-family);cursor:pointer}#payroll-module select,#payroll-module input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #dce4e2;border-radius:8px;font:inherit;background:white;color:#334155}#payroll-module label{display:block;font-size:var(--font-xs);margin:10px 0 4px}#payroll-module .payroll-person{padding:10px 0;border-bottom:1px solid #e2e8ec;overflow-wrap:anywhere}#payroll-module .payroll-person small{display:block;color:#64748b;margin-top:4px}#payroll-module [hidden]{display:none!important}#payroll-module .payroll-calendar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}#payroll-module .payroll-calendar button{background:white;color:#334155;border:1px solid #dce4e2;padding:10px 2px;font-size:var(--font-xs)}#payroll-module .payroll-calendar button[aria-pressed="true"]{background:#d9f2e8;color:#08765c;border-color:#9ad7c2}#payroll-draft{width:min(520px,calc(100% - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;margin:auto!important;color:#334155}#payroll-draft::backdrop{background:#0f172a66}#payroll-attendance{background:#eef7f3;padding:12px;border-radius:8px;margin-top:10px;font-size:var(--font-sm);white-space:pre-line}#payroll-module .payroll-head h3{margin:0}</style></head><body><section class="module-container" id="payroll-module"><button type="button" id="payroll-add" data-care-add>+ Add Payroll</button><div class="payroll-panel"><div class="payroll-head"><h3>Financial Year</h3><select id="payroll-fy" aria-label="Financial year" style="width:auto"><option value="2026">2026–27</option><option value="2025">2025–26</option><option value="2027">2027–28</option></select></div><label for="payroll-calendar">Select Month</label><select id="payroll-calendar"></select></div><div class="payroll-panel"><h3>Monthly salary overview</h3><div class="payroll-grid"><div class="payroll-tile">Total salary<strong>—</strong></div><div class="payroll-tile">Paid salary<strong>—</strong></div><div class="payroll-tile">Pending salary<strong>—</strong></div><div class="payroll-tile">Deductions<strong>—</strong></div></div><p>Monthly payroll drafts and approved salaries. Record completed salary payments using Cash or Bank.</p><div id="payroll-records"></div></div><dialog id="payroll-draft" aria-label="Add Payroll" class="payroll-panel care-entry-modal"><header class="care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-2a6 6 0 0 1 12 0v2"/></svg><h3>Prepare payroll</h3><button type="button" aria-label="Close payroll form" onclick="document.getElementById('payroll-close').click()">×</button></header><div class="care-dialog-fields"><p>Save a monthly salary draft. No payment will be recorded.</p><label for="payroll-person">Employee / Therapist</label><select id="payroll-person"><option value="">Select person</option></select><label for="payroll-month">Salary month</label><input type="month" id="payroll-month" readonly><div id="payroll-attendance" role="status">Select a person to view monthly attendance.</div><label for="payroll-basic">Basic salary (₹)</label><input type="number" min="0" step="0.01" id="payroll-basic"><label for="payroll-allowance">Allowances / overtime (₹)</label><input type="number" min="0" step="0.01" id="payroll-allowance"><label for="payroll-deduction">Deductions (₹)</label><input type="number" min="0" step="0.01" id="payroll-deduction"><p>Net salary: <strong id="payroll-net">₹0.00</strong></p><label>Payroll ID<input readonly placeholder="Assigned on save"></label><p id="payroll-save-status" role="status"></p></div><footer class="care-form-actions"><button type="button" id="payroll-close">Cancel</button> <button type="button" id="payroll-save">Save draft</button></footer></dialog><div class="payroll-panel"><h3>Employees &amp; Therapists</h3><label for="payroll-filter">Show</label><select id="payroll-filter"><option value="all">All employees &amp; therapists</option><option value="staff">Employees</option><option value="therapists">Therapists</option></select><p id="payroll-directory-status" role="status">Loading directory…</p><div id="payroll-directory"></div></div><div class="payroll-panel"><h3>Payroll setup</h3><p>Salary structure · Attendance deductions · Monthly payroll · Salary payments · Payslips · Reports</p><p>Payroll approval is available. Salary payment recording is available. Payslip integration remains pending.</p></div><script type="module" src="payroll.js"></script></section></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="../../../css/corebiq.css">
+  <style>
+    #payroll-module{font-family:var(--font-family);color:#334155;padding:12px;max-width:1000px;margin:auto}
+    #payroll-module .payroll-panel{background:#fff;border:1px solid #e2e8ec;border-radius:12px;padding:16px;margin-bottom:12px;min-width:0}
+    #payroll-module h3{font-size:var(--font-base);margin:0 0 8px;color:#1e293b}
+    #payroll-module p{font-size:var(--font-sm);line-height:1.5;margin:6px 0;color:#64748b}
+    #payroll-module label{display:block;font-size:var(--font-xs);font-weight:600;margin:10px 0 5px;color:#475569}
+    #payroll-module :is(select,input){width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #dce4e2;border-radius:8px;font:inherit;background:white;color:#334155}
+    #payroll-module button{border:0;border-radius:8px;padding:10px 12px;background:#08765c;color:white;font:600 var(--font-sm) var(--font-family);cursor:pointer}
+    #payroll-module button:disabled{opacity:.55;cursor:default}
+    #payroll-module [hidden]{display:none!important}
+    #payroll-module .payroll-period-row,#payroll-module .payroll-filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+    #payroll-module .payroll-field{min-width:0}
+    #payroll-module .payroll-filter-row{margin-top:12px}
+    #payroll-module .payroll-search-wrap{position:relative}
+    #payroll-module .payroll-search-wrap input{padding-left:38px}
+    #payroll-module .payroll-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#64748b;pointer-events:none}
+    #payroll-module .payroll-records-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    #payroll-module .payroll-records-heading h3{margin:0}
+    #payroll-module .payroll-records-heading small{color:#64748b;font-size:var(--font-xs);text-align:right}
+    #payroll-module .payroll-person{padding:12px 0;border-bottom:1px solid #e2e8ec;overflow-wrap:anywhere}
+    #payroll-module .payroll-person:last-child{border-bottom:0}
+    #payroll-module .payroll-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    #payroll-module .payroll-record-title{min-width:0}
+    #payroll-module .payroll-record-title strong{display:block;color:#1e293b}
+    #payroll-module .payroll-record-title small{display:block;color:#64748b;margin-top:4px}
+    #payroll-module .payroll-status{flex:0 0 auto;border-radius:999px;padding:4px 9px;background:#eef2f7;color:#475569;font-size:var(--font-xs);font-weight:700}
+    #payroll-module .payroll-status[data-status="Paid"]{background:#e5f5ec;color:#08765c}
+    #payroll-module .payroll-status[data-status="Approved"]{background:#eaf1ff;color:#244a8f}
+    #payroll-module .payroll-record-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+    #payroll-module .payroll-amount{font-weight:700;color:#1e293b}
+    #payroll-module .payroll-record-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+    #payroll-module .payroll-record-actions button{font-size:var(--font-xs);padding:8px 10px}
+    #payroll-module .payroll-icon-action{display:inline-grid;place-items:center;width:38px;height:38px;padding:8px!important;background:#f1f5f9!important;color:#334155!important;border:1px solid #e2e8f0!important}
+    #payroll-module .payroll-icon-action svg{width:18px;height:18px}
+    #payroll-module .payroll-person select,#payroll-module .payroll-person input{width:auto;min-height:38px;padding:7px}
+    #payroll-draft{width:min(560px,calc(100% - 24px));max-height:88dvh;overflow:auto;box-sizing:border-box;margin:auto!important;color:#334155}
+    #payroll-draft::backdrop{background:#0f172a66}
+    #payroll-module .payroll-combobox{position:relative}
+    #payroll-person-search{padding-right:42px!important}
+    #payroll-person-options{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;max-height:220px;overflow:auto;background:white;border:1px solid #dce4e2;border-radius:9px;box-shadow:0 8px 24px #0f172a1a}
+    #payroll-person-options button{display:block;width:100%;text-align:left;border-radius:0;background:white;color:#334155;padding:10px 12px;border-bottom:1px solid #eef2f4}
+    #payroll-person-options button:hover,#payroll-person-options button:focus-visible{background:#eef7f3}
+    #payroll-person-options small{display:block;color:#64748b;font-weight:400;margin-top:3px}
+    #payroll-attendance{background:#f4f7f6;padding:12px;border-radius:8px;margin-top:12px;font-size:var(--font-sm);line-height:1.6;white-space:pre-line}
+    #payroll-module .payroll-calculation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+    #payroll-module .payroll-calculation > div{border:1px solid #e2e8ec;border-radius:9px;padding:10px;min-width:0}
+    #payroll-module .payroll-calculation small{display:block;color:#64748b;font-size:var(--font-xs);line-height:1.35}
+    #payroll-module .payroll-calculation strong{display:block;margin-top:6px;color:#1e293b;font-size:var(--font-base);overflow-wrap:anywhere}
+    #payroll-module .payroll-net-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:9px;background:#eef7f3;color:#1e293b}
+    #payroll-module .payroll-net-line strong{color:#08765c;font-size:var(--font-size-20px)}
+    #payroll-module .payroll-empty{padding:18px 0;color:#64748b;text-align:center}
+    @media(max-width:520px){#payroll-module{padding:8px}.payroll-period-row{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-filter-row{grid-template-columns:1fr}.payroll-calculation{grid-template-columns:repeat(3,minmax(0,1fr))}#payroll-module .payroll-panel{padding:13px}.payroll-record-bottom{align-items:flex-start!important;flex-direction:column}.payroll-record-actions{justify-content:flex-start!important;width:100%}}
+  </style>
+</head>
+<body>
+  <section class="module-container" id="payroll-module">
+    <button type="button" id="payroll-add" data-care-add>+ Add Payroll</button>
+
+    <section class="payroll-panel" aria-label="Payroll filters">
+      <div class="payroll-period-row">
+        <div class="payroll-field">
+          <label for="payroll-year">Year</label>
+          <select id="payroll-year" aria-label="Select year"></select>
+        </div>
+        <div class="payroll-field">
+          <label for="payroll-calendar">Month</label>
+          <select id="payroll-calendar" aria-label="Select month"></select>
+        </div>
+      </div>
+      <div class="payroll-filter-row">
+        <div class="payroll-search-wrap">
+          <svg class="payroll-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input type="search" id="payroll-search" placeholder="Search payrolls..." aria-label="Search payrolls">
+        </div>
+        <select id="payroll-status-filter" aria-label="Filter payroll status">
+          <option value="">All statuses</option>
+          <option>Draft</option><option>Approved</option><option>Paid</option><option>Cancelled</option><option>Reversed</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="payroll-panel" aria-label="Saved payrolls">
+      <div class="payroll-records-heading">
+        <h3>Saved Payrolls</h3>
+        <small id="payroll-period-label"></small>
+      </div>
+      <div id="payroll-records" aria-live="polite"></div>
+    </section>
+
+    <dialog id="payroll-draft" aria-label="Add Payroll" class="payroll-panel care-entry-modal">
+      <header class="care-dialog-head">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-2a6 6 0 0 1 12 0v2"/></svg>
+        <h3>Prepare Payroll</h3>
+        <button type="button" aria-label="Close payroll form" id="payroll-close">×</button>
+      </header>
+      <div class="care-dialog-fields">
+        <p>Choose a staff member or therapist. Salary is calculated from monthly attendance and daily wages.</p>
+        <label for="payroll-person-search">Staff / Therapist</label>
+        <div class="payroll-combobox">
+          <input type="search" id="payroll-person-search" role="combobox" aria-autocomplete="list" aria-controls="payroll-person-options" aria-expanded="false" placeholder="Search by name or branch..." autocomplete="off">
+          <div id="payroll-person-options" role="listbox" hidden></div>
+        </div>
+        <div class="payroll-period-row">
+          <div class="payroll-field"><label for="payroll-draft-year">Year</label><select id="payroll-draft-year"></select></div>
+          <div class="payroll-field"><label for="payroll-draft-month">Month</label><select id="payroll-draft-month"></select></div>
+        </div>
+        <div id="payroll-attendance" role="status">Select a person to view monthly attendance.</div>
+        <div class="payroll-calculation" aria-live="polite">
+          <div><small>Total attendance days</small><strong id="payroll-attendance-count">—</strong></div>
+          <div><small>Daily wages (₹)</small><strong id="payroll-daily-display">₹0.00</strong></div>
+          <div><small>Calculated wages (₹)</small><strong id="payroll-calculated">₹0.00</strong></div>
+        </div>
+        <label for="payroll-daily-wage">Daily wages (₹ per day)</label>
+        <input type="number" min="0" step="0.01" id="payroll-daily-wage" inputmode="decimal" placeholder="0.00">
+        <label for="payroll-allowance">Allowances / overtime (₹)</label>
+        <input type="number" min="0" step="0.01" id="payroll-allowance" inputmode="decimal" value="0">
+        <label for="payroll-deduction">Deductions (₹)</label>
+        <input type="number" min="0" step="0.01" id="payroll-deduction" inputmode="decimal" value="0">
+        <div class="payroll-net-line"><span>Net salary</span><strong id="payroll-net">₹0.00</strong></div>
+        <label>Payroll ID<input readonly placeholder="Assigned on save"></label>
+        <p id="payroll-save-status" role="status"></p>
+      </div>
+      <footer class="care-form-actions">
+        <button type="button" id="payroll-cancel">Cancel</button>
+        <button type="button" id="payroll-save">Save draft</button>
+      </footer>
+    </dialog>
+
+    <script type="module" src="payroll.js"></script>
+  </section>
+</body>
+</html>

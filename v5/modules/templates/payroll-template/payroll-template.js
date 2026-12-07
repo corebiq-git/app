@@ -1,5 +1,144 @@
-import {auth,db} from '../../../js/firebase-config.js';import {doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
-import {printA4Document,downloadA4PdfDocument,downloadA4WordDocument,downloadA4JpegDocument} from '../../../js/a4-word-export.js';const root=document.getElementById('payroll-template-module');if(root){const fy=root.querySelector('#pt-fy'),month=root.querySelector('#pt-month');if(fy&&month){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric'}).formatToParts(new Date());const y=Number(parts.find(p=>p.type==='year').value),m=Number(parts.find(p=>p.type==='month').value),current=m<4?y-1:y;const last=new Date(y,m-2,1);const cutoff=last.getFullYear()+'-'+String(last.getMonth()+1).padStart(2,'0');for(let n=Math.min(2025,current);n<=current;n++)fy.add(new Option(n+'-'+String(n+1).slice(-2),n));fy.value=current;const populate=()=>{month.replaceChildren();for(let i=0;i<12;i++){const d=new Date(Number(fy.value),3+i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(key<=cutoff)month.add(new Option(d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),key));}month.selectedIndex=month.options.length-1;month.disabled=!month.options.length;};populate();fy.addEventListener('change',()=>{populate();month.dispatchEvent(new Event('input'));});month.addEventListener('change',()=>month.dispatchEvent(new Event('input')));}const inputs=[...root.querySelectorAll('[data-pt]')];const get=k=>inputs.find(e=>e.dataset.pt===k)?.value||'';const out=(k,v)=>{for(const e of root.querySelectorAll('[data-out="'+k+'"]'))e.textContent=v;};const money=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});const num=k=>Math.max(0,Number(get(k))||0);const render=()=>{for(const e of inputs){const k=e.dataset.pt;out(k,['basic','allow','overtime','ded'].includes(k)?money(num(k)):get(k)||'—');}const gross=num('basic')+num('allow')+num('overtime');out('gross',money(gross));out('net',money(gross-num('ded')));};inputs.forEach(e=>e.addEventListener('input',render));render();let loadedId='',loadedUid='',loadVersion=0,loadingPayroll=false,loadFailed=false;
-const loadButton=root.querySelector('#pt-load');
-loadButton.onclick=async()=>{if(loadingPayroll)return;loadFailed=true;const uid=auth.currentUser?.uid,id=root.querySelector('#pt-payroll-id').value.trim(),v=++loadVersion,status=root.querySelector('#pt-status');if(!uid||window.currentUser?.role!=='admin'||!/^PAY-\d{4,}$/.test(id)){status.textContent='Enter a valid payroll ID as administrator.';return;}loadButton.disabled=true;loadingPayroll=true;try{const [snap,profile]=await Promise.all([getDoc(doc(db,'payroll',id)),getDoc(doc(db,'settings','company_profile')).catch(()=>null)]);if(v!==loadVersion||auth.currentUser?.uid!==uid)return;const d=snap.data();if(!snap.exists()||!['Approved','Paid'].includes(d.status))throw Error('Approved or paid payroll required.');if(![d.basicPaise,d.allowancePaise,d.deductionPaise,d.netPaise].every(Number.isSafeInteger)||d.basicPaise+d.allowancePaise-d.deductionPaise!==d.netPaise)throw Error('Payroll amounts do not reconcile.');const set=(k,value)=>{const e=inputs.find(e=>e.dataset.pt===k);if(e)e.value=value;};const year=Number(d.month.slice(0,4))-(Number(d.month.slice(5))<4?1:0);const fy=root.querySelector('#pt-fy');fy.value=String(year);fy.dispatchEvent(new Event('change'));set('month',d.month);if(get('month')!==d.month)throw Error('Payroll month unavailable.');for(const [k,value] of Object.entries({name:d.name,id:d.sourceId,branch:d.branch,role:d.sourceCollection==='staff'?'Employee':'Therapist',basic:d.basicPaise/100,allow:d.allowancePaise/100,overtime:0,ded:d.deductionPaise/100,present:d.attendance?.present??'',leave:d.attendance?.leave??'',absent:d.attendance?.absent??'',half:d.attendance?.half??''}))set(k,value??'');const company=String(profile?.data()?.name||'').trim();set('company',company);for(const e of inputs){if(e.dataset.pt==='company'){e.readOnly=Boolean(company);continue;}if(e.tagName==='SELECT')e.disabled=true;else e.readOnly=true;}fy.disabled=true;loadedId=id;loadedUid=uid;root.querySelector('#pt-document-status').textContent=d.status==='Paid'?'PAID · Recorded salary payment':'APPROVED · Not proof of payment';out('payrollRef',id+(d.paymentTransactionId?' · '+d.paymentTransactionId:''));render();loadFailed=false;status.textContent='Loaded '+id+(company?'':' · Organisation profile unavailable; enter organisation manually.');}catch(e){status.textContent=e.message;}finally{loadButton.disabled=false;loadingPayroll=false;}};
-const run=async fn=>{try{if(loadingPayroll||loadFailed)throw Error('Load a valid payroll record before exporting.');if(loadedId&&auth.currentUser?.uid!==loadedUid)throw Error('Account changed. Reload payroll.');if(!get('name')||!get('month')||!get('company'))throw Error('Enter organisation, employee and salary month.');await fn(root.querySelector('.pt-paper'));root.querySelector('#pt-status').textContent='';}catch(e){root.querySelector('#pt-status').textContent=e.message;}};root.querySelector('#pt-print').onclick=()=>run(p=>printA4Document(p,new URL('./payroll-template.css',import.meta.url).href));root.querySelector('#pt-download').onclick=()=>run(p=>downloadA4PdfDocument(p,loadedId||'Payroll_Draft'));root.querySelector('#pt-word').onclick=()=>run(p=>downloadA4WordDocument(p,(loadedId||'Payroll_Draft')+'.doc'));root.querySelector('#pt-jpeg').onclick=()=>run(p=>downloadA4JpegDocument(p,(loadedId||'Payroll_Draft')+'.jpg'));}
+import {auth,db} from '../../../js/firebase-config.js';
+import {doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import {printA4Document,downloadA4PdfDocument,downloadA4WordDocument,downloadA4JpegDocument,createA4PdfBlob} from '../../../js/a4-word-export.js';
+
+const root=document.getElementById('payroll-template-module');
+if(root){
+  const fy=root.querySelector('#pt-fy');
+  const month=root.querySelector('#pt-month');
+  if(fy&&month){
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric'}).formatToParts(new Date());
+    const year=Number(parts.find(part=>part.type==='year').value);
+    const currentMonth=Number(parts.find(part=>part.type==='month').value);
+    const currentFY=currentMonth<4?year-1:year;
+    const cutoffDate=new Date(year,currentMonth-2,1);
+    const cutoff=cutoffDate.getFullYear()+'-'+String(cutoffDate.getMonth()+1).padStart(2,'0');
+    for(let value=Math.min(2025,currentFY);value<=currentFY;value++)fy.add(new Option(value+'-'+String(value+1).slice(-2),String(value)));
+    fy.value=String(currentFY);
+    const populateMonths=()=>{
+      month.replaceChildren();
+      for(let index=0;index<12;index++){
+        const date=new Date(Number(fy.value),3+index,1);
+        const key=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0');
+        if(key<=cutoff)month.add(new Option(date.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),key));
+      }
+      month.selectedIndex=month.options.length-1;
+      month.disabled=!month.options.length;
+    };
+    populateMonths();
+    fy.addEventListener('change',()=>{populateMonths();month.dispatchEvent(new Event('input'));});
+    month.addEventListener('change',()=>month.dispatchEvent(new Event('input')));
+  }
+
+  const inputs=[...root.querySelectorAll('[data-pt]')];
+  const get=key=>inputs.find(input=>input.dataset.pt===key)?.value||'';
+  const out=(key,value)=>root.querySelectorAll('[data-out="'+key+'"]').forEach(element=>element.textContent=value);
+  const money=value=>Number(value||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const numeric=key=>Math.max(0,Number(get(key))||0);
+  const render=()=>{
+    for(const input of inputs){
+      const key=input.dataset.pt;
+      const moneyFields=['dailyWage','basic','allow','overtime','ded'];
+      out(key,moneyFields.includes(key)?money(numeric(key)):(get(key)||'—'));
+    }
+    const gross=numeric('basic')+numeric('allow')+numeric('overtime');
+    out('gross',money(gross));
+    out('net',money(gross-numeric('ded')));
+  };
+  inputs.forEach(input=>input.addEventListener('input',render));
+  render();
+
+  let loadedId='';
+  let loadedUid='';
+  let loadVersion=0;
+  let loadingPayroll=false;
+  let loadFailed=false;
+  const loadButton=root.querySelector('#pt-load');
+  const status=root.querySelector('#pt-status');
+  const exportButtons=[...root.querySelectorAll('#pt-print,#pt-download,#pt-share,#pt-word,#pt-jpeg')];
+  exportButtons.forEach(button=>button.disabled=true);
+  const set=(key,value)=>{
+    const input=inputs.find(entry=>entry.dataset.pt===key);
+    if(input)input.value=value===null||value===undefined?'':String(value);
+  };
+
+  loadButton.addEventListener('click',async()=>{
+    if(loadingPayroll)return;
+    loadFailed=true;
+    loadedId='';
+    loadedUid='';
+    exportButtons.forEach(button=>button.disabled=true);
+    const uid=auth.currentUser?.uid;
+    const id=root.querySelector('#pt-payroll-id').value.trim();
+    const version=++loadVersion;
+    if(!uid||window.currentUser?.role!=='admin'||!/^PAY-\d{4,}$/.test(id)){status.textContent='Enter a valid payroll ID as administrator.';return;}
+    loadButton.disabled=true;
+    loadingPayroll=true;
+    try{
+      const [snapshot,profile]=await Promise.all([
+        getDoc(doc(db,'payroll',id)),
+        getDoc(doc(db,'settings','company_profile')).catch(()=>null)
+      ]);
+      if(version!==loadVersion||auth.currentUser?.uid!==uid)return;
+      if(!snapshot.exists())throw Error('Approved or paid payroll required.');
+      const data=snapshot.data();
+      if(!['Approved','Paid'].includes(data.status))throw Error('Approved or paid payroll required.');
+      if(![data.basicPaise,data.allowancePaise,data.deductionPaise,data.netPaise].every(Number.isSafeInteger)||data.basicPaise+data.allowancePaise-data.deductionPaise!==data.netPaise)throw Error('Payroll amounts do not reconcile.');
+      const units=Number.isFinite(data.attendanceUnits)?data.attendanceUnits:Number(data.attendance?.payableUnits??((Number(data.attendance?.present)||0)+(Number(data.attendance?.half)||0)*0.5));
+      const dailyWage=data.dailyWagePaise!==undefined?data.dailyWagePaise/100:(units>0?data.basicPaise/100/units:0);
+      const payrollYear=Number(data.month.slice(0,4))-(Number(data.month.slice(5))<4?1:0);
+      fy.value=String(payrollYear);
+      fy.dispatchEvent(new Event('change'));
+      set('month',data.month);
+      if(get('month')!==data.month)throw Error('Payroll month unavailable.');
+      const attendance=data.attendance||{};
+      for(const [key,value] of Object.entries({
+        name:data.name,id:data.sourceId,branch:data.branch,role:data.sourceCollection==='staff'?'Staff':'Therapist',
+        attendanceTotal:attendance.recordCount??'',payableUnits:units,dailyWage,
+        present:attendance.present??'',leave:attendance.leave??'',absent:attendance.absent??'',half:attendance.half??'',
+        basic:data.basicPaise/100,allow:data.allowancePaise/100,overtime:0,ded:data.deductionPaise/100
+      }))set(key,value);
+      const company=String(profile?.data()?.name||'').trim();
+      set('company',company);
+      for(const input of inputs){
+        if(input.dataset.pt==='company'){input.readOnly=Boolean(company);continue;}
+        if(input.tagName==='SELECT')input.disabled=true;
+        else input.readOnly=true;
+      }
+      fy.disabled=true;
+      loadedId=id;
+      loadedUid=uid;
+      root.querySelector('#pt-document-status').textContent=data.status==='Paid'?'PAID · Recorded salary payment':'APPROVED · Not proof of payment';
+      out('payrollRef',id+(data.paymentTransactionId?' · '+data.paymentTransactionId:''));
+      render();
+      loadFailed=false;
+      exportButtons.forEach(button=>button.disabled=false);
+      status.textContent='Loaded '+id+(company?'':' · Organisation profile unavailable; enter organisation manually.');
+    }catch(error){status.textContent=error.message;}
+    finally{loadButton.disabled=false;loadingPayroll=false;}
+  });
+
+  const run=async action=>{
+    try{
+      if(loadingPayroll||loadFailed||!loadedId)throw Error('Load a valid approved or paid payroll record before exporting.');
+      if(auth.currentUser?.uid!==loadedUid)throw Error('Account changed. Reload payroll.');
+      if(!get('name')||!get('month')||!get('company'))throw Error('Enter organisation, employee and salary month.');
+      const message=await action(root.querySelector('.pt-paper'));
+      status.textContent=message||'';
+    }catch(error){status.textContent=error.message;}
+  };
+  root.querySelector('#pt-print').addEventListener('click',()=>run(page=>printA4Document(page,new URL('./payroll-template.css',import.meta.url).href)));
+  root.querySelector('#pt-download').addEventListener('click',()=>run(async page=>{await downloadA4PdfDocument(page,loadedId);return 'Payslip PDF downloaded.';}));
+  root.querySelector('#pt-word').addEventListener('click',()=>run(async page=>{await downloadA4WordDocument(page,loadedId+'.doc');return 'Payslip Word document downloaded.';}));
+  root.querySelector('#pt-jpeg').addEventListener('click',()=>run(async page=>{await downloadA4JpegDocument(page,loadedId+'.jpg');return 'Payslip image downloaded.';}));
+  root.querySelector('#pt-share').addEventListener('click',()=>run(async page=>{
+    const blob=await createA4PdfBlob(page,loadedId);
+    const file=new File([blob],loadedId+'.pdf',{type:'application/pdf'});
+    if(typeof navigator.share==='function'&&navigator.canShare?.({files:[file]})){
+      await navigator.share({title:'Payroll payslip '+loadedId,text:'Payslip for '+get('name')+' · '+get('month'),files:[file]});
+      return 'Payslip sent.';
+    }
+    await downloadA4PdfDocument(page,loadedId);
+    return 'Payslip PDF downloaded. Use the device share option to send it.';
+  }));
+}
