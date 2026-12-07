@@ -1,7 +1,7 @@
 {
   "firestore": [
     {
-      "database": "cb40001-stracare",
+      "database": "(default)",
       "rules": "firestore.rules",
       "indexes": "firestore.indexes.json"
     }

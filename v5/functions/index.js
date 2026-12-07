@@ -11,7 +11,7 @@ const monitoringAuth = new GoogleAuth({
   scopes: ['https://www.googleapis.com/auth/monitoring.read']
 });
 const projectId = process.env.GCLOUD_PROJECT;
-const databaseId = 'cb40001-stracare';
+const databaseId = '(default)';
 const timezone = 'America/Los_Angeles';
 const freeTier = {
   reads: 50000,
@@ -67,7 +67,7 @@ async function careProfile(request) {
   if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Sign in to Care first.');
   const key = careProfileKey(request.auth);
   if (!key) throw new HttpsError('permission-denied', 'An email or verified mobile number is required.');
-  const db = getFirestore(databaseId);
+  const db = getFirestore();
   const ref = db.doc(`users/${key}`);
   const uid = request.auth.uid;
   const snapshot = await ref.get();
@@ -94,7 +94,6 @@ async function careProfile(request) {
   return { db, key, profile };
 }
 
-const SUPER_ADMIN_UID = 'lLtIC9z5mJg4TMU3VjXvl1D12uO2';
 const SUPER_ADMIN_EMAIL = 'corebiq@gmail.com';
 const CARE_MODULE_KEYS = Object.freeze([
   'view-dashboard','view-patients','view-corebiq-ai','view-contacts','view-appointments',
@@ -106,16 +105,49 @@ const CARE_MODULE_KEYS = Object.freeze([
   'view-backup','view-calc'
 ]);
 const CARE_MODULE_ACTIONS = Object.freeze(['view','add','edit','delete']);
-function isSuperAdminIdentity(uid, email) {
-  return uid === SUPER_ADMIN_UID && email === SUPER_ADMIN_EMAIL;
+function isSuperAdminIdentity(auth) {
+  const email = auth?.token?.email;
+  return auth?.token?.email_verified === true
+    && typeof email === 'string'
+    && email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
 }
-function protectOwner(email, uid) {
-  if (email === SUPER_ADMIN_EMAIL || uid === SUPER_ADMIN_UID) throw new HttpsError('permission-denied', 'The Super Admin account is protected.');
+function protectOwner(email) {
+  if (email === SUPER_ADMIN_EMAIL) throw new HttpsError('permission-denied', 'The Super Admin account is protected.');
+}
+async function ensureSuperAdminProfile(request) {
+  if (!isSuperAdminIdentity(request.auth)) return;
+  const { uid, token } = request.auth;
+  const key = careProfileKey(request.auth);
+  if (key !== SUPER_ADMIN_EMAIL) throw new HttpsError('permission-denied', 'The Super Admin identity is invalid.');
+  const db = getFirestore();
+  const ref = db.doc(`users/${SUPER_ADMIN_EMAIL}`);
+  await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (snapshot.exists) {
+      const profile = snapshot.data();
+      if (profile.authUid && profile.authUid !== uid) {
+        throw new HttpsError('failed-precondition', 'The Super Admin email is already linked to another sign-in.');
+      }
+      if (profile.role !== 'admin' || profile.branch !== 'ALL' || profile.authUid !== uid) {
+        transaction.update(ref, { role: 'admin', branch: 'ALL', authUid: uid, updatedAt: new Date() });
+      }
+      return;
+    }
+    const name = typeof token.name === 'string' ? token.name.trim() : '';
+    transaction.create(ref, {
+      role: 'admin',
+      branch: 'ALL',
+      authUid: uid,
+      name,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+  });
 }
 async function requireAdmin(request) {
   const { db, key, profile } = await careProfile(request);
   if (profile?.role !== 'admin') throw new HttpsError('permission-denied', 'Only administrators can manage users.');
-  const isSuperAdmin = isSuperAdminIdentity(request.auth.uid, key);
+  const isSuperAdmin = isSuperAdminIdentity(request.auth);
   if (!isSuperAdmin) await assertLicenceActive(db);
   return { db, callerEmail: key, isSuperAdmin };
 }
@@ -203,13 +235,13 @@ async function checkCapacity(db, tx, collectionName, limitKey, writeLock = true)
   if (writeLock) tx.set(ref, {...limits, capacityUpdatedAt:new Date()}, {merge:true});
 }
 exports.saveLicence = onCall({region:'us-central1'}, async request => {
-  const { profile, key } = await careProfile(request);
-  if (profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth.uid, key)) throw new HttpsError('permission-denied','Super Admin access required to change the licence.');
+  const { profile } = await careProfile(request);
+  if (profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required to change the licence.');
   const {maxAdmins,maxBranches,maxUsers,validUntil=''} = request.data || {};
   if (![maxAdmins,maxBranches,maxUsers].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000) || maxAdmins > maxUsers) throw new HttpsError('invalid-argument','Enter valid licence limits. Administrator seats cannot exceed total account seats.');
   if (validUntil !== '' && typeof validUntil !== 'string') throw new HttpsError('invalid-argument','Select a valid licence end date.');
   const expiry = licenceExpiry(validUntil);
-  const db=getFirestore(databaseId);
+  const db=getFirestore();
   return db.runTransaction(async tx=>{
     const {ref}=await licenceInTransaction(db,tx);
     const admins=await tx.get(db.collection('users').where('role','==','admin').limit(maxAdmins+1));
@@ -223,8 +255,8 @@ exports.saveLicence = onCall({region:'us-central1'}, async request => {
 });
 
 exports.createInitialAdmin = onCall({region:'us-central1'}, async request=>{
-  const {profile,db,key}=await careProfile(request);
-  if(profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth.uid,key)) throw new HttpsError('permission-denied','Super Admin access required.');
+  const {profile,db}=await careProfile(request);
+  if(profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
   const email=normalizeEmail(request.data?.email);
   protectOwner(email);
   const password=request.data?.password;
@@ -399,7 +431,7 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw new HttpsError('already-exists', 'A user profile already exists for this email.');
   }
   const existingData = profileSnapshot.data();
-  protectOwner(currentEmail, existingData.authUid);
+  protectOwner(currentEmail);
   if (role === 'developer' || existingData.role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (phoneOnly) {
     if (role !== 'user' || password) {
@@ -422,7 +454,7 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw error;
   }
 
-  protectOwner(currentEmail, userRecord.uid);
+  protectOwner(currentEmail);
   const authUpdate = {};
   if (email !== currentEmail) authUpdate.email = email;
   if (typeof password === 'string' && password) authUpdate.password = password;
@@ -475,7 +507,7 @@ exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
   if (!profileSnapshot.exists) {
     throw new HttpsError('not-found', 'The user profile no longer exists.');
   }
-  protectOwner(email, profileSnapshot.data().authUid);
+  protectOwner(email);
   if (profileSnapshot.data().role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (profileSnapshot.data().role === 'admin') {
     await preventLastAdminRemoval(db, email);
@@ -493,7 +525,7 @@ exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw error;
   }
 
-  protectOwner(email, userRecord.uid);
+  protectOwner(email);
   try {
     await getAuth().deleteUser(userRecord.uid);
     await profileRef.delete();
@@ -628,19 +660,19 @@ async function fetchFirestoreUsage() {
   }
 }
 
-const workspaceRef = () => getFirestore(databaseId).doc('settings/developer_workspace');
+const workspaceRef = () => getFirestore().doc('settings/developer_workspace');
 const adminDefaults = Object.freeze({ subscription: true, info: true, policies: true, alerts: true, usage: true, billing: false });
 const billingAuth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
 let billingCache;
 let billingRequest;
 
 async function requireDeveloperWorkspaceRole(request) {
-  const { db, key, profile } = await careProfile(request);
+  const { db, profile } = await careProfile(request);
   const role = profile?.role;
   if (role !== 'admin' && role !== 'developer') {
     throw new HttpsError('permission-denied', 'Developer Workspace requires the Developer or Admin role.');
   }
-  const isSuperAdmin = isSuperAdminIdentity(request.auth.uid, key);
+  const isSuperAdmin = isSuperAdminIdentity(request.auth);
   if (role === 'admin' && !isSuperAdmin) await assertLicenceActive(db);
   return { role, isSuperAdmin };
 }
@@ -657,7 +689,7 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request 
   const { role, isSuperAdmin } = await requireDeveloperWorkspaceRole(request);
   const settings = (await workspaceRef().get()).data() || {};
   const sections = workspaceSections(role, settings);
-  const db = getFirestore(databaseId);
+  const db = getFirestore();
   const counts = role === 'developer' || isSuperAdmin
     ? await Promise.all([
       db.collection('users').where('role','==','user').count().get(),
@@ -789,9 +821,10 @@ function registrationRef(db, uid) {
 }
 
 exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
+  await ensureSuperAdminProfile(request);
   const { db, key, profile } = await careProfile(request);
   if (profile) {
-    if (!isSuperAdminIdentity(request.auth.uid, key)) {
+    if (!isSuperAdminIdentity(request.auth)) {
       try { await assertLicenceActive(db); }
       catch (error) {
         if (error instanceof HttpsError && error.code === 'permission-denied') return { status: 'expired' };
@@ -800,6 +833,7 @@ exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
     }
     return {
       status: 'approved',
+      isSuperAdmin: isSuperAdminIdentity(request.auth),
       profile: {
         role: profile.role || 'user',
         branch: profile.branch || '',
@@ -817,7 +851,7 @@ exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
 exports.requestCareAccess = onCall({ region: 'us-central1' }, async request => {
   const { db, key, profile } = await careProfile(request);
   if (profile) {
-    if (!isSuperAdminIdentity(request.auth.uid, key)) {
+    if (!isSuperAdminIdentity(request.auth)) {
       try { await assertLicenceActive(db); }
       catch (error) {
         if (error instanceof HttpsError && error.code === 'permission-denied') return { status: 'expired' };
@@ -853,7 +887,7 @@ exports.requestCareAccess = onCall({ region: 'us-central1' }, async request => {
 
 exports.listCareAccessRequests = onCall({ region: 'us-central1' }, async request => {
   await requireDeveloperWorkspaceRole(request);
-  const db = getFirestore(databaseId);
+  const db = getFirestore();
   const [registration, branches] = await Promise.all([
     db.collection('registration_requests').where('status', '==', 'pending').limit(50).get(),
     db.collection('branches').get()
@@ -873,7 +907,7 @@ exports.reviewCareAccess = onCall({ region: 'us-central1' }, async request => {
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id) || !['approved', 'rejected'].includes(decision)) {
     throw new HttpsError('invalid-argument', 'Select a valid registration and decision.');
   }
-  const db = getFirestore(databaseId);
+  const db = getFirestore();
   const ref = registrationRef(db, id);
   let branchRef;
   let identity;

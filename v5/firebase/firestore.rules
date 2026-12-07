@@ -7,7 +7,7 @@ service cloud.firestore {
 
     function isSuperAdmin() {
       return signedIn()
-        && request.auth.uid == 'lLtIC9z5mJg4TMU3VjXvl1D12uO2'
+        && request.auth.token.get('email_verified', false) == true
         && request.auth.token.get('email', '') is string
         && request.auth.token.get('email', '').lower() == 'corebiq@gmail.com';
     }

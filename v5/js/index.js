@@ -145,7 +145,7 @@ onAuthStateChanged(auth, async (user) => {
             role: userData.role || "user",
             branch: userData.branch || "Unknown",
             modulePermissions: userData.modulePermissions || null,
-            isSuperAdmin: user.uid === 'lLtIC9z5mJg4TMU3VjXvl1D12uO2' && identity === 'corebiq@gmail.com',
+            isSuperAdmin: access.isSuperAdmin === true,
             googlePhotoURL: user.providerData.find(provider => provider.providerId === 'google.com')?.photoURL || ''
         };
         window.updateHeaderProfile();
