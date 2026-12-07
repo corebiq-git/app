@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f0f4f9" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>QR Studio — Mobile QR Generator</title>
+
+  <!-- Google Fonts: Outfit, Inter, Roboto Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Roboto Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QR Code Styling Library (Gradients, Dot Styles, Logos, PNG/SVG) -->
+  <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .dark body {
+      background-color: #09090a;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'Roboto Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile-First Android Frame */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      background-color: #f0f4f9;
+      color: #1f1f1f;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .dark .app-shell {
+      background-color: #131314;
+      color: #e3e3e3;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+      }
+      .dark .app-shell {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    /* 4-Color Google Rainbow Gradient Border for Hero Card */
+    .rainbow-border-wrap {
+      background: linear-gradient(135deg, #ea4335 0%, #fbbc04 33%, #34a853 66%, #4285f4 100%);
+      padding: 2px;
+      border-radius: 26px;
+    }
+
+    /* Hide Scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Sheet Transitions */
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* QR Canvas Centering */
+    #qr-preview-mount canvas,
+    #qr-preview-mount svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+
+    /* Color Input Styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- MAIN ANDROID APP SHELL (NO STICKY HEADER, NO BOTTOM NAV) -->
+  <div id="app" class="app-shell flex flex-col pb-8">
+
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- TOP INLINE BACK ACTION ROW -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <a href="index.html" aria-label="Back to Home" class="w-10 h-10 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] flex items-center justify-center text-[#1f1f1f] dark:text-[#e3e3e3] shadow-sm active:scale-95 transition">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </a>
+          <div>
+            <h1 class="font-display text-[19px] font-semibold leading-tight">QR Studio</h1>
+            <p class="text-[11px] text-[#444746] dark:text-[#c4c7c5]">Dynamic &amp; Branded QR Generator</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="openHistorySheet()" aria-label="Saved QR History" class="relative w-10 h-10 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] flex items-center justify-center text-[#1f1f1f] dark:text-[#e3e3e3] active:scale-95 transition">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span id="history-count-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1a73e8] text-white text-[10px] font-mono-num font-semibold flex items-center justify-center">0</span>
+          </button>
+
+          <button id="btn-theme-toggle" aria-label="Toggle day and night theme" class="w-10 h-10 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] flex items-center justify-center text-[#1f1f1f] dark:text-[#e3e3e3] active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- HERO QR PREVIEW CARD (4-Color Rainbow Gradient Border) -->
+      <div class="rainbow-border-wrap shadow-md">
+        <div class="bg-[#000000] rounded-[24px] p-4 text-white">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15">
+              <span class="w-2 h-2 rounded-full bg-[#34a853]"></span>
+              <span id="preview-type-pill" class="text-[11px] font-medium tracking-wide text-white/90">UPI PAYMENT</span>
+            </div>
+            <button onclick="saveToHistory()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-medium inline-flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-[#8ab4f8]"></i>
+              <span>Save</span>
+            </button>
+          </div>
+
+          <!-- White QR Frame Preview -->
+          <div class="flex flex-col items-center justify-center py-2">
+            <div id="qr-card-frame" class="bg-white rounded-[22px] p-3.5 shadow-lg transition-all duration-200 flex flex-col items-center">
+              <div id="qr-preview-mount" class="w-[210px] h-[210px] flex items-center justify-center"></div>
+              <div id="qr-frame-caption-wrap" class="mt-2.5 w-full text-center">
+                <div id="qr-frame-caption" class="inline-block px-4 py-1 rounded-full bg-[#1f1f1f] text-white font-mono-num text-[11px] font-semibold tracking-wider uppercase">
+                  SCAN TO PAY
+                </div>
+              </div>
+            </div>
+            <div id="qr-payload-preview" class="mt-2.5 max-w-full px-3 text-[10px] font-mono-num text-[#c4c7c5] truncate">
+              upi://pay?pa=taxodit@icici&amp;pn=TAXODIT&amp;cu=INR
+            </div>
+          </div>
+
+          <!-- Export Action Row -->
+          <div class="mt-3 pt-3 border-t border-white/10 grid grid-cols-4 gap-2">
+            <button onclick="downloadQR('png')" class="py-2 rounded-full bg-white hover:bg-gray-100 text-[#1f1f1f] text-[11px] font-semibold inline-flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-[#1a73e8]"></i>
+              <span>PNG</span>
+            </button>
+            <button onclick="downloadQR('svg')" class="py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-[11px] font-medium inline-flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-[#8ab4f8]"></i>
+              <span>SVG</span>
+            </button>
+            <button onclick="copyQRImage()" class="py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-[11px] font-medium inline-flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-[#fdd663]"></i>
+              <span>Copy</span>
+            </button>
+            <button onclick="shareQR()" class="py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-[11px] font-medium inline-flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-[#81c995]"></i>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR TYPE SELECTOR CHIPS (8 Modes) -->
+      <div id="qr-type-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+      <!-- CONTENT INPUT CARD -->
+      <div class="bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-[24px] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="input-card-title" class="font-display text-[16px] font-semibold">UPI Payment Details</h2>
+          <button onclick="clearActiveInputs()" class="text-[11px] font-medium text-[#1a73e8] dark:text-[#8ab4f8]">Reset</button>
+        </div>
+
+        <!-- 1. UPI -->
+        <div id="fields-upi" class="qr-field-group space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">UPI ID (VPA)</label>
+              <input id="in-upi-id" type="text" value="taxodit@icici" oninput="updateQR()" placeholder="name@upi" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Amount (₹) Optional</label>
+              <input id="in-upi-amt" type="number" min="0" step="any" oninput="updateQR()" placeholder="e.g. 2500" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Payee Name</label>
+              <input id="in-upi-name" type="text" value="TAXODIT" oninput="updateQR()" placeholder="Business Name" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Note / Invoice Ref</label>
+              <input id="in-upi-note" type="text" oninput="updateQR()" placeholder="GST Filing Fee" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. URL -->
+        <div id="fields-url" class="qr-field-group hidden space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Website / Payment / Drive URL</label>
+            <input id="in-url" type="url" value="https://corebiq.com" oninput="updateQR()" placeholder="https://example.com" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+          </div>
+        </div>
+
+        <!-- 3. WHATSAPP -->
+        <div id="fields-whatsapp" class="qr-field-group hidden space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">WhatsApp Number (with country code)</label>
+            <input id="in-wa-phone" type="tel" value="919847055100" oninput="updateQR()" placeholder="919847000000" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Pre-filled Message</label>
+            <textarea id="in-wa-msg" rows="2" oninput="updateQR()" placeholder="Hello, I would like to inquire about..." class="w-full px-3.5 py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]">Hello! Reaching out via QR code.</textarea>
+          </div>
+        </div>
+
+        <!-- 4. WI-FI -->
+        <div id="fields-wifi" class="qr-field-group hidden space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Network Name (SSID)</label>
+              <input id="in-wifi-ssid" type="text" value="Office_Guest_5G" oninput="updateQR()" placeholder="Wi-Fi Name" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Password</label>
+              <input id="in-wifi-pass" type="text" value="Welcome@2026" oninput="updateQR()" placeholder="Password" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 items-center">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Security</label>
+              <select id="in-wifi-enc" onchange="updateQR()" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]">
+                <option value="WPA">WPA / WPA2 / WPA3</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Open (No Password)</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 pt-4 cursor-pointer">
+              <input id="in-wifi-hidden" type="checkbox" onchange="updateQR()" class="w-4 h-4 accent-[#1a73e8]" />
+              <span class="text-xs font-medium">Hidden Network</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. VCARD -->
+        <div id="fields-vcard" class="qr-field-group hidden space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Full Name</label>
+              <input id="in-vc-name" type="text" value="Mohammed Shanid C M" oninput="updateQR()" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Organization</label>
+              <input id="in-vc-org" type="text" value="TAXODIT Compliance LLP" oninput="updateQR()" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Phone</label>
+              <input id="in-vc-phone" type="tel" value="+919847055100" oninput="updateQR()" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Email</label>
+              <input id="in-vc-email" type="email" value="admin@taxodit.in" oninput="updateQR()" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Website</label>
+            <input id="in-vc-web" type="url" value="https://corebiq.com" oninput="updateQR()" class="w-full px-3 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+          </div>
+        </div>
+
+        <!-- 6. TEXT -->
+        <div id="fields-text" class="qr-field-group hidden space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Plain Text / GSTIN / Note</label>
+            <textarea id="in-text" rows="3" oninput="updateQR()" placeholder="Type any text..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]">GSTIN: 32AAJFT4920K1Z8 | TAXODIT Compliance LLP</textarea>
+          </div>
+        </div>
+
+        <!-- 7. EMAIL -->
+        <div id="fields-email" class="qr-field-group hidden space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Recipient Email</label>
+            <input id="in-em-to" type="email" value="admin@taxodit.in" oninput="updateQR()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Subject</label>
+            <input id="in-em-sub" type="text" value="Compliance Inquiry" oninput="updateQR()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Body</label>
+            <textarea id="in-em-body" rows="2" oninput="updateQR()" class="w-full px-3.5 py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]">Hello, please share details regarding filing services.</textarea>
+          </div>
+        </div>
+
+        <!-- 8. PHONE -->
+        <div id="fields-phone" class="qr-field-group hidden space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Phone Number (Direct Dial)</label>
+            <input id="in-phone" type="tel" value="+919847055100" oninput="updateQR()" placeholder="+91 98470 55100" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- DESIGN & CUSTOMIZATION STUDIO CARD -->
+      <div class="bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-[24px] p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-[16px] font-semibold">Design Studio</h2>
+          <!-- Sub-tabs: Style | Colors | Logo | Pro -->
+          <div class="flex items-center gap-1 bg-[#f0f4f9] dark:bg-[#131314] p-1 rounded-full">
+            <button onclick="switchStudioTab('style')" id="stab-style" class="stab-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-[#1a73e8] text-white transition">Style</button>
+            <button onclick="switchStudioTab('color')" id="stab-color" class="stab-btn px-3 py-1 rounded-full text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] transition">Colors</button>
+            <button onclick="switchStudioTab('logo')" id="stab-logo" class="stab-btn px-3 py-1 rounded-full text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] transition">Logo</button>
+            <button onclick="switchStudioTab('frame')" id="stab-frame" class="stab-btn px-3 py-1 rounded-full text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] transition">Pro</button>
+          </div>
+        </div>
+
+        <!-- STUDIO TAB 1: DOT & CORNER PATTERNS -->
+        <div id="spanel-style" class="studio-panel space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1.5">Dot Pattern</label>
+            <div id="dot-style-grid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Corner Frame</label>
+              <select id="opt-corner-sq" onchange="updateQR()" class="w-full px-3 py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]">
+                <option value="extra-rounded">Extra Rounded</option>
+                <option value="square">Sharp Square</option>
+                <option value="dot">Circular Dot</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Corner Center</label>
+              <select id="opt-corner-dot" onchange="updateQR()" class="w-full px-3 py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]">
+                <option value="dot">Circular Dot</option>
+                <option value="square">Sharp Square</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDIO TAB 2: COLORS & GRADIENTS -->
+        <div id="spanel-color" class="studio-panel hidden space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1.5">Quick Themes</label>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="applyColorPreset('#1f1f1f','#1a73e8','#ffffff',false)" class="px-3 py-1.5 rounded-full bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium inline-flex items-center gap-1.5 shrink-0">
+                <span class="w-3 h-3 rounded-full bg-[#1f1f1f]"></span> Classic
+              </button>
+              <button onclick="applyColorPreset('#1a73e8','#4285f4','#ffffff',true)" class="px-3 py-1.5 rounded-full bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium inline-flex items-center gap-1.5 shrink-0">
+                <span class="w-3 h-3 rounded-full bg-[#1a73e8]"></span> Gemini Blue
+              </button>
+              <button onclick="applyColorPreset('#94392D','#d97706','#ffffff',true)" class="px-3 py-1.5 rounded-full bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium inline-flex items-center gap-1.5 shrink-0">
+                <span class="w-3 h-3 rounded-full bg-[#94392D]"></span> CM Brick
+              </button>
+              <button onclick="applyColorPreset('#047857','#10b981','#ffffff',true)" class="px-3 py-1.5 rounded-full bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium inline-flex items-center gap-1.5 shrink-0">
+                <span class="w-3 h-3 rounded-full bg-[#047857]"></span> Emerald
+              </button>
+              <button onclick="applyColorPreset('#202322','#C59200','#ffffff',true)" class="px-3 py-1.5 rounded-full bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium inline-flex items-center gap-1.5 shrink-0">
+                <span class="w-3 h-3 rounded-full bg-[#C59200]"></span> Gold Charcoal
+              </button>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between p-3 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] cursor-pointer">
+            <span class="text-xs font-medium">Use 2-Color Gradient Dots</span>
+            <input id="opt-use-grad" type="checkbox" onchange="updateQR()" class="w-4 h-4 accent-[#1a73e8]" />
+          </label>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] flex flex-col items-center gap-1.5">
+              <input id="opt-fg1" type="color" value="#1f1f1f" oninput="updateQR()" class="w-8 h-8 rounded-full" />
+              <span class="text-[10px] font-medium text-[#444746] dark:text-[#c4c7c5]">Primary</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] flex flex-col items-center gap-1.5">
+              <input id="opt-fg2" type="color" value="#1a73e8" oninput="updateQR()" class="w-8 h-8 rounded-full" />
+              <span class="text-[10px] font-medium text-[#444746] dark:text-[#c4c7c5]">Accent / Eyes</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] flex flex-col items-center gap-1.5">
+              <input id="opt-bg" type="color" value="#ffffff" oninput="updateQR()" class="w-8 h-8 rounded-full border border-[#e0e3e7]" />
+              <span class="text-[10px] font-medium text-[#444746] dark:text-[#c4c7c5]">Background</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDIO TAB 3: CENTER LOGO -->
+        <div id="spanel-logo" class="studio-panel hidden space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1.5">Quick Center Badges</label>
+            <div class="grid grid-cols-5 gap-2">
+              <button onclick="setBuiltInLogo('none')" class="logo-preset-btn py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium flex flex-col items-center gap-1">
+                <i data-lucide="ban" class="w-4 h-4"></i><span>None</span>
+              </button>
+              <button onclick="setBuiltInLogo('upi')" class="logo-preset-btn py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium flex flex-col items-center gap-1">
+                <i data-lucide="indian-rupee" class="w-4 h-4 text-[#1a73e8]"></i><span>UPI</span>
+              </button>
+              <button onclick="setBuiltInLogo('wa')" class="logo-preset-btn py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium flex flex-col items-center gap-1">
+                <i data-lucide="message-circle" class="w-4 h-4 text-[#25D366]"></i><span>WA</span>
+              </button>
+              <button onclick="setBuiltInLogo('wifi')" class="logo-preset-btn py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium flex flex-col items-center gap-1">
+                <i data-lucide="wifi" class="w-4 h-4 text-[#34a853]"></i><span>Wi-Fi</span>
+              </button>
+              <button onclick="setBuiltInLogo('cm')" class="logo-preset-btn py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-[11px] font-medium flex flex-col items-center gap-1">
+                <span class="font-display font-bold text-xs text-[#94392D]">CM</span><span>Brand</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <label class="flex-1 py-2.5 px-3 rounded-2xl bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>Upload Custom Logo</span>
+              <input id="in-logo-file" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-[#444746] dark:text-[#c4c7c5] font-medium">Logo Size</span>
+              <span id="logo-size-label" class="font-mono-num font-semibold">35%</span>
+            </div>
+            <input id="opt-logo-size" type="range" min="0.2" max="0.45" step="0.01" value="0.35" oninput="updateQR()" class="w-full accent-[#1a73e8]" />
+          </div>
+        </div>
+
+        <!-- STUDIO TAB 4: PRO (FRAME LABEL, ERROR CORRECTION, EXPORT SIZE) -->
+        <div id="spanel-frame" class="studio-panel hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-medium">Show Scan Label Badge</label>
+            <input id="opt-show-label" type="checkbox" checked onchange="updateQR()" class="w-4 h-4 accent-[#1a73e8]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Badge Caption</label>
+            <input id="opt-frame-label" type="text" value="SCAN TO PAY" maxlength="24" oninput="updateQR()" placeholder="e.g. SCAN ME" class="w-full px-3.5 py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num uppercase focus:outline-none focus:border-[#1a73e8]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Error Correction</label>
+              <select id="opt-ecl" onchange="updateQR()" class="w-full px-3 py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]">
+                <option value="L">Low (7%)</option>
+                <option value="M">Medium (15%)</option>
+                <option value="Q" selected>Quartile (25%)</option>
+                <option value="H">High (30% • Logo)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Export Resolution</label>
+              <select id="opt-res" class="w-full px-3 py-2 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]">
+                <option value="512">512 × 512 px</option>
+                <option value="1024" selected>1024 × 1024 HD</option>
+                <option value="2048">2048 × 2048 Print</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ==================== HISTORY BOTTOM SHEET ==================== -->
+    <div id="modal-backdrop" onclick="closeHistorySheet()" class="fixed inset-0 z-40 bg-black/50 opacity-0 pointer-events-none transition-opacity"></div>
+    <div id="modal-history" class="sheet-panel fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-50 bg-white dark:bg-[#1e1f20] rounded-t-[28px] shadow-2xl translate-y-full max-h-[80dvh] flex flex-col">
+      <div class="pt-3 pb-1 flex justify-center"><div class="w-10 h-1 rounded-full bg-[#e0e3e7] dark:bg-[#444746]"></div></div>
+      <div class="px-5 pt-1 pb-6 overflow-y-auto space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-semibold">Saved QR History</h2>
+          <button onclick="closeHistorySheet()" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="history-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MATERIAL 3 SNACKBAR / TOAST ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#1f1f1f] dark:bg-[#e3e3e3] text-white dark:text-[#1f1f1f] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap">
+      Saved
+    </div>
+
+  </div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // 1. CONFIG & STATE
+    // ------------------------------------------------------------------
+    const QR_TYPES = [
+      { id: 'upi', label: 'UPI Pay', icon: 'indian-rupee', title: 'UPI Payment Details', badge: 'UPI PAYMENT', caption: 'SCAN TO PAY' },
+      { id: 'url', label: 'URL', icon: 'link', title: 'Website / Link', badge: 'WEB LINK', caption: 'SCAN TO VISIT' },
+      { id: 'whatsapp', label: 'WhatsApp', icon: 'message-circle', title: 'WhatsApp Direct Chat', badge: 'WHATSAPP', caption: 'CHAT ON WHATSAPP' },
+      { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', title: 'Wi-Fi Auto-Connect', badge: 'WI-FI ACCESS', caption: 'SCAN FOR WI-FI' },
+      { id: 'vcard', label: 'vCard', icon: 'contact', title: 'Digital Business Card', badge: 'CONTACT CARD', caption: 'SAVE CONTACT' },
+      { id: 'text', label: 'Text', icon: 'align-left', title: 'Plain Text / Note', badge: 'TEXT NOTE', caption: 'SCAN TO READ' },
+      { id: 'email', label: 'Email', icon: 'mail', title: 'Compose Email', badge: 'EMAIL', caption: 'SEND EMAIL' },
+      { id: 'phone', label: 'Call', icon: 'phone', title: 'Direct Phone Call', badge: 'PHONE CALL', caption: 'SCAN TO CALL' }
+    ];
+
+    const DOT_STYLES = [
+      { id: 'rounded', label: 'Rounded' },
+      { id: 'dots', label: 'Dots' },
+      { id: 'classy', label: 'Classy' },
+      { id: 'classy-rounded', label: 'Smooth' },
+      { id: 'square', label: 'Square' },
+      { id: 'extra-rounded', label: 'Bubble' }
+    ];
+
+    let appState = {
+      type: 'upi',
+      dotStyle: 'rounded',
+      logoDataUrl: '',
+      theme: 'light',
+      history: []
+    };
+
+    let qrInstance = null;
+
+    // ------------------------------------------------------------------
+    // 2. THEME & TAXODIT SYNC
+    // ------------------------------------------------------------------
+    function initThemeAndSync() {
+      try {
+        const taxoditRaw = localStorage.getItem('taxodit_admin_v3');
+        if (taxoditRaw) {
+          const parsed = JSON.parse(taxoditRaw);
+          if (parsed.theme) appState.theme = parsed.theme;
+          if (parsed.settings) {
+            if (parsed.settings.upi) document.getElementById('in-upi-id').value = parsed.settings.upi;
+            if (parsed.settings.companyName) {
+              document.getElementById('in-upi-name').value = parsed.settings.companyName;
+              document.getElementById('in-vc-org').value = parsed.settings.companyName;
+            }
+            if (parsed.settings.phone) {
+              document.getElementById('in-wa-phone').value = parsed.settings.phone.replace(/\D/g, '');
+              document.getElementById('in-phone').value = parsed.settings.phone;
+              document.getElementById('in-vc-phone').value = parsed.settings.phone;
+            }
+            if (parsed.settings.email) {
+              document.getElementById('in-em-to').value = parsed.settings.email;
+              document.getElementById('in-vc-email').value = parsed.settings.email;
+            }
+          }
+        }
+        const savedHist = localStorage.getItem('qr_studio_history_v1');
+        if (savedHist) appState.history = JSON.parse(savedHist);
+      } catch (e) {
+        console.warn('Storage read skipped', e);
+      }
+      applyTheme(appState.theme);
+      renderHistoryBadge();
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const meta = document.getElementById('meta-theme-color');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        meta.setAttribute('content', '#131314');
+      } else {
+        html.classList.remove('dark');
+        meta.setAttribute('content', '#f0f4f9');
+      }
+    }
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(appState.theme);
+      try {
+        const raw = localStorage.getItem('taxodit_admin_v3');
+        if (raw) {
+          const obj = JSON.parse(raw);
+          obj.theme = appState.theme;
+          localStorage.setItem('taxodit_admin_v3', JSON.stringify(obj));
+        }
+      } catch (e) {}
+      showToast(appState.theme === 'dark' ? 'Night mode on' : 'Day mode on');
+    });
+
+    // ------------------------------------------------------------------
+    // 3. UI RENDERERS
+    // ------------------------------------------------------------------
+    function renderTypeChips() {
+      document.getElementById('qr-type-chips').innerHTML = QR_TYPES.map(t => {
+        const active = appState.type === t.id;
+        return `
+          <button onclick="selectQRType('${t.id}')" class="px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition shrink-0 ${
+            active
+              ? 'bg-[#1a73e8] text-white shadow-sm'
+              : 'bg-white dark:bg-[#1e1f20] text-[#444746] dark:text-[#c4c7c5] border border-[#e0e3e7] dark:border-[#333537]'
+          }">
+            <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDotStyleGrid() {
+      document.getElementById('dot-style-grid').innerHTML = DOT_STYLES.map(d => {
+        const active = appState.dotStyle === d.id;
+        return `
+          <button onclick="setDotStyle('${d.id}')" class="py-2 px-2 rounded-2xl text-xs font-medium border transition ${
+            active
+              ? 'bg-[#e8f0fe] dark:bg-[#1a73e8]/20 border-[#1a73e8] text-[#1a73e8] dark:text-[#8ab4f8] font-semibold'
+              : 'bg-[#f0f4f9] dark:bg-[#131314] border-transparent text-[#444746] dark:text-[#c4c7c5]'
+          }">${d.label}</button>
+        `;
+      }).join('');
+    }
+
+    function selectQRType(typeId) {
+      appState.type = typeId;
+      const meta = QR_TYPES.find(t => t.id === typeId);
+      document.querySelectorAll('.qr-field-group').forEach(el => el.classList.add('hidden'));
+      const activeGroup = document.getElementById(`fields-${typeId}`);
+      if (activeGroup) activeGroup.classList.remove('hidden');
+
+      if (meta) {
+        document.getElementById('input-card-title').textContent = meta.title;
+        document.getElementById('preview-type-pill').textContent = meta.badge;
+        document.getElementById('opt-frame-label').value = meta.caption;
+      }
+      renderTypeChips();
+      updateQR();
+    }
+
+    function switchStudioTab(tab) {
+      document.querySelectorAll('.studio-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`spanel-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.stab-btn').forEach(b => {
+        b.classList.remove('bg-[#1a73e8]', 'text-white', 'font-semibold');
+        b.classList.add('text-[#444746]', 'dark:text-[#c4c7c5]', 'font-medium');
+      });
+      const activeBtn = document.getElementById(`stab-${tab}`);
+      activeBtn.classList.add('bg-[#1a73e8]', 'text-white', 'font-semibold');
+      activeBtn.classList.remove('text-[#444746]', 'dark:text-[#c4c7c5]', 'font-medium');
+    }
+
+    function setDotStyle(styleId) {
+      appState.dotStyle = styleId;
+      renderDotStyleGrid();
+      updateQR();
+    }
+
+    function applyColorPreset(fg1, fg2, bg, useGrad) {
+      document.getElementById('opt-fg1').value = fg1;
+      document.getElementById('opt-fg2').value = fg2;
+      document.getElementById('opt-bg').value = bg;
+      document.getElementById('opt-use-grad').checked = useGrad;
+      updateQR();
+      showToast('Color theme applied');
+    }
+
+    function clearActiveInputs() {
+      const group = document.getElementById(`fields-${appState.type}`);
+      if (!group) return;
+      group.querySelectorAll('input[type="text"], input[type="url"], input[type="tel"], input[type="email"], input[type="number"], textarea').forEach(el => {
+        el.value = '';
+      });
+      updateQR();
+      showToast('Fields cleared');
+    }
+
+    // ------------------------------------------------------------------
+    // 4. BUILT-IN SVG LOGOS & CUSTOM UPLOAD
+    // ------------------------------------------------------------------
+    function svgToDataUrl(svgStr) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    }
+
+    function setBuiltInLogo(kind) {
+      if (kind === 'none') {
+        appState.logoDataUrl = '';
+      } else if (kind === 'upi') {
+        appState.logoDataUrl = svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#1a73e8"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="700" font-size="48">₹</text></svg>`);
+      } else if (kind === 'wa') {
+        appState.logoDataUrl = svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#25D366"/><path d="M48 22c-14.3 0-26 11.6-26 26 0 4.6 1.2 9.1 3.5 13l-3.5 13 13.3-3.5c3.8 2.1 8.1 3.4 12.7 3.4 14.3 0 26-11.6 26-26S62.3 22 48 22z" fill="#fff"/></svg>`);
+      } else if (kind === 'wifi') {
+        appState.logoDataUrl = svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#34a853"/><path d="M22 42a37 37 0 0 1 52 0M32 54a23 23 0 0 1 32 0M42 66a9 9 0 0 1 12 0" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="48" cy="74" r="4.5" fill="#fff"/></svg>`);
+      } else if (kind === 'cm') {
+        appState.logoDataUrl = svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect x="4" y="4" width="88" height="88" rx="22" fill="#ffffff" stroke="#94392D" stroke-width="6"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#1f1f1f" font-family="sans-serif" font-weight="800" font-size="34">CM</text></svg>`);
+      }
+      if (appState.logoDataUrl) {
+        document.getElementById('opt-ecl').value = 'H';
+      }
+      updateQR();
+      showToast(kind === 'none' ? 'Logo removed' : 'Badge applied');
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.logoDataUrl = reader.result;
+        document.getElementById('opt-ecl').value = 'H';
+        updateQR();
+        showToast('Custom logo uploaded');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ------------------------------------------------------------------
+    // 5. PAYLOAD BUILDER & LIVE QR ENGINE
+    // ------------------------------------------------------------------
+    function buildPayload() {
+      const v = (id) => (document.getElementById(id)?.value || '').trim();
+
+      switch (appState.type) {
+        case 'upi': {
+          const pa = v('in-upi-id') || 'taxodit@icici';
+          const pn = v('in-upi-name') || 'TAXODIT';
+          const am = v('in-upi-amt');
+          const tn = v('in-upi-note');
+          const params = new URLSearchParams({ pa, pn, cu: 'INR' });
+          if (am) params.set('am', am);
+          if (tn) params.set('tn', tn);
+          return `upi://pay?${params.toString()}`;
+        }
+        case 'url':
+          return v('in-url') || 'https://corebiq.com';
+        case 'whatsapp': {
+          const phone = v('in-wa-phone').replace(/\D/g, '');
+          const msg = v('in-wa-msg');
+          return `https://wa.me/${phone}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
+        }
+        case 'wifi': {
+          const ssid = v('in-wifi-ssid');
+          const pass = v('in-wifi-pass');
+          const enc = v('in-wifi-enc') || 'WPA';
+          const hidden = document.getElementById('in-wifi-hidden')?.checked ? 'true' : 'false';
+          return `WIFI:T:${enc};S:${ssid};P:${enc === 'nopass' ? '' : pass};H:${hidden};;`;
+        }
+        case 'vcard': {
+          const name = v('in-vc-name');
+          const org = v('in-vc-org');
+          const phone = v('in-vc-phone');
+          const email = v('in-vc-email');
+          const web = v('in-vc-web');
+          return [
+            'BEGIN:VCARD',
+            'VERSION:3.0',
+            `FN:${name}`,
+            org ? `ORG:${org}` : '',
+            phone ? `TEL;TYPE=CELL:${phone}` : '',
+            email ? `EMAIL:${email}` : '',
+            web ? `URL:${web}` : '',
+            'END:VCARD'
+          ].filter(Boolean).join('\n');
+        }
+        case 'email': {
+          const to = v('in-em-to');
+          const sub = v('in-em-sub');
+          const body = v('in-em-body');
+          return `mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+        }
+        case 'phone':
+          return `tel:${v('in-phone')}`;
+        case 'text':
+        default:
+          return v('in-text') || 'TAXODIT';
+      }
+    }
+
+    function getQROptions(size = 210) {
+      const data = buildPayload();
+      const fg1 = document.getElementById('opt-fg1').value;
+      const fg2 = document.getElementById('opt-fg2').value;
+      const bg = document.getElementById('opt-bg').value;
+      const useGrad = document.getElementById('opt-use-grad').checked;
+      const cornerSq = document.getElementById('opt-corner-sq').value;
+      const cornerDot = document.getElementById('opt-corner-dot').value;
+      const ecl = document.getElementById('opt-ecl').value;
+      const logoSize = Number(document.getElementById('opt-logo-size').value || 0.35);
+
+      const dotsOptions = {
+        type: appState.dotStyle,
+        color: fg1
+      };
+
+      if (useGrad) {
+        dotsOptions.gradient = {
+          type: 'linear',
+          rotation: Math.PI / 4,
+          colorStops: [
+            { offset: 0, color: fg1 },
+            { offset: 1, color: fg2 }
+          ]
+        };
+      }
+
+      return {
+        width: size,
+        height: size,
+        type: 'canvas',
+        data,
+        image: appState.logoDataUrl || '',
+        margin: Math.round(size * 0.03),
+        qrOptions: { errorCorrectionLevel: ecl },
+        dotsOptions,
+        backgroundOptions: { color: bg },
+        cornersSquareOptions: { color: fg1, type: cornerSq },
+        cornersDotOptions: { color: fg2, type: cornerDot },
+        imageOptions: {
+          crossOrigin: 'anonymous',
+          margin: Math.round(size * 0.02),
+          imageSize: logoSize
+        }
+      };
+    }
+
+    function updateQR() {
+      const opts = getQROptions(210);
+      document.getElementById('qr-payload-preview').textContent = opts.data.replace(/\n/g, ' • ');
+      document.getElementById('logo-size-label').textContent = Math.round(opts.imageOptions.imageSize * 100) + '%';
+
+      const showLabel = document.getElementById('opt-show-label').checked;
+      const labelText = (document.getElementById('opt-frame-label').value || '').trim();
+      const captionWrap = document.getElementById('qr-frame-caption-wrap');
+      const captionEl = document.getElementById('qr-frame-caption');
+      const cardFrame = document.getElementById('qr-card-frame');
+
+      cardFrame.style.backgroundColor = opts.backgroundOptions.color;
+      if (showLabel && labelText) {
+        captionWrap.classList.remove('hidden');
+        captionEl.textContent = labelText;
+      } else {
+        captionWrap.classList.add('hidden');
+      }
+
+      const mount = document.getElementById('qr-preview-mount');
+      if (!qrInstance) {
+        qrInstance = new QRCodeStyling(opts);
+        mount.innerHTML = '';
+        qrInstance.append(mount);
+      } else {
+        qrInstance.update(opts);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 6. HIGH-RES EXPORT, COPY & NATIVE SHARE
+    // ------------------------------------------------------------------
+    async function buildExportBlob(ext = 'png') {
+      const res = Number(document.getElementById('opt-res').value || 1024);
+      const exportQR = new QRCodeStyling({ ...getQROptions(res), type: ext === 'svg' ? 'svg' : 'canvas' });
+
+      if (ext === 'svg') {
+        return await exportQR.getRawData('svg');
+      }
+
+      const rawBlob = await exportQR.getRawData('png');
+      const showLabel = document.getElementById('opt-show-label').checked;
+      const labelText = (document.getElementById('opt-frame-label').value || '').trim().toUpperCase();
+
+      if (!showLabel || !labelText) return rawBlob;
+
+      // Composite Framed Scan Card onto Offscreen Canvas
+      const img = await createImageBitmap(rawBlob);
+      const pad = Math.round(res * 0.08);
+      const footerH = Math.round(res * 0.16);
+      const canvas = document.createElement('canvas');
+      canvas.width = res + pad * 2;
+      canvas.height = res + pad * 2 + footerH;
+      const ctx = canvas.getContext('2d');
+
+      const bgColor = document.getElementById('opt-bg').value || '#ffffff';
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.drawImage(img, pad, pad, res, res);
+
+      // Pill Label
+      const pillW = Math.round(res * 0.68);
+      const pillH = Math.round(footerH * 0.62);
+      const pillX = (canvas.width - pillW) / 2;
+      const pillY = res + pad + Math.round(footerH * 0.18);
+      const radius = pillH / 2;
+
+      ctx.fillStyle = '#1f1f1f';
+      ctx.beginPath();
+      ctx.roundRect(pillX, pillY, pillW, pillH, radius);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `600 ${Math.round(pillH * 0.44)}px "Roboto Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(labelText, canvas.width / 2, pillY + pillH / 2 + 1);
+
+      return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    }
+
+    async function downloadQR(ext) {
+      try {
+        showToast(`Preparing ${ext.toUpperCase()}...`);
+        const blob = await buildExportBlob(ext);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `QR_${appState.type}_${Date.now()}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${ext.toUpperCase()}`);
+      } catch (err) {
+        console.error(err);
+        showToast('Export failed');
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    async function copyQRImage() {
+      try {
+        const blob = await buildExportBlob('png');
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('QR image copied to clipboard');
+          return;
+        }
+      } catch (err) {
+        // Fallback to payload copy if image clipboard is blocked in iframe
+      }
+      try {
+        fallbackCopyText(buildPayload());
+        showToast('QR payload copied to clipboard');
+      } catch (e) {
+        showToast('Copy not supported on this browser');
+      }
+    }
+
+    async function shareQR() {
+      try {
+        const blob = await buildExportBlob('png');
+        const file = new File([blob], `QR_${appState.type}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'QR Code',
+            text: document.getElementById('opt-frame-label').value || 'Scan QR Code',
+            files: [file]
+          });
+        } else {
+          const payload = buildPayload();
+          window.open(`https://wa.me/?text=${encodeURIComponent(payload)}`, '_blank', 'noopener');
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') showToast('Share cancelled');
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 7. SAVED HISTORY (LOCAL STORAGE)
+    // ------------------------------------------------------------------
+    function formatDateYMD(date) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${date.getFullYear()}-${months[date.getMonth()]}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function saveToHistory() {
+      const payload = buildPayload();
+      const label = (document.getElementById('opt-frame-label').value || appState.type.toUpperCase()).trim();
+      const entry = {
+        id: 'QR-' + Date.now(),
+        type: appState.type,
+        label,
+        payload,
+        date: formatDateYMD(new Date()),
+        fg1: document.getElementById('opt-fg1').value,
+        fg2: document.getElementById('opt-fg2').value,
+        bg: document.getElementById('opt-bg').value,
+        useGrad: document.getElementById('opt-use-grad').checked,
+        dotStyle: appState.dotStyle
+      };
+      appState.history.unshift(entry);
+      appState.history = appState.history.slice(0, 20);
+      localStorage.setItem('qr_studio_history_v1', JSON.stringify(appState.history));
+      renderHistoryBadge();
+      showToast('Saved to QR History');
+    }
+
+    function renderHistoryBadge() {
+      const badge = document.getElementById('history-count-badge');
+      const count = appState.history.length;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function openHistorySheet() {
+      const list = document.getElementById('history-list');
+      if (appState.history.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-[#444746] dark:text-[#c4c7c5]">No saved QRs yet. Tap <b>Save</b> on the preview card to store one.</div>`;
+      } else {
+        list.innerHTML = appState.history.map((h, i) => `
+          <div class="p-3.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] flex items-center justify-between gap-2.5">
+            <button onclick="loadHistoryItem(${i})" class="min-w-0 flex-1 text-left">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-[10px] font-semibold uppercase">${h.type}</span>
+                <span class="text-xs font-semibold truncate">${h.label}</span>
+              </div>
+              <div class="text-[11px] font-mono-num text-[#444746] dark:text-[#c4c7c5] truncate mt-1">${h.payload}</div>
+              <div class="text-[10px] font-mono-num text-[#444746]/80 dark:text-[#c4c7c5]/70 mt-0.5">${h.date}</div>
+            </button>
+            <button onclick="deleteHistoryItem(${i})" class="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-[#ea4335] shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-backdrop').classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('modal-history').classList.remove('translate-y-full');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeHistorySheet() {
+      document.getElementById('modal-backdrop').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('modal-history').classList.add('translate-y-full');
+    }
+
+    function loadHistoryItem(idx) {
+      const item = appState.history[idx];
+      if (!item) return;
+      document.getElementById('opt-fg1').value = item.fg1 || '#1f1f1f';
+      document.getElementById('opt-fg2').value = item.fg2 || '#1a73e8';
+      document.getElementById('opt-bg').value = item.bg || '#ffffff';
+      document.getElementById('opt-use-grad').checked = !!item.useGrad;
+      appState.dotStyle = item.dotStyle || 'rounded';
+      selectQRType('text');
+      document.getElementById('in-text').value = item.payload;
+      document.getElementById('opt-frame-label').value = item.label;
+      renderDotStyleGrid();
+      updateQR();
+      closeHistorySheet();
+      showToast('Loaded from history');
+    }
+
+    function deleteHistoryItem(idx) {
+      appState.history.splice(idx, 1);
+      localStorage.setItem('qr_studio_history_v1', JSON.stringify(appState.history));
+      renderHistoryBadge();
+      openHistorySheet();
+      showToast('Deleted');
+    }
+
+    // ------------------------------------------------------------------
+    // 8. TOAST & INIT
+    // ------------------------------------------------------------------
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', 'translate-y-2');
+      }, 2100);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initThemeAndSync();
+      renderTypeChips();
+      renderDotStyleGrid();
+      updateQR();
+    });
+
+    window.addEventListener('load', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
