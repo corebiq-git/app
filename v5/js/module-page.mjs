@@ -7,7 +7,7 @@ const addTargets = {
     'view-qr': '.qr-add',
     'view-appointments': '.new-btn',
     'view-patients': '.patient-add-button',
-    'view-transaction': '.txn-add-btn',
+    'view-transaction': 'button[onclick*="openTxnForm"]',
     'view-cash-ledger': '.ledger-head .ledger-btn.primary',
     'view-bank-ledger': '.ledger-head .ledger-btn.primary',
     'view-attendance': 'button[onclick*="openAttModal"]',
