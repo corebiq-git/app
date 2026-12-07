@@ -321,7 +321,6 @@
         }
 
 /* Keep the physical page layout identical at every screen width. */
-#letterhead-module .letterhead-page-frame{width:100%;max-width:210mm;position:relative;min-width:0}
 #letterhead-module .a4-canvas{width:210mm;max-width:none;min-height:297mm;height:297mm;flex-shrink:0;border-radius:0;transform-origin:top left}
 #letterhead-module .letter-header{flex-direction:row;align-items:center;gap:5mm;padding:15mm 20mm 6mm}
 #letterhead-module .company-info{max-width:85mm}
@@ -336,5 +335,4 @@
 #letterhead-module .seal-box-doctor .doc-reg,#letterhead-module .seal-box-doctor .doc-role,#letterhead-module .seal-box-sincerely .sincerely-administration,#letterhead-module .seal-box-sincerely .sincerely-company{font-size:var(--font-sm)}
 #letterhead-module .seal-box-sincerely .sincerely-signature-gap{height:14mm}
 #letterhead-module .seal-box-payment{font-size:var(--font-lg)}
-@media screen{#letterhead-module .letterhead-page-frame>.a4-canvas{transform:scale(var(--letterhead-scale,1))}}
-@media print{#letterhead-module .letterhead-page-frame{height:auto!important;width:210mm!important}#letterhead-module .a4-canvas{transform:none!important}}
+@media print{#letterhead-module .a4-canvas{transform:none!important}}

@@ -1,5 +1,8 @@
 import { db } from '../../../js/firebase-config.js';
+import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         import { collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+
+        mountA4PagePreview(document.getElementById('invoice-container'));
 
         const loadCompanyProfile = async () => {
             const cachedProfile = window.invoicePayload?.company;

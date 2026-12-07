@@ -1,4 +1,5 @@
 import { db } from '../../../js/firebase-config.js';
+import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
         async function loadSealCompanyDetails() {
@@ -28,6 +29,7 @@ import { db } from '../../../js/firebase-config.js';
             }
         }
 
+        mountA4PagePreview(document.querySelector('#seal-module .seal-a4-sheet'));
         loadSealCompanyDetails();
 
         window.selectSeal = function(sealType) {

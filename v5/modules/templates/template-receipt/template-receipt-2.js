@@ -1,4 +1,5 @@
 import { db } from '../../../js/firebase-config.js';
+import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
         const formatAddressParts = parts => parts
@@ -43,4 +44,5 @@ import { db } from '../../../js/firebase-config.js';
             }
         }
 
+        mountA4PagePreview(document.getElementById('receipt'));
         loadCompanyDetails();

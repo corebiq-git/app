@@ -153,6 +153,22 @@
     font-size: var(--font-size-11px);
 }
 
+#bank-card-module .bank-card-a4-sheet {
+    width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20mm;
+    border: 1px solid #E1E4E2;
+    background: #fff;
+    box-shadow: 0 8px 26px rgba(31, 35, 40, .1);
+}
+
+#bank-card-module .bank-card-a4-content { width: 100%; max-width: 160mm; }
+
 #bank-card-module .bank-card-hidden-qr {
     position: absolute;
     left: -10000px;

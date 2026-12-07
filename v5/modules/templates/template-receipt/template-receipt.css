@@ -68,3 +68,16 @@
     display: flex; flex-direction: column;
 }
 #receipt[data-a4-pdf-export-id] .thanks, [data-a4-pdf-export-id] #receipt .thanks { margin-top: auto; padding-top: 24px; }
+
+/* Keep the editable receipt preview on a full A4 sheet at every screen width. */
+#receipt.care-a4-scaled-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-width: none !important;
+    padding: 12mm !important;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+#receipt.care-a4-scaled-page .thanks { margin-top: auto; padding-top: 24px; }

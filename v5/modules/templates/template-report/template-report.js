@@ -1,4 +1,5 @@
 import { mountCareDates } from '../../../js/care-form-dates.js';
+import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
 import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloadA4WordDocument } from '../../../js/a4-word-export.js';
         import { db } from '../../../js/firebase-config.js';
         import { collection, doc, getDoc, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
@@ -303,4 +304,7 @@ import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloa
         };
 
 const reportRoot = document.getElementById('report-module');
-if (reportRoot) mountCareDates(reportRoot);
+if (reportRoot) {
+    mountCareDates(reportRoot);
+    mountA4PagePreview(reportRoot.querySelector('.a4-canvas'));
+}

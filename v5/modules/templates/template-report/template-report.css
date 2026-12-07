@@ -410,3 +410,16 @@
  #report-module .footer-section{padding:10px 20mm 12mm!important}
  #report-module :is(.seal-box-company,.seal-box-doctor,.seal-box-sincerely,.seal-box-payment){print-color-adjust:exact}
 }
+
+/* Keep the paper layout fixed at A4 proportions on narrow screens. */
+@media screen and (max-width: 768px) {
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .letter-header {flex-direction:row;align-items:center;gap:5mm;padding:15mm 20mm 6mm}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .company-info {max-width:85mm}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .letter-body {padding:10mm 20mm}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .letterhead-seal-area {padding:0 20mm 10mm;gap:8mm}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .letterhead-seal-slot {flex-basis:50%}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .footer-section {padding:10px 20mm 12px}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .form-group {grid-template-columns:200px 18px minmax(0,1fr);gap:8px}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .form-group label {white-space:nowrap}
+ #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .report-notes-label-row {grid-template-columns:200px 18px minmax(0,1fr);gap:8px}
+}

@@ -300,6 +300,7 @@ export async function downloadA4WordDocument(container, fileName, stylesheetUrl)
 
     const page = source.cloneNode(true);
     copyFormControlValues(source, page);
+    page.style.setProperty('transform', 'none', 'important');
     page.querySelectorAll('script, .no-print, button').forEach(element => element.remove());
     page.querySelectorAll('style').forEach(element => element.remove());
     replaceFormControls(page);
