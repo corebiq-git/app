@@ -1,0 +1,1027 @@
+const { initializeApp } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getFirestore, FieldPath } = require('firebase-admin/firestore');
+const { HttpsError, onCall } = require('firebase-functions/v2/https');
+const { logger } = require('firebase-functions');
+const { GoogleAuth } = require('google-auth-library');
+
+const firebaseApp = initializeApp();
+
+const monitoringAuth = new GoogleAuth({
+  scopes: ['https://www.googleapis.com/auth/monitoring.read']
+});
+const projectId = process.env.GCLOUD_PROJECT;
+const databaseId = 'cmdb-p0001-stracare';
+const careFirestore = () => getFirestore(firebaseApp, databaseId);
+const timezone = 'America/Los_Angeles';
+const freeTier = {
+  reads: 50000,
+  writes: 20000,
+  deletes: 20000,
+  storageBytes: 1024 ** 3
+};
+const metrics = {
+  reads: 'firestore.googleapis.com/document/read_ops_count',
+  writes: 'firestore.googleapis.com/document/write_ops_count',
+  deletes: 'firestore.googleapis.com/document/delete_ops_count',
+  storageBytes: 'firestore.googleapis.com/storage/total_bytes'
+};
+
+function normalizeEmail(value) {
+  if (typeof value !== 'string') {
+    throw new HttpsError('invalid-argument', 'A valid email address is required.');
+  }
+  const email = value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpsError('invalid-argument', 'A valid email address is required.');
+  }
+  return email;
+}
+
+function validateUserFields(data) {
+  const role = data.role;
+  const branch = role === 'admin' ? 'ALL' : role === 'developer' ? 'DEVELOPER' : typeof data.branch === 'string' ? data.branch.trim() : '';
+  if (!['admin', 'developer', 'user'].includes(role)) {
+    throw new HttpsError('invalid-argument', 'Select a supported role.');
+  }
+  if (!branch) {
+    throw new HttpsError('invalid-argument', 'A branch assignment is required for standard users.');
+  }
+  return { role, branch };
+}
+
+function branchDisplayId(data = {}, documentId = '') {
+  for (const candidate of [data.branchId, data.id, documentId]) {
+    const match = String(candidate || '').trim().match(/^(?:BRN|BRA|B)[-_ ]*0*(\d+)$/i);
+    if (match) return `B${Number(match[1])}`;
+  }
+  return '';
+}
+
+function careProfileKey(auth) {
+  const email = auth.token.email;
+  if (typeof email === 'string' && email.trim()) return email.trim().toLowerCase();
+  return typeof auth.token.phone_number === 'string' ? `phone_${auth.uid}` : null;
+}
+
+async function careProfile(request) {
+  if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Sign in to Care first.');
+  const key = careProfileKey(request.auth);
+  if (!key) throw new HttpsError('permission-denied', 'An email or verified mobile number is required.');
+  const db = careFirestore();
+  const ref = db.doc(`users/${key}`);
+  const uid = request.auth.uid;
+  const snapshot = await ref.get();
+  if (!snapshot.exists) return { db, key, profile: null };
+  const data = snapshot.data();
+  if (data.authUid === uid) return { db, key, profile: data };
+  if (data.authUid || key.startsWith('phone_')) return { db, key, profile: null };
+
+  // Only bind a legacy email profile to an Auth account that already existed at profile creation.
+  const identity = await getAuth().getUser(uid);
+  const createdAt = Date.parse(identity.metadata.creationTime);
+  if (identity.disabled || identity.email?.trim().toLowerCase() !== key ||
+      !Number.isFinite(createdAt) || !snapshot.createTime || createdAt > snapshot.createTime.toMillis()) {
+    return { db, key, profile: null };
+  }
+  const profile = await db.runTransaction(async transaction => {
+    const current = await transaction.get(ref);
+    if (!current.exists || current.createTime.toMillis() !== snapshot.createTime.toMillis()) return null;
+    const currentData = current.data();
+    if (currentData.authUid && currentData.authUid !== uid) return null;
+    if (!currentData.authUid) transaction.update(ref, { authUid: uid });
+    return { ...currentData, authUid: uid };
+  });
+  return { db, key, profile };
+}
+
+const SUPER_ADMIN_EMAIL = 'corebiq@gmail.com';
+const CARE_MODULE_KEYS = Object.freeze([
+  'view-dashboard','view-patients','view-corebiq-ai','view-contacts','view-appointments',
+  'view-my-tasks','view-razorpay','view-voucher','view-transaction','view-cash-ledger',
+  'view-bank-ledger','view-ledger-master','view-ledgers','view-branches','view-therapist',
+  'view-calender','view-staff','view-attendance','view-payroll','view-users','view-developer',
+  'view-company','view-letterhead','view-bank-card','view-report','view-payroll-template',
+  'view-seal','view-qr','view-updates','view-licenceinfo','view-aboutapp','view-privacy',
+  'view-backup','view-calc'
+]);
+const CARE_MODULE_ACTIONS = Object.freeze(['view','add','edit','delete']);
+function isSuperAdminIdentity(auth) {
+  const email = auth?.token?.email;
+  return auth?.token?.email_verified === true
+    && typeof email === 'string'
+    && email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+}
+function protectOwner(email) {
+  if (email === SUPER_ADMIN_EMAIL) throw new HttpsError('permission-denied', 'The Super Admin account is protected.');
+}
+async function ensureSuperAdminProfile(request) {
+  if (!isSuperAdminIdentity(request.auth)) return;
+  const { uid, token } = request.auth;
+  const key = careProfileKey(request.auth);
+  if (key !== SUPER_ADMIN_EMAIL) throw new HttpsError('permission-denied', 'The Super Admin identity is invalid.');
+  const db = careFirestore();
+  const ref = db.doc(`users/${SUPER_ADMIN_EMAIL}`);
+  await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (snapshot.exists) {
+      const profile = snapshot.data();
+      if (profile.authUid && profile.authUid !== uid) {
+        throw new HttpsError('failed-precondition', 'The Super Admin email is already linked to another sign-in.');
+      }
+      if (profile.role !== 'admin' || profile.branch !== 'ALL' || profile.authUid !== uid) {
+        transaction.update(ref, { role: 'admin', branch: 'ALL', authUid: uid, updatedAt: new Date() });
+      }
+      return;
+    }
+    const name = typeof token.name === 'string' ? token.name.trim() : '';
+    transaction.create(ref, {
+      role: 'admin',
+      branch: 'ALL',
+      authUid: uid,
+      name,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+  });
+}
+async function requireAdmin(request) {
+  const { db, key, profile } = await careProfile(request);
+  if (profile?.role !== 'admin') throw new HttpsError('permission-denied', 'Only administrators can manage users.');
+  const isSuperAdmin = isSuperAdminIdentity(request.auth);
+  if (!isSuperAdmin) await assertLicenceActive(db);
+  return { db, callerEmail: key, isSuperAdmin };
+}
+
+function managedProfileKey(value) {
+  return typeof value === 'string' && /^phone_[A-Za-z0-9_-]{1,128}$/.test(value) ? value : normalizeEmail(value);
+}
+
+function preventSelfManagement(targetEmail, callerEmail) {
+  if (targetEmail === callerEmail) {
+    throw new HttpsError('failed-precondition', 'You cannot modify or delete your own administrator account.');
+  }
+}
+
+async function preventLastAdminRemoval(db, targetEmail) {
+  const adminSnapshot = await db.collection('users').where('role', '==', 'admin').limit(2).get();
+  if (adminSnapshot.size <= 1 && adminSnapshot.docs.some(snapshot => snapshot.id === targetEmail)) {
+    throw new HttpsError('failed-precondition', 'The last administrator cannot be demoted or deleted.');
+  }
+}
+
+
+// Licence limits count admin and user profiles, excluding Developer accounts and pending Auth identities.
+const professionalLicence = Object.freeze({plan:'Professional', maxCompanies:1, maxAdmins:5, maxBranches:5, maxUsers:20, validUntil:''});
+function licensedUsers(db) {
+  return db.collection('users').where('role','in',['admin','user']);
+}
+async function licenceInTransaction(db, tx) {
+  const ref = db.doc('settings/licence');
+  const snap = await tx.get(ref);
+  return {ref, limits: {...professionalLicence, ...snap.data()}};
+}
+function licenceExpiry(validUntil) {
+  if (typeof validUntil !== 'string' || !validUntil) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) throw new HttpsError('failed-precondition','The licence validity date is invalid.');
+  const [year, month, day] = validUntil.split('-').map(Number);
+  const expiry = new Date(Date.UTC(year, month - 1, day, 18, 29, 59, 999));
+  if (!Number.isFinite(expiry.getTime()) || expiry.toISOString().slice(0, 10) !== validUntil) {
+    throw new HttpsError('failed-precondition','The licence validity date is invalid.');
+  }
+  return expiry;
+}
+async function assertLicenceActive(db) {
+  const snapshot = await db.doc('settings/licence').get();
+  const expiry = licenceExpiry(snapshot.data()?.validUntil || '');
+  if (expiry && Date.now() > expiry.getTime()) {
+    throw new HttpsError('permission-denied','This Care licence has expired. Contact the Super Admin to renew it.');
+  }
+}
+function normalizeModulePermissions(value, role) {
+  if (role === 'admin') return undefined;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new HttpsError('invalid-argument','Choose module permissions for this user.');
+  }
+  for (const key of Object.keys(value)) {
+    if (!CARE_MODULE_KEYS.includes(key)) throw new HttpsError('invalid-argument','A module permission is not supported.');
+  }
+  const result = {};
+  for (const key of CARE_MODULE_KEYS) {
+    const submitted = value[key] || {};
+    if (typeof submitted !== 'object' || Array.isArray(submitted) || Object.keys(submitted).some(action => !CARE_MODULE_ACTIONS.includes(action))) {
+      throw new HttpsError('invalid-argument','A module permission setting is invalid.');
+    }
+    result[key] = Object.fromEntries(CARE_MODULE_ACTIONS.map(action => {
+      if (submitted[action] !== undefined && typeof submitted[action] !== 'boolean') {
+        throw new HttpsError('invalid-argument','Module permissions must be enabled or disabled.');
+      }
+      return [action, submitted[action] === true];
+    }));
+  }
+  return result;
+}
+async function checkCapacity(db, tx, collectionName, limitKey, writeLock = true) {
+  const {ref, limits} = await licenceInTransaction(db, tx);
+  const limit = limits[limitKey];
+  if (!Number.isSafeInteger(limit) || limit < 1) throw new HttpsError('failed-precondition','Invalid licence configuration.');
+  const capacityQuery = limitKey === 'maxUsers'
+    ? licensedUsers(db).limit(limit)
+    : limitKey === 'maxAdmins'
+      ? db.collection('users').where('role','==','admin').limit(limit)
+      : db.collection(collectionName).limit(limit);
+  const records = await tx.get(capacityQuery);
+  if (records.size >= limit) throw new HttpsError('resource-exhausted', 'Licensed '+(limitKey === 'maxAdmins' ? 'administrator' : collectionName)+' limit reached ('+limit+').');
+  // Shared write serializes concurrent provisioning and licence changes.
+  if (writeLock) tx.set(ref, {...limits, capacityUpdatedAt:new Date()}, {merge:true});
+}
+exports.saveLicence = onCall({region:'us-central1'}, async request => {
+  const { profile } = await careProfile(request);
+  if (profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required to change the licence.');
+  const {maxAdmins,maxBranches,maxUsers,validUntil=''} = request.data || {};
+  if (![maxAdmins,maxBranches,maxUsers].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000) || maxAdmins > maxUsers) throw new HttpsError('invalid-argument','Enter valid licence limits. Administrator seats cannot exceed total account seats.');
+  if (validUntil !== '' && typeof validUntil !== 'string') throw new HttpsError('invalid-argument','Select a valid licence end date.');
+  const expiry = licenceExpiry(validUntil);
+  const db=careFirestore();
+  return db.runTransaction(async tx=>{
+    const {ref}=await licenceInTransaction(db,tx);
+    const admins=await tx.get(db.collection('users').where('role','==','admin').limit(maxAdmins+1));
+    const branches=await tx.get(db.collection('branches').limit(maxBranches+1));
+    const users=await tx.get(licensedUsers(db).limit(maxUsers+1));
+    if(admins.size>maxAdmins||branches.size>maxBranches||users.size>maxUsers) throw new HttpsError('failed-precondition','Existing accounts or branches exceed one or more requested limits.');
+    const limits={...professionalLicence,maxAdmins,maxBranches,maxUsers,validUntil};
+    tx.set(ref,{...limits,validUntilAt:expiry,updatedAt:new Date(),updatedBy:request.auth.uid},{merge:true});
+    return limits;
+  });
+});
+
+exports.createInitialAdmin = onCall({region:'us-central1'}, async request=>{
+  const {profile,db}=await careProfile(request);
+  if(profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
+  const email=normalizeEmail(request.data?.email);
+  protectOwner(email);
+  const password=request.data?.password;
+  if(typeof password !== 'string'||password.length<6) throw new HttpsError('invalid-argument','The initial admin password must be at least 6 characters.');
+  let userRecord;
+  try{
+    userRecord=await getAuth().createUser({email,password});
+    await db.runTransaction(async tx=>{
+      const admins=await tx.get(db.collection('users').where('role','==','admin').limit(1));
+      if(!admins.empty) throw new HttpsError('failed-precondition','An administrator already exists. Use User Access Management for additional users.');
+      await checkCapacity(db,tx,'users','maxUsers',false);
+      await checkCapacity(db,tx,'users','maxAdmins');
+      tx.create(db.doc(`users/${email}`),{
+        role:'admin',
+        branch:'ALL',
+        authUid:userRecord.uid,
+        updatedAt:new Date()
+      });
+    });
+  }catch(error){
+    if(userRecord){
+      try{await getAuth().deleteUser(userRecord.uid);}catch(rollbackError){logger.error('Unable to roll back initial admin account.',rollbackError);}
+    }
+    if(error instanceof HttpsError) throw error;
+    if(error.code==='auth/email-already-exists'||error.code===6) throw new HttpsError('already-exists','An account already exists for this email.');
+    logger.error('Unable to create initial administrator.',error);
+    throw new HttpsError('internal','Unable to create the initial administrator.');
+  }
+  return {email};
+});
+
+async function initializeBranchCounter(db) {
+  const counterRef=db.doc('id_counters/branches');
+  const current=await counterRef.get();
+  if(current.exists) return;
+  let lastIssued=0;
+  let cursor=null;
+  while(true){
+    let pageQuery=db.collection('branches').orderBy(FieldPath.documentId()).limit(200);
+    if(cursor) pageQuery=pageQuery.startAfter(cursor);
+    const page=await pageQuery.get();
+    for(const branch of page.docs){
+      const data=branch.data();
+      const ids=[branch.id,data.id,data.branchId];
+      for(const value of ids){
+        const serial=String(value||'').match(/^(?:BRN|BRA)-(\d+)$/i)?.[1];
+        if(!serial) continue;
+        const number=Number(serial);
+        if(!Number.isSafeInteger(number)) throw new HttpsError('failed-precondition','An existing branch ID is invalid.');
+        lastIssued=Math.max(lastIssued,number);
+      }
+    }
+    if(page.size<200) break;
+    cursor=page.docs[page.docs.length-1];
+  }
+  await db.runTransaction(async tx=>{
+    const snapshot=await tx.get(counterRef);
+    if(!snapshot.exists) tx.create(counterRef,{lastIssued,updatedAt:new Date()});
+  });
+}
+
+exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
+  const {db}=await requireAdmin(request);
+  const data=request.data||{};
+  const fields={};
+  for(const key of ['name','address','contact','email','mapLink']){
+    if(typeof data[key]!=='string'||data[key].length>1000) throw new HttpsError('invalid-argument','Invalid branch details.');
+    fields[key]=data[key].trim();
+  }
+  if(!fields.name||!fields.address|| (fields.mapLink && !/^https?:\/\//i.test(fields.mapLink))) throw new HttpsError('invalid-argument','Valid branch name, address and map link required.');
+  await initializeBranchCounter(db);
+  return db.runTransaction(async tx=>{
+    const counter=db.doc('id_counters/branches');
+    const snap=await tx.get(counter);
+    const last=snap.data()?.lastIssued;
+    if(!Number.isSafeInteger(last)||last<0) throw new HttpsError('failed-precondition','The branch ID counter is invalid.');
+    const duplicate=await tx.get(db.collection('branches').where('name','==',fields.name).limit(1));
+    if(!duplicate.empty) throw new HttpsError('already-exists','A branch with this name already exists.');
+    const id='BRN-'+String(last+1).padStart(4,'0');
+    const ref=db.doc('branches/'+id);
+    if((await tx.get(ref)).exists) throw new HttpsError('already-exists','Branch ID collision.');
+    await checkCapacity(db,tx,'branches','maxBranches');
+    tx.update(counter,{lastIssued:last+1,updatedAt:new Date()});
+    tx.create(ref,{...fields,id,branchId:id,createdAt:new Date(),updatedAt:new Date()});
+    return {id};
+  });
+});
+
+exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
+  const { db } = await requireAdmin(request);
+  const email = normalizeEmail(request.data?.email);
+  protectOwner(email);
+  const { role, branch } = validateUserFields(request.data || {});
+  if (role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
+  const modulePermissions = normalizeModulePermissions(request.data?.modulePermissions, role);
+  let branchId = '';
+  if (role === 'user') {
+    const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
+    if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before creating this user.');
+    branchId = branchDisplayId(branchSnapshot.docs[0].data(), branchSnapshot.docs[0].id);
+    if (!branchId) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
+  }
+  if ((await db.doc(`users/${email}`).get()).exists) {
+    throw new HttpsError('already-exists', 'A Care user profile already exists for this email.');
+  }
+  const password = request.data?.password;
+  if (typeof password !== 'string' || password.length < 6) {
+    throw new HttpsError('invalid-argument', 'Password must be at least 6 characters.');
+  }
+
+  let userRecord;
+  try {
+    userRecord = await getAuth().createUser({ email, password });
+    await db.runTransaction(async tx => {
+      await checkCapacity(db, tx, 'users', 'maxUsers', role !== 'admin');
+      if (role === 'admin') await checkCapacity(db, tx, 'users', 'maxAdmins');
+      tx.create(db.doc(`users/${email}`), {
+      role,
+      branch,
+      ...(role === 'user' ? { branchId } : {}),
+      ...(modulePermissions ? { modulePermissions } : {}),
+      authUid: userRecord.uid,
+      updatedAt: new Date()
+      });
+    });
+  } catch (error) {
+    if (userRecord) {
+      try {
+        await getAuth().deleteUser(userRecord.uid);
+      } catch (rollbackError) {
+        logger.error('Unable to roll back Auth account after user profile creation failed.', rollbackError);
+      }
+    }
+    if (error instanceof HttpsError) throw error;
+    if (error.code === 'auth/email-already-exists' || error.code === 6) {
+      throw new HttpsError('already-exists', 'An account already exists for this email.');
+    }
+    logger.error('Unable to create managed user.', error);
+    throw new HttpsError('internal', 'Unable to create the user account.');
+  }
+  return { email };
+});
+
+exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
+  const { db, callerEmail } = await requireAdmin(request);
+  const currentEmail = managedProfileKey(request.data?.currentEmail);
+  const phoneOnly = currentEmail.startsWith('phone_') && !currentEmail.includes('@');
+  const email = phoneOnly ? currentEmail : normalizeEmail(request.data?.email);
+  preventSelfManagement(currentEmail, callerEmail);
+  protectOwner(currentEmail);
+  protectOwner(email);
+  const { role, branch } = validateUserFields(request.data || {});
+  const modulePermissions = normalizeModulePermissions(request.data?.modulePermissions, role);
+  let branchId = '';
+  if (role === 'user') {
+    const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
+    if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before saving this user.');
+    branchId = branchDisplayId(branchSnapshot.docs[0].data(), branchSnapshot.docs[0].id);
+    if (!branchId) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
+  }
+  const password = request.data?.password;
+  if (password !== undefined && password !== '' && (typeof password !== 'string' || password.length < 6)) {
+    throw new HttpsError('invalid-argument', 'Password must be at least 6 characters.');
+  }
+
+  const profileRef = db.doc(`users/${currentEmail}`);
+  const profileSnapshot = await profileRef.get();
+  if (!profileSnapshot.exists) {
+    throw new HttpsError('not-found', 'The user profile no longer exists.');
+  }
+  if (email !== currentEmail && (await db.doc(`users/${email}`).get()).exists) {
+    throw new HttpsError('already-exists', 'A user profile already exists for this email.');
+  }
+  const existingData = profileSnapshot.data();
+  protectOwner(currentEmail);
+  if (role === 'developer' || existingData.role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
+  if (phoneOnly) {
+    if (role !== 'user' || password) {
+      throw new HttpsError('invalid-argument', 'Mobile sign-in accounts can only be assigned a standard user branch here.');
+    }
+    await profileRef.update({ branch, branchId, modulePermissions, updatedAt: new Date() });
+    return { email };
+  }
+  if (existingData.role === 'admin' && role !== 'admin') {
+    await preventLastAdminRemoval(db, currentEmail);
+  }
+
+  let userRecord;
+  try {
+    userRecord = await getAuth().getUserByEmail(currentEmail);
+  } catch (error) {
+    if (error.code === 'auth/user-not-found') {
+      throw new HttpsError('not-found', 'The Firebase Authentication account was not found.');
+    }
+    throw error;
+  }
+
+  protectOwner(currentEmail);
+  const authUpdate = {};
+  if (email !== currentEmail) authUpdate.email = email;
+  if (typeof password === 'string' && password) authUpdate.password = password;
+
+  let authEmailChanged = false;
+  try {
+    if (Object.keys(authUpdate).length) {
+      await getAuth().updateUser(userRecord.uid, authUpdate);
+      authEmailChanged = email !== currentEmail;
+    }
+    const newProfileRef = db.doc(`users/${email}`);
+    await db.runTransaction(async tx => {
+      const current = await tx.get(profileRef);
+      if (!current.exists || current.data().authUid !== userRecord.uid) throw new HttpsError('not-found','The user profile changed. Refresh and try again.');
+      if (email !== currentEmail && (await tx.get(newProfileRef)).exists) throw new HttpsError('already-exists','A user profile already exists for this email.');
+      if (existingData.role !== 'admin' && role === 'admin') await checkCapacity(db, tx, 'users', 'maxAdmins');
+      const nextProfile = { ...existingData, role, branch, authUid: userRecord.uid, updatedAt: new Date() };
+      if (role === 'user') nextProfile.branchId = branchId;
+      else delete nextProfile.branchId;
+      if (modulePermissions) nextProfile.modulePermissions = modulePermissions;
+      else delete nextProfile.modulePermissions;
+      tx.set(newProfileRef, nextProfile);
+      if (email !== currentEmail) tx.delete(profileRef);
+    });
+  } catch (error) {
+    logger.error('Unable to update managed user.', error);
+    if (authEmailChanged) {
+      try {
+        await getAuth().updateUser(userRecord.uid, { email: currentEmail });
+      } catch (rollbackError) {
+        logger.error('Unable to roll back Auth email after user profile update failed.', rollbackError);
+      }
+    }
+    if (error.code === 'auth/email-already-exists') {
+      throw new HttpsError('already-exists', 'An account already exists for this email.');
+    }
+    if (error instanceof HttpsError) throw error;
+    throw new HttpsError('internal', 'Unable to update the user account.');
+  }
+  return { email };
+});
+
+exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
+  const { db, callerEmail } = await requireAdmin(request);
+  const email = managedProfileKey(request.data?.email);
+  preventSelfManagement(email, callerEmail);
+  protectOwner(email);
+  const profileRef = db.doc(`users/${email}`);
+  const profileSnapshot = await profileRef.get();
+  if (!profileSnapshot.exists) {
+    throw new HttpsError('not-found', 'The user profile no longer exists.');
+  }
+  protectOwner(email);
+  if (profileSnapshot.data().role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
+  if (profileSnapshot.data().role === 'admin') {
+    await preventLastAdminRemoval(db, email);
+  }
+
+  let userRecord;
+  try {
+    userRecord = email.startsWith('phone_') && !email.includes('@')
+      ? await getAuth().getUser(profileSnapshot.data().authUid)
+      : await getAuth().getUserByEmail(email);
+  } catch (error) {
+    if (error.code === 'auth/user-not-found') {
+      throw new HttpsError('not-found', 'The Firebase Authentication account was not found.');
+    }
+    throw error;
+  }
+
+  protectOwner(email);
+  try {
+    await getAuth().deleteUser(userRecord.uid);
+    await profileRef.delete();
+  } catch (error) {
+    logger.error('Unable to delete managed user.', error);
+    throw new HttpsError('internal', 'Unable to delete the user account.');
+  }
+  return { email };
+});
+
+function pacificDateKey(value) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(value);
+  const part = type => parts.find(item => item.type === type).value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function getLastDateKeys(count, lastDateKey) {
+  const [year, month, day] = lastDateKey.split('-').map(Number);
+  const keys = [];
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    keys.push(new Date(Date.UTC(year, month - 1, day - offset)).toISOString().slice(0, 10));
+  }
+  return keys;
+}
+
+function numberValue(value) {
+  const numeric = Number(value?.int64Value ?? value?.doubleValue ?? value?.intValue ?? 0);
+  return Number.isFinite(numeric) ? numeric : 0;
+}
+
+async function queryMetric(metricType, aligner, reducer, startTime, endTime) {
+  const client = await monitoringAuth.getClient();
+  const filter = [
+    `metric.type = "${metricType}"`,
+    'resource.type = "firestore_instance"',
+    `resource.labels.database_id = "${databaseId}"`
+  ].join(' AND ');
+  const url = new URL(
+    `https://monitoring.googleapis.com/v3/projects/${encodeURIComponent(projectId)}/timeSeries`
+  );
+  url.searchParams.set('filter', filter);
+  url.searchParams.set('interval.startTime', startTime.toISOString());
+  url.searchParams.set('interval.endTime', endTime.toISOString());
+  url.searchParams.set('aggregation.alignmentPeriod', '3600s');
+  url.searchParams.set('aggregation.perSeriesAligner', aligner);
+  url.searchParams.set('aggregation.crossSeriesReducer', reducer);
+
+  const response = await client.request({ url: url.toString() });
+  return response.data.timeSeries || [];
+}
+
+function aggregateDailyValues(series, days, mode) {
+  const values = Object.fromEntries(days.map(day => [day, 0]));
+  let latest = { time: 0, value: 0 };
+
+  for (const timeSeries of series) {
+    for (const point of timeSeries.points || []) {
+      const endTime = new Date(point.interval?.endTime || point.interval?.startTime || 0);
+      if (!Number.isFinite(endTime.getTime())) continue;
+      const day = pacificDateKey(endTime);
+      if (!(day in values)) continue;
+      const value = numberValue(point.value);
+
+      if (mode === 'max') values[day] = Math.max(values[day], value);
+      else values[day] += value;
+
+      if (endTime.getTime() > latest.time) latest = { time: endTime.getTime(), value };
+    }
+  }
+
+  return { values, latest: latest.value };
+}
+
+exports.getFirestoreUsage = onCall({ region: 'us-central1' }, async request => {
+  await requireAdmin(request);
+  return fetchFirestoreUsage();
+});
+
+async function fetchFirestoreUsage() {
+  if (!projectId) {
+    throw new HttpsError('failed-precondition', 'The Cloud Functions project is not configured.');
+  }
+
+  const now = new Date();
+  const today = pacificDateKey(now);
+  const days = getLastDateKeys(14, today);
+  const startTime = new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000);
+
+  try {
+    const [readSeries, writeSeries, deleteSeries, storageSeries] = await Promise.all([
+      queryMetric(metrics.reads, 'ALIGN_SUM', 'REDUCE_SUM', startTime, now),
+      queryMetric(metrics.writes, 'ALIGN_SUM', 'REDUCE_SUM', startTime, now),
+      queryMetric(metrics.deletes, 'ALIGN_SUM', 'REDUCE_SUM', startTime, now),
+      queryMetric(metrics.storageBytes, 'ALIGN_MAX', 'REDUCE_MAX', startTime, now)
+    ]);
+    const reads = aggregateDailyValues(readSeries, days, 'sum');
+    const writes = aggregateDailyValues(writeSeries, days, 'sum');
+    const deletes = aggregateDailyValues(deleteSeries, days, 'sum');
+    const storage = aggregateDailyValues(storageSeries, days, 'max');
+    const daily = days.map(date => ({
+      date,
+      reads: reads.values[date],
+      writes: writes.values[date],
+      deletes: deletes.values[date],
+      storageBytes: storage.values[date]
+    }));
+    const todayUsage = daily.find(day => day.date === today);
+
+    return {
+      databaseId,
+      timezone,
+      lastUpdated: now.toISOString(),
+      quotas: freeTier,
+      current: {
+        ...todayUsage,
+        storageBytes: storage.latest || todayUsage.storageBytes
+      },
+      daily
+    };
+  } catch (error) {
+    logger.error('Unable to retrieve Firestore usage from Cloud Monitoring.', error);
+    const status = error?.response?.status;
+    const message = status === 403
+      ? 'Cloud Monitoring access is not configured. Enable the Cloud Monitoring API and grant the function service account Monitoring Viewer.'
+      : 'Cloud Monitoring usage metrics could not be loaded. Confirm the Monitoring API is enabled and try again.';
+    throw new HttpsError('failed-precondition', message);
+  }
+}
+
+const workspaceRef = () => careFirestore().doc('settings/developer_workspace');
+const adminDefaults = Object.freeze({ subscription: true, info: true, policies: true, alerts: true, usage: true, billing: false });
+const billingAuth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+let billingCache;
+let billingRequest;
+
+async function requireDeveloperWorkspaceRole(request) {
+  const { db, profile } = await careProfile(request);
+  const role = profile?.role;
+  if (role !== 'admin' && role !== 'developer') {
+    throw new HttpsError('permission-denied', 'Developer Workspace requires the Developer or Admin role.');
+  }
+  const isSuperAdmin = isSuperAdminIdentity(request.auth);
+  if (role === 'admin' && !isSuperAdmin) await assertLicenceActive(db);
+  return { role, isSuperAdmin };
+}
+
+function workspaceSections(role, settings) {
+  return Object.fromEntries(Object.entries(adminDefaults).map(([key, fallback]) => [
+    key, role === 'developer' || (typeof settings.adminSections?.[key] === 'boolean'
+      ? settings.adminSections[key]
+      : fallback)
+  ]));
+}
+
+exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request => {
+  const { role, isSuperAdmin } = await requireDeveloperWorkspaceRole(request);
+  const settings = (await workspaceRef().get()).data() || {};
+  const sections = workspaceSections(role, settings);
+  const db = careFirestore();
+  const counts = role === 'developer' || isSuperAdmin
+    ? await Promise.all([
+      db.collection('users').where('role','==','user').count().get(),
+      db.collection('users').where('role','==','admin').count().get(),
+      licensedUsers(db).count().get(),
+      db.collection('branches').count().get()
+    ])
+    : null;
+  const showLicence = role === 'developer' || isSuperAdmin || sections.subscription;
+  const licenceSnapshot = showLicence ? await db.doc('settings/licence').get() : null;
+  const savedLicence = licenceSnapshot?.data() || {};
+  const subscription = showLicence ? {
+    plan: typeof savedLicence.plan === 'string' ? savedLicence.plan : professionalLicence.plan,
+    purchaseDate: typeof savedLicence.purchaseDate === 'string' ? savedLicence.purchaseDate : '',
+    validUntil: typeof savedLicence.validUntil === 'string' ? savedLicence.validUntil : '',
+    maxCompanies: Number.isSafeInteger(savedLicence.maxCompanies) ? savedLicence.maxCompanies : professionalLicence.maxCompanies,
+    maxAdmins: Number.isSafeInteger(savedLicence.maxAdmins) ? savedLicence.maxAdmins : professionalLicence.maxAdmins,
+    maxBranches: Number.isSafeInteger(savedLicence.maxBranches) ? savedLicence.maxBranches : professionalLicence.maxBranches,
+    maxUsers: Number.isSafeInteger(savedLicence.maxUsers) ? savedLicence.maxUsers : professionalLicence.maxUsers
+  } : null;
+  return {
+    role,
+    isSuperAdmin,
+    sections,
+    projectId: projectId || '',
+    ...(counts ? {
+      userCount: counts[0].data().count,
+      adminCount: counts[1].data().count,
+      licensedUserCount: counts[2].data().count,
+      branchCount: counts[3].data().count
+    } : {}),
+    ...(showLicence ? { subscription } : {}),
+    ...(sections.alerts ? { notice: typeof settings.notice === 'string' ? settings.notice : '' } : {}),
+    ...(role === 'admin' ? { adminNotice: typeof settings.notice === 'string' ? settings.notice : '' } : {})
+  };
+});
+
+exports.saveDeveloperWorkspaceSettings = onCall({ region: 'us-central1' }, async request => {
+  await requireAdmin(request);
+  const submitted = request.data?.adminSections;
+  if (!submitted || Object.keys(adminDefaults).some(key => typeof submitted[key] !== 'boolean')) {
+    throw new HttpsError('invalid-argument', 'Choose an access setting for each section.');
+  }
+  const adminSections = Object.fromEntries(Object.keys(adminDefaults).map(key => [key, submitted[key]]));
+  const notice = request.data?.notice;
+  if (typeof notice !== 'string' || notice.length > 500) {
+    throw new HttpsError('invalid-argument', 'Workspace notices can contain up to 500 characters.');
+  }
+  await workspaceRef().set({ adminSections, notice: notice.trim() }, { merge: true });
+  return { adminSections };
+});
+
+async function queryWorkspaceBilling() {
+  const table = process.env.CARE_BILLING_EXPORT_TABLE?.trim();
+  if (!table) return { status: 'not-configured' };
+  const validTable = /^([a-z][a-z0-9-]{4,62})\.[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$/;
+  if (!validTable.test(table) || !projectId) {
+    throw new Error('Invalid billing export configuration');
+  }
+
+  const client = await billingAuth.getClient();
+  const response = await client.request({
+    url: `https://bigquery.googleapis.com/bigquery/v2/projects/${encodeURIComponent(projectId)}/queries`,
+    method: 'POST',
+    data: {
+      query: [
+        'SELECT currency, CAST(SUM(cost) AS STRING) AS gross,',
+        'CAST(SUM(COALESCE((SELECT SUM(credit.amount) FROM UNNEST(credits) AS credit), 0)) AS STRING) AS credits,',
+        'CAST(MAX(export_time) AS STRING) AS latest_export',
+        `FROM \`${table}\``,
+        'WHERE project.id = @careProject',
+        "AND usage_start_time >= TIMESTAMP(DATE_TRUNC(CURRENT_DATE('America/Los_Angeles'), MONTH), 'America/Los_Angeles')",
+        'AND usage_start_time <= CURRENT_TIMESTAMP() GROUP BY currency'
+      ].join(' '),
+      useLegacySql: false,
+      timeoutMs: 10000,
+      maximumBytesBilled: '1073741824',
+      ...(process.env.CARE_BILLING_EXPORT_LOCATION ? { location: process.env.CARE_BILLING_EXPORT_LOCATION } : {}),
+      parameterMode: 'NAMED',
+      queryParameters: [{
+        name: 'careProject',
+        parameterType: { type: 'STRING' },
+        parameterValue: { value: projectId }
+      }]
+    }
+  });
+  if (!response.data.jobComplete || response.data.errors?.length) throw new Error('Billing query incomplete');
+  return {
+    status: 'available',
+    totals: (response.data.rows || []).map(row => {
+      const [currency, gross, credits, latestExport] = row.f.map(cell => cell.v);
+      return { currency, gross: Number(gross), credits: Number(credits), latestExport };
+    })
+  };
+}
+
+async function fetchWorkspaceBilling() {
+  if (billingCache && Date.now() < billingCache.expires) return billingCache.value;
+  if (!billingRequest) {
+    billingRequest = queryWorkspaceBilling().then(value => {
+      if (value.status === 'available') billingCache = { value, expires: Date.now() + 5 * 60 * 1000 };
+      return value;
+    }).finally(() => { billingRequest = null; });
+  }
+  return billingRequest;
+}
+
+exports.getDeveloperWorkspaceMetrics = onCall({ region: 'us-central1' }, async request => {
+  const { role } = await requireDeveloperWorkspaceRole(request);
+  const settings = (await workspaceRef().get()).data() || {};
+  const sections = workspaceSections(role, settings);
+  const result = {};
+  await Promise.all([
+    sections.usage && request.data?.usage === true ? fetchFirestoreUsage().then(value => {
+      result.usage = value;
+    }).catch(() => { result.usage = { error: 'Cloud Monitoring metrics are unavailable. Check the Monitoring API and service account access.' }; }) : null,
+    sections.billing && request.data?.billing === true ? fetchWorkspaceBilling().then(value => {
+      result.billing = value;
+    }).catch(error => {
+      logger.warn('Care billing export unavailable', { status: error?.response?.status, code: error?.code });
+      result.billing = { status: 'unavailable' };
+    }) : null
+  ]);
+  return result;
+});
+
+function registrationRef(db, uid) {
+  return db.collection('registration_requests').doc(uid);
+}
+
+exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
+  await ensureSuperAdminProfile(request);
+  const { db, key, profile } = await careProfile(request);
+  if (profile) {
+    if (!isSuperAdminIdentity(request.auth)) {
+      try { await assertLicenceActive(db); }
+      catch (error) {
+        if (error instanceof HttpsError && error.code === 'permission-denied') return { status: 'expired' };
+        throw error;
+      }
+    }
+    return {
+      status: 'approved',
+      isSuperAdmin: isSuperAdminIdentity(request.auth),
+      profile: {
+        role: profile.role || 'user',
+        branch: profile.branch || '',
+        name: typeof profile.name === 'string' ? profile.name : '',
+        fullName: typeof profile.fullName === 'string' ? profile.fullName : '',
+        modulePermissions: profile.modulePermissions && typeof profile.modulePermissions === 'object' ? profile.modulePermissions : null
+      }
+    };
+  }
+  const registration = await registrationRef(db, request.auth.uid).get();
+  const status = registration.data()?.status;
+  return { status: status === 'approved' ? 'unavailable' : status || 'unregistered' };
+});
+
+exports.requestCareAccess = onCall({ region: 'us-central1' }, async request => {
+  const { db, key, profile } = await careProfile(request);
+  if (profile) {
+    if (!isSuperAdminIdentity(request.auth)) {
+      try { await assertLicenceActive(db); }
+      catch (error) {
+        if (error instanceof HttpsError && error.code === 'permission-denied') return { status: 'expired' };
+        throw error;
+      }
+    }
+    return { status: 'approved' };
+  }
+  const { token, uid } = request.auth;
+  const isEmail = typeof token.email === 'string';
+  if (isEmail && token.email_verified !== true) {
+    throw new HttpsError('failed-precondition', 'Verify your email address before requesting access.');
+  }
+  if (!isEmail && !/^\+91[6-9]\d{9}$/.test(token.phone_number || '')) {
+    throw new HttpsError('failed-precondition', 'Verify your Indian mobile number before requesting access.');
+  }
+  const name = typeof request.data?.name === 'string' ? request.data.name.trim() : '';
+  if (name.length < 2 || name.length > 100) throw new HttpsError('invalid-argument', 'Enter your full name (2–100 characters).');
+  const ref = registrationRef(db, uid);
+  return db.runTransaction(async transaction => {
+    const existing = await transaction.get(ref);
+    if (existing.exists) return { status: existing.data().status };
+    transaction.create(ref, {
+      key, uid, name,
+      email: isEmail ? key : '',
+      phone: /^\+91[6-9]\d{9}$/.test(token.phone_number || '') ? token.phone_number : '',
+      status: 'pending',
+      requestedAt: new Date()
+    });
+    return { status: 'pending' };
+  });
+});
+
+exports.listCareAccessRequests = onCall({ region: 'us-central1' }, async request => {
+  await requireDeveloperWorkspaceRole(request);
+  const db = careFirestore();
+  const [registration, branches] = await Promise.all([
+    db.collection('registration_requests').where('status', '==', 'pending').limit(50).get(),
+    db.collection('branches').get()
+  ]);
+  return {
+    requests: registration.docs.map(item => {
+      const { name, email, phone, requestedAt } = item.data();
+      return { id: item.id, name, email, phone, requestedAt: requestedAt.toDate().toISOString() };
+    }).sort((a, b) => a.requestedAt.localeCompare(b.requestedAt)),
+    branches: [...new Set(branches.docs.map(item => item.data().name).filter(name => typeof name === 'string' && name.trim()))].sort()
+  };
+});
+
+exports.reviewCareAccess = onCall({ region: 'us-central1' }, async request => {
+  await requireDeveloperWorkspaceRole(request);
+  const { id, decision, branch } = request.data || {};
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id) || !['approved', 'rejected'].includes(decision)) {
+    throw new HttpsError('invalid-argument', 'Select a valid registration and decision.');
+  }
+  const db = careFirestore();
+  const ref = registrationRef(db, id);
+  let branchRef;
+  let identity;
+  if (decision === 'approved') {
+    if (typeof branch !== 'string' || !branch.trim()) throw new HttpsError('invalid-argument', 'Choose a clinic branch.');
+    const branches = await db.collection('branches').where('name', '==', branch).limit(1).get();
+    if (branches.empty) throw new HttpsError('failed-precondition', 'That clinic branch is unavailable.');
+    branchRef = branches.docs[0].ref;
+    identity = await getAuth().getUser(id);
+  }
+  return db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists || snapshot.data().status !== 'pending') {
+      throw new HttpsError('failed-precondition', 'This request has already been reviewed or is unavailable.');
+    }
+    const data = snapshot.data();
+    if (decision === 'approved') {
+      const validIdentity = !identity.disabled && (data.email
+        ? identity.emailVerified && identity.email?.toLowerCase() === data.email
+        : identity.phoneNumber === data.phone && /^\+91[6-9]\d{9}$/.test(data.phone));
+      if (!validIdentity) throw new HttpsError('failed-precondition', 'The verified sign-in identity changed. Contact the applicant.');
+      const branchSnapshot = await transaction.get(branchRef);
+      if (branchSnapshot.data()?.name !== branch) throw new HttpsError('failed-precondition', 'The clinic branch changed. Refresh the list.');
+      const branchId = branchDisplayId(branchSnapshot.data(), branchSnapshot.id);
+      if (!branchId) throw new HttpsError('failed-precondition', 'The clinic branch is missing a valid branch ID.');
+      const profileRef = db.doc(`users/${data.email || `phone_${id}`}`);
+      if ((await transaction.get(profileRef)).exists) {
+        throw new HttpsError('already-exists', 'A Care profile already exists. An admin must resolve the conflict.');
+      }
+      await checkCapacity(db, transaction, 'users', 'maxUsers');
+      transaction.create(profileRef, {
+        authUid: id, role: 'user', branch, branchId, name: data.name, ...(data.phone ? { phone: data.phone } : {}), updatedAt: new Date()
+      });
+    }
+    transaction.update(ref, { status: decision, reviewedAt: new Date(), reviewedBy: request.auth.uid });
+    return { status: decision };
+  });
+});
+
+const { defineSecret } = require('firebase-functions/params');
+const razorpayKeyId = defineSecret('RAZORPAY_KEY_ID');
+const razorpayKeySecret = defineSecret('RAZORPAY_KEY_SECRET');
+
+exports.manageRazorpayPayments = onCall({
+  region: 'us-central1',
+  secrets: [razorpayKeyId, razorpayKeySecret]
+}, async request => {
+  await requireAdmin(request);
+  const { kind, action, amount, description, id, skip = 0 } = request.data || {};
+  if (!['link', 'qr'].includes(kind)) throw new HttpsError('invalid-argument', 'Choose a payment link or UPI QR.');
+  const isLink = kind === 'link';
+  const collectionPath = isLink ? 'payment_links' : 'payments/qr_codes';
+  let path = collectionPath;
+  let payload;
+
+  if (action === 'create') {
+    if (!Number.isSafeInteger(amount) || amount < 100) {
+      throw new HttpsError('invalid-argument', 'Enter a valid amount of at least ₹1.');
+    }
+    const label = typeof description === 'string' ? description.trim() : '';
+    if (!label || label.length > 80) throw new HttpsError('invalid-argument', 'Enter a description of up to 80 characters.');
+    payload = isLink
+      ? { amount, currency: 'INR', description: label, accept_partial: false, notify: { sms: false, email: false }, reminder_enable: false }
+      : { type: 'upi_qr', name: 'STRA CARE', usage: 'single_use', fixed_amount: true, payment_amount: amount, description: label };
+  } else if (action === 'close') {
+    const validId = isLink ? /^plink_[a-zA-Z0-9]+$/ : /^qr_[a-zA-Z0-9]+$/;
+    if (typeof id !== 'string' || !validId.test(id)) throw new HttpsError('invalid-argument', 'Invalid payment reference.');
+    path += `/${id}/${isLink ? 'cancel' : 'close'}`;
+  } else if (action === 'list') {
+    if (!Number.isSafeInteger(skip) || skip < 0) throw new HttpsError('invalid-argument', 'Invalid page.');
+    path += `?count=20&skip=${skip}`;
+  } else {
+    throw new HttpsError('invalid-argument', 'Unsupported payment operation.');
+  }
+
+  const keyId = razorpayKeyId.value().trim();
+  const keySecret = razorpayKeySecret.value().trim();
+  if (!keyId || !keySecret) throw new HttpsError('failed-precondition', 'Razorpay credentials are missing.');
+  let response;
+  let data;
+  try {
+    response = await fetch(`https://api.razorpay.com/v1/${path}`, {
+      method: action === 'list' ? 'GET' : 'POST',
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`,
+        'Content-Type': 'application/json'
+      },
+      body: payload ? JSON.stringify(payload) : undefined,
+      signal: AbortSignal.timeout(12000)
+    });
+    data = await response.json();
+  } catch {
+    throw new HttpsError('unavailable', action === 'list' ? 'Razorpay is unavailable. Try refreshing.' :
+      'Razorpay did not confirm the result. Refresh the list before retrying.');
+  }
+  if (!response.ok) {
+    logger.warn('Razorpay API rejected request', { action, kind, status: response.status, code: data.error?.code });
+    throw new HttpsError('failed-precondition', response.status === 401
+      ? 'Razorpay rejected the configured credentials.'
+      : String(data.error?.description || 'Razorpay rejected the request.').slice(0, 240));
+  }
+
+  const summarize = item => ({
+    id: item.id,
+    description: item.description || '',
+    amount: isLink ? item.amount : item.payment_amount,
+    received: isLink ? item.amount_paid : item.payments_amount_received,
+    status: item.status,
+    url: isLink ? item.short_url : item.image_url,
+    created: item.created_at
+  });
+  return {
+    mode: keyId.startsWith('rzp_test_') ? 'Test' : 'Live',
+    items: (action === 'list' ? (data.payment_links || data.items || []) : [data]).map(summarize)
+  };
+});

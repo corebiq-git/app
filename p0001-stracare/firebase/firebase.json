@@ -1,0 +1,9 @@
+{
+  "firestore": [
+    {
+      "database": "cmdb-p0001-stracare",
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
+    }
+  ]
+}

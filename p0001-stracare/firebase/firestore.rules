@@ -1,0 +1,439 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return signedIn()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') is string
+        && request.auth.token.get('email', '').lower() == 'corebiq@gmail.com';
+    }
+
+    function licenceIsActive() {
+      return !exists(/databases/$(database)/documents/settings/licence)
+        || get(/databases/$(database)/documents/settings/licence).data.get('validUntil', '') == ''
+        || (get(/databases/$(database)/documents/settings/licence).data.get('validUntilAt', null) is timestamp
+          && get(/databases/$(database)/documents/settings/licence).data.validUntilAt >= request.time);
+    }
+
+    function profileKey() {
+      return request.auth.token.get('email', null) is string
+        ? request.auth.token.email.lower() : 'phone_' + request.auth.uid;
+    }
+
+    function hasUserProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(profileKey()))
+        && getUserData().get('authUid', '') == request.auth.uid
+        && (isSuperAdmin() || licenceIsActive());
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(profileKey())).data;
+    }
+
+    function isAdmin() {
+      return hasUserProfile() && getUserData().role == 'admin';
+    }
+
+    function isBranchUser() {
+      return hasUserProfile() && getUserData().get('role', 'user') == 'user';
+    }
+
+    function isUserBranch(docBranch) {
+      return isBranchUser()
+        && docBranch is string
+        && getUserData().branch is string
+        && getUserData().branch == docBranch;
+    }
+
+    function modulePermissionsConfigured() {
+      return getUserData().get('modulePermissions', null) is map;
+    }
+
+    function modulePermission(moduleId, action) {
+      return isAdmin() || (isBranchUser()
+        && (!modulePermissionsConfigured()
+          || getUserData().get('modulePermissions', {}).get(moduleId, {}).get(action, false) == true));
+    }
+
+    function transactionPermission(action) {
+      return isAdmin() || (isBranchUser()
+        && (!modulePermissionsConfigured()
+          || getUserData().get('modulePermissions', {}).get('view-transaction', {}).get(action, false) == true
+          || getUserData().get('modulePermissions', {}).get('view-voucher', {}).get(action, false) == true
+          || getUserData().get('modulePermissions', {}).get('view-receipt', {}).get(action, false) == true
+          || getUserData().get('modulePermissions', {}).get('view-payments', {}).get(action, false) == true
+          || getUserData().get('modulePermissions', {}).get('view-cash-ledger', {}).get(action, false) == true
+          || getUserData().get('modulePermissions', {}).get('view-bank-ledger', {}).get(action, false) == true));
+    }
+
+    function appointmentPermission(action) {
+      return isAdmin() || (isBranchUser()
+        && (!modulePermissionsConfigured()
+          || getUserData().get('modulePermissions', {}).get('view-appointments', {}).get(action, false) == true
+          || getUserData().get('modulePermissions', {}).get('view-calender', {}).get(action, false) == true));
+    }
+
+    function counterPermission(collectionName, action) {
+      return (collectionName == 'appointments' && appointmentPermission(action))
+        || (collectionName == 'patients' && modulePermission('view-patients', action))
+        || (collectionName == 'staff' && modulePermission('view-staff', action))
+        || (collectionName == 'therapists' && modulePermission('view-therapist', action))
+        || (collectionName == 'daily_attendance' && modulePermission('view-attendance', action))
+        || (collectionName == 'transactions' && transactionPermission(action));
+    }
+
+    function canReviewBookingRequest() {
+      return isAdmin()
+        || (appointmentPermission('edit')
+          && isUserBranch(resource.data.branch)
+          && request.resource.data.branch == resource.data.branch
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'appointmentId', 'patientMatch', 'reviewedAt'
+          ])
+          && request.resource.data.status in ['converted', 'declined']
+          && request.resource.data.reviewedAt == request.time);
+    }
+
+    match /users/{email} {
+      allow get: if hasUserProfile() && profileKey() == email;
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /settings/licence {
+      allow get: if isAdmin() || isSuperAdmin() || (signedIn() && request.auth.token.get('licenceDeveloper', false) == true);
+      allow write: if false;
+    }
+
+    match /settings/company_profile {
+      allow get: if isAdmin() || isBranchUser();
+      allow write: if isAdmin();
+    }
+
+    match /id_counters/{collectionName} {
+      function supportedCounter() {
+        return collectionName in [
+          'appointments', 'branches', 'daily_attendance', 'ledgers', 'patients',
+          'staff', 'therapists', 'transactions', 'estimates', 'leave_requests', 'ledger_categories', 'ledger_masters', 'payroll'
+        ];
+      }
+
+      allow get: if supportedCounter() && (isAdmin() || (isBranchUser() && counterPermission(collectionName, 'add')));
+      allow list: if false;
+      allow create: if isAdmin()
+        && supportedCounter()
+        && request.resource.data.keys().hasOnly(['lastIssued', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['lastIssued', 'updatedAt'])
+        && request.resource.data.lastIssued is int
+        && request.resource.data.lastIssued >= 0
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        || (isBranchUser()
+          && counterPermission(collectionName, 'add')
+          && supportedCounter()
+          && request.resource.data.keys().hasOnly(['lastIssued', 'updatedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastIssued', 'updatedAt'])
+          && request.resource.data.lastIssued is int
+          && request.resource.data.lastIssued > resource.data.lastIssued
+          && request.resource.data.lastIssued <= resource.data.lastIssued + 500
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if false;
+    }
+
+    match /tasks/{taskId} {
+      allow get, list: if isAdmin() || (modulePermission('view-my-tasks','view') && resource.data.ownerUid == request.auth.uid);
+      allow create: if isAdmin()
+        || (modulePermission('view-my-tasks','add') && request.resource.data.ownerUid == request.auth.uid);
+      allow update: if isAdmin()
+        || (modulePermission('view-my-tasks','edit')
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == request.auth.uid);
+      allow delete: if isAdmin()
+        || (modulePermission('view-my-tasks','delete') && resource.data.ownerUid == request.auth.uid);
+    }
+
+    match /estimates/{document=**} {
+      allow read, write, delete: if isAdmin();
+    }
+
+    match /ledger_categories/{document=**} {
+      allow read, write, delete: if isAdmin();
+    }
+
+    match /ledger_master_links/{linkId} {
+      allow read, create: if isAdmin();
+      allow get: if isBranchUser() && resource.data.sourceCollection == 'patients'
+        && isUserBranch(get(/databases/$(database)/documents/patients/$(resource.data.sourceId)).data.branch);
+      allow update, delete: if false;
+    }
+
+    match /payroll/{payrollId} {
+      allow read, create: if isAdmin();
+      allow update: if isAdmin() && (resource.data.status == 'Draft'
+        && request.resource.data.status == 'Approved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedAt', 'approvedBy'])
+        && request.resource.data.approvedAt == request.time
+        && request.resource.data.approvedBy == request.auth.uid
+        || resource.data.status in ['Draft','Approved'] && request.resource.data.status == 'Cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','cancelledAt','cancelledBy','cancelReason'])
+        && request.resource.data.cancelledAt == request.time && request.resource.data.cancelledBy == request.auth.uid
+        && request.resource.data.cancelReason is string && request.resource.data.cancelReason.size() > 0 && request.resource.data.cancelReason.size() <= 300
+        || resource.data.status == 'Approved' && request.resource.data.status == 'Paid'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentTransactionId','paymentMode','paymentReference','paidAt','paidBy'])
+        && request.resource.data.paidAt == request.time && request.resource.data.paidBy == request.auth.uid
+        && request.resource.data.paymentMode in ['Cash','Bank']
+        && resource.data.netPaise > 0
+        && !exists(/databases/$(database)/documents/transactions/$(request.resource.data.paymentTransactionId))
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.paymentTransactionId)).data.linkedPayrollId == payrollId
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.paymentTransactionId)).data.cashOut == resource.data.netPaise / 100
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.paymentTransactionId)).data.type == 'Payment'
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.paymentTransactionId)).data.branch == resource.data.branch
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.paymentTransactionId)).data.mode == request.resource.data.paymentMode
+        || resource.data.status == 'Paid' && request.resource.data.status == 'Reversed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reversalTransactionId','reversedAt','reversedBy','reversalReason','reversalReference'])
+        && request.resource.data.reversedAt == request.time && request.resource.data.reversedBy == request.auth.uid
+        && request.resource.data.reversalReason is string && request.resource.data.reversalReason.size() > 0 && request.resource.data.reversalReason.size() <= 300
+        && !exists(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId))
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.linkedPayrollId == payrollId
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.reversesTransactionId == resource.data.paymentTransactionId
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.cashIn == resource.data.netPaise / 100
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.cashOut == 0
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.type == 'Receipt'
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.branch == resource.data.branch
+        && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.mode == resource.data.paymentMode);
+      allow delete: if false;
+    }
+    match /payroll_keys/{keyId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+    match /ledger_masters/{masterId} {
+      allow read, create, update: if isAdmin();
+      allow get: if isBranchUser() && resource.data.sourceCollection == 'patients'
+        && isUserBranch(get(/databases/$(database)/documents/patients/$(resource.data.sourceId)).data.branch);
+      allow delete: if false;
+    }
+
+    match /ledgers/{document=**} {
+      allow read, write, delete: if isAdmin();
+    }
+
+    match /branches/{branchId} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if isAdmin() && request.resource.data.get('branchId','') == resource.data.get('branchId','') && request.resource.data.get('id','') == resource.data.get('id','');
+    }
+
+    match /booking_requests/{requestId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'mobile', 'branch', 'date', 'time', 'notes', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'mobile', 'branch', 'date', 'time', 'notes', 'status', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.mobile is string
+        && request.resource.data.mobile.matches('^[0-9]{10}$')
+        && request.resource.data.branch is string
+        && request.resource.data.branch.size() > 0
+        && request.resource.data.branch.size() <= 100
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string
+        && request.resource.data.time.matches('^(0[9]|1[0-9]|20):[0-5][0-9]$|^21:00$')
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 500
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin() || (appointmentPermission('view') && isUserBranch(resource.data.branch));
+      allow update: if canReviewBookingRequest();
+      allow delete: if isAdmin();
+    }
+
+    match /leave_requests/{requestId} {
+      allow get: if isAdmin() || (modulePermission('view-attendance','view') && ((resource == null && isBranchUser()) || isUserBranch(resource.data.branch)));
+      allow list: if isAdmin() || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
+      allow create: if isAdmin() || (modulePermission('view-attendance','add')
+        && request.resource.data.keys().hasOnly(['leaveId', 'date', 'empId', 'empName', 'empType', 'branch', 'reason', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['leaveId', 'date', 'empId', 'empName', 'empType', 'branch', 'reason', 'status', 'createdAt'])
+        && request.resource.data.leaveId == requestId
+        && requestId.matches('^LEV-[0-9]{4,}$')
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.empId is string
+        && request.resource.data.empId.size() > 0
+        && request.resource.data.empId.size() <= 100
+        && request.resource.data.empName is string
+        && request.resource.data.empName.size() >= 2
+        && request.resource.data.empName.size() <= 100
+        && request.resource.data.empType in ['staff', 'therapists']
+        && request.resource.data.branch is string
+        && request.resource.data.branch.size() <= 100
+        && isUserBranch(request.resource.data.branch)
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.createdAt == request.time);
+      allow update, delete: if isAdmin();
+    }
+
+    match /staff/{document=**} {
+      allow read, write, delete: if isAdmin();
+      allow read: if modulePermission('view-staff','view') && isUserBranch(resource.data.branch);
+      allow create: if modulePermission('view-staff','add') && isUserBranch(request.resource.data.branch);
+      allow update: if modulePermission('view-staff','edit') && isUserBranch(resource.data.branch)
+        && isUserBranch(request.resource.data.branch);
+      allow delete: if modulePermission('view-staff','delete') && isUserBranch(resource.data.branch);
+    }
+
+    match /appointments/{document=**} {
+      allow get: if isAdmin()
+        || (resource == null && isBranchUser())
+        || (appointmentPermission('view') && isUserBranch(resource.data.branch));
+      allow list: if isAdmin() || (appointmentPermission('view') && isUserBranch(resource.data.branch));
+      allow create: if isAdmin() || (appointmentPermission('add') && isUserBranch(request.resource.data.branch));
+      allow update: if isAdmin()
+        || (appointmentPermission('edit')
+          && isUserBranch(resource.data.branch)
+          && isUserBranch(request.resource.data.branch));
+      allow delete: if isAdmin() || (appointmentPermission('delete') && isUserBranch(resource.data.branch));
+    }
+
+    match /patients/{document=**} {
+      allow read, write, delete: if isAdmin();
+      allow read: if modulePermission('view-patients','view') && isUserBranch(resource.data.branch);
+      allow create: if modulePermission('view-patients','add') && isUserBranch(request.resource.data.branch);
+      allow update: if modulePermission('view-patients','edit') && isUserBranch(resource.data.branch)
+        && isUserBranch(request.resource.data.branch);
+      allow delete: if modulePermission('view-patients','delete') && isUserBranch(resource.data.branch);
+    }
+
+    match /patient_link_audits/{transactionId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['patientId','reviewedBy','reviewedAt'])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && get(/databases/$(database)/documents/transactions/$(transactionId)).data.get('patientId','') in ['',null]
+        && getAfter(/databases/$(database)/documents/transactions/$(transactionId)).data.patientId == request.resource.data.patientId
+        && getAfter(/databases/$(database)/documents/transactions/$(transactionId)).data.patientLinkReviewedAt == request.time
+        && getAfter(/databases/$(database)/documents/transactions/$(transactionId)).data.patientLinkReviewedBy == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /migration_status/{migrationId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && migrationId == 'transaction_date_key_v2'
+        && request.resource.data.keys().hasOnly([
+          'status','cursor','scanned','invalid','conflicts','errors',
+          'startedAt','completedAt','updatedAt'
+        ])
+        && request.resource.data.status in ['running','complete','needs_review']
+        && request.resource.data.cursor is string
+        && request.resource.data.scanned is int
+        && request.resource.data.invalid is int
+        && request.resource.data.conflicts is int
+        && request.resource.data.errors is int;
+      allow delete: if false;
+    }
+
+    match /transactions/{transactionId} {
+      function dateFieldsValid(data) {
+        return !exists(/databases/$(database)/documents/migration_status/transaction_date_key_v2)
+          || !(get(/databases/$(database)/documents/migration_status/transaction_date_key_v2).data.get('status', '') in ['running', 'complete'])
+          || (data.date is string
+            && data.dateKey is string
+            && data.mobileKey is string
+            && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && data.dateKey == data.date
+            && data.mobileKey.matches('^[0-9]*$')
+            && data.type in ['Sales', 'Receipt', 'Payment', 'Expense']
+            && (!(data.type in ['Receipt', 'Payment', 'Expense']) || data.mode in ['Cash', 'Bank/UPI']));
+      }
+      function validAmounts(data) {
+        return data.get('cashIn', 0) is number
+          && data.get('cashOut', 0) is number
+          && data.get('cashIn', 0) >= 0
+          && data.get('cashOut', 0) >= 0
+          && data.get('cashIn', 0) <= 90071992547409
+          && data.get('cashOut', 0) <= 90071992547409;
+      }
+      allow get: if isAdmin() || (resource == null && isBranchUser()) || (transactionPermission('view') && isUserBranch(resource.data.branch));
+      allow list: if isAdmin() || (transactionPermission('view') && isUserBranch(resource.data.branch));
+      allow create: if validAmounts(request.resource.data) && dateFieldsValid(request.resource.data) && (isAdmin() || (transactionPermission('add') && isUserBranch(request.resource.data.branch)))
+        && !('linkedPayrollId' in request.resource.data);
+      allow create: if validAmounts(request.resource.data) && dateFieldsValid(request.resource.data) && isAdmin() && 'linkedPayrollId' in request.resource.data
+        && get(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Approved'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Paid'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.paymentTransactionId == transactionId
+        && request.resource.data.cashIn == 0
+        && request.resource.data.masterId == getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.masterId;
+      allow create: if validAmounts(request.resource.data) && dateFieldsValid(request.resource.data) && isAdmin() && 'linkedPayrollId' in request.resource.data
+        && get(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Paid'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Reversed'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.reversalTransactionId == transactionId
+        && request.resource.data.masterId == getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.masterId;
+      allow update: if dateFieldsValid(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cashIn','cashOut']) || validAmounts(request.resource.data))
+        && !('linkedPayrollId' in resource.data)
+        && !('linkedPayrollId' in request.resource.data)
+        && request.resource.data.get('linkedAptId', '') == resource.data.get('linkedAptId', '')
+        && request.resource.data.get('masterId', '') == resource.data.get('masterId', '')
+        && (isAdmin() || (transactionPermission('edit') && isUserBranch(resource.data.branch) && isUserBranch(request.resource.data.branch)))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['patientLinkReviewedAt','patientLinkReviewedBy','patientId'])
+          || (isAdmin()
+            && resource.data.get('patientId','') in ['',null]
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['patientId','patientLinkReviewedAt','patientLinkReviewedBy'])
+            && request.resource.data.patientLinkReviewedAt == request.time
+            && request.resource.data.patientLinkReviewedBy == request.auth.uid
+            && !exists(/databases/$(database)/documents/patient_link_audits/$(transactionId))
+            && getAfter(/databases/$(database)/documents/patient_link_audits/$(transactionId)).data.patientId == request.resource.data.patientId
+            && get(/databases/$(database)/documents/patients/$(request.resource.data.patientId)).data.branch == resource.data.branch));
+      // The explicit administrator migration is the only path allowed to update legacy payroll rows.
+      // Restrict it to audited normalization fields so payroll links and amounts cannot be altered.
+      allow update: if isAdmin()
+        && get(/databases/$(database)/documents/migration_status/transaction_date_key_v2).data.get('status', '') == 'running'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['date','dateKey','mobileKey','type','mode'])
+        && request.resource.data.date is string
+        && request.resource.data.dateKey is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.dateKey == request.resource.data.date
+        && request.resource.data.mobileKey is string;
+      allow delete: if (isAdmin() || (transactionPermission('delete') && isUserBranch(resource.data.branch)))
+        && !('linkedPayrollId' in resource.data);
+    }
+
+    match /therapists/{document=**} {
+      allow read, write, delete: if isAdmin();
+      allow read: if modulePermission('view-therapist','view') && isUserBranch(resource.data.branch);
+      allow create: if modulePermission('view-therapist','add') && isUserBranch(request.resource.data.branch);
+      allow update: if modulePermission('view-therapist','edit') && isUserBranch(resource.data.branch)
+        && isUserBranch(request.resource.data.branch);
+      allow delete: if modulePermission('view-therapist','delete') && isUserBranch(resource.data.branch);
+    }
+
+    match /daily_attendance/{document=**} {
+      allow get, list: if isAdmin() || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
+      allow create: if isAdmin()
+        || (request.resource.data.branch is string
+          && modulePermission('view-attendance','add')
+          && isUserBranch(request.resource.data.branch));
+      allow update: if isAdmin()
+        || (modulePermission('view-attendance','edit')
+          && isUserBranch(resource.data.branch)
+          && request.resource.data.branch == resource.data.branch
+          && isUserBranch(request.resource.data.branch));
+      allow delete: if isAdmin() || (modulePermission('view-attendance','delete') && isUserBranch(resource.data.branch));
+    }
+  }
+}

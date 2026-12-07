@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Care | Ledgers</title>
+    <link rel="stylesheet" href="../../../css/corebiq.css">
+    <link rel="stylesheet" href="./ledgers.css" data-module-style>
+</head>
+<body>
+<div class="module-container" id="ledger-module">
+    <header class="ledger-hero">
+        <div class="ledger-hero-title">
+            <span class="material-symbols-rounded ledger-hero-icon" aria-hidden="true">account_tree</span>
+            <div>
+                <h1>Ledgers</h1>
+                <p>Manage your chart of accounts and opening balances.</p>
+            </div>
+        </div>
+        <button type="button" class="new-btn" data-care-add id="addLedger" aria-label="Add Ledger">
+            <span class="material-symbols-rounded" aria-hidden="true">add</span><span>Add Ledger</span>
+        </button>
+    </header>
+
+    <div class="ledger-filter-actions no-print" id="ledgerActionsMenu" aria-label="Ledger filters and actions">
+        <button type="button" onclick="window.setLedgerToday()"><span class="material-symbols-rounded" aria-hidden="true">today</span>Today</button>
+        <button type="button" onclick="window.showAllLedgers()"><span class="material-symbols-rounded" aria-hidden="true">select_all</span>All saved ledgers</button>
+        <button type="button" onclick="window.clearLedgerFilters()"><span class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>Clear filters</button>
+    </div>
+
+    <section class="table-container" aria-labelledby="ledgerDirectoryTitle">
+        <header class="table-header ledger-directory-header">
+            <h2 id="ledgerDirectoryTitle">Saved Ledgers</h2>
+            <span id="ledgerViewStatus" class="ledger-view-status" aria-live="polite">Loading today’s ledgers…</span>
+        </header>
+
+        <div class="table-responsive">
+            <table class="saas-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ledger No.</th>
+                        <th scope="col">Ledger Name</th>
+                        <th scope="col">Group / Subgroup</th>
+                        <th scope="col">Balance</th>
+                        <th scope="col">Other Info</th>
+                        <th scope="col" class="ledger-actions-heading">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="linkedLedgerTableBody">
+                    <tr><td colspan="6" class="ledger-empty">Loading linked accounts…</td></tr>
+                </tbody>
+                <tbody id="ledgerTableBody">
+                    <tr><td colspan="6" class="ledger-empty">Loading ledgers…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <dialog class="care-entry-modal ledger-editor" id="ledgerEditor" aria-labelledby="ledgerEditorTitle">
+        <form class="care-entry-form" id="ledger-form" onsubmit="event.preventDefault(); window.saveLedger();">
+            <header class="care-dialog-head">
+                <h2 id="ledgerEditorTitle">Add Ledger</h2>
+            </header>
+            <div class="care-dialog-fields ledger-fields">
+                <input type="hidden" id="docId" value="">
+                <div>
+                    <label class="form-label" for="lNo">Ledger No.</label>
+                    <input type="text" id="lNo" class="form-input" readonly placeholder="Auto-generated">
+                </div>
+                <div>
+                    <label class="form-label" for="lName">Ledger Name *</label>
+                    <input type="text" id="lName" class="form-input" placeholder="e.g., Electricity Bill" required autofocus>
+                </div>
+                <div>
+                    <label class="form-label" for="lGroup">Ledger Group *</label>
+                    <select id="lGroup" class="form-input" required>
+                        <option value="">Select a group</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="lSubgroup">Ledger Subgroup *</label>
+                    <select id="lSubgroup" class="form-input" required disabled>
+                        <option value="">Select a group first</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="lOpAmt">Opening Balance</label>
+                    <div class="ledger-opening-balance">
+                        <select id="lOpType" class="form-input" aria-label="Opening balance type">
+                            <option value="Dr">Dr</option>
+                            <option value="Cr">Cr</option>
+                        </select>
+                        <input type="number" min="0" step="0.01" id="lOpAmt" class="form-input" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="ledger-field-wide">
+                    <label class="form-label" for="lOtherInfo">Other Info</label>
+                    <textarea id="lOtherInfo" class="form-input" rows="2" placeholder="Bank details, GST number or loan information"></textarea>
+                </div>
+                <p class="ledger-form-error ledger-field-wide" id="ledgerFormError" role="alert" hidden></p>
+            </div>
+            <footer class="care-form-actions">
+                <button type="button" class="btn btn-outline" data-ledger-cancel>Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveLedgerBtn">Save Ledger</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <script type="module" src="./ledgers.js"></script>
+</div>
+</body>
+</html>
