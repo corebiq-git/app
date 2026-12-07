@@ -381,8 +381,43 @@
       <section id="view-settings" class="hidden space-y-4">
         <div class="pt-1">
           <h1 class="font-display text-[22px] font-medium">Settings (Company)</h1>
-          <p class="text-xs text-[#444746] dark:text-[#c4c7c5]">Google Sheets, Drive, practice profile &amp; billing</p>
+          <p class="text-xs text-[#444746] dark:text-[#c4c7c5]">Firebase data, Google Sheets backup, Drive, practice profile &amp; billing</p>
         </div>
+
+        <!-- FIREBASE PRIMARY DATA AND RAZORPAY -->
+        <section class="bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-[24px] p-5 space-y-3.5">
+          <div class="flex items-start gap-2.5">
+            <span class="w-9 h-9 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] flex items-center justify-center shrink-0">
+              <i data-lucide="database" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <h2 class="font-display text-[16px] font-semibold leading-tight">Firebase &amp; Razorpay</h2>
+              <p id="firebase-auth-status" class="text-[11px] text-[#444746] dark:text-[#c4c7c5]">Not connected</p>
+              <p id="firebase-auth-user" class="text-[11px] text-[#444746] dark:text-[#c4c7c5] truncate"></p>
+            </div>
+          </div>
+          <div id="firebase-admin-uid" class="font-mono-num text-[10px] break-all text-[#444746] dark:text-[#c4c7c5]"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="firebase-signin-btn" type="button" onclick="firebaseSignIn()" class="py-2.5 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-semibold text-xs">Sign in with Google</button>
+            <button id="firebase-check-access-btn" type="button" onclick="firebaseCheckAccess(false)" class="hidden py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold">Check admin access</button>
+            <button id="firebase-refresh-btn" type="button" onclick="refreshFirebaseRecords()" class="hidden py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold">Refresh Firebase</button>
+            <button id="firebase-upload-btn" type="button" onclick="uploadLocalRecordsToFirebase()" class="hidden py-2.5 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-semibold">Upload local records</button>
+            <button id="firebase-signout-btn" type="button" onclick="firebaseSignOut()" class="hidden py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold">Sign out</button>
+          </div>
+          <details class="p-3 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] text-[11px] text-[#444746] dark:text-[#c4c7c5]">
+            <summary class="cursor-pointer font-semibold text-[#1f1f1f] dark:text-[#e3e3e3]">One-time Firebase setup</summary>
+            <div class="mt-2 space-y-1.5">
+              <div>Project: <code>cmb-40001</code>. Enable Google sign-in and create the Firestore database in Firebase Console.</div>
+              <div>Add the app's hosting domain to Firebase Authentication's authorized domains. Sign in here once, then copy the UID shown above.</div>
+              <div>In Firestore Console create <code>cmf_admins/{uid}</code> with <code>active: true</code> and <code>role: "admin"</code>. The app cannot grant itself admin access.</div>
+              <div>After admin approval, refresh Firebase. If the cloud is empty, upload local records once; later changes sync automatically. Credentials Vault entries stay on this device.</div>
+              <div>For Razorpay, deploy the Firebase Functions in <code>FIREBASE_SETUP.md</code> and store Test Mode keys as Secret Manager secrets. Payment status is updated by signed webhooks.</div>
+            </div>
+          </details>
+          <p class="rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] p-3 text-[11px] text-[#444746] dark:text-[#c4c7c5]">
+            Firebase stores app records. Google Sheets is the backup copy. Google Drive stores compliance documents; Firestore and Sheets keep their file metadata.
+          </p>
+        </section>
 
         <!-- GOOGLE WORKSPACE CONNECTION -->
         <form id="sheet-sync-form" onsubmit="handleSaveSheetConfig(event)" class="bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-[24px] p-5 space-y-3.5">
@@ -424,8 +459,8 @@
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="connectGoogleWorkspace()" class="py-2.5 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-semibold text-xs shadow-sm active:scale-[0.98] transition">Connect Google</button>
             <button type="submit" class="py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold active:scale-[0.98] transition">Save Setup</button>
-            <button type="button" onclick="syncWithGoogleSheet()" class="py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold active:scale-[0.98] transition">Pull from Sheet</button>
-            <button type="button" onclick="pushAllToSheet()" class="py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold active:scale-[0.98] transition">Push App Data</button>
+            <button type="button" onclick="syncWithGoogleSheet()" class="py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold active:scale-[0.98] transition">Restore from Sheet</button>
+            <button type="button" onclick="pushAllToSheet()" class="py-2.5 rounded-full bg-[#e8f0fe] dark:bg-[#1a73e8]/20 text-[#1a73e8] dark:text-[#8ab4f8] text-xs font-semibold active:scale-[0.98] transition">Back up to Sheet</button>
             <button type="button" onclick="refreshDriveFiles()" class="py-2.5 rounded-full bg-[#e6f4ea] dark:bg-[#34a853]/20 text-[#188038] dark:text-[#81c995] text-xs font-semibold active:scale-[0.98] transition">Refresh Drive</button>
             <button type="button" onclick="disconnectGoogleWorkspace()" class="py-2.5 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-semibold active:scale-[0.98] transition">Disconnect</button>
           </div>
@@ -436,7 +471,7 @@
               <div>Create an OAuth Web Client ID and a browser API key. Add this app’s current origin as an authorized JavaScript origin; restrict the API key to your app domain and allow docs.google.com for Picker.</div>
               <div>Enter the client ID, API key and project number above, then connect and select the spreadsheet and Drive folder. The app creates a TAXODIT_Data tab and requests file-level Google Drive access.</div>
               <div>App origin: <code id="google-app-origin" class="font-mono-num"></code>. If the OAuth consent screen is in Testing, add your Google account as a test user.</div>
-              <div class="font-medium">Client passwords in the Credentials Vault and payment keys stay out of Google sync.</div>
+              <div class="font-medium">Firebase is the primary data store; this sheet is for backup and manual restore. Credentials Vault entries stay out of Google sync.</div>
             </div>
           </details>
         </form>
@@ -474,16 +509,11 @@
             <textarea id="set-address" rows="2" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs focus:outline-none focus:border-[#1a73e8]"></textarea>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">UPI ID</label>
-              <input id="set-upi" type="text" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">Razorpay Key ID</label>
-              <input id="set-rzp" type="text" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
-            </div>
+          <div>
+            <label class="block text-xs font-medium text-[#444746] dark:text-[#c4c7c5] mb-1">UPI ID</label>
+            <input id="set-upi" type="text" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] border border-[#e0e3e7] dark:border-[#333537] text-xs font-mono-num focus:outline-none focus:border-[#1a73e8]" />
           </div>
+          <p class="rounded-2xl bg-[#f0f4f9] dark:bg-[#131314] p-3 text-[11px] text-[#444746] dark:text-[#c4c7c5]">Razorpay API secrets are stored in Firebase Secret Manager and never entered in this browser form.</p>
 
           <button type="submit" class="w-full py-3 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-semibold text-sm shadow-sm active:scale-[0.98] transition">
             Save Company Settings
@@ -867,6 +897,8 @@
   </div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script src="./firebase-config.js"></script>
   <script src="./app.js"></script>
+  <script type="module" src="./firebase-runtime.js"></script>
 </body>
 </html>

@@ -1,0 +1,53 @@
+// CMF Firestore rule block.
+// Merge these CMF collection matches into the existing Firestore rules for this Firebase project.
+// Do not replace other apps' rules if the project is shared.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isCmfAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/cmf_admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/cmf_admins/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/cmf_admins/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function validCmfRecord() {
+      return request.resource.data.keys().hasOnly([
+          'ownerUid', 'collection', 'recordId', 'payload', 'deleted', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'collection', 'recordId', 'payload', 'deleted', 'updatedAt'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.collection in [
+          'clients', 'compliances', 'payments', 'invoices',
+          'recentFiles', 'gstFilings', 'notifications'
+        ]
+        && request.resource.data.recordId is string
+        && request.resource.data.deleted is bool
+        && (request.resource.data.deleted == true || request.resource.data.payload is map);
+    }
+
+    match /cmf_admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /cmf_records/{recordId} {
+      allow read: if isCmfAdmin() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isCmfAdmin() && validCmfRecord();
+      allow update: if isCmfAdmin()
+        && resource.data.ownerUid == request.auth.uid
+        && validCmfRecord();
+      allow delete: if false;
+    }
+
+    match /cmf_webhook_events/{eventId} {
+      allow read, write: if false;
+    }
+  }
+}

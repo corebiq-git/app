@@ -29,8 +29,8 @@ const WHATSAPP_ICON_SVG = `
         { id: 'CR-04', client: 'Zamorin Logistics Pvt Ltd', portal: 'TRACES (TDS)', user: 'COCH09482F', pass: 'ZamTDS@9021' }
       ],
       payments: [
-        { id: 'PL-8821', client: 'Dr. Arun Krishnan', phone: '919447188990', service: 'ITR-3 Revised & Tax Audit', total: 9000, status: 'Pending', date: '2026-12-05', link: 'https://rzp.io/l/taxodit-8821' },
-        { id: 'PL-8819', client: 'Calicut Brews & Roasters', phone: '919745233445', service: 'Trademark Class 30 & 43', total: 11800, status: 'Paid', date: '2026-12-03', link: 'https://rzp.io/l/taxodit-8819' }
+        { id: 'PL-8821', client: 'Dr. Arun Krishnan', phone: '919447188990', service: 'ITR-3 Revised & Tax Audit', total: 9000, status: 'Demo', date: '2026-12-05', link: '' },
+        { id: 'PL-8819', client: 'Calicut Brews & Roasters', phone: '919745233445', service: 'Trademark Class 30 & 43', total: 11800, status: 'Demo', date: '2026-12-03', link: '' }
       ],
       invoices: [
         { id: 'INV-2026-089', client: 'Malabar Spice Exports Pvt Ltd', desc: 'GSTR-9 & 9C Reconciliation (SAC 998221)', taxable: 12288, gst: 2212, total: 14500, status: 'Paid', date: '2026-12-01' },
@@ -71,7 +71,6 @@ const WHATSAPP_ICON_SVG = `
         phone: '+91 98470 55100',
         address: '2nd Floor, HiLITE Business Park, Kozhikode, Kerala 673014',
         upi: 'taxodit@icici',
-        rzpKey: 'rzp_live_taxodit99x'
       }
     };
 
@@ -109,6 +108,8 @@ const WHATSAPP_ICON_SVG = `
       }
       normalizedSheetConfig();
       loadPendingSheetChanges();
+      loadPendingFirebaseChanges();
+      if (state.settings) delete state.settings.rzpKey;
       lastRemoteSnapshot = buildRemoteSnapshot();
       applyTheme(state.theme);
     }
@@ -744,17 +745,17 @@ const WHATSAPP_ICON_SVG = `
               <h3 class="font-display text-[16px] font-semibold mt-0.5">${p.client}</h3>
               <p class="text-xs text-[#444746] dark:text-[#c4c7c5]">${p.service}</p>
             </div>
-            <button onclick="togglePaymentStatus('${p.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${getStatusClasses(p.status)}">${p.status}</button>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${getStatusClasses(p.status)}">${p.status}</span>
           </div>
           <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#f0f4f9] dark:bg-[#131314]">
-            <span class="font-mono-num text-xs text-[#1a73e8] dark:text-[#8ab4f8] truncate mr-2">${p.link}</span>
+            <span class="font-mono-num text-xs text-[#1a73e8] dark:text-[#8ab4f8] truncate mr-2">${p.link || 'No live link generated'}</span>
             <span class="font-mono-num text-sm font-bold shrink-0">${formatINR(p.total)}</span>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="copyText('${p.link}', 'Payment link copied')" class="flex-1 py-2 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <button onclick="copyPaymentLink('${p.id}')" class="flex-1 py-2 rounded-full border border-[#747775] dark:border-[#8e918f] text-xs font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
             </button>
-            <button onclick="openWhatsApp('${p.phone}', 'Hello ${p.client}, please pay ${formatINR(p.total)} for ${p.service} via Razorpay: ${p.link}')" class="flex-1 py-2 rounded-full bg-white dark:bg-[#1e1f20] hover:bg-gray-50 dark:hover:bg-white/5 border border-[#e0e3e7] dark:border-[#333537] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            <button onclick="sendPaymentWhatsApp('${p.id}')" class="flex-1 py-2 rounded-full bg-white dark:bg-[#1e1f20] hover:bg-gray-50 dark:hover:bg-white/5 border border-[#e0e3e7] dark:border-[#333537] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
               ${WHATSAPP_ICON_SVG}
               <span>WhatsApp</span>
             </button>
@@ -793,7 +794,6 @@ const WHATSAPP_ICON_SVG = `
       document.getElementById('set-phone').value = state.settings.phone || '';
       document.getElementById('set-address').value = state.settings.address || '';
       document.getElementById('set-upi').value = state.settings.upi || '';
-      document.getElementById('set-rzp').value = state.settings.rzpKey || '';
 
       // Populate Google Workspace connection fields
       const cfg = state.sheetConfig || SEED_DATA.sheetConfig;
@@ -995,42 +995,60 @@ const WHATSAPP_ICON_SVG = `
       document.getElementById('p-gst-breakdown').textContent = gstOn ? `Incl. ${formatINR(gstAmt)} (18% GST)` : 'No GST applied';
     }
 
-    function handleAddPaymentLink(e) {
+    async function handleAddPaymentLink(e) {
       e.preventDefault();
-      const prof = Number(document.getElementById('p-prof-fee').value || 0);
-      const govt = Number(document.getElementById('p-govt-fee').value || 0);
-      const gstOn = document.getElementById('p-gst-toggle').checked;
-      const total = prof + govt + (gstOn ? Math.round(prof * 0.18) : 0);
-      const code = Math.floor(1000 + Math.random() * 9000);
+      if (!isFirebaseAdmin() || !firebaseCloudReady || !window.CMF_FIREBASE) {
+        showToast('Connect Firebase and initialize its records before creating Razorpay links');
+        switchModule('settings');
+        return;
+      }
 
-      state.payments.unshift({
-        id: `PL-${code}`,
+      const professionalFee = Math.max(0, Math.round(Number(document.getElementById('p-prof-fee').value || 0)));
+      const governmentFee = Math.max(0, Math.round(Number(document.getElementById('p-govt-fee').value || 0)));
+      const gstApplied = document.getElementById('p-gst-toggle').checked;
+      const total = professionalFee + governmentFee + (gstApplied ? Math.round(professionalFee * 0.18) : 0);
+      const recordId = 'PL-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const payment = {
+        id: recordId,
         client: document.getElementById('p-client').value.trim(),
         phone: document.getElementById('p-phone').value.trim(),
         service: document.getElementById('p-service').value.trim(),
-        total,
+        professionalFee: professionalFee,
+        governmentFee: governmentFee,
+        gstApplied: gstApplied,
+        total: total,
         status: 'Pending',
         date: new Date().toISOString().slice(0, 10),
-        link: `https://rzp.io/l/taxodit-${code}`
-      });
-      saveState();
-      e.target.reset();
-      document.getElementById('p-prof-fee').value = 3500;
-      document.getElementById('p-govt-fee').value = 1000;
-      document.getElementById('p-gst-toggle').checked = true;
-      closeAllModals();
-      switchModule('payments');
-      showToast('Razorpay payment link generated');
+        link: '',
+        razorpayId: ''
+      };
+
+      const submitButton = e.submitter || document.querySelector('#form-add-payment button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      try {
+        const created = await window.CMF_FIREBASE.createPaymentLink(payment);
+        payment.link = created.shortUrl;
+        payment.razorpayId = created.razorpayId;
+        payment.status = created.status || 'Pending';
+        state.payments.unshift(payment);
+        saveState();
+        e.target.reset();
+        document.getElementById('p-prof-fee').value = 3500;
+        document.getElementById('p-govt-fee').value = 1000;
+        document.getElementById('p-gst-toggle').checked = true;
+        closeAllModals();
+        switchModule('payments');
+        showToast('Razorpay payment link created');
+      } catch (error) {
+        console.error('Razorpay link creation failed:', error);
+        showToast(error.message || 'Could not create Razorpay link. Check Firebase function setup.');
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     }
 
-    function togglePaymentStatus(id) {
-      const idx = state.payments.findIndex(p => p.id === id);
-      if (idx !== -1) {
-        state.payments[idx].status = state.payments[idx].status === 'Paid' ? 'Pending' : 'Paid';
-        saveState();
-        renderAll();
-        showToast(`Marked as ${state.payments[idx].status}`);
-      }
+    function togglePaymentStatus() {
+      showToast('Payment status is updated by Razorpay webhook events');
     }
 
     function handleAddInvoice(e) {
@@ -1169,6 +1187,14 @@ const WHATSAPP_ICON_SVG = `
     let suppressRemoteTracking = false;
     let lastRemoteSnapshot = null;
     let pendingSheetChanges = [];
+    let pendingFirebaseChanges = [];
+    let firebaseAuthUser = null;
+    let firebaseAdminProfile = null;
+    let firebaseCloudReady = false;
+    let firebaseRecordCount = 0;
+    let firebaseStatusMessage = '';
+    let firebaseFlushTimer = null;
+    let firebaseFlushInProgress = false;
 
     function normalizedSheetConfig() {
       if (!state.sheetConfig) state.sheetConfig = { ...SEED_DATA.sheetConfig };
@@ -1195,6 +1221,7 @@ const WHATSAPP_ICON_SVG = `
         snapshot[collection] = {};
         const records = Array.isArray(state[collection]) ? state[collection] : [];
         records.forEach((record, index) => {
+          if (collection === 'recentFiles' && !record.driveFileId) return;
           const id = remoteRecordId(collection, record, index);
           snapshot[collection][id] = JSON.parse(JSON.stringify(record));
         });
@@ -1217,6 +1244,32 @@ const WHATSAPP_ICON_SVG = `
       } catch (e) {
         pendingSheetChanges = [];
       }
+    }
+
+    function persistPendingFirebaseChanges() {
+      try {
+        localStorage.setItem('taxodit_firebase_outbox_v1', JSON.stringify(pendingFirebaseChanges));
+      } catch (e) {
+        console.warn('Could not save pending Firebase changes', e);
+      }
+    }
+
+    function loadPendingFirebaseChanges() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('taxodit_firebase_outbox_v1') || '[]');
+        pendingFirebaseChanges = Array.isArray(saved)
+          ? saved.filter(item => item && SYNC_COLLECTIONS.includes(item.collection) && item.id)
+          : [];
+      } catch (e) {
+        pendingFirebaseChanges = [];
+      }
+    }
+
+    function queueFirebaseChange(change) {
+      const key = change.collection + '|' + change.id;
+      const existing = pendingFirebaseChanges.findIndex(item => item.collection + '|' + item.id === key);
+      if (existing >= 0) pendingFirebaseChanges[existing] = change;
+      else pendingFirebaseChanges.push(change);
     }
 
     function queueSheetChange(change) {
@@ -1251,13 +1304,18 @@ const WHATSAPP_ICON_SVG = `
       if (!changes.length) return;
       changes.forEach(queueSheetChange);
       persistPendingSheetChanges();
+      if (firebaseAdminProfile && firebaseAdminProfile.active === true && firebaseAdminProfile.role === 'admin' && firebaseCloudReady) {
+        changes.forEach(queueFirebaseChange);
+        persistPendingFirebaseChanges();
+        scheduleFirebaseFlush();
+      }
       const cfg = normalizedSheetConfig();
       if (googleAccessToken && Date.now() < googleTokenExpiresAt && cfg.spreadsheetId) scheduleRemoteFlush();
     }
 
     function handleHeroSyncClick() {
       const cfg = normalizedSheetConfig();
-      if (cfg.spreadsheetId) syncWithGoogleSheet();
+      if (cfg.spreadsheetId) pushAllToSheet();
       else {
         switchModule('settings');
         showToast('Select a Google Sheet in Settings first');
@@ -1453,8 +1511,8 @@ const WHATSAPP_ICON_SVG = `
           cfg = normalizedSheetConfig();
         }
         renderSettings();
-        if (cfg.spreadsheetId) await syncWithGoogleSheet();
-        else showToast('Google connected. Select a spreadsheet to sync.');
+        if (cfg.spreadsheetId && firebaseCloudReady) await pushAllToSheet();
+        else showToast('Google connected. Sign in to Firebase and choose Back up to Sheet.');
       } catch (e) {
         console.error('Google connection error:', e);
         showToast(e.message || 'Could not connect Google Workspace');
@@ -1543,6 +1601,7 @@ const WHATSAPP_ICON_SVG = `
         showToast('Select a Google Sheet in Settings first');
         return;
       }
+      if (firebaseCloudReady && !window.confirm('Restore records from Google Sheets into the app? This replaces the current app records and queues the restored data to Firebase.')) return;
       const icon = document.getElementById('hero-sync-icon');
       if (icon) icon.classList.add('animate-spin');
       try {
@@ -1589,10 +1648,7 @@ const WHATSAPP_ICON_SVG = `
           });
           persistPendingSheetChanges();
           SYNC_COLLECTIONS.forEach(collection => { state[collection] = pulled[collection]; });
-          suppressRemoteTracking = true;
           saveState();
-          suppressRemoteTracking = false;
-          lastRemoteSnapshot = buildRemoteSnapshot();
         }
         if (pendingSheetChanges.length) await flushPendingSheetChanges(true);
         cfg.lastSynced = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -1616,11 +1672,19 @@ const WHATSAPP_ICON_SVG = `
         showToast('Select a Google Sheet in Settings first');
         return;
       }
-      if (!window.confirm('Push the current app records to the selected Google Sheet? This includes any sample or demo rows currently visible.')) return;
       try {
+        if (isFirebaseAdmin()) {
+          if (!firebaseCloudReady) {
+            showToast('Initialize Firebase first by uploading or loading its records');
+            return;
+          }
+          await loadFirebaseRecords(true);
+        }
+        if (!window.confirm('Back up the current app records to the selected Google Sheet? Any sample or demo rows still visible will also be included.')) return;
         await getGoogleAccessToken();
         SYNC_COLLECTIONS.forEach(collection => {
           (Array.isArray(state[collection]) ? state[collection] : []).forEach((record, index) => {
+            if (collection === 'recentFiles' && !record.driveFileId) return;
             queueSheetChange({
               collection: collection,
               id: remoteRecordId(collection, record, index),
@@ -1633,8 +1697,8 @@ const WHATSAPP_ICON_SVG = `
         persistPendingSheetChanges();
         await flushPendingSheetChanges(false);
       } catch (e) {
-        console.error('Google Sheets push error:', e);
-        showToast(e.message || 'Google Sheets push failed');
+        console.error('Google Sheets backup error:', e);
+        showToast(e.message || 'Google Sheets backup failed');
       }
     }
 
@@ -1796,6 +1860,296 @@ const WHATSAPP_ICON_SVG = `
       if (googleAccessToken && Date.now() < googleTokenExpiresAt) scheduleRemoteFlush();
     }
 
+    function isFirebaseAdmin() {
+      return !!(firebaseAuthUser && firebaseAdminProfile && firebaseAdminProfile.active === true && firebaseAdminProfile.role === 'admin');
+    }
+
+    function updateFirebaseUi() {
+      const statusEl = document.getElementById('firebase-auth-status');
+      const userEl = document.getElementById('firebase-auth-user');
+      const uidEl = document.getElementById('firebase-admin-uid');
+      const setHidden = (id, hidden) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !!hidden);
+      };
+      const signedIn = !!firebaseAuthUser;
+      const admin = isFirebaseAdmin();
+
+      setHidden('firebase-signin-btn', signedIn);
+      setHidden('firebase-check-access-btn', !signedIn || admin);
+      setHidden('firebase-refresh-btn', !admin);
+      setHidden('firebase-upload-btn', !admin);
+      setHidden('firebase-signout-btn', !signedIn);
+
+      if (statusEl) {
+        if (firebaseStatusMessage) statusEl.textContent = firebaseStatusMessage;
+        else if (!signedIn) statusEl.textContent = 'Not connected';
+        else if (!admin) statusEl.textContent = 'Signed in, but this account is not approved as the CMF admin.';
+        else if (!firebaseCloudReady) statusEl.textContent = 'Admin approved. Firebase has no records yet; upload the local records to start.';
+        else statusEl.textContent = 'Firebase primary data is connected' + (firebaseRecordCount ? ' · ' + firebaseRecordCount + ' cloud records' : '');
+      }
+      if (userEl) userEl.textContent = firebaseAuthUser ? (firebaseAuthUser.email || 'Google account signed in') : '';
+      if (uidEl) uidEl.textContent = firebaseAuthUser ? 'UID: ' + firebaseAuthUser.uid : '';
+      const heroLabel = document.getElementById('hero-sync-label');
+      if (heroLabel) heroLabel.textContent = normalizedSheetConfig().spreadsheetId ? 'Back up to Sheet' : 'Connect Sheet';
+    }
+
+    async function firebaseSignIn() {
+      if (!window.CMF_FIREBASE) {
+        showToast('Firebase SDK is not available. Reload the app and check the setup.');
+        return;
+      }
+      try {
+        firebaseStatusMessage = 'Opening Google sign-in…';
+        updateFirebaseUi();
+        await window.CMF_FIREBASE.signIn();
+        firebaseStatusMessage = '';
+      } catch (error) {
+        console.error('Firebase sign-in failed:', error);
+        firebaseStatusMessage = error.message || 'Firebase sign-in failed';
+        updateFirebaseUi();
+        showToast(firebaseStatusMessage);
+      }
+    }
+
+    async function firebaseSignOut() {
+      try {
+        if (firebaseCloudReady && pendingFirebaseChanges.length) await flushFirebaseChanges(false);
+        await window.CMF_FIREBASE.signOut();
+        firebaseStatusMessage = '';
+        showToast('Signed out of Firebase');
+      } catch (error) {
+        console.error('Firebase sign-out failed:', error);
+        showToast(error.message || 'Could not sign out');
+      }
+    }
+
+    async function firebaseCheckAccess(silent) {
+      if (!firebaseAuthUser || !window.CMF_FIREBASE) return;
+      try {
+        firebaseStatusMessage = 'Checking Firestore admin access…';
+        updateFirebaseUi();
+        const profile = await window.CMF_FIREBASE.getAdmin(firebaseAuthUser.uid);
+        if (!profile || profile.active !== true || profile.role !== 'admin') {
+          firebaseAdminProfile = null;
+          firebaseCloudReady = false;
+          firebaseStatusMessage = 'This UID is not authorized. Add cmf_admins/' + firebaseAuthUser.uid + ' in Firestore Console with active=true and role=admin.';
+          updateFirebaseUi();
+          if (!silent) showToast('Firebase admin access is not set up for this account yet');
+          return;
+        }
+        firebaseAdminProfile = profile;
+        firebaseStatusMessage = 'Admin approved. Loading Firebase records…';
+        updateFirebaseUi();
+        await loadFirebaseRecords(true);
+      } catch (error) {
+        console.error('Firebase access check failed:', error);
+        firebaseAdminProfile = null;
+        firebaseCloudReady = false;
+        firebaseStatusMessage = error.message || 'Could not read the Firebase admin profile';
+        updateFirebaseUi();
+        if (!silent) showToast(firebaseStatusMessage);
+      }
+    }
+
+    async function initFirebaseIntegration() {
+      updateFirebaseUi();
+      if (!window.CMF_FIREBASE) {
+        firebaseStatusMessage = 'Firebase SDK could not load. Check network access and reload.';
+        updateFirebaseUi();
+        return;
+      }
+      window.CMF_FIREBASE.watchAuth(async user => {
+        firebaseAuthUser = user || null;
+        firebaseAdminProfile = null;
+        firebaseCloudReady = false;
+        firebaseStatusMessage = user ? 'Checking Firebase access…' : '';
+        updateFirebaseUi();
+        if (user) await firebaseCheckAccess(true);
+      }, error => {
+        console.error('Firebase auth state error:', error);
+        firebaseStatusMessage = error.message || 'Firebase authentication error';
+        updateFirebaseUi();
+      });
+    }
+
+    function scheduleFirebaseFlush() {
+      clearTimeout(firebaseFlushTimer);
+      firebaseFlushTimer = setTimeout(() => {
+        flushFirebaseChanges(true).catch(error => console.warn('Firebase sync is queued:', error));
+      }, 700);
+    }
+
+    async function flushFirebaseChanges(silent) {
+      if (firebaseFlushInProgress || !pendingFirebaseChanges.length || !isFirebaseAdmin() || !firebaseCloudReady) return false;
+      firebaseFlushInProgress = true;
+      const sending = pendingFirebaseChanges.slice();
+      try {
+        await window.CMF_FIREBASE.commitChanges(sending);
+        const sent = new Map(sending.map(change => [change.collection + '|' + change.id, JSON.stringify(change)]));
+        pendingFirebaseChanges = pendingFirebaseChanges.filter(change => sent.get(change.collection + '|' + change.id) !== JSON.stringify(change));
+        persistPendingFirebaseChanges();
+        firebaseStatusMessage = 'Firebase primary data is connected · ' + Math.max(0, firebaseRecordCount + sending.length) + ' records synced';
+        if (!silent) showToast('Records saved to Firebase');
+        updateFirebaseUi();
+        return true;
+      } catch (error) {
+        console.error('Firebase write failed; changes remain queued:', error);
+        firebaseStatusMessage = 'Firebase is offline or unavailable. ' + pendingFirebaseChanges.length + ' changes remain queued.';
+        if (!silent) showToast(error.message || 'Firebase save failed; changes are queued on this device');
+        updateFirebaseUi();
+        return false;
+      } finally {
+        firebaseFlushInProgress = false;
+      }
+    }
+
+    function applyPendingFirebaseOverlay(collections) {
+      pendingFirebaseChanges.forEach(change => {
+        const list = collections[change.collection];
+        if (!Array.isArray(list)) return;
+        const index = list.findIndex((record, rowIndex) => remoteRecordId(change.collection, record, rowIndex) === change.id);
+        if (change.deleted) {
+          if (index >= 0) list.splice(index, 1);
+        } else if (change.payload) {
+          if (index >= 0) list[index] = change.payload;
+          else list.push(change.payload);
+        }
+      });
+    }
+
+    async function loadFirebaseRecords(silent) {
+      if (!isFirebaseAdmin()) {
+        if (!silent) showToast('Sign in with an approved Firebase admin account first');
+        return false;
+      }
+      try {
+        const records = await window.CMF_FIREBASE.loadRecords();
+        firebaseRecordCount = records.length;
+        if (!records.length && !pendingFirebaseChanges.length) {
+          firebaseCloudReady = false;
+          firebaseStatusMessage = 'Firebase is connected but empty. Upload local records to establish the cloud copy.';
+          updateFirebaseUi();
+          if (!silent) showToast('Firebase is empty; upload the current local records to start');
+          return false;
+        }
+
+        const cloudCollections = {};
+        SYNC_COLLECTIONS.forEach(collection => {
+          cloudCollections[collection] = records.length
+            ? []
+            : (Array.isArray(state[collection]) ? state[collection].slice() : []);
+        });
+        records.forEach(item => {
+          if (!item.deleted && item.payload && cloudCollections[item.collection]) {
+            cloudCollections[item.collection].push(item.payload);
+          } else if (item.deleted && SYNC_COLLECTIONS.includes(item.collection)) {
+            queueSheetChange({
+              collection: item.collection,
+              id: item.id,
+              updatedAt: item.updatedAt || new Date().toISOString(),
+              deleted: true,
+              payload: null
+            });
+          }
+        });
+        applyPendingFirebaseOverlay(cloudCollections);
+        SYNC_COLLECTIONS.forEach(collection => { state[collection] = cloudCollections[collection]; });
+        suppressRemoteTracking = true;
+        saveState();
+        suppressRemoteTracking = false;
+        lastRemoteSnapshot = buildRemoteSnapshot();
+        firebaseCloudReady = true;
+        firebaseStatusMessage = 'Firebase primary data is connected';
+        persistPendingSheetChanges();
+        if (googleAccessToken && normalizedSheetConfig().spreadsheetId && pendingSheetChanges.length) scheduleRemoteFlush();
+        if (pendingFirebaseChanges.length) scheduleFirebaseFlush();
+        renderAll();
+        renderSettings();
+        updateFirebaseUi();
+        if (!silent) showToast('Firebase records refreshed');
+        return true;
+      } catch (error) {
+        suppressRemoteTracking = false;
+        console.error('Firebase record load failed:', error);
+        firebaseStatusMessage = error.message || 'Could not load Firebase records';
+        updateFirebaseUi();
+        if (!silent) showToast(firebaseStatusMessage);
+        return false;
+      }
+    }
+
+    async function refreshFirebaseRecords() {
+      await loadFirebaseRecords(false);
+    }
+
+    function localFirebaseSnapshot() {
+      const changes = [];
+      SYNC_COLLECTIONS.forEach(collection => {
+        const records = Array.isArray(state[collection]) ? state[collection] : [];
+        records.forEach((record, index) => {
+          if (collection === 'recentFiles' && !record.driveFileId) return;
+          changes.push({
+            collection: collection,
+            id: remoteRecordId(collection, record, index),
+            updatedAt: new Date().toISOString(),
+            deleted: false,
+            payload: record
+          });
+        });
+      });
+      return changes;
+    }
+
+    async function uploadLocalRecordsToFirebase() {
+      if (!isFirebaseAdmin()) {
+        showToast('Sign in with an approved Firebase admin account first');
+        return;
+      }
+      if (!window.confirm('Upload the current local records to Firebase? This includes any sample or demo clients, compliances, payments and invoices still visible in the app. Matching cloud IDs will be replaced; other cloud records will remain.')) return;
+      try {
+        const changes = localFirebaseSnapshot();
+        await window.CMF_FIREBASE.commitChanges(changes);
+        firebaseRecordCount = Math.max(firebaseRecordCount, changes.length);
+        firebaseCloudReady = true;
+        pendingFirebaseChanges = [];
+        persistPendingFirebaseChanges();
+        lastRemoteSnapshot = buildRemoteSnapshot();
+        firebaseStatusMessage = 'Firebase primary data is connected · local records uploaded';
+        updateFirebaseUi();
+        renderAll();
+        if (googleAccessToken && normalizedSheetConfig().spreadsheetId) {
+          changes.forEach(queueSheetChange);
+          persistPendingSheetChanges();
+          scheduleRemoteFlush();
+        }
+        showToast('Local records uploaded to Firebase');
+      } catch (error) {
+        console.error('Firebase initial upload failed:', error);
+        firebaseStatusMessage = error.message || 'Could not upload local records to Firebase';
+        updateFirebaseUi();
+        showToast(firebaseStatusMessage);
+      }
+    }
+
+    function copyPaymentLink(paymentId) {
+      const payment = state.payments.find(item => item.id === paymentId);
+      if (!payment || !payment.link) {
+        showToast('This is a sample record. Create a new Razorpay link after setup.');
+        return;
+      }
+      copyText(payment.link, 'Payment link copied');
+    }
+
+    function sendPaymentWhatsApp(paymentId) {
+      const payment = state.payments.find(item => item.id === paymentId);
+      if (!payment || !payment.link) {
+        showToast('This is a sample record. Create a new Razorpay link after setup.');
+        return;
+      }
+      openWhatsApp(payment.phone, 'Hello ' + payment.client + ', please pay ' + formatINR(payment.total) + ' for ' + payment.service + ' via Razorpay: ' + payment.link);
+    }
+
     function handleSaveSettings(e) {
       e.preventDefault();
       state.settings = {
@@ -1805,8 +2159,7 @@ const WHATSAPP_ICON_SVG = `
         email: document.getElementById('set-email').value.trim(),
         phone: document.getElementById('set-phone').value.trim(),
         address: document.getElementById('set-address').value.trim(),
-        upi: document.getElementById('set-upi').value.trim(),
-        rzpKey: document.getElementById('set-rzp').value.trim()
+        upi: document.getElementById('set-upi').value.trim()
       };
       saveState();
       renderDashboard();
@@ -1825,6 +2178,7 @@ const WHATSAPP_ICON_SVG = `
     // ------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      initFirebaseIntegration();
       updateHeroClock();
       setInterval(updateHeroClock, 1000);
       initSwipeSidebar();
