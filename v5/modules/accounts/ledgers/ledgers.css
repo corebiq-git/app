@@ -66,6 +66,11 @@
     box-shadow: var(--shadow);
 }
 
+/* The shared Care toolbar owns the visible search/filter controls. */
+#ledger-module .ledger-filter-actions {
+    display: none;
+}
+
 #ledger-module .ledger-search {
     display: flex;
     align-items: center;
@@ -288,20 +293,6 @@
         flex: 0 0 auto;
     }
 
-    #ledger-module .ledger-toolbar {
-        align-items: stretch;
-        flex-wrap: wrap;
-    }
-
-    #ledger-module .ledger-search {
-        flex-basis: 100%;
-    }
-
-    #ledger-module .ledger-filter-select {
-        flex: 1 1 calc(50% - var(--space-sm));
-        min-width: 0;
-    }
-
     #ledger-module .ledger-editor form {
         display: grid;
         grid-template-rows: auto 1fr auto;
@@ -312,6 +303,30 @@
         align-content: start;
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+#main-content .care-mobile-popup .ledger-filter-actions {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+}
+
+#main-content .care-mobile-popup .ledger-filter-actions button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--care-charcoal);
+    text-align: left;
+}
+
+#main-content .care-mobile-popup .ledger-filter-actions button:hover {
+    background: var(--primary-soft);
 }
 
 @media (max-width: 420px) {

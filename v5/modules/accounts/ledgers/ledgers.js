@@ -436,12 +436,10 @@ import { auth, db } from '../../../js/firebase-config.js';
         };
         window.setLedgerToday = function() {
             ledgerCreatedFilter = 'today';
-            document.getElementById('ledgerActionsMenu').hidden = true;
             renderLedgers();
         };
         window.showAllLedgers = function() {
             ledgerCreatedFilter = 'all';
-            document.getElementById('ledgerActionsMenu').hidden = true;
             renderLedgers();
         };
         window.clearLedgerFilters = function() {
@@ -449,12 +447,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             document.getElementById('filterLedgerGroup').value = '';
             document.getElementById('ledgerSortSelect').value = 'idDesc';
             ledgerCreatedFilter = 'today';
-            document.getElementById('ledgerActionsMenu').hidden = true;
             renderLedgers();
-        };
-        window.toggleLedgerActions = function() {
-            const menu = document.getElementById('ledgerActionsMenu');
-            menu.hidden = !menu.hidden;
         };
 
         // Bootstrap Module

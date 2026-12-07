@@ -80,7 +80,25 @@ const directoryControls = {
     'view-staff': { filterColumn: 2, filterLabel: 'Branch' },
     'view-therapist': { filterColumn: 2, filterLabel: 'Branch' },
     'view-branches': {},
-    'view-ledgers': { filterColumn: 2, filterLabel: 'Category' }
+    'view-ledgers': {
+        search: true,
+        searchId: 'searchLedger',
+        searchPlaceholder: 'Search ledgers...',
+        filterColumn: 2,
+        filterLabel: 'Group',
+        filterId: 'filterLedgerGroup',
+        filterOptions: ['Assets', 'Liability', 'Income', 'Expenses'],
+        filterValue: row => row.cells[2]?.textContent.split('·')[0].trim() || '',
+        sort: {
+            id: 'ledgerSortSelect',
+            options: [
+                ['idDesc', 'ID: highest first'],
+                ['idAsc', 'Oldest first'],
+                ['nameAsc', 'Ledger: A–Z'],
+                ['createdDesc', 'Created: newest first']
+            ]
+        }
+    }
 };
 const inlineResets = {
     'view-staff': 'button[onclick*="clearStaffForm"]',
@@ -347,7 +365,7 @@ const mobileToolConfigs = {
     'view-therapist': {container:'.care-list-tools',search:'#therapistSearchInput',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
     'view-branches': {container:'.care-list-tools',search:'#branchSearchInput',filters:['.care-list-tools select']},
     'view-users': {container:'.care-list-tools',search:'.care-list-tools input',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
-    'view-ledgers': {container:'.care-list-tools',search:'#searchLedger',filters:['.care-list-tools select']},
+    'view-ledgers': {container:'.care-list-tools',search:'#searchLedger',filters:['#filterLedgerGroup'],extra:['#ledgerSortSelect','#ledgerActionsMenu']},
     'view-qr': {container:'.qr-list-toolbar',search:'#qrSavedSearch',filters:['#qrSavedFilter']},
     'view-contacts': {container:'.contacts-search',search:'#contacts-search-input',extra:['.contacts-tabs']},
     'view-my-tasks': {container:'.task-filters',search:'#task-search',filters:['#task-filter-status']}
@@ -570,16 +588,30 @@ function mountRecordList(view, settings, controls, primary = false) {
         if (controls.search) {
             search = document.createElement('input');
             search.type = 'search';
-            search.placeholder = 'Search users';
-            search.setAttribute('aria-label', 'Search users');
+            search.id = controls.searchId || '';
+            search.placeholder = controls.searchPlaceholder || 'Search users';
+            search.setAttribute('aria-label', controls.searchPlaceholder || 'Search users');
             toolbar.append(search);
         }
         if (controls.filterColumn !== undefined) {
             filter = document.createElement('select');
+            filter.id = controls.filterId || '';
             filter.setAttribute('aria-label', 'Filter by ' + controls.filterLabel.toLowerCase());
             toolbar.append(filter);
         }
+        if (controls.sort) {
+            const sort = document.createElement('select');
+            sort.id = controls.sort.id || '';
+            sort.setAttribute('aria-label', 'Sort records');
+            (controls.sort.options || []).forEach(([value, label]) => sort.add(new Option(label, value)));
+            toolbar.append(sort);
+        }
         if (toolbar.childElementCount) listEnd.before(toolbar);
+        if (view.id === 'view-ledgers') {
+            search?.addEventListener('input', () => window.filterLedgers?.());
+            filter?.addEventListener('change', () => window.filterLedgers?.());
+            toolbar.querySelector('#ledgerSortSelect')?.addEventListener('change', () => window.filterLedgers?.());
+        }
     }
 
     if (table) markFlatReport(table);
@@ -605,11 +637,15 @@ function mountRecordList(view, settings, controls, primary = false) {
         if (!explicitSort) reorderRows([...activeRoot.querySelectorAll(activeRowSelector)].filter(isRecord));
         const allRows = [...activeRoot.querySelectorAll(activeRowSelector)];
         const candidates = allRows.filter(row => isRecord(row) && !row.hidden && row.style.display !== 'none');
-        const filterValue = row => row.cells[controls.filterColumn]?.textContent.trim() || '';
+        const filterValue = row => controls?.filterValue
+            ? controls.filterValue(row)
+            : row.cells[controls?.filterColumn]?.textContent.trim() || '';
         if (filter) {
             const selected = filter.value;
-            const values = [...new Set(allRows.filter(row => row.cells.length > 1).map(filterValue))]
-                .filter(Boolean).sort((a, b) => a.localeCompare(b));
+            const values = controls.filterOptions?.length
+                ? controls.filterOptions
+                : [...new Set(allRows.filter(row => row.cells.length > 1).map(filterValue))]
+                    .filter(Boolean).sort((a, b) => a.localeCompare(b));
             filter.replaceChildren(new Option('All ' + (controls.filterLabel === 'Category' ? 'categories' : controls.filterLabel === 'Branch' ? 'branches' : controls.filterLabel.toLowerCase() + 's'), ''),
                 ...values.map(value => new Option(value, value)));
             filter.value = values.includes(selected) ? selected : '';
