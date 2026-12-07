@@ -11,15 +11,15 @@
   "theme_color": "#f0f4f9",
   "icons": [
     {
-      "src": "./assets/app-icon.jpg",
-      "sizes": "1836x1772",
+      "src": "./assets/pwa-icon-192.jpg",
+      "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "./assets/favicon.png",
-      "sizes": "1848x1768",
-      "type": "image/png",
+      "src": "./assets/pwa-icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
