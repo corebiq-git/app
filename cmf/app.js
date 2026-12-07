@@ -96,6 +96,13 @@ const WHATSAPP_ICON_SVG = `
       ...JSON.parse(JSON.stringify(SEED_DATA))
     };
 
+    function sanitizeLegacyPaymentRecord(record) {
+      if (!record || typeof record !== 'object') return record;
+      const fakePlaceholder = /^https:\/\/rzp\.io\/l\/taxodit-\d+$/i.test(String(record.link || ''));
+      if (!fakePlaceholder || record.razorpayId) return record;
+      return { ...record, link: '', status: 'Demo' };
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem('taxodit_admin_v3');
@@ -106,6 +113,7 @@ const WHATSAPP_ICON_SVG = `
       } catch (e) {
         console.warn('Could not load saved state', e);
       }
+      if (Array.isArray(state.payments)) state.payments = state.payments.map(sanitizeLegacyPaymentRecord);
       normalizedSheetConfig();
       loadPendingSheetChanges();
       loadPendingFirebaseChanges();
@@ -1240,7 +1248,13 @@ const WHATSAPP_ICON_SVG = `
     function loadPendingSheetChanges() {
       try {
         const saved = JSON.parse(localStorage.getItem('taxodit_sheet_outbox_v1') || '[]');
-        pendingSheetChanges = Array.isArray(saved) ? saved.filter(item => item && SYNC_COLLECTIONS.includes(item.collection) && item.id) : [];
+        pendingSheetChanges = Array.isArray(saved)
+          ? saved.filter(item => item && SYNC_COLLECTIONS.includes(item.collection) && item.id).map(item => (
+              item.collection === 'payments' && item.payload
+                ? { ...item, payload: sanitizeLegacyPaymentRecord(item.payload) }
+                : item
+            ))
+          : [];
       } catch (e) {
         pendingSheetChanges = [];
       }
@@ -1258,7 +1272,11 @@ const WHATSAPP_ICON_SVG = `
       try {
         const saved = JSON.parse(localStorage.getItem('taxodit_firebase_outbox_v1') || '[]');
         pendingFirebaseChanges = Array.isArray(saved)
-          ? saved.filter(item => item && SYNC_COLLECTIONS.includes(item.collection) && item.id)
+          ? saved.filter(item => item && SYNC_COLLECTIONS.includes(item.collection) && item.id).map(item => (
+              item.collection === 'payments' && item.payload
+                ? { ...item, payload: sanitizeLegacyPaymentRecord(item.payload) }
+                : item
+            ))
           : [];
       } catch (e) {
         pendingFirebaseChanges = [];
