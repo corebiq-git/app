@@ -1,7 +1,7 @@
 // Public Firebase Web App configuration for the CMF app.
 // Restrict this API key to the intended Firebase APIs and web origins in Google Cloud.
 window.CMF_FIREBASE_CONFIG = Object.freeze({
-  apiKey: "AIzaSyACaGJT4oKH4BHHWWcFdeTqBFqvDBmkeP9U",
+  apiKey: "AIzaSyACaGJT4oKH4BHHVWcFdeTqBFqvDBmkeP9U",
   authDomain: "cmp0002-cmfilings.firebaseapp.com",
   projectId: "cmp0002-cmfilings",
   storageBucket: "cmp0002-cmfilings.firebasestorage.app",
