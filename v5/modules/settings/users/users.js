@@ -4,6 +4,7 @@ import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/
 import { APP_METADATA } from '../../../js/app-metadata.js';
 
 import { readBranches } from '../../../js/firebase-reads.js';
+import { branchDisplayId } from '../../../js/branch-identifiers.js';
 const moduleContainer = document.getElementById('editUserRole')?.closest('.module-container');
 const functions = getFunctions(undefined, 'us-central1');
 const createManagedUser = httpsCallable(functions, 'createManagedUser');
@@ -98,11 +99,27 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
     }
 
     let branchNames = [];
+    let branchChoices = [];
+    let branchIdByName = new Map();
+    let branchNameById = new Map();
     async function loadBranchOptions() {
         try {
             const snapshot = await readBranches();
-            branchNames = [...new Set(snapshot.docs.map(d=>d.data().name).filter(n=>typeof n==='string' && n.trim()))].sort((a,b)=>a.localeCompare(b));
-            branchInput.replaceChildren(new Option(branchNames.length ? 'Select branch' : 'No branches registered',''), new Option('All Branches','ALL'), ...branchNames.filter(n=>n!=='ALL').map(n=>new Option(n,n)));
+            branchChoices = snapshot.docs
+                .map((branchDoc, index) => {
+                    const data = branchDoc.data();
+                    return { name: typeof data.name === 'string' ? data.name.trim() : '', id: branchDisplayId(data, branchDoc.id, index) };
+                })
+                .filter(branch => branch.name && branch.name !== 'ALL')
+                .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)) || a.name.localeCompare(b.name));
+            branchNames = branchChoices.map(branch => branch.name);
+            branchIdByName = new Map(branchChoices.map(branch => [branch.name, branch.id]));
+            branchNameById = new Map(branchChoices.map(branch => [branch.id, branch.name]));
+            branchInput.replaceChildren(
+                new Option(branchNames.length ? 'Select branch ID' : 'No branches registered', ''),
+                new Option('All Branches', 'ALL'),
+                ...branchChoices.map(branch => new Option(branch.id, branch.name))
+            );
             window.toggleBranchInput();
             void renderLicenceSummary();
         } catch(error) {
@@ -136,11 +153,12 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         const total = usersByEmail.size;
         const format = new Intl.NumberFormat('en-IN');
         const put = (id, text) => { document.getElementById(id).textContent = text; };
-        const branchCounts = new Map(branchNames.map(name => [name, 0]));
+        const branchCounts = new Map(branchChoices.map(branch => [branch.id, 0]));
         for (const user of usersByEmail.values()) {
-            if (user.role === 'user' && branchCounts.has(user.branch)) branchCounts.set(user.branch, branchCounts.get(user.branch) + 1);
+            const branchId = user.branchId || branchIdByName.get(user.branch);
+            if (user.role === 'user' && branchId && branchCounts.has(branchId)) branchCounts.set(branchId, branchCounts.get(branchId) + 1);
         }
-        const breakdown = [...branchCounts].map(([name, count]) => `${name}: ${format.format(count)}`).join(' · ') || 'No branches registered';
+        const breakdown = [...branchCounts].map(([branchId, count]) => `${branchId}: ${format.format(count)}`).join(' · ') || 'No branches registered';
         put('usersBranchBreakdown', `Standard users by branch: ${breakdown}`);
         try {
             const snapshot = await getDoc(doc(db, 'settings', 'licence'));
@@ -206,7 +224,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
                     <tr data-record-id="${escapeHtml(data.userId || email)}" style="border-bottom: 1px solid var(--border);">
                         <td data-label="Email" style="padding: 12px; font-weight: bold;">${escapeHtml(data.phone || email)}</td>
                         <td data-label="Role" style="padding: 12px;"><span style="padding: 4px 8px; border-radius: 6px; font-size: var(--font-size-11px); text-transform: uppercase; font-weight: bold; ${badgeStyle}">${escapeHtml(data.role || 'user')}</span></td>
-                        <td data-label="Branch" style="padding: 12px; font-weight: 600;">${escapeHtml(data.role === 'admin' ? 'All Branches' : data.branch || '-')}</td>
+                        <td data-label="Branch ID" style="padding: 12px; font-weight: 600;">${escapeHtml(data.role === 'admin' ? 'All Branches' : data.branchId || branchIdByName.get(data.branch) || data.branch || '-')}</td>
                         <td data-label="Actions" class="users-actions-cell" style="padding: 12px; text-align: right;">
                             ${isSelf ? '<span style="color: var(--text-muted);">Signed-in account</span>' : `
                                 <div class="users-actions">
@@ -241,7 +259,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         passwordInput.required = false;
         passwordInput.placeholder = 'Leave blank to keep current password';
         roleInput.value = user.role || 'user';
-        branchInput.value = user.branch || '';
+        branchInput.value = user.branch || branchNameById.get(user.branchId) || '';
         setModulePermissions(user.modulePermissions, !user.modulePermissions);
         document.getElementById('userFormTitle').textContent = `Edit ${email}`;
         saveButton.textContent = 'Save Changes';
@@ -256,6 +274,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         const password = passwordInput.value;
         const role = roleInput.value;
         const branch = role === 'admin' ? 'ALL' : role === 'developer' ? 'DEVELOPER' : branchInput.value.trim();
+        const branchId = role === 'user' ? branchIdByName.get(branch) || '' : '';
 
         if (!phoneOnly && (!email || !emailInput.checkValidity())) {
             showMessage('Enter a valid email address.', true);
@@ -283,10 +302,10 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         try {
             let successMessage;
             if (editingEmail) {
-                await updateManagedUser({ currentEmail: editingEmail, email, password, role, branch, modulePermissions: readModulePermissions() });
+                await updateManagedUser({ currentEmail: editingEmail, email, password, role, branch, branchId, modulePermissions: readModulePermissions() });
                 successMessage = `Successfully updated ${phoneOnly ? emailInput.value : email}.`;
             } else {
-                await createManagedUser({ email, password, role, branch, modulePermissions: readModulePermissions() });
+                await createManagedUser({ email, password, role, branch, branchId, modulePermissions: readModulePermissions() });
                 successMessage = `Successfully created ${email}.`;
             }
             window.clearUserForm();

@@ -49,6 +49,14 @@ function validateUserFields(data) {
   return { role, branch };
 }
 
+function branchDisplayId(data = {}, documentId = '') {
+  for (const candidate of [data.branchId, data.id, documentId]) {
+    const match = String(candidate || '').trim().match(/^(?:BRN|BRA|B)[-_ ]*0*(\d+)$/i);
+    if (match) return `B${Number(match[1])}`;
+  }
+  return '';
+}
+
 function careProfileKey(auth) {
   const email = auth.token.email;
   if (typeof email === 'string' && email.trim()) return email.trim().toLowerCase();
@@ -312,9 +320,12 @@ exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
   const { role, branch } = validateUserFields(request.data || {});
   if (role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   const modulePermissions = normalizeModulePermissions(request.data?.modulePermissions, role);
+  let branchId = '';
   if (role === 'user') {
     const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
     if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before creating this user.');
+    branchId = branchDisplayId(branchSnapshot.docs[0].data(), branchSnapshot.docs[0].id);
+    if (!branchId) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
   }
   if ((await db.doc(`users/${email}`).get()).exists) {
     throw new HttpsError('already-exists', 'A Care user profile already exists for this email.');
@@ -333,6 +344,7 @@ exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
       tx.create(db.doc(`users/${email}`), {
       role,
       branch,
+      ...(role === 'user' ? { branchId } : {}),
       ...(modulePermissions ? { modulePermissions } : {}),
       authUid: userRecord.uid,
       updatedAt: new Date()
@@ -366,9 +378,12 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
   protectOwner(email);
   const { role, branch } = validateUserFields(request.data || {});
   const modulePermissions = normalizeModulePermissions(request.data?.modulePermissions, role);
+  let branchId = '';
   if (role === 'user') {
     const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
     if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before saving this user.');
+    branchId = branchDisplayId(branchSnapshot.docs[0].data(), branchSnapshot.docs[0].id);
+    if (!branchId) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
   }
   const password = request.data?.password;
   if (password !== undefined && password !== '' && (typeof password !== 'string' || password.length < 6)) {
@@ -390,7 +405,7 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
     if (role !== 'user' || password) {
       throw new HttpsError('invalid-argument', 'Mobile sign-in accounts can only be assigned a standard user branch here.');
     }
-    await profileRef.update({ branch, modulePermissions, updatedAt: new Date() });
+    await profileRef.update({ branch, branchId, modulePermissions, updatedAt: new Date() });
     return { email };
   }
   if (existingData.role === 'admin' && role !== 'admin') {
@@ -425,6 +440,8 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
       if (email !== currentEmail && (await tx.get(newProfileRef)).exists) throw new HttpsError('already-exists','A user profile already exists for this email.');
       if (existingData.role !== 'admin' && role === 'admin') await checkCapacity(db, tx, 'users', 'maxAdmins');
       const nextProfile = { ...existingData, role, branch, authUid: userRecord.uid, updatedAt: new Date() };
+      if (role === 'user') nextProfile.branchId = branchId;
+      else delete nextProfile.branchId;
       if (modulePermissions) nextProfile.modulePermissions = modulePermissions;
       else delete nextProfile.modulePermissions;
       tx.set(newProfileRef, nextProfile);
@@ -880,13 +897,15 @@ exports.reviewCareAccess = onCall({ region: 'us-central1' }, async request => {
       if (!validIdentity) throw new HttpsError('failed-precondition', 'The verified sign-in identity changed. Contact the applicant.');
       const branchSnapshot = await transaction.get(branchRef);
       if (branchSnapshot.data()?.name !== branch) throw new HttpsError('failed-precondition', 'The clinic branch changed. Refresh the list.');
+      const branchId = branchDisplayId(branchSnapshot.data(), branchSnapshot.id);
+      if (!branchId) throw new HttpsError('failed-precondition', 'The clinic branch is missing a valid branch ID.');
       const profileRef = db.doc(`users/${data.email || `phone_${id}`}`);
       if ((await transaction.get(profileRef)).exists) {
         throw new HttpsError('already-exists', 'A Care profile already exists. An admin must resolve the conflict.');
       }
       await checkCapacity(db, transaction, 'users', 'maxUsers');
       transaction.create(profileRef, {
-        authUid: id, role: 'user', branch, name: data.name, ...(data.phone ? { phone: data.phone } : {}), updatedAt: new Date()
+        authUid: id, role: 'user', branch, branchId, name: data.name, ...(data.phone ? { phone: data.phone } : {}), updatedAt: new Date()
       });
     }
     transaction.update(ref, { status: decision, reviewedAt: new Date(), reviewedBy: request.auth.uid });

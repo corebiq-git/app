@@ -2,6 +2,7 @@ import { db, app } from "../../../js/firebase-config.js";
         import { collection, getDocs, updateDoc, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
+        import { branchDisplayId } from '../../../js/branch-identifiers.js';
         const createLicensedBranch = httpsCallable(getFunctions(app,'us-central1'),'createLicensedBranch');
         window.branchDataCache = {};
 
@@ -92,7 +93,8 @@ import { db, app } from "../../../js/firebase-config.js";
 
                 const isAdmin = !(window.currentUser && window.currentUser.role !== 'admin');
 
-                branchesList.forEach((data) => {
+                branchesList.forEach((data, index) => {
+                    const displayBranchId = branchDisplayId(data, data.docId, index);
                     let mapHtml = data.mapLink ? `<a href="${data.mapLink}" target="_blank" rel="noopener noreferrer" class="branch-map-link"><span class="material-symbols-rounded">location_on</span>View Map</a>` : `<span style="color: #999; font-size: var(--font-xs);">N/A</span>`;
 
                     let actionHtml = '';
@@ -105,7 +107,7 @@ import { db, app } from "../../../js/firebase-config.js";
                     const tr = document.createElement('tr');
                     tr.dataset.recordId = data.branchId || docSnap.id;
                     tr.innerHTML = `
-                        <td data-label="Branch"><div class="branch-info"><span class="bid">${data.branchId || 'B-000'}</span><strong>${data.name || 'Unknown'}</strong></div></td>
+                        <td data-label="Branch"><div class="branch-info"><span class="bid">${displayBranchId}</span><strong>${data.name || 'Unknown'}</strong></div></td>
                         <td data-label="Contact">${data.contact || '--'}</td>
                         <td data-label="Email">${data.email || '--'}</td>
                         <td data-label="Maps">${mapHtml}</td>
@@ -129,7 +131,7 @@ import { db, app } from "../../../js/firebase-config.js";
             if(!data) return;
 
             document.getElementById('branchDocId').value = docId;
-            document.getElementById('branchIdDisplay').value = data.branchId || '';
+            document.getElementById('branchIdDisplay').value = branchDisplayId(data, docId);
             document.getElementById('branchName').value = data.name || '';
             document.getElementById('branchAddress').value = data.address || '';
             document.getElementById('branchContact').value = data.contact || '';

@@ -178,7 +178,7 @@
         <dialog id="userEditor" aria-labelledby="userFormTitle" class="users-form-card care-entry-modal" style="background: var(--surface); padding: 24px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px;">
             <header class="care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><h3 id="userFormTitle">Add User</h3><button type="button" id="closeUserPopup" aria-label="Close">×</button></header><div class="care-dialog-fields">
             <p style="font-size: var(--font-sm); color: var(--text-muted); margin-bottom: 16px;">
-                Create accounts or update a user's email, password, role, and branch assignment.
+                Create accounts or update a user's email, password, role, and branch ID assignment.
             </p>
             
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
@@ -198,7 +198,7 @@
                     </select>
                 </div>
                 <div>
-                    <label style="font-size: var(--font-xs); color: var(--text-muted); font-weight: bold;">Branch Assignment</label>
+                    <label style="font-size: var(--font-xs); color: var(--text-muted); font-weight: bold;">Branch ID (B1–B6)</label>
                     <select id="editUserBranch" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;"><option value="">Loading branches...</option></select>
                 </div>
             </div>
@@ -227,7 +227,7 @@
                     <tr style="background: #FAFAFA; border-bottom: 1px solid var(--border);">
                         <th style="padding: 12px;">Email</th>
                         <th style="padding: 12px;">Role</th>
-                        <th style="padding: 12px;">Branch</th>
+                        <th style="padding: 12px;">Branch ID</th>
                         <th style="padding: 12px; text-align: right;">Actions</th>
                     </tr>
                 </thead>
