@@ -1,0 +1,162 @@
+* {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .dark body {
+      background-color: #09090a;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'Roboto Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile-First Android Frame */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      background-color: #f0f4f9;
+      color: #1f1f1f;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .dark .app-shell {
+      background-color: #131314;
+      color: #e3e3e3;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+      }
+      .dark .app-shell {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    /* 4-Color Google Rainbow Gradient Border for Black Hero Card */
+    .rainbow-border-wrap {
+      background: linear-gradient(135deg, #ea4335 0%, #fbbc04 33%, #34a853 66%, #4285f4 100%);
+      padding: 2px;
+      border-radius: 26px;
+    }
+
+    /* 4-Color Google Avatar Ring */
+    .avatar-google-ring {
+      background: conic-gradient(from 45deg, #4285f4 0deg 90deg, #34a853 90deg 180deg, #fbbc04 180deg 270deg, #ea4335 270deg 360deg);
+      padding: 2px;
+      border-radius: 9999px;
+    }
+
+    /* Hide Scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth Drawer, Sheet & Dropdown Transitions */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .dropdown-popup {
+      transform-origin: top left;
+      transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .dropdown-closed {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.95);
+      pointer-events: none;
+    }
+    .dropdown-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Material 3 Active Nav Pill */
+    .nav-pill-active {
+      background-color: #c2e7ff;
+      color: #001d35;
+    }
+    .dark .nav-pill-active {
+      background-color: #004a77;
+      color: #c2e7ff;
+    }
+
+    /* Sidebar Active Item */
+    .sidebar-item-active {
+      background-color: #c2e7ff;
+      color: #001d35;
+      font-weight: 600;
+    }
+    .dark .sidebar-item-active {
+      background-color: #004a77;
+      color: #c2e7ff;
+      font-weight: 600;
+    }
+  
+
+    /* Larger brand mark and expandable header search */
+    .header-brand {
+      width: 64px;
+      height: 48px;
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .header-brand img {
+      display: block;
+      width: 64px;
+      height: 40px;
+      object-fit: contain;
+    }
+    .header-brand:focus-visible {
+      outline: 2px solid #1a73e8;
+      outline-offset: 2px;
+    }
+    .global-search-wrap {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 12px;
+      right: 12px;
+      z-index: 50;
+      padding: 8px;
+      border: 1px solid #e0e3e7;
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.2);
+    }
+    .dark .global-search-wrap {
+      border-color: #333537;
+      background: #1e1f20;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
