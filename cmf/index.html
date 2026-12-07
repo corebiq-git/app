@@ -167,10 +167,10 @@
     }
   
 
-    /* Compact branded home link in the sticky header */
+    /* Larger brand mark and expandable header search */
     .header-brand {
-      width: 46px;
-      height: 40px;
+      width: 64px;
+      height: 48px;
       display: flex;
       flex: 0 0 auto;
       align-items: center;
@@ -180,13 +180,30 @@
     }
     .header-brand img {
       display: block;
-      width: 46px;
-      height: 32px;
+      width: 64px;
+      height: 40px;
       object-fit: contain;
     }
     .header-brand:focus-visible {
       outline: 2px solid #1a73e8;
       outline-offset: 2px;
+    }
+    .global-search-wrap {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 12px;
+      right: 12px;
+      z-index: 50;
+      padding: 8px;
+      border: 1px solid #e0e3e7;
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.2);
+    }
+    .dark .global-search-wrap {
+      border-color: #333537;
+      background: #1e1f20;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
   </style>
 </head>
@@ -211,24 +228,31 @@
         <img src="./assets/header-logo.png" alt="TAXODIT" />
       </a>
 
-      <!-- Global Search Bar -->
-      <div class="relative flex-1 min-w-0">
-        <i data-lucide="search" class="w-4 h-4 text-[#444746] dark:text-[#c4c7c5] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input
-          id="global-search-input"
-          type="text"
-          placeholder="Search clients, GST, vault..."
-          autocomplete="off"
-          oninput="handleGlobalSearch(this.value)"
-          onfocus="handleGlobalSearch(this.value)"
-          class="w-full h-10 pl-9 pr-7 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] text-[13px] text-[#1f1f1f] dark:text-[#e3e3e3] placeholder-[#444746]/70 focus:outline-none focus:border-[#1a73e8] transition"
-        />
-        <button id="btn-clear-global-search" onclick="clearGlobalSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#e0e3e7] dark:bg-[#333537] items-center justify-center text-[#444746] dark:text-[#c4c7c5]">
-          <i data-lucide="x" class="w-3 h-3"></i>
-        </button>
+      <!-- Expandable Global Search -->
+      <button id="btn-open-global-search" type="button" onclick="toggleGlobalSearch()" aria-label="Open search" aria-expanded="false" aria-controls="global-search-wrap" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-[#1f1f1f] dark:text-[#e3e3e3] hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition">
+        <i data-lucide="search" class="w-5 h-5"></i>
+      </button>
 
-        <!-- Live Global Search Results Dropdown -->
-        <div id="global-search-results" class="hidden absolute left-0 right-0 top-12 z-40 bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-2xl shadow-xl max-h-72 overflow-y-auto p-2 space-y-1"></div>
+      <div id="global-search-wrap" class="global-search-wrap hidden">
+        <div class="relative min-w-0">
+          <i data-lucide="search" class="w-4 h-4 text-[#444746] dark:text-[#c4c7c5] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="global-search-input"
+            type="text"
+            placeholder="Search clients, GST, vault..."
+            autocomplete="off"
+            oninput="handleGlobalSearch(this.value)"
+            onfocus="handleGlobalSearch(this.value)"
+            onkeydown="if (event.key === 'Escape') closeGlobalSearch(true)"
+            class="w-full h-10 pl-9 pr-7 rounded-full bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] text-[13px] text-[#1f1f1f] dark:text-[#e3e3e3] placeholder-[#444746]/70 focus:outline-none focus:border-[#1a73e8] transition"
+          />
+          <button id="btn-clear-global-search" type="button" onclick="clearGlobalSearch()" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#e0e3e7] dark:bg-[#333537] items-center justify-center text-[#444746] dark:text-[#c4c7c5]">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+
+          <!-- Live Global Search Results Dropdown -->
+          <div id="global-search-results" class="hidden absolute left-0 right-0 top-12 z-40 bg-white dark:bg-[#1e1f20] border border-[#e0e3e7] dark:border-[#333537] rounded-2xl shadow-xl max-h-72 overflow-y-auto p-2 space-y-1"></div>
+        </div>
       </div>
 
       <!-- Day/Night Toggle -->
@@ -1284,6 +1308,11 @@
       if (searchBox && !searchBox.contains(e.target) && e.target !== searchInput) {
         searchBox.classList.add('hidden');
       }
+      const searchWrap = document.getElementById('global-search-wrap');
+      const searchTrigger = document.getElementById('btn-open-global-search');
+      if (searchWrap && !searchWrap.contains(e.target) && !searchTrigger?.contains(e.target)) {
+        closeGlobalSearch();
+      }
       // Close any open client autocomplete dropdown when clicking outside
       if (!e.target.closest('.client-sugg-wrap')) {
         hideAllClientSuggestions();
@@ -1381,6 +1410,37 @@
     // ------------------------------------------------------------------
     // 6. GLOBAL HEADER SEARCH
     // ------------------------------------------------------------------
+    function toggleGlobalSearch() {
+      const wrap = document.getElementById('global-search-wrap');
+      const trigger = document.getElementById('btn-open-global-search');
+      const input = document.getElementById('global-search-input');
+      if (!wrap) return;
+
+      if (!wrap.classList.contains('hidden')) {
+        closeGlobalSearch(true);
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      trigger?.setAttribute('aria-expanded', 'true');
+      input?.focus();
+    }
+
+    function closeGlobalSearch(restoreFocus = false) {
+      const wrap = document.getElementById('global-search-wrap');
+      const results = document.getElementById('global-search-results');
+      const clearBtn = document.getElementById('btn-clear-global-search');
+      const trigger = document.getElementById('btn-open-global-search');
+      if (!wrap) return;
+
+      wrap.classList.add('hidden');
+      results?.classList.add('hidden');
+      clearBtn?.classList.add('hidden');
+      clearBtn?.classList.remove('flex');
+      trigger?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) trigger?.focus();
+    }
+
     function handleGlobalSearch(query) {
       const q = (query || '').trim().toLowerCase();
       const resBox = document.getElementById('global-search-results');
@@ -1446,6 +1506,7 @@
 
     function selectSearchResult(module, id) {
       clearGlobalSearch();
+      closeGlobalSearch();
       switchModule(module);
       if (module === 'compliances' && id) {
         openComplianceDetail(id);
