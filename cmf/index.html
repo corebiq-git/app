@@ -10,8 +10,12 @@
   <meta name="apple-mobile-web-app-title" content="TAXODIT Admin" />
   <title>TAXODIT Admin — Compliance & Tax Ecosystem</title>
 
-  <!-- Inline PWA Web App Manifest for Android Installability -->
-  <link rel="manifest" href='data:application/manifest+json,{"name":"TAXODIT Admin App","short_name":"TAXODIT","start_url":".","display":"standalone","background_color":"#f0f4f9","theme_color":"#1a73e8","orientation":"portrait"}' />
+  <!-- PWA manifest and brand assets -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="shortcut icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+  <meta name="application-name" content="TAXODIT Admin" />
 
   <!-- Google Fonts: Outfit (Google Sans feel), Inter (UI/Body), Roboto Mono (Dates, IDs, INR) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -161,6 +165,29 @@
       color: #c2e7ff;
       font-weight: 600;
     }
+  
+
+    /* Compact branded home link in the sticky header */
+    .header-brand {
+      width: 46px;
+      height: 40px;
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .header-brand img {
+      display: block;
+      width: 46px;
+      height: 32px;
+      object-fit: contain;
+    }
+    .header-brand:focus-visible {
+      outline: 2px solid #1a73e8;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body class="antialiased">
@@ -178,6 +205,11 @@
           <line x1="4" y1="17" x2="18" y2="17" />
         </svg>
       </button>
+
+      <!-- TAXODIT Header Logo -->
+      <a id="header-brand" href="./index.html" class="header-brand shrink-0" aria-label="Go to TAXODIT dashboard">
+        <img src="./assets/header-logo.png" alt="TAXODIT" />
+      </a>
 
       <!-- Global Search Bar -->
       <div class="relative flex-1 min-w-0">
