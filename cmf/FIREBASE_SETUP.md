@@ -12,10 +12,10 @@ The CMF app is configured for Firebase project `cmp0002-cmfilings` (the web conf
 
 ## One-time Firebase setup
 
-1. In Firebase Console, open `cmp0002-cmfilings`. Enable **Authentication → Google** and create the Cloud Firestore **`(default)`** database (leave the Database ID blank). CMF's browser app and Cloud Functions currently connect to `(default)`. A named database such as `cmdb0002-cmfilings` is separate and is not used by this code.
+1. In Firebase Console, open project `cmp0002-cmfilings`. Enable **Authentication → Google** and select the existing Firestore database ID `cmdb0002-cmfilings`. The CMF browser client now explicitly connects to this named database.
 2. Add the deployed app's domain to Authentication **Authorized domains** (for example, `app.corebiq.com` and `corebiq-git.github.io`).
 3. Sign in from the CMF Settings → Firebase card. Copy the UID displayed by the app.
-4. In the **`(default)`** Firestore database, create document `cmf_admins/<UID>` with these fields:
+4. In database `cmdb0002-cmfilings`, create document `cmf_admins/<UID>` with these fields:
    - `active` — boolean `true`
    - `role` — string `admin`
 5. Return to the app and tap **Check admin access**, then **Refresh Firebase**. If Firestore is empty, review the visible local rows and tap **Upload local records** once. That upload includes any sample/demo rows still visible.
@@ -23,7 +23,7 @@ The CMF app is configured for Firebase project `cmp0002-cmfilings` (the web conf
 
 ### Firestore rules
 
-`firestore-cmf.rules` contains CMF's rules. Publish them to the **`(default)`** database used by CMF. Firestore rules are configured per database; preserve any existing rules on that database by merging the CMF matches. The rules file is intentionally not included in the default `firebase deploy` target.
+`firestore-cmf.rules` contains CMF's rules. Publish them to database `cmdb0002-cmfilings`. Firestore rules are configured per database; preserve any existing rules on that database by merging the CMF matches. The rules file is intentionally not included in the default `firebase deploy` target.
 
 The admin document is created in Firebase Console, not by a browser action. This prevents a signed-in user from granting themselves admin access.
 
@@ -47,7 +47,7 @@ The admin document is created in Firebase Console, not by a browser action. This
    - `payment_link.cancelled`
 4. Use the exact same webhook secret in Razorpay and Firebase Secret Manager. A webhook signature is checked against the raw request body before any payment status is changed.
 
-The callable function and webhook run in `asia-south1`. A Firebase project on the Blaze plan is required to deploy Cloud Functions. The current function deliberately rejects any key ID that does not start with `rzp_test_`; live mode needs a deliberate code change after test payments and webhook updates are verified.
+The callable function and webhook run in `asia-south1`. They currently use the `(default)` Firestore database; align the function database with `cmdb0002-cmfilings` before deploying Razorpay functions. A Firebase project on the Blaze plan is required to deploy Cloud Functions. The current function deliberately rejects any key ID that does not start with `rzp_test_`; live mode needs a deliberate code change after test payments and webhook updates are verified.
 
 ## Google Sheets and Drive setup
 
