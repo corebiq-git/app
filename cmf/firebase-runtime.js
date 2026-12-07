@@ -31,7 +31,9 @@ if (!config || !config.projectId) {
 
 const app = getApps().length ? getApp() : initializeApp(config);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = config.firestoreDatabaseId
+  ? getFirestore(app, config.firestoreDatabaseId)
+  : getFirestore(app);
 const functions = getFunctions(app, "asia-south1");
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
