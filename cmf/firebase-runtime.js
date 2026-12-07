@@ -11,6 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore,
+  enableNetwork,
   collection,
   doc,
   getDoc,
@@ -68,8 +69,17 @@ async function signIn() {
 }
 
 async function getAdmin(uid) {
-  const snapshot = await getDoc(doc(db, "cmf_admins", uid));
-  return snapshot.exists() ? snapshot.data() : null;
+  const reference = doc(db, "cmf_admins", uid);
+  try {
+    const snapshot = await getDoc(reference);
+    return snapshot.exists() ? snapshot.data() : null;
+  } catch (error) {
+    if (error?.code !== "unavailable") throw error;
+    // Re-enable Firestore networking and retry once after a transient offline state.
+    await enableNetwork(db);
+    const retry = await getDoc(reference);
+    return retry.exists() ? retry.data() : null;
+  }
 }
 
 async function loadRecords() {
