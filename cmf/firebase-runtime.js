@@ -5,7 +5,6 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
   getRedirectResult,
   onAuthStateChanged,
   signOut
@@ -62,8 +61,7 @@ function timestampToIso(value) {
 }
 
 async function signIn() {
-  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (mobile) return signInWithRedirect(auth, googleProvider);
+  // Start the account chooser directly from the button click on desktop and mobile browsers.
   return signInWithPopup(auth, googleProvider);
 }
 
