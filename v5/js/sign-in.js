@@ -96,6 +96,7 @@ async function displayAccess(user, reloadIdentity = false) {
     const messages = {
         pending: ['Approval pending', 'A Developer or Admin will review your request. Use Check status after approval.'],
         rejected: ['Access not approved', 'Contact your clinic administrator for help.'],
+        expired: ['Licence expired', 'Contact the Super Admin to renew the Care licence before continuing.'],
         unavailable: ['Access unavailable', 'Contact your clinic administrator to restore access.'],
         unregistered: needsEmail
             ? ['Verify your email', 'Open the verification link in your email, then select Check status.']

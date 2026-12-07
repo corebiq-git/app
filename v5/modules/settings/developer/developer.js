@@ -52,16 +52,18 @@ function renderWorkspace(data) {
     put('version', window.COREBIQ_APP_VERSION || 'Unavailable');
     const provisioning = byId('provisioning');
     if (provisioning) {
-        provisioning.hidden = data.role !== 'developer';
+        provisioning.hidden = data.role !== 'developer' && data.isSuperAdmin !== true;
         const provisioningForm = byId('provisioning-form');
         if (data.subscription) {
             provisioningForm.elements.namedItem('maxUsers').value = data.subscription.maxUsers || 20;
+            provisioningForm.elements.namedItem('maxAdmins').value = data.subscription.maxAdmins || 5;
             provisioningForm.elements.namedItem('maxBranches').value = data.subscription.maxBranches || 5;
+            provisioningForm.elements.namedItem('validUntil').value = data.subscription.validUntil || '';
         }
-        put('admin-count', number.format(data.adminCount || 0));
+        put('admin-count', `${number.format(data.adminCount || 0)} / ${number.format(data.subscription?.maxAdmins || 5)}`);
         put('user-count', number.format(data.userCount || 0));
-        put('licensed-user-count', number.format(data.licensedUserCount || 0));
-        put('branch-count', number.format(data.branchCount || 0));
+        put('licensed-user-count', `${number.format(data.licensedUserCount || 0)} / ${number.format(data.subscription?.maxUsers || 20)}`);
+        put('branch-count', `${number.format(data.branchCount || 0)} / ${number.format(data.subscription?.maxBranches || 5)}`);
         const hasAdmin = (data.adminCount || 0) > 0;
         provisioningForm.elements.namedItem('adminEmail').closest('label').hidden = hasAdmin;
         provisioningForm.elements.namedItem('adminPassword').closest('label').hidden = hasAdmin;
@@ -171,8 +173,10 @@ const provisioningForm = byId('provisioning-form');
 provisioningForm.addEventListener('submit', async event => {
     event.preventDefault();
     const submit = provisioningForm.querySelector('button');
+    const maxAdmins = Number(provisioningForm.elements.namedItem('maxAdmins').value);
     const maxUsers = Number(provisioningForm.elements.namedItem('maxUsers').value);
     const maxBranches = Number(provisioningForm.elements.namedItem('maxBranches').value);
+    const validUntil = provisioningForm.elements.namedItem('validUntil').value;
     const adminEmail = provisioningForm.elements.namedItem('adminEmail').value.trim();
     const adminPassword = provisioningForm.elements.namedItem('adminPassword').value;
     if ((adminEmail && !adminPassword) || (!adminEmail && adminPassword)) {
@@ -182,7 +186,7 @@ provisioningForm.addEventListener('submit', async event => {
     submit.disabled = true;
     put('provisioning-status', 'Saving workspace limits…');
     try {
-        await saveLicence({ maxUsers, maxBranches });
+        await saveLicence({ maxAdmins, maxUsers, maxBranches, validUntil });
         if (adminEmail && adminPassword) {
             await createInitialAdmin({ email: adminEmail, password: adminPassword });
             provisioningForm.elements.namedItem('adminEmail').value = '';

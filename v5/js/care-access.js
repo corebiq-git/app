@@ -12,14 +12,10 @@ export function careProfileKey(user) {
 
 export async function resolveCareAccess(user) {
     const ref = doc(db, 'users', careProfileKey(user));
-    try {
-        const snapshot = await getDoc(ref);
-        if (snapshot.exists()) return { status: 'approved', profile: snapshot.data() };
-    } catch (error) {
-        if (error.code !== 'permission-denied') throw error;
-    }
     const { data } = await check();
     if (data.status !== 'approved') return data;
+    if (data.profile) return data;
+    // Older deployed callables return only the status; load the profile until they are updated.
     const snapshot = await getDoc(ref);
     return snapshot.exists() ? { status: 'approved', profile: snapshot.data() } : { status: 'unavailable' };
 }

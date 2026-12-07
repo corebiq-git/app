@@ -88,13 +88,28 @@ async function careProfile(request) {
 
 const SUPER_ADMIN_UID = 'lLtIC9z5mJg4TMU3VjXvl1D12uO2';
 const SUPER_ADMIN_EMAIL = 'corebiq@gmail.com';
+const CARE_MODULE_KEYS = Object.freeze([
+  'view-dashboard','view-patients','view-corebiq-ai','view-contacts','view-appointments',
+  'view-my-tasks','view-razorpay','view-voucher','view-transaction','view-cash-ledger',
+  'view-bank-ledger','view-ledger-master','view-ledgers','view-branches','view-therapist',
+  'view-calender','view-staff','view-attendance','view-payroll','view-users','view-developer',
+  'view-company','view-letterhead','view-bank-card','view-report','view-payroll-template',
+  'view-seal','view-qr','view-updates','view-licenceinfo','view-aboutapp','view-privacy',
+  'view-backup','view-calc'
+]);
+const CARE_MODULE_ACTIONS = Object.freeze(['view','add','edit','delete']);
+function isSuperAdminIdentity(uid, email) {
+  return uid === SUPER_ADMIN_UID && email === SUPER_ADMIN_EMAIL;
+}
 function protectOwner(email, uid) {
   if (email === SUPER_ADMIN_EMAIL || uid === SUPER_ADMIN_UID) throw new HttpsError('permission-denied', 'The Super Admin account is protected.');
 }
 async function requireAdmin(request) {
   const { db, key, profile } = await careProfile(request);
   if (profile?.role !== 'admin') throw new HttpsError('permission-denied', 'Only administrators can manage users.');
-  return { db, callerEmail: key, isSuperAdmin: request.auth.uid === SUPER_ADMIN_UID && key === SUPER_ADMIN_EMAIL };
+  const isSuperAdmin = isSuperAdminIdentity(request.auth.uid, key);
+  if (!isSuperAdmin) await assertLicenceActive(db);
+  return { db, callerEmail: key, isSuperAdmin };
 }
 
 function managedProfileKey(value) {
@@ -108,7 +123,7 @@ function preventSelfManagement(targetEmail, callerEmail) {
 }
 
 async function preventLastAdminRemoval(db, targetEmail) {
-  const adminSnapshot = await db.collection('users').where('role', '==', 'admin').get();
+  const adminSnapshot = await db.collection('users').where('role', '==', 'admin').limit(2).get();
   if (adminSnapshot.size <= 1 && adminSnapshot.docs.some(snapshot => snapshot.id === targetEmail)) {
     throw new HttpsError('failed-precondition', 'The last administrator cannot be demoted or deleted.');
   }
@@ -116,7 +131,7 @@ async function preventLastAdminRemoval(db, targetEmail) {
 
 
 // Licence limits count admin and user profiles, excluding Developer accounts and pending Auth identities.
-const professionalLicence = Object.freeze({plan:'Professional', maxCompanies:1, maxBranches:5, maxUsers:20});
+const professionalLicence = Object.freeze({plan:'Professional', maxCompanies:1, maxAdmins:5, maxBranches:5, maxUsers:20, validUntil:''});
 function licensedUsers(db) {
   return db.collection('users').where('role','in',['admin','user']);
 }
@@ -125,38 +140,83 @@ async function licenceInTransaction(db, tx) {
   const snap = await tx.get(ref);
   return {ref, limits: {...professionalLicence, ...snap.data()}};
 }
-async function checkCapacity(db, tx, collectionName, limitKey) {
+function licenceExpiry(validUntil) {
+  if (typeof validUntil !== 'string' || !validUntil) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) throw new HttpsError('failed-precondition','The licence validity date is invalid.');
+  const [year, month, day] = validUntil.split('-').map(Number);
+  const expiry = new Date(Date.UTC(year, month - 1, day, 18, 29, 59, 999));
+  if (!Number.isFinite(expiry.getTime()) || expiry.toISOString().slice(0, 10) !== validUntil) {
+    throw new HttpsError('failed-precondition','The licence validity date is invalid.');
+  }
+  return expiry;
+}
+async function assertLicenceActive(db) {
+  const snapshot = await db.doc('settings/licence').get();
+  const expiry = licenceExpiry(snapshot.data()?.validUntil || '');
+  if (expiry && Date.now() > expiry.getTime()) {
+    throw new HttpsError('permission-denied','This Care licence has expired. Contact the Super Admin to renew it.');
+  }
+}
+function normalizeModulePermissions(value, role) {
+  if (role === 'admin') return undefined;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new HttpsError('invalid-argument','Choose module permissions for this user.');
+  }
+  for (const key of Object.keys(value)) {
+    if (!CARE_MODULE_KEYS.includes(key)) throw new HttpsError('invalid-argument','A module permission is not supported.');
+  }
+  const result = {};
+  for (const key of CARE_MODULE_KEYS) {
+    const submitted = value[key] || {};
+    if (typeof submitted !== 'object' || Array.isArray(submitted) || Object.keys(submitted).some(action => !CARE_MODULE_ACTIONS.includes(action))) {
+      throw new HttpsError('invalid-argument','A module permission setting is invalid.');
+    }
+    result[key] = Object.fromEntries(CARE_MODULE_ACTIONS.map(action => {
+      if (submitted[action] !== undefined && typeof submitted[action] !== 'boolean') {
+        throw new HttpsError('invalid-argument','Module permissions must be enabled or disabled.');
+      }
+      return [action, submitted[action] === true];
+    }));
+  }
+  return result;
+}
+async function checkCapacity(db, tx, collectionName, limitKey, writeLock = true) {
   const {ref, limits} = await licenceInTransaction(db, tx);
   const limit = limits[limitKey];
   if (!Number.isSafeInteger(limit) || limit < 1) throw new HttpsError('failed-precondition','Invalid licence configuration.');
-  const capacityQuery = collectionName === 'users'
+  const capacityQuery = limitKey === 'maxUsers'
     ? licensedUsers(db).limit(limit)
-    : db.collection(collectionName).limit(limit);
+    : limitKey === 'maxAdmins'
+      ? db.collection('users').where('role','==','admin').limit(limit)
+      : db.collection(collectionName).limit(limit);
   const records = await tx.get(capacityQuery);
-  if (records.size >= limit) throw new HttpsError('resource-exhausted', 'Licensed '+collectionName+' limit reached ('+limit+').');
+  if (records.size >= limit) throw new HttpsError('resource-exhausted', 'Licensed '+(limitKey === 'maxAdmins' ? 'administrator' : collectionName)+' limit reached ('+limit+').');
   // Shared write serializes concurrent provisioning and licence changes.
-  tx.set(ref, {...limits, capacityUpdatedAt:new Date()}, {merge:true});
+  if (writeLock) tx.set(ref, {...limits, capacityUpdatedAt:new Date()}, {merge:true});
 }
 exports.saveLicence = onCall({region:'us-central1'}, async request => {
-  const { profile } = await careProfile(request);
-  if (profile?.role !== 'developer') throw new HttpsError('permission-denied','Developer account required.');
-  const {maxBranches,maxUsers} = request.data || {};
-  if (![maxBranches,maxUsers].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000)) throw new HttpsError('invalid-argument','Invalid limits.');
+  const { profile, key } = await careProfile(request);
+  if (profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth.uid, key)) throw new HttpsError('permission-denied','Super Admin access required to change the licence.');
+  const {maxAdmins,maxBranches,maxUsers,validUntil=''} = request.data || {};
+  if (![maxAdmins,maxBranches,maxUsers].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000) || maxAdmins > maxUsers) throw new HttpsError('invalid-argument','Enter valid licence limits. Administrator seats cannot exceed total account seats.');
+  if (validUntil !== '' && typeof validUntil !== 'string') throw new HttpsError('invalid-argument','Select a valid licence end date.');
+  const expiry = licenceExpiry(validUntil);
   const db=getFirestore(databaseId);
   return db.runTransaction(async tx=>{
     const {ref}=await licenceInTransaction(db,tx);
+    const admins=await tx.get(db.collection('users').where('role','==','admin').limit(maxAdmins+1));
     const branches=await tx.get(db.collection('branches').limit(maxBranches+1));
     const users=await tx.get(licensedUsers(db).limit(maxUsers+1));
-    if(branches.size>maxBranches||users.size>maxUsers) throw new HttpsError('failed-precondition','Existing records exceed requested limits.');
-    const limits={...professionalLicence,maxBranches,maxUsers};
-    tx.set(ref,{...limits,updatedAt:new Date(),updatedBy:request.auth.uid},{merge:true});
+    if(admins.size>maxAdmins||branches.size>maxBranches||users.size>maxUsers) throw new HttpsError('failed-precondition','Existing accounts or branches exceed one or more requested limits.');
+    const limits={...professionalLicence,maxAdmins,maxBranches,maxUsers,validUntil};
+    tx.set(ref,{...limits,validUntilAt:expiry,updatedAt:new Date(),updatedBy:request.auth.uid},{merge:true});
     return limits;
   });
 });
 
 exports.createInitialAdmin = onCall({region:'us-central1'}, async request=>{
-  const {profile,db}=await careProfile(request);
-  if(profile?.role !== 'developer') throw new HttpsError('permission-denied','Developer account required.');
+  const {profile,db,key}=await careProfile(request);
+  if(profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth.uid,key)) throw new HttpsError('permission-denied','Super Admin access required.');
   const email=normalizeEmail(request.data?.email);
   protectOwner(email);
   const password=request.data?.password;
@@ -167,7 +227,8 @@ exports.createInitialAdmin = onCall({region:'us-central1'}, async request=>{
     await db.runTransaction(async tx=>{
       const admins=await tx.get(db.collection('users').where('role','==','admin').limit(1));
       if(!admins.empty) throw new HttpsError('failed-precondition','An administrator already exists. Use User Access Management for additional users.');
-      await checkCapacity(db,tx,'users','maxUsers');
+      await checkCapacity(db,tx,'users','maxUsers',false);
+      await checkCapacity(db,tx,'users','maxAdmins');
       tx.create(db.doc(`users/${email}`),{
         role:'admin',
         branch:'ALL',
@@ -245,12 +306,12 @@ exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
 });
 
 exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
-  const { db, isSuperAdmin } = await requireAdmin(request);
+  const { db } = await requireAdmin(request);
   const email = normalizeEmail(request.data?.email);
   protectOwner(email);
   const { role, branch } = validateUserFields(request.data || {});
-  if (role === 'admin' && !isSuperAdmin) throw new HttpsError('permission-denied','Only Super Admin can create administrators.');
   if (role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
+  const modulePermissions = normalizeModulePermissions(request.data?.modulePermissions, role);
   if (role === 'user') {
     const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
     if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before creating this user.');
@@ -267,10 +328,12 @@ exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
   try {
     userRecord = await getAuth().createUser({ email, password });
     await db.runTransaction(async tx => {
-      await checkCapacity(db, tx, 'users', 'maxUsers');
+      await checkCapacity(db, tx, 'users', 'maxUsers', role !== 'admin');
+      if (role === 'admin') await checkCapacity(db, tx, 'users', 'maxAdmins');
       tx.create(db.doc(`users/${email}`), {
       role,
       branch,
+      ...(modulePermissions ? { modulePermissions } : {}),
       authUid: userRecord.uid,
       updatedAt: new Date()
       });
@@ -294,7 +357,7 @@ exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
 });
 
 exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
-  const { db, callerEmail, isSuperAdmin } = await requireAdmin(request);
+  const { db, callerEmail } = await requireAdmin(request);
   const currentEmail = managedProfileKey(request.data?.currentEmail);
   const phoneOnly = currentEmail.startsWith('phone_') && !currentEmail.includes('@');
   const email = phoneOnly ? currentEmail : normalizeEmail(request.data?.email);
@@ -302,6 +365,7 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
   protectOwner(currentEmail);
   protectOwner(email);
   const { role, branch } = validateUserFields(request.data || {});
+  const modulePermissions = normalizeModulePermissions(request.data?.modulePermissions, role);
   if (role === 'user') {
     const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
     if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before saving this user.');
@@ -321,13 +385,12 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
   }
   const existingData = profileSnapshot.data();
   protectOwner(currentEmail, existingData.authUid);
-  if (!isSuperAdmin && (existingData.role === 'admin' || role === 'admin')) throw new HttpsError('permission-denied','Only Super Admin can manage administrators.');
   if (role === 'developer' || existingData.role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (phoneOnly) {
     if (role !== 'user' || password) {
       throw new HttpsError('invalid-argument', 'Mobile sign-in accounts can only be assigned a standard user branch here.');
     }
-    await profileRef.update({ branch, updatedAt: new Date() });
+    await profileRef.update({ branch, modulePermissions, updatedAt: new Date() });
     return { email };
   }
   if (existingData.role === 'admin' && role !== 'admin') {
@@ -356,10 +419,17 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
       authEmailChanged = email !== currentEmail;
     }
     const newProfileRef = db.doc(`users/${email}`);
-    const batch = db.batch();
-    batch.set(newProfileRef, { ...existingData, role, branch, authUid: userRecord.uid, updatedAt: new Date() });
-    if (email !== currentEmail) batch.delete(profileRef);
-    await batch.commit();
+    await db.runTransaction(async tx => {
+      const current = await tx.get(profileRef);
+      if (!current.exists || current.data().authUid !== userRecord.uid) throw new HttpsError('not-found','The user profile changed. Refresh and try again.');
+      if (email !== currentEmail && (await tx.get(newProfileRef)).exists) throw new HttpsError('already-exists','A user profile already exists for this email.');
+      if (existingData.role !== 'admin' && role === 'admin') await checkCapacity(db, tx, 'users', 'maxAdmins');
+      const nextProfile = { ...existingData, role, branch, authUid: userRecord.uid, updatedAt: new Date() };
+      if (modulePermissions) nextProfile.modulePermissions = modulePermissions;
+      else delete nextProfile.modulePermissions;
+      tx.set(newProfileRef, nextProfile);
+      if (email !== currentEmail) tx.delete(profileRef);
+    });
   } catch (error) {
     logger.error('Unable to update managed user.', error);
     if (authEmailChanged) {
@@ -372,13 +442,14 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
     if (error.code === 'auth/email-already-exists') {
       throw new HttpsError('already-exists', 'An account already exists for this email.');
     }
+    if (error instanceof HttpsError) throw error;
     throw new HttpsError('internal', 'Unable to update the user account.');
   }
   return { email };
 });
 
 exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
-  const { db, callerEmail, isSuperAdmin } = await requireAdmin(request);
+  const { db, callerEmail } = await requireAdmin(request);
   const email = managedProfileKey(request.data?.email);
   preventSelfManagement(email, callerEmail);
   protectOwner(email);
@@ -388,7 +459,6 @@ exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw new HttpsError('not-found', 'The user profile no longer exists.');
   }
   protectOwner(email, profileSnapshot.data().authUid);
-  if (!isSuperAdmin && profileSnapshot.data().role === 'admin') throw new HttpsError('permission-denied','Only Super Admin can manage administrators.');
   if (profileSnapshot.data().role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (profileSnapshot.data().role === 'admin') {
     await preventLastAdminRemoval(db, email);
@@ -548,12 +618,14 @@ let billingCache;
 let billingRequest;
 
 async function requireDeveloperWorkspaceRole(request) {
-  const { profile } = await careProfile(request);
+  const { db, key, profile } = await careProfile(request);
   const role = profile?.role;
   if (role !== 'admin' && role !== 'developer') {
     throw new HttpsError('permission-denied', 'Developer Workspace requires the Developer or Admin role.');
   }
-  return role;
+  const isSuperAdmin = isSuperAdminIdentity(request.auth.uid, key);
+  if (role === 'admin' && !isSuperAdmin) await assertLicenceActive(db);
+  return { role, isSuperAdmin };
 }
 
 function workspaceSections(role, settings) {
@@ -565,11 +637,11 @@ function workspaceSections(role, settings) {
 }
 
 exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request => {
-  const role = await requireDeveloperWorkspaceRole(request);
+  const { role, isSuperAdmin } = await requireDeveloperWorkspaceRole(request);
   const settings = (await workspaceRef().get()).data() || {};
   const sections = workspaceSections(role, settings);
   const db = getFirestore(databaseId);
-  const counts = role === 'developer'
+  const counts = role === 'developer' || isSuperAdmin
     ? await Promise.all([
       db.collection('users').where('role','==','user').count().get(),
       db.collection('users').where('role','==','admin').count().get(),
@@ -577,9 +649,21 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request 
       db.collection('branches').count().get()
     ])
     : null;
-  const licenceSnapshot = sections.subscription ? await db.doc('settings/licence').get() : null;
+  const showLicence = role === 'developer' || isSuperAdmin || sections.subscription;
+  const licenceSnapshot = showLicence ? await db.doc('settings/licence').get() : null;
+  const savedLicence = licenceSnapshot?.data() || {};
+  const subscription = showLicence ? {
+    plan: typeof savedLicence.plan === 'string' ? savedLicence.plan : professionalLicence.plan,
+    purchaseDate: typeof savedLicence.purchaseDate === 'string' ? savedLicence.purchaseDate : '',
+    validUntil: typeof savedLicence.validUntil === 'string' ? savedLicence.validUntil : '',
+    maxCompanies: Number.isSafeInteger(savedLicence.maxCompanies) ? savedLicence.maxCompanies : professionalLicence.maxCompanies,
+    maxAdmins: Number.isSafeInteger(savedLicence.maxAdmins) ? savedLicence.maxAdmins : professionalLicence.maxAdmins,
+    maxBranches: Number.isSafeInteger(savedLicence.maxBranches) ? savedLicence.maxBranches : professionalLicence.maxBranches,
+    maxUsers: Number.isSafeInteger(savedLicence.maxUsers) ? savedLicence.maxUsers : professionalLicence.maxUsers
+  } : null;
   return {
     role,
+    isSuperAdmin,
     sections,
     projectId: projectId || '',
     ...(counts ? {
@@ -588,9 +672,7 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request 
       licensedUserCount: counts[2].data().count,
       branchCount: counts[3].data().count
     } : {}),
-    ...(sections.subscription ? {
-      subscription: {...professionalLicence, ...licenceSnapshot?.data()}
-    } : {}),
+    ...(showLicence ? { subscription } : {}),
     ...(sections.alerts ? { notice: typeof settings.notice === 'string' ? settings.notice : '' } : {}),
     ...(role === 'admin' ? { adminNotice: typeof settings.notice === 'string' ? settings.notice : '' } : {})
   };
@@ -667,7 +749,7 @@ async function fetchWorkspaceBilling() {
 }
 
 exports.getDeveloperWorkspaceMetrics = onCall({ region: 'us-central1' }, async request => {
-  const role = await requireDeveloperWorkspaceRole(request);
+  const { role } = await requireDeveloperWorkspaceRole(request);
   const settings = (await workspaceRef().get()).data() || {};
   const sections = workspaceSections(role, settings);
   const result = {};
@@ -690,8 +772,26 @@ function registrationRef(db, uid) {
 }
 
 exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
-  const { db, profile } = await careProfile(request);
-  if (profile) return { status: 'approved' };
+  const { db, key, profile } = await careProfile(request);
+  if (profile) {
+    if (!isSuperAdminIdentity(request.auth.uid, key)) {
+      try { await assertLicenceActive(db); }
+      catch (error) {
+        if (error instanceof HttpsError && error.code === 'permission-denied') return { status: 'expired' };
+        throw error;
+      }
+    }
+    return {
+      status: 'approved',
+      profile: {
+        role: profile.role || 'user',
+        branch: profile.branch || '',
+        name: typeof profile.name === 'string' ? profile.name : '',
+        fullName: typeof profile.fullName === 'string' ? profile.fullName : '',
+        modulePermissions: profile.modulePermissions && typeof profile.modulePermissions === 'object' ? profile.modulePermissions : null
+      }
+    };
+  }
   const registration = await registrationRef(db, request.auth.uid).get();
   const status = registration.data()?.status;
   return { status: status === 'approved' ? 'unavailable' : status || 'unregistered' };
@@ -699,7 +799,16 @@ exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
 
 exports.requestCareAccess = onCall({ region: 'us-central1' }, async request => {
   const { db, key, profile } = await careProfile(request);
-  if (profile) return { status: 'approved' };
+  if (profile) {
+    if (!isSuperAdminIdentity(request.auth.uid, key)) {
+      try { await assertLicenceActive(db); }
+      catch (error) {
+        if (error instanceof HttpsError && error.code === 'permission-denied') return { status: 'expired' };
+        throw error;
+      }
+    }
+    return { status: 'approved' };
+  }
   const { token, uid } = request.auth;
   const isEmail = typeof token.email === 'string';
   if (isEmail && token.email_verified !== true) {

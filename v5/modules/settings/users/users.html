@@ -46,6 +46,34 @@
         .users-actions [data-action="edit"] { color: var(--primary); }
         .users-actions [data-action="delete"] { color: var(--danger); }
         .users-actions .material-symbols-rounded { font-size: var(--font-lg); }
+        .users-license-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 14px 0 18px;
+        }
+        .users-license-summary > div {
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface, #fff);
+        }
+        .users-license-summary span { display: block; color: var(--text-muted); font-size: var(--font-xs); }
+        .users-license-summary strong { display: block; margin-top: 4px; font-size: var(--font-lg); }
+        .users-license-summary p { grid-column: 1 / -1; margin: 0; color: var(--text-muted); font-size: var(--font-xs); }
+        .users-permission-panel { margin-top: 16px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
+        .users-permission-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .users-permission-head h4 { margin: 0; }
+        .users-permission-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .users-permission-actions button { min-height: 36px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; }
+        .users-permission-scroll { max-height: 320px; margin-top: 10px; overflow: auto; border: 1px solid var(--border); border-radius: 9px; }
+        .users-permission-table { width: 100%; min-width: 520px; border-collapse: collapse; }
+        .users-permission-table th, .users-permission-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+        .users-permission-table th:first-child, .users-permission-table td:first-child { text-align: left; }
+        .users-permission-table th { position: sticky; top: 0; background: #f7f8fb; z-index: 1; }
+        .users-permission-table input { width: 18px; height: 18px; accent-color: var(--primary); }
+        .users-permission-note { margin: 8px 0 0; color: var(--text-muted); font-size: var(--font-xs); }
 
         @media (max-width: 600px) {
             .users-page {
@@ -138,8 +166,16 @@
 <div class="module-container">
     <div class="users-page">
         <h2 style="font-size: var(--font-size-22px); font-weight: 700; margin-bottom: 24px;">User Access Management</h2>
-        
-        <button type="button" id="addUserPopup" data-care-add>+ Add</button><dialog id="userEditor" aria-labelledby="userFormTitle" class="users-form-card care-entry-modal" style="background: var(--surface); padding: 24px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px;">
+        <button type="button" id="addUserPopup" data-care-add>+ Add</button>
+        <section class="users-license-summary" aria-label="Licence usage">
+            <div><span>Administrators</span><strong id="usersAdminCount">Loading…</strong></div>
+            <div><span>Standard users</span><strong id="usersStandardCount">Loading…</strong></div>
+            <div><span>Licensed accounts</span><strong id="usersAccountCount">Loading…</strong></div>
+            <div><span>Clinic branches</span><strong id="usersBranchCount">Loading…</strong></div>
+            <p id="usersBranchBreakdown">Standard users by branch: loading…</p>
+            <p id="usersValidity">Licence validity: checking…</p>
+        </section>
+        <dialog id="userEditor" aria-labelledby="userFormTitle" class="users-form-card care-entry-modal" style="background: var(--surface); padding: 24px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px;">
             <header class="care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><h3 id="userFormTitle">Add User</h3><button type="button" id="closeUserPopup" aria-label="Close">×</button></header><div class="care-dialog-fields">
             <p style="font-size: var(--font-sm); color: var(--text-muted); margin-bottom: 16px;">
                 Create accounts or update a user's email, password, role, and branch assignment.
@@ -166,6 +202,23 @@
                     <select id="editUserBranch" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;"><option value="">Loading branches...</option></select>
                 </div>
             </div>
+
+            <fieldset id="modulePermissionPanel" class="users-permission-panel">
+                <div class="users-permission-head">
+                    <h4>Module permissions</h4>
+                    <div class="users-permission-actions">
+                        <button type="button" id="allowAllModulePermissions">Allow all</button>
+                        <button type="button" id="clearModulePermissions">Clear all</button>
+                    </div>
+                </div>
+                <p class="users-permission-note">Choose View, Add, Edit, and Delete access for each module. Branch and data rules still limit records to the assigned branch.</p>
+                <div class="users-permission-scroll">
+                    <table class="users-permission-table">
+                        <thead><tr><th scope="col">Module</th><th scope="col">View</th><th scope="col">Add</th><th scope="col">Edit</th><th scope="col">Delete</th></tr></thead>
+                        <tbody id="modulePermissionRows"></tbody>
+                    </table>
+                </div>
+            </fieldset>
 
 <div id="userMsg" role="status" aria-live="polite"></div></div><footer class="care-form-actions"><button id="clearUserBtn" type="button">Cancel</button><button id="saveUserBtn" type="button">Save</button></footer></dialog>
         <div class="dash-table-wrapper users-table-wrapper">

@@ -1,6 +1,7 @@
 import { auth, db } from '../../../js/firebase-config.js';
-import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, doc, getDoc, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
+import { APP_METADATA } from '../../../js/app-metadata.js';
 
 import { readBranches } from '../../../js/firebase-reads.js';
 const moduleContainer = document.getElementById('editUserRole')?.closest('.module-container');
@@ -21,6 +22,64 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
     const saveButton = document.getElementById('saveUserBtn');
     const message = document.getElementById('userMsg');
     const editor = document.getElementById('userEditor');
+    const permissionPanel = document.getElementById('modulePermissionPanel');
+    const permissionRows = document.getElementById('modulePermissionRows');
+    const permissionActions = ['view', 'add', 'edit', 'delete'];
+    const permissionInputs = new Map();
+    const defaultUserViews = new Set([
+        'view-dashboard','view-patients','view-appointments','view-my-tasks','view-voucher',
+        'view-transaction','view-cash-ledger','view-bank-ledger','view-branches','view-therapist',
+        'view-calender','view-staff','view-attendance'
+    ]);
+    const moduleLabels = {
+        'view-calender': 'Calendar', 'view-corebiq-ai': 'COREBIQ AI', 'view-my-tasks': 'My Tasks',
+        'view-bank-ledger': 'Bank Ledger', 'view-cash-ledger': 'Cash Ledger', 'view-ledger-master': 'Ledger Master',
+        'view-licenceinfo': 'Licence Information', 'view-payroll-template': 'Payroll Template',
+        'view-qr': 'UPI QR', 'view-users': 'Users', 'view-aboutapp': 'About Care'
+    };
+    const moduleKeys = Object.keys(APP_METADATA.moduleRoutes);
+    const permissionLabel = key => moduleLabels[key] || key.slice(5).replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
+    for (const key of moduleKeys) {
+        const row = document.createElement('tr');
+        const title = document.createElement('th');
+        title.scope = 'row';
+        title.textContent = permissionLabel(key);
+        row.append(title);
+        const inputs = {};
+        for (const action of permissionActions) {
+            const cell = document.createElement('td');
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.dataset.module = key;
+            checkbox.dataset.permission = action;
+            checkbox.setAttribute('aria-label', `${permissionLabel(key)} ${action}`);
+            inputs[action] = checkbox;
+            cell.append(checkbox);
+            row.append(cell);
+        }
+        permissionRows.append(row);
+        permissionInputs.set(key, inputs);
+    }
+    function setModulePermissions(source, defaultAll = false) {
+        for (const key of moduleKeys) {
+            for (const action of permissionActions) {
+                const checkbox = permissionInputs.get(key)[action];
+                checkbox.checked = source
+                    ? source[key]?.[action] === true
+                    : defaultAll || (action === 'view' && defaultUserViews.has(key));
+            }
+        }
+    }
+    function readModulePermissions() {
+        return Object.fromEntries(moduleKeys.map(key => [key, Object.fromEntries(
+            permissionActions.map(action => [action, permissionInputs.get(key)[action].checked])
+        )]));
+    }
+    function syncPermissionPanel() {
+        permissionPanel.hidden = roleInput.value !== 'user';
+    }
+    document.getElementById('allowAllModulePermissions').addEventListener('click', () => setModulePermissions(null, true));
+    document.getElementById('clearModulePermissions').addEventListener('click', () => setModulePermissions({}, false));
     const closeEditor = () => { if (!saveButton.disabled) { window.clearUserForm(); editor.close(); } };
     document.getElementById('addUserPopup').onclick = () => { if (!saveButton.disabled) { window.clearUserForm(); if (!editor.open) editor.showModal(); } };
     document.getElementById('closeUserPopup').onclick = closeEditor;
@@ -45,6 +104,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             branchNames = [...new Set(snapshot.docs.map(d=>d.data().name).filter(n=>typeof n==='string' && n.trim()))].sort((a,b)=>a.localeCompare(b));
             branchInput.replaceChildren(new Option(branchNames.length ? 'Select branch' : 'No branches registered',''), new Option('All Branches','ALL'), ...branchNames.filter(n=>n!=='ALL').map(n=>new Option(n,n)));
             window.toggleBranchInput();
+            void renderLicenceSummary();
         } catch(error) {
             console.error('Unable to load branches for user assignment:', error);
             branchInput.replaceChildren(new Option('Unable to load branches',''),new Option('All Branches','ALL'));
@@ -61,7 +121,47 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         else if (['ALL', 'DEVELOPER'].includes(branchInput.value)) branchInput.value = '';
         branchInput.disabled = !isBranchUser;
         branchInput.style.background = isBranchUser ? 'white' : '#f0f0f0';
+        syncPermissionPanel();
     };
+
+    function formatValidity(value) {
+        if (typeof value !== 'string' || !value) return 'No expiry date set';
+        const parsed = new Date(`${value}T00:00:00Z`);
+        return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat('en-IN', {dateStyle:'medium',timeZone:'UTC'}).format(parsed);
+    }
+
+    async function renderLicenceSummary() {
+        const admins = [...usersByEmail.values()].filter(user => user.role === 'admin').length;
+        const standardUsers = [...usersByEmail.values()].filter(user => user.role === 'user').length;
+        const total = usersByEmail.size;
+        const format = new Intl.NumberFormat('en-IN');
+        const put = (id, text) => { document.getElementById(id).textContent = text; };
+        const branchCounts = new Map(branchNames.map(name => [name, 0]));
+        for (const user of usersByEmail.values()) {
+            if (user.role === 'user' && branchCounts.has(user.branch)) branchCounts.set(user.branch, branchCounts.get(user.branch) + 1);
+        }
+        const breakdown = [...branchCounts].map(([name, count]) => `${name}: ${format.format(count)}`).join(' · ') || 'No branches registered';
+        put('usersBranchBreakdown', `Standard users by branch: ${breakdown}`);
+        try {
+            const snapshot = await getDoc(doc(db, 'settings', 'licence'));
+            const licence = snapshot.exists() ? snapshot.data() : {};
+            const maxAdmins = Number.isSafeInteger(licence.maxAdmins) ? licence.maxAdmins : 5;
+            const maxUsers = Number.isSafeInteger(licence.maxUsers) ? licence.maxUsers : 20;
+            const maxBranches = Number.isSafeInteger(licence.maxBranches) ? licence.maxBranches : 5;
+            put('usersAdminCount', `${format.format(admins)} / ${format.format(maxAdmins)}`);
+            put('usersStandardCount', format.format(standardUsers));
+            put('usersAccountCount', `${format.format(total)} / ${format.format(maxUsers)}`);
+            put('usersBranchCount', `${format.format(branchNames.length)} / ${format.format(maxBranches)}`);
+            put('usersValidity', `Licence valid until: ${formatValidity(licence.validUntil)}`);
+        } catch (error) {
+            console.warn('Unable to load licence limits for the user list:', error);
+            put('usersAdminCount', `${format.format(admins)} / —`);
+            put('usersStandardCount', format.format(standardUsers));
+            put('usersAccountCount', `${format.format(total)} / —`);
+            put('usersBranchCount', `${format.format(branchNames.length)} / —`);
+            put('usersValidity', 'Licence limits are available to the Super Admin.');
+        }
+    }
 
     window.clearUserForm = function() {
         editingEmail = null;
@@ -74,6 +174,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         passwordInput.placeholder = 'Required for new users';
         roleInput.value = 'user';
         branchInput.value = '';
+        setModulePermissions(null, false);
         document.getElementById('userFormTitle').textContent = 'Add User';
         saveButton.textContent = 'Create User';
         window.toggleBranchInput();
@@ -89,6 +190,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             querySnapshot.forEach(snapshot => usersByEmail.set(snapshot.id, snapshot.data()));
             if (querySnapshot.empty) {
                 tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">No users found.</td></tr>';
+                await renderLicenceSummary();
                 return;
             }
 
@@ -96,7 +198,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             querySnapshot.forEach(snapshot => {
                 const data = snapshot.data();
                 const email = snapshot.id;
-                const isSelf = email.toLowerCase() === auth.currentUser?.email?.toLowerCase();
+                const isSelf = data.authUid === auth.currentUser?.uid || email.toLowerCase() === auth.currentUser?.email?.toLowerCase();
                 const badgeStyle = data.role === 'admin'
                     ? 'background: #ECFDF5; color: #10B981;'
                     : 'background: #E8EEF7; color: #0B1F4B;';
@@ -116,6 +218,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
                     </tr>
                 `);
             });
+            await renderLicenceSummary();
         } catch (error) {
             console.error('Unable to load users:', error);
             tbody.innerHTML = `<tr><td colspan="4" style="color: var(--danger); padding: 20px;">Error loading users: ${escapeHtml(error.message || 'Please try again.')}</td></tr>`;
@@ -139,6 +242,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         passwordInput.placeholder = 'Leave blank to keep current password';
         roleInput.value = user.role || 'user';
         branchInput.value = user.branch || '';
+        setModulePermissions(user.modulePermissions, !user.modulePermissions);
         document.getElementById('userFormTitle').textContent = `Edit ${email}`;
         saveButton.textContent = 'Save Changes';
         window.toggleBranchInput();
@@ -179,10 +283,10 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         try {
             let successMessage;
             if (editingEmail) {
-                await updateManagedUser({ currentEmail: editingEmail, email, password, role, branch });
+                await updateManagedUser({ currentEmail: editingEmail, email, password, role, branch, modulePermissions: readModulePermissions() });
                 successMessage = `Successfully updated ${phoneOnly ? emailInput.value : email}.`;
             } else {
-                await createManagedUser({ email, password, role, branch });
+                await createManagedUser({ email, password, role, branch, modulePermissions: readModulePermissions() });
                 successMessage = `Successfully created ${email}.`;
             }
             window.clearUserForm();

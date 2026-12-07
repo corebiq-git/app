@@ -12,7 +12,7 @@
         </section>
         <section class="developer-card" id="developer-provisioning" hidden>
             <h2>Workspace Provisioning</h2>
-            <p>Set the licensed admin/user/branch counts and create the first administrator.</p>
+            <p>Super Admin controls licence validity and account limits. Current Admins can create, edit, and remove user accounts within these limits.</p>
             <dl>
                 <div><dt>Administrators</dt><dd id="developer-admin-count">0</dd></div>
                 <div><dt>Users</dt><dd id="developer-user-count">0</dd></div>
@@ -21,11 +21,17 @@
             </dl>
             <form class="care-entry-form" id="developer-provisioning-form">
                 <div class="developer-provisioning-fields">
+                    <label>Maximum administrators
+                        <input type="number" name="maxAdmins" min="1" max="10000" required>
+                    </label>
                     <label>Maximum licensed accounts (admins + users)
                         <input type="number" name="maxUsers" min="1" max="10000" required>
                     </label>
                     <label>Maximum branches
                         <input type="number" name="maxBranches" min="1" max="10000" required>
+                    </label>
+                    <label>Licence valid until (leave blank for no expiry)
+                        <input type="date" name="validUntil">
                     </label>
                     <label>Initial admin email
                         <input type="email" name="adminEmail" autocomplete="off" placeholder="admin@example.com">

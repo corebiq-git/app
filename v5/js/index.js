@@ -144,6 +144,8 @@ onAuthStateChanged(auth, async (user) => {
             name: userData.name || userData.fullName || user.displayName || identity,
             role: userData.role || "user",
             branch: userData.branch || "Unknown",
+            modulePermissions: userData.modulePermissions || null,
+            isSuperAdmin: user.uid === 'lLtIC9z5mJg4TMU3VjXvl1D12uO2' && identity === 'corebiq@gmail.com',
             googlePhotoURL: user.providerData.find(provider => provider.providerId === 'google.com')?.photoURL || ''
         };
         window.updateHeaderProfile();
@@ -173,6 +175,105 @@ onAuthStateChanged(auth, async (user) => {
 ------------------------------------------------------- */
 const developerViews = new Set(['view-developer', 'view-privacy', 'view-licenceinfo']);
 
+window.canCarePerformAction = function(moduleId, action) {
+    const user = window.currentUser;
+    if (!user) return false;
+    if (user.role === 'admin') return true;
+    if (user.role === 'developer') return action === 'view' && developerViews.has(moduleId);
+    const permissions = user.modulePermissions;
+    // Profiles created before module permissions retain their current role access.
+    if (!permissions || typeof permissions !== 'object') return true;
+    const modulePermissions = permissions[moduleId];
+    if (!modulePermissions || typeof modulePermissions !== 'object') return true;
+    return modulePermissions[action] === true;
+};
+
+const permissionStyle = document.createElement('style');
+permissionStyle.textContent = '.care-permission-hidden{display:none!important}';
+document.head.append(permissionStyle);
+
+window.applyCareModulePermissions = function(container = document) {
+    const view = container.matches?.('.view-section') ? container : container.closest?.('.view-section') || document.querySelector('.view-section.active');
+    if (!view?.id) return;
+    const labelAction = element => {
+        const explicit = element.dataset.careAction || element.dataset.action;
+        if (['view','add','edit','delete'].includes(explicit)) return explicit;
+        if (element.matches('select.task-status-select') || /^status for\b/i.test(element.getAttribute('aria-label') || '')) return 'edit';
+        if (element.hasAttribute('data-care-add') || element.classList.contains('care-module-add')) return 'add';
+        const label = [element.getAttribute('aria-label'), element.getAttribute('title'), element.textContent, element.getAttribute('onclick')]
+            .filter(Boolean).join(' ').toLowerCase();
+        if (/\b(delete|remove|trash)\b/.test(label)) return 'delete';
+        if (/\b(edit|update)\b/.test(label)) return 'edit';
+        if (/^\s*\+?\s*(add|create|new)\b/.test(label)) return 'add';
+        return '';
+    };
+    view.querySelectorAll('button, [role="button"], a, select.task-status-select').forEach(element => {
+        const action = labelAction(element);
+        if (!action) return;
+        const allowed = window.canCarePerformAction(view.id, action);
+        if (element.matches('select.task-status-select')) {
+            if (!allowed && !element.hasAttribute('data-care-permission-disabled')) {
+                element.dataset.carePermissionDisabled = element.disabled ? 'true' : 'false';
+                element.disabled = true;
+            } else if (allowed && element.hasAttribute('data-care-permission-disabled')) {
+                element.disabled = element.dataset.carePermissionDisabled === 'true';
+                delete element.dataset.carePermissionDisabled;
+            }
+        } else {
+            element.classList.toggle('care-permission-hidden', !allowed);
+        }
+    });
+};
+
+if (document.body) {
+    let permissionRefreshQueued = false;
+    new MutationObserver(() => {
+        if (permissionRefreshQueued) return;
+        permissionRefreshQueued = true;
+        requestAnimationFrame(() => {
+            permissionRefreshQueued = false;
+            const activeView = document.querySelector('.view-section.active');
+            if (activeView) window.applyCareModulePermissions(activeView);
+        });
+    }).observe(document.body, { childList: true, subtree: true });
+}
+
+document.addEventListener('click', event => {
+    const control = event.target.closest?.('button, [role="button"], a');
+    if (!control) return;
+    const view = control.closest('.view-section');
+    if (!view) return;
+    const explicit = control.dataset.careAction || control.dataset.action;
+    const label = [explicit, control.getAttribute('aria-label'), control.getAttribute('title'), control.textContent, control.getAttribute('onclick')]
+        .filter(Boolean).join(' ').toLowerCase();
+    const action = ['view','add','edit','delete'].includes(explicit) ? explicit
+        : control.hasAttribute('data-care-add') || control.classList.contains('care-module-add') || /\b(add|create|new)\b/.test(label) ? 'add'
+            : /\b(delete|remove|trash)\b/.test(label) ? 'delete'
+                : /\b(edit|update)\b/.test(label) ? 'edit' : '';
+    if (action && !window.canCarePerformAction(view.id, action)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.careNotice?.(`Your account does not have ${action} access for this module.`, 'warning');
+        return;
+    }
+    if (action === 'add' || action === 'edit') {
+        view.querySelectorAll('form.care-entry-form, .care-entry-modal form').forEach(form => {
+            form.dataset.careAction = action;
+        });
+    }
+}, true);
+
+document.addEventListener('submit', event => {
+    const form = event.target.closest?.('form[data-care-action]');
+    const view = form?.closest('.view-section');
+    const action = form?.dataset.careAction;
+    if (view && action && !window.canCarePerformAction(view.id, action)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.careNotice?.(`Your account does not have ${action} access for this module.`, 'warning');
+    }
+}, true);
+
 window.applyRoleVisibility = function() {
     const restrictedSelectors = [
         '#nav-users-btn',
@@ -192,6 +293,10 @@ window.applyRoleVisibility = function() {
         if (isDeveloper || target === 'view-developer') {
             const allowed = isDeveloper ? developerViews.has(target) : isAdmin;
             link.style.display = allowed ? '' : 'none';
+        } else if (!isAdmin && role === 'user' && target && !window.canCarePerformAction(target, 'view')) {
+            link.style.display = 'none';
+        } else if (role === 'user' && target) {
+            link.style.display = '';
         }
     });
     restrictedSelectors.forEach(selector => {
@@ -1169,6 +1274,10 @@ window.switchView = async function(targetId, navElement) {
     window.closeAppointmentActions?.();
     window.closeTopNavMenus();
     const role = window.currentUser?.role;
+    if (window.currentUser && !window.canCarePerformAction(targetId, 'view')) {
+        window.careNotice?.('Your account does not have view access for this module.', 'warning');
+        return;
+    }
     if (role === 'developer' && !developerViews.has(targetId)) {
         targetId = 'view-developer';
         navElement = null;
@@ -1445,6 +1554,7 @@ window.switchView = async function(targetId, navElement) {
     if (targetId === 'view-dashboard' && targetDiv.dataset.loaded === 'true' && targetDiv.classList.contains('active')) {
         window.fetchDashboardData?.();
     }
+    window.applyCareModulePermissions(targetDiv);
 };
 
 /* -------------------------------------------------------
