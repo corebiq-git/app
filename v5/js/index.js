@@ -1123,6 +1123,7 @@ let careRestoringHistory = false;
 let careExiting = false;
 let careExitPrompt = false;
 function careHomeView() { return window.currentUser?.role === 'developer' ? 'view-developer' : 'view-dashboard'; }
+window.goToCareHome = function() { return window.switchView(careHomeView(), null); };
 function ensureCareHistory() {
     if (careHistoryInitialized || typeof history.pushState !== 'function') return;
     careHistoryInitialized = true;

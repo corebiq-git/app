@@ -14,32 +14,33 @@
 
     .care-header-home {
         display: inline-flex;
-        width: 50px;
-        height: 50px;
-        flex: 0 0 50px;
+        width: 82px;
+        height: 48px;
+        flex: 0 0 82px;
         align-items: center;
         justify-content: center;
-        padding: 2px;
+        padding: 0;
         border: 0;
-        border-radius: 11px;
+        border-radius: 8px;
         background: transparent;
         cursor: pointer;
-        transition: background .2s ease;
+        transition: opacity .2s ease;
     }
-    .care-header-home:hover, .care-header-home:focus-visible {
-        background: #EDF3FA;
-        outline-offset: 2px;
+    .care-header-home:hover { opacity: .88; }
+    .care-header-home:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
     }
     .care-header-home img {
-        width: 46px;
+        width: 82px;
         height: 46px;
-        aspect-ratio: 1 / 1;
+        aspect-ratio: 126 / 68;
         object-fit: contain;
         display: block;
     }
     @media (max-width: 768px) {
-        .care-header-home { width: 44px; height: 44px; flex-basis: 44px; }
-        .care-header-home img { width: 42px; height: 42px; }
+        .care-header-home { width: 64px; height: 40px; flex-basis: 64px; }
+        .care-header-home img { width: 64px; height: 36px; }
     }
 
     .sidebar-toggle-button {
@@ -912,6 +913,9 @@
     </nav>
 
     <div class="header-actions">
+        <button class="care-header-home" type="button" aria-label="Go to home" title="Home" onclick="window.goToCareHome()">
+            <img src="assets/care-home-logo.png" alt="">
+        </button>
         <div class="module-search">
             <div class="module-search-box">
                 <button
