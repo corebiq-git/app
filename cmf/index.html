@@ -2487,10 +2487,17 @@
 
     async function connectGoogleWorkspace() {
       try {
-        const cfg = saveGoogleConfigFromForm();
+        saveGoogleConfigFromForm();
         await getGoogleAccessToken();
-        if (!cfg.spreadsheetId) await openGooglePicker('sheet');
-        if (!cfg.driveFolderId) await openGooglePicker('folder');
+        let cfg = normalizedSheetConfig();
+        if (!cfg.spreadsheetId) {
+          await openGooglePicker('sheet');
+          cfg = normalizedSheetConfig();
+        }
+        if (!cfg.driveFolderId) {
+          await openGooglePicker('folder');
+          cfg = normalizedSheetConfig();
+        }
         renderSettings();
         if (cfg.spreadsheetId) await syncWithGoogleSheet();
         else showToast('Google connected. Select a spreadsheet to sync.');
