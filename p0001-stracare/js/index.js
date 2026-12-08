@@ -724,6 +724,38 @@ window.toggleMobileNavigationMenu = function(forceOpen) {
 };
 window.toggleSidebar = window.toggleMobileNavigationMenu;
 
+// Native-feeling mobile navigation: an edge swipe opens the sidebar, and a
+// leftward swipe closes it while open. Ignore controls and horizontal scrollers.
+(() => {
+    let gestureStart = null;
+    const ignoredSwipeTarget = target => target instanceof Element && Boolean(target.closest(
+        'input, textarea, select, button, a, [role="button"], [data-no-sidebar-swipe], .table-responsive, .horizontal-scroll, [data-horizontal-scroll]'
+    ));
+
+    document.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch' || !window.matchMedia('(max-width: 768px)').matches) return;
+        const sidebar = document.getElementById('sidebar-container');
+        if (!sidebar) return;
+        const isOpen = sidebar.classList.contains('open');
+        if ((!isOpen && event.clientX > 28) || (isOpen && event.clientX > Math.min(sidebar.getBoundingClientRect().right + 24, window.innerWidth))) return;
+        if (ignoredSwipeTarget(event.target)) return;
+        gestureStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId, isOpen };
+    }, { passive: true });
+
+    document.addEventListener('pointerup', event => {
+        const start = gestureStart;
+        gestureStart = null;
+        if (!start || event.pointerId !== start.pointerId || !window.matchMedia('(max-width: 768px)').matches) return;
+        const deltaX = event.clientX - start.x;
+        const deltaY = Math.abs(event.clientY - start.y);
+        if (deltaY > Math.max(52, Math.abs(deltaX) * 0.55) || Math.abs(deltaX) < 72) return;
+        if (!start.isOpen && deltaX > 0) window.toggleMobileNavigationMenu(true);
+        else if (start.isOpen && deltaX < 0) window.toggleMobileNavigationMenu(false);
+    }, { passive: true });
+
+    document.addEventListener('pointercancel', () => { gestureStart = null; }, { passive: true });
+})();
+
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && document.getElementById('sidebar-container')?.classList.contains('open')) {
         window.toggleMobileNavigationMenu(false);

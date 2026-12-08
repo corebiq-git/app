@@ -107,8 +107,8 @@ import { auth, db } from "../../../js/firebase-config.js";
                         <td data-label="Branch">${safeBranch}</td>
                         <td data-label="Contact">+91 ${safeContact}</td>
                         <td data-label="Actions" style="text-align: right;">
-                            <span class="material-symbols-rounded icon-action" title="Edit" onclick="window.editStaff('${docId}')">edit</span>
-                            <span class="material-symbols-rounded icon-action delete" title="Remove" style="margin-left: 8px;" onclick="window.deleteStaff('${docId}')">delete</span>
+                            <button type="button" class="material-symbols-rounded icon-action" title="Edit staff member" aria-label="Edit staff member" onclick="window.editStaff('${docId}')">edit</button>
+                            <button type="button" class="material-symbols-rounded icon-action delete" title="Remove staff member" aria-label="Remove staff member" onclick="window.deleteStaff('${docId}')">delete</button>
                         </td>
                     `;
                     tableBody.appendChild(tr);

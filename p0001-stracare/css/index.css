@@ -245,7 +245,7 @@ body{
         background:rgba(32,33,36,.32);
     }
     #mobile-nav-backdrop.visible{display:block}
-    #main-content{padding:12px 12px calc(82px + env(safe-area-inset-bottom, 0px))}
+    #main-content{padding:12px 12px calc(82px + env(safe-area-inset-bottom, 0px));scroll-padding-top:12px;scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom, 0px))}
     #calc-popup-container{
         top:50%;
         left:50%;
@@ -298,7 +298,21 @@ body{
     color: var(--care-charcoal);
 }
 @media (max-width: 768px) {
-    #app-container .dashboard-header { padding: 9px 16px; }
+    #app-container .dashboard-header {
+        min-height: calc(64px + env(safe-area-inset-top, 0px));
+        padding: calc(9px + env(safe-area-inset-top, 0px)) 16px 9px;
+    }
+    #sidebar-container .sidebar-header {
+        height: auto;
+        min-height: calc(64px + env(safe-area-inset-top, 0px));
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+    }
+    #main-content > .view-section.active { width: 100%; max-width: 100%; }
+    #main-content :is(.table-wrap, .table-responsive, .table-responsive-wrapper, .table-scroll, .table-scroll-wrapper) {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
 }
 
 #app-container .header-actions .module-search {

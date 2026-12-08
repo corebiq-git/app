@@ -1,5 +1,5 @@
 import { db, app } from "../../../js/firebase-config.js";
-        import { collection, getDocs, updateDoc, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { updateDoc, doc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
         import { branchDisplayId } from '../../../js/branch-identifiers.js';
@@ -81,6 +81,22 @@ import { readBranches } from '../../../js/firebase-reads.js';
                     return;
                 }
 
+                // Legacy branch records duplicated their document ID in both
+                // `id` and `branchId`. Strip those fields once for admins;
+                // the Firestore document ID is now the sole canonical ID.
+                if (window.currentUser?.role === 'admin') {
+                    const legacyBranchDocs = querySnapshot.docs.filter(docSnap => {
+                        const data = docSnap.data();
+                        return Object.hasOwn(data, 'id') || Object.hasOwn(data, 'branchId');
+                    });
+                    const migrations = await Promise.allSettled(legacyBranchDocs.map(docSnap =>
+                        updateDoc(doc(db, 'branches', docSnap.id), { id: deleteField(), branchId: deleteField() })
+                    ));
+                    migrations.forEach((result, index) => {
+                        if (result.status === 'rejected') console.warn(`Could not normalize branch ID fields for ${legacyBranchDocs[index].id}:`, result.reason);
+                    });
+                }
+
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
                     data.docId = docSnap.id;
@@ -106,7 +122,7 @@ import { readBranches } from '../../../js/firebase-reads.js';
                     }
 
                     const tr = document.createElement('tr');
-                    tr.dataset.recordId = data.branchId || docSnap.id;
+                    tr.dataset.recordId = docSnap.id;
                     tr.innerHTML = `
                         <td data-label="Branch"><div class="branch-info"><span class="bid">${displayBranchId}</span><strong>${data.name || 'Unknown'}</strong></div></td>
                         <td data-label="Contact">${data.contact || '--'}</td>
@@ -173,8 +189,6 @@ import { readBranches } from '../../../js/firebase-reads.js';
             try {
 
             const payload = {
-                id: docId,
-                branchId: docId,
                 name: name,
                 address: address,
                 contact: contact,
@@ -184,7 +198,7 @@ import { readBranches } from '../../../js/firebase-reads.js';
             };
 
                 if (creating) await createLicensedBranch({name,address,contact,email,mapLink});
-                else await updateDoc(doc(db,'branches',docId), payload);
+                else await updateDoc(doc(db,'branches',docId), { ...payload, id: deleteField(), branchId: deleteField() });
                 alert(creating ? 'Branch created successfully!' : 'Branch updated successfully!');
 
                 window.toggleEditMode(false);

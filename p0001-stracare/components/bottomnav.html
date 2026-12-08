@@ -60,6 +60,18 @@
         color: #000;
     }
 
+    .bottom-nav-label {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+        font-size: clamp(10px, 3.2vw, 12px) !important;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .bottom-nav-menu-button[aria-expanded="true"] .bottom-nav-icon-wrap {
         background: var(--md3-primary-container);
         color: #000;
@@ -73,19 +85,19 @@
 <nav class="bottom-nav" aria-label="Mobile navigation">
     <button class="bottom-nav-item active" type="button" aria-label="Dashboard" aria-current="page" data-icon-category="" onclick="window.switchView('view-dashboard', this)">
         <span class="bottom-nav-icon-wrap"><span class="material-symbols-rounded bottom-nav-icon bottom-nav-dashboard-icon" aria-hidden="true">dashboard</span></span>
-        <span>Home</span>
+        <span class="bottom-nav-label">Home</span>
     </button>
     <button class="bottom-nav-item" type="button" aria-label="Appointments" data-icon-category="CRM" onclick="window.switchView('view-appointments', this)">
         <span class="bottom-nav-icon-wrap"><span class="material-symbols-rounded bottom-nav-icon bottom-nav-appointment-icon" aria-hidden="true">event_available</span></span>
-        <span>Appointments</span>
+        <span class="bottom-nav-label">Appointments</span>
     </button>
     <button class="bottom-nav-item" type="button" aria-label="Attendance" data-icon-category="HR" onclick="window.switchView('view-attendance', this)">
         <span class="bottom-nav-icon-wrap"><span class="material-symbols-rounded bottom-nav-icon bottom-nav-attendance-icon" aria-hidden="true">how_to_reg</span></span>
-        <span>Attendance</span>
+        <span class="bottom-nav-label">Attendance</span>
     </button>
     <button class="bottom-nav-item bottom-nav-menu-button" type="button" aria-label="Open menu"
             aria-expanded="false" aria-controls="sidebar-container" onclick="window.toggleMobileNavigationMenu()">
         <span class="bottom-nav-icon-wrap"><span class="material-symbols-rounded bottom-nav-icon" aria-hidden="true">menu</span></span>
-        <span>Menu</span>
+        <span class="bottom-nav-label">Menu</span>
     </button>
 </nav>

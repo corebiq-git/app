@@ -8,7 +8,7 @@ import { auth, db } from '../../../js/firebase-config.js';
         const MODULE_CSV_CONFIG = Object.freeze({
             appointments: { label: 'Appointments', prefix: 'APT', idField: 'id', dedicatedImport: true, fields: ['mobile', 'name', 'age', 'gender', 'category', 'location', 'patientNotes', 'branch', 'date', 'time', 'previousDate', 'previousTime', 'duration', 'sessionsPerDay', 'therapist', 'status', 'fee', 'advance', 'prevDues', 'notes', 'paymentMode', 'paymentReference', 'paymentRemarks'] },
             booking_requests: { label: 'Booking Requests', prefix: 'BKR', fields: ['branch', 'date', 'time', 'name', 'mobile', 'status', 'createdAt'] },
-            branches: { label: 'Branches', prefix: 'BRN', idField: 'branchId', fields: ['branchId', 'name', 'address', 'location', 'mobile', 'phone', 'email', 'status'] },
+            branches: { label: 'Branches', prefix: 'BRN', fields: ['name', 'address', 'location', 'mobile', 'phone', 'email', 'status'] },
             daily_attendance: { label: 'Attendance', prefix: 'ATT', idField: 'id', fields: ['date', 'empId', 'empName', 'empType', 'branch', 'status', 'notes', 'createdAt', 'updatedAt'] },
             estimates: { label: 'Estimates', prefix: 'EST', fields: ['name', 'mobile', 'date', 'branch', 'description', 'fee', 'advance', 'balance', 'createdAt'] },
             leave_requests: { label: 'Leave Requests', prefix: 'LVR', fields: ['date', 'empId', 'empName', 'empType', 'branch', 'reason', 'status', 'createdAt'] },

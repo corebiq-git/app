@@ -259,7 +259,9 @@ service cloud.firestore {
     match /branches/{branchId} {
       allow get, list: if isAdmin() || isUserBranch(resource.data.get('name', ''));
       allow create, delete: if false;
-      allow update: if isAdmin() && request.resource.data.get('branchId','') == resource.data.get('branchId','') && request.resource.data.get('id','') == resource.data.get('id','');
+      allow update: if isAdmin()
+        && (!request.resource.data.keys().hasAny(['branchId']) || request.resource.data.get('branchId','') == resource.data.get('branchId',''))
+        && (!request.resource.data.keys().hasAny(['id']) || request.resource.data.get('id','') == resource.data.get('id',''));
     }
 
     match /public_booking_rate_limits/{limitId} {

@@ -1,4 +1,5 @@
 body.sign-in-page {
+    min-height: 100svh;
     min-height: 100dvh;
     display: grid;
     place-items: center;
@@ -347,19 +348,23 @@ body.sign-in-page {
     opacity: 1;
 }
 @media (max-width: 480px) {
-    body.sign-in-page {place-items: start center; padding: 30px 16px 24px;}
-    .sign-in-page .sign-in-shell {max-width: 410px; min-height: calc(100dvh - 54px);}
-    .sign-in-page .sign-in-welcome {margin-bottom: 19px;}
+    body.sign-in-page {
+        place-items: start center;
+        padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    }
+    .sign-in-page .sign-in-shell {max-width: 410px; min-height: 0;}
+    .sign-in-page .sign-in-welcome {margin-bottom: 24px;}
     .sign-in-page .sign-in-welcome h1 {font-size: clamp(23px, 6.4vw, 29px);}
     .sign-in-page .auth-card {padding: 22px 20px 24px; border-radius: 4px;}
     .sign-in-page .auth-heading h2 {margin-bottom: 18px; font-size: var(--font-size-25px);}
     .sign-in-page .auth-methods {margin-bottom: 15px;}
     .sign-in-page .auth-options {margin-top: 17px;}
+    .sign-in-page .sign-in-footer {margin: 28px 0 0; padding: 0;}
 }
 @media (max-width: 480px) and (max-height: 700px) {
-    body.sign-in-page {padding: 12px 14px 4px;}
-    .sign-in-page .sign-in-shell {min-height: calc(100dvh - 16px);}
-    .sign-in-page .sign-in-welcome {margin-bottom: 12px;}
+    body.sign-in-page {padding-top: max(14px, env(safe-area-inset-top, 0px)); padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));}
+    .sign-in-page .sign-in-shell {min-height: 0;}
+    .sign-in-page .sign-in-welcome {margin-bottom: 18px;}
     .sign-in-page .sign-in-welcome p {margin-top: 5px;}
     .sign-in-page .auth-card {padding: 16px 18px 18px;}
     .sign-in-page .auth-heading h2 {margin-bottom: 12px; font-size: var(--font-size-23px);}
@@ -372,7 +377,7 @@ body.sign-in-page {
     .sign-in-page .auth-options {gap: 6px 12px; margin-top: 10px;}
     .sign-in-page .auth-action,
     .sign-in-page .back-to-login {padding: 2px 0;}
-    .sign-in-page .sign-in-footer {padding-top: 8px;}
+    .sign-in-page .sign-in-footer {margin-top: 22px; padding-top: 0;}
     .sign-in-page .sign-in-footer img,
     .sign-in-page .sign-in-footer .care-powered-brand {width: min(36vw, 136px);}
 }
@@ -439,13 +444,13 @@ body.sign-in-page {
 .sign-in-page .auth-options {gap:9px 12px;}
 @media(max-width:360px){.sign-in-page .auth-methods button {gap:4px;font-size:var(--font-xs);}.sign-in-page .auth-methods .auth-icon {width:14px;height:14px;}.sign-in-page .auth-options{gap:8px;}.sign-in-page .auth-action{font-size:var(--font-size-11px);}}
 @media(max-width:480px) and (max-height:553px) {
-    body.sign-in-page {padding:8px 14px 4px;}
-    .sign-in-page .sign-in-shell {min-height:calc(100dvh - 12px);}
-    .sign-in-page .sign-in-welcome {margin-bottom:6px;}
+    body.sign-in-page {padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px));}
+    .sign-in-page .sign-in-shell {min-height:0;}
+    .sign-in-page .sign-in-welcome {margin-bottom:14px;}
     .sign-in-page .sign-in-welcome p {display:none;}
     .sign-in-page .welcome-eyebrow {font-size:var(--font-xs);line-height:var(--line-tight);}
     .sign-in-page .welcome-title {font-size:var(--font-size-20px);line-height:1.1;white-space:nowrap;}
-    .sign-in-page .auth-card {padding:10px 14px 12px;}
+    .sign-in-page .auth-card {padding:16px 16px 18px;}
     .sign-in-page .auth-heading h2 {margin-bottom:6px;font-size:var(--font-xl);}
     .sign-in-page .auth-methods {margin-bottom:6px;}
     .sign-in-page .auth-field {gap:4px;margin-bottom:6px;}
@@ -454,7 +459,7 @@ body.sign-in-page {
     .sign-in-page .auth-options {gap:6px 10px;margin-top:6px;}
     .sign-in-page .auth-action,
     .sign-in-page .back-to-login {padding:2px 0;}
-    .sign-in-page .sign-in-footer {padding-top:4px;}
+    .sign-in-page .sign-in-footer {margin-top:18px;padding-top:0;}
     .sign-in-page .sign-in-footer img,
     .sign-in-page .sign-in-footer .care-powered-brand {width:min(30vw,100px);}
 }

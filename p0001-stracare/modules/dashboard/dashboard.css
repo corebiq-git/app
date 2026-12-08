@@ -975,8 +975,17 @@
 #view-dashboard .dashboard-quick-tool-name { color: #1f1f1f; font-size: var(--font-sm); line-height: 1.2; }
 @media(max-width:480px) {
     #view-dashboard .dashboard-quick-tools { margin-top: -8px; padding: 9px; }
-    #view-dashboard .dashboard-quick-tools-grid { gap: 6px; }
+    #view-dashboard .dashboard-quick-tools-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     #view-dashboard .dashboard-quick-tool { min-height: 62px; padding: 6px 3px; }
     #view-dashboard .dashboard-quick-tool-icon { width: 22px; }
-    #view-dashboard .dashboard-quick-tool-name { font-size: var(--font-sm); }
+    #view-dashboard .dashboard-quick-tool-copy { width: 100%; min-width: 0; }
+    #view-dashboard .dashboard-quick-tool-name {
+        display: block;
+        width: 100%;
+        font-size: clamp(9px, 2.8vw, 11px);
+        line-height: 1.15;
+        overflow-wrap: normal;
+        word-break: normal;
+        hyphens: auto;
+    }
 }

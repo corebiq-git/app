@@ -134,7 +134,7 @@
       color: #5E6672;
       cursor: pointer;
     }
-    #calendar-module .icon-button { 4px !important; }
+    #calendar-module .icon-button {border-radius:4px!important; }
     #calendar-module .icon-button:hover { border-color: var(--care-outline-focus); background: var(--cal-primary-soft); color: var(--cal-primary); }
     #calendar-module .calendar-body { padding: 16px 18px 18px; }
     #calendar-module .weekday-grid, #calendar-module .day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }

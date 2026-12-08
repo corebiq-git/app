@@ -1,4 +1,5 @@
 import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloadA4WordDocument } from '../../../js/a4-word-export.js';
+import { branchDisplayId } from '../../../js/branch-identifiers.js';
 import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         import { db } from '../../../js/firebase-config.js';
         import { readBranches } from '../../../js/firebase-reads.js';
@@ -169,7 +170,7 @@ import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
             try {
                 const snapshot = await readBranches();
                 const names = snapshot.docs
-                    .filter(branch => String(branch.data().branchId || '').trim().toUpperCase() !== 'B6')
+                    .filter(branch => branchDisplayId(branch.data(), branch.id) !== 'B6')
                     .map(branch => branch.data().name)
                     .filter(name => typeof name === 'string' && name.trim())
                     .map(name => name.trim())

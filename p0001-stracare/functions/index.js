@@ -52,7 +52,7 @@ function validateUserFields(data) {
 }
 
 function branchDisplayId(data = {}, documentId = '') {
-  for (const candidate of [data.branchId, data.id, documentId]) {
+  for (const candidate of [documentId, data.branchId, data.id]) {
     const match = String(candidate || '').trim().match(/^(?:BRN|BRA|B)[-_ ]*0*(\d+)$/i);
     if (match) return `B${Number(match[1])}`;
   }
@@ -381,7 +381,7 @@ exports.createLicensedBranch = onCall({region:'us-central1', invoker:'public'}, 
     if((await tx.get(ref)).exists) throw new HttpsError('already-exists','Branch ID collision.');
     await checkCapacity(db,tx,'branches','maxBranches');
     tx.update(counter,{lastIssued:last+1,updatedAt:new Date()});
-    tx.create(ref,{...fields,id,branchId:id,createdAt:new Date(),updatedAt:new Date()});
+    tx.create(ref,{...fields,createdAt:new Date(),updatedAt:new Date()});
     return {id};
   });
 });

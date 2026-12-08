@@ -113,7 +113,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                     // HIDE DELETE ICON IF NOT ADMIN
                     let deleteIconHtml = '';
                     if (window.currentUser && window.currentUser.role === 'admin') {
-                        deleteIconHtml = `<span class="material-symbols-rounded icon-action delete" title="Remove" style="margin-left: 8px;" onclick="window.deleteTherapist('${docId}')">delete</span>`;
+                        deleteIconHtml = `<button type="button" class="material-symbols-rounded icon-action delete" title="Remove therapist" aria-label="Remove therapist" onclick="window.deleteTherapist('${docId}')">delete</button>`;
                     }
 
                     const tr = document.createElement('tr');
@@ -129,7 +129,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                         <td data-label="Branch">${safeBranch}</td>
                         <td data-label="Contact">+91 ${safeContact}</td>
                         <td data-label="Actions" style="text-align: right;">
-                            <span class="material-symbols-rounded icon-action" title="Edit" onclick="window.editTherapist('${docId}')">edit</span>
+                            <button type="button" class="material-symbols-rounded icon-action" title="Edit therapist" aria-label="Edit therapist" onclick="window.editTherapist('${docId}')">edit</button>
                             ${deleteIconHtml}
                         </td>
                     `;

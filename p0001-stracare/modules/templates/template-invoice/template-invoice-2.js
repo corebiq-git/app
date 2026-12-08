@@ -1,6 +1,7 @@
 import { db } from '../../../js/firebase-config.js';
 import { readBranches } from '../../../js/firebase-reads.js';
 import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
+import { branchDisplayId } from '../../../js/branch-identifiers.js';
         import { collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
         mountA4PagePreview(document.getElementById('invoice-container'));
@@ -28,7 +29,7 @@ import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
             try {
                 const branches = await readBranches();
                 const names = branches.docs
-                    .filter(branch => String(branch.data().branchId || '').trim().toUpperCase() !== 'B6')
+                    .filter(branch => branchDisplayId(branch.data(), branch.id) !== 'B6')
                     .map(branch => branch.data().name)
                     .filter(name => typeof name === 'string' && name.trim())
                     .map(name => name.trim())

@@ -150,7 +150,7 @@
         #patient-module .patient-modal-content{width:min(880px,100%);max-height:94vh;overflow:auto;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white));box-shadow:0 20px 50px rgba(31,35,40,.2)}
         #patient-module .patient-modal-heading{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:0;background:#EAF2FF}
         #patient-module .patient-modal-heading h2{margin:0;color:var(--care-navy);font-size:var(--font-lg);font-weight:var(--weight-semibold)}
-        #patient-module .patient-modal-close{width:36px;height:36px;display:grid;place-items:center;border:1px solid #C7D9F5;4px!important;background:#F7FAFF;color:var(--care-navy);cursor:pointer}
+        #patient-module .patient-modal-close{width:36px;height:36px;display:grid;place-items:center;border:1px solid #C7D9F5;border-radius:4px!important;background:#F7FAFF;color:var(--care-navy);cursor:pointer}
         #patient-module .form-card{margin:0;padding:20px;border:0;border-radius:0;background:var(--surface,var(--care-white));box-shadow:none}
         #patient-module .form-card>h4{display:none}
         #patient-module .form-label{color:#646A73;font-size:var(--font-size-11px);letter-spacing:.35px}
