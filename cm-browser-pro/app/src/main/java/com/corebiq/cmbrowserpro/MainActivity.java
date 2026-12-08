@@ -849,7 +849,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void addShortcutDialog() { runOnUiThread(MainActivity.this::addShortcutDialog); }
         @JavascriptInterface public String getSaved(String kind) { return readArrayString(kind); }
         @JavascriptInterface public boolean isPrivateTab() { return tab.privateMode; }
-        @JavascriptInterface public void exitReader() { runOnUiThread(() -> exitReader(tab)); }
+        @JavascriptInterface public void exitReader() { runOnUiThread(() -> MainActivity.this.exitReader(tab)); }
     }
 
     private class BrowserClient extends WebViewClient {
