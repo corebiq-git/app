@@ -15,7 +15,7 @@
     width: 104px;
     height: 2px;
     overflow: hidden;
-    border-radius: 999px;
+    border-radius: 4px;
     background: rgb(15 23 42 / .08);
 }
 .care-loading-sweep::after {
@@ -76,7 +76,7 @@
     min-height: 44px;
     margin-top: 10px;
     padding: 0 14px;
-    border-radius: 8px;
+    border-radius: 4px;
     background: #242623;
     color: var(--care-white);
     text-decoration: none;

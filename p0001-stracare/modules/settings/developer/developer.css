@@ -5,7 +5,7 @@
     min-width: 0;
     padding: clamp(14px, 3vw, 22px);
     border: 1px solid var(--care-line);
-    border-radius: 14px;
+    border-radius: 4px;
     background: var(--care-white);
     overflow-wrap: anywhere;
 }
@@ -22,7 +22,7 @@
 .developer-card legend { margin-bottom: 6px; font-weight: var(--weight-semibold); }
 .developer-notice-field { display: grid; gap: 5px; margin-bottom: 10px; }
 .developer-notice-field textarea { width: 100%; }
-.developer-action { min-height: 44px; padding: 7px 12px; border-radius: 9px; background: var(--care-icon-surface); cursor: pointer; }
+.developer-action { min-height: 44px; padding: 7px 12px; border-radius: 4px; background: var(--care-icon-surface); cursor: pointer; }
 .developer-action:disabled { opacity: .6; }
 @media (max-width: 700px) { .developer-grid { grid-template-columns: minmax(0, 1fr); } }
 

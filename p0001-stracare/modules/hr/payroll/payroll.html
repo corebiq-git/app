@@ -6,12 +6,12 @@
   <link rel="stylesheet" href="../../../css/corebiq.css">
   <style>
     #payroll-module{font-family:var(--font-family);color:#334155;padding:12px;max-width:1000px;margin:auto}
-    #payroll-module .payroll-panel{background:#fff;border:1px solid #e2e8ec;border-radius:12px;padding:16px;margin-bottom:12px;min-width:0}
+    #payroll-module .payroll-panel{background:#fff;border:1px solid #e2e8ec;border-radius:4px;padding:16px;margin-bottom:12px;min-width:0}
     #payroll-module h3{font-size:var(--font-base);margin:0 0 8px;color:#1e293b}
     #payroll-module p{font-size:var(--font-sm);line-height:1.5;margin:6px 0;color:#64748b}
     #payroll-module label{display:block;font-size:var(--font-xs);font-weight:600;margin:10px 0 5px;color:#475569}
-    #payroll-module :is(select,input){width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #dce4e2;border-radius:8px;font:inherit;background:white;color:#334155}
-    #payroll-module button{border:0;border-radius:8px;padding:10px 12px;background:#08765c;color:white;font:600 var(--font-sm) var(--font-family);cursor:pointer}
+    #payroll-module :is(select,input){width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #dce4e2;border-radius:4px;font:inherit;background:white;color:#334155}
+    #payroll-module button{border:0;border-radius:4px;padding:10px 12px;background:#08765c;color:white;font:600 var(--font-sm) var(--font-family);cursor:pointer}
     #payroll-module button:disabled{opacity:.55;cursor:default}
     #payroll-module [hidden]{display:none!important}
     #payroll-module .payroll-period-row,#payroll-module .payroll-filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
@@ -29,7 +29,7 @@
     #payroll-module .payroll-record-title{min-width:0}
     #payroll-module .payroll-record-title strong{display:block;color:#1e293b}
     #payroll-module .payroll-record-title small{display:block;color:#64748b;margin-top:4px}
-    #payroll-module .payroll-status{flex:0 0 auto;border-radius:999px;padding:4px 9px;background:#eef2f7;color:#475569;font-size:var(--font-xs);font-weight:700}
+    #payroll-module .payroll-status{flex:0 0 auto;border-radius:4px;padding:4px 9px;background:#eef2f7;color:#475569;font-size:var(--font-xs);font-weight:700}
     #payroll-module .payroll-status[data-status="Paid"]{background:#e5f5ec;color:#08765c}
     #payroll-module .payroll-status[data-status="Approved"]{background:#eaf1ff;color:#244a8f}
     #payroll-module .payroll-record-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -43,16 +43,16 @@
     #payroll-draft::backdrop{background:#0f172a66}
     #payroll-module .payroll-combobox{position:relative}
     #payroll-person-search{padding-right:42px!important}
-    #payroll-person-options{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;max-height:220px;overflow:auto;background:white;border:1px solid #dce4e2;border-radius:9px;box-shadow:0 8px 24px #0f172a1a}
+    #payroll-person-options{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;max-height:220px;overflow:auto;background:white;border:1px solid #dce4e2;border-radius:4px;box-shadow:0 8px 24px #0f172a1a}
     #payroll-person-options button{display:block;width:100%;text-align:left;border-radius:0;background:white;color:#334155;padding:10px 12px;border-bottom:1px solid #eef2f4}
     #payroll-person-options button:hover,#payroll-person-options button:focus-visible{background:#eef7f3}
     #payroll-person-options small{display:block;color:#64748b;font-weight:400;margin-top:3px}
-    #payroll-attendance{background:#f4f7f6;padding:12px;border-radius:8px;margin-top:12px;font-size:var(--font-sm);line-height:1.6;white-space:pre-line}
+    #payroll-attendance{background:#f4f7f6;padding:12px;border-radius:4px;margin-top:12px;font-size:var(--font-sm);line-height:1.6;white-space:pre-line}
     #payroll-module .payroll-calculation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-    #payroll-module .payroll-calculation > div{border:1px solid #e2e8ec;border-radius:9px;padding:10px;min-width:0}
+    #payroll-module .payroll-calculation > div{border:1px solid #e2e8ec;border-radius:4px;padding:10px;min-width:0}
     #payroll-module .payroll-calculation small{display:block;color:#64748b;font-size:var(--font-xs);line-height:1.35}
     #payroll-module .payroll-calculation strong{display:block;margin-top:6px;color:#1e293b;font-size:var(--font-base);overflow-wrap:anywhere}
-    #payroll-module .payroll-net-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:9px;background:#eef7f3;color:#1e293b}
+    #payroll-module .payroll-net-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:4px;background:#eef7f3;color:#1e293b}
     #payroll-module .payroll-net-line strong{color:#08765c;font-size:var(--font-size-20px)}
     #payroll-module .payroll-empty{padding:18px 0;color:#64748b;text-align:center}
     @media(max-width:520px){#payroll-module{padding:8px}.payroll-period-row{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-filter-row{grid-template-columns:1fr}.payroll-calculation{grid-template-columns:repeat(3,minmax(0,1fr))}#payroll-module .payroll-panel{padding:13px}.payroll-record-bottom{align-items:flex-start!important;flex-direction:column}.payroll-record-actions{justify-content:flex-start!important;width:100%}}

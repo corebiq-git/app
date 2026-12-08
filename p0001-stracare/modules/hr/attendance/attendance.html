@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
 <link rel="stylesheet" href="../../../css/corebiq.css">
     <link rel="stylesheet" href="./attendance.css" data-module-style>
-<style>#monthlyReportContainer .attendance-export-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#475569!important;font-size:var(--font-size-10px)!important;white-space:nowrap;border-radius:6px}#monthlyReportContainer .attendance-export-icon:hover{background:#eef2f6!important}#monthlyReportContainer .attendance-export-icon svg{flex-shrink:0}@media print{.attendance-export-icon{display:none!important}}</style></head>
+<style>#monthlyReportContainer .attendance-export-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#475569!important;font-size:var(--font-size-10px)!important;white-space:nowrap;border-radius:4px}#monthlyReportContainer .attendance-export-icon:hover{background:#eef2f6!important}#monthlyReportContainer .attendance-export-icon svg{flex-shrink:0}@media print{.attendance-export-icon{display:none!important}}</style></head>
 <body>
 
 <div class="module-container" id="attendance-module">
@@ -48,7 +48,7 @@
                 </div>
             </div>
             
-            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--care-panel-surface); padding: 12px; border-radius: 8px; border: 1px solid var(--border); width: 100%;">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--care-panel-surface); padding: 12px; border-radius: 4px; border: 1px solid var(--border); width: 100%;">
                 <input type="month" id="reportMonth" class="form-input" style="padding: 8px; font-size: var(--font-xs); width: auto;" title="Select Month">
                 <select id="reportBranch" class="form-input" style="padding: 8px; font-size: var(--font-xs); width: auto;">
                     <option value="">All Branches</option>
@@ -145,7 +145,7 @@
                     <option value="half-day">Half-Day</option>
                 </select>
 
-                <div style="display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; flex: 1; min-width: 150px;">
+                <div style="display: flex; align-items: center; border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; flex: 1; min-width: 150px;">
                     <span class="material-symbols-rounded" style="font-size: var(--font-md); color: var(--text-muted);">search</span>
                     <input type="text" id="attSearchInput" onkeyup="window.filterAttTable()" placeholder="Search Employee..." style="border: none; background: transparent; outline: none; font-size: var(--font-xs); width: 100%; margin-left: 6px;">
                 </div>

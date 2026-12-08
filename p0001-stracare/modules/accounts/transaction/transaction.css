@@ -16,42 +16,42 @@
         #transaction-module { font-family:var(--font-family); width: 100%; max-width: 1120px; }
         #transaction-module .section-title { font-size: var(--font-lg); font-weight: var(--weight-bold); margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
 
-        #transaction-module .form-card { background: var(--surface); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }
+        #transaction-module .form-card { background: var(--surface); border-radius: 4px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }
         #transaction-module .form-label { display: block; font-size: var(--font-size-11px); font-weight: var(--weight-semibold); color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
 
         #transaction-module .input-group { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
         @media (min-width: 768px) { #transaction-module .input-group { grid-template-columns: 1fr 1fr; } }
         @media (min-width: 1024px) { #transaction-module .input-group.three-cols { grid-template-columns: 1fr 1fr 1fr; } }
 
-        #transaction-module .form-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); font-size: var(--font-button); color: var(--text-main); background: var(--care-surface-muted); outline: none; transition: border 0.2s; appearance: auto; }
+        #transaction-module .form-input { width: 100%; padding: 14px 16px; border-radius: 4px; border: 1px solid var(--border); font-size: var(--font-button); color: var(--text-main); background: var(--care-surface-muted); outline: none; transition: border 0.2s; appearance: auto; }
         #transaction-module .form-input:focus { border-color: var(--primary); background: var(--surface); }
         #transaction-module .form-input:disabled { background: #F0F0F0; color: #999; cursor: not-allowed; }
 
         #transaction-module .readonly-input { background: transparent; border: 1px dashed transparent; padding-left: 0; font-weight: var(--weight-bold); color: var(--text-main); pointer-events: none; }
 
-        #transaction-module .btn-primary { background: var(--primary); color: white; border: none; padding: 14px 24px; border-radius: 12px; font-size: var(--font-button); font-weight: var(--weight-semibold); cursor: pointer; transition: opacity 0.2s; }
+        #transaction-module .btn-primary { background: var(--primary); color: white; border: none; padding: 14px 24px; border-radius: 4px; font-size: var(--font-button); font-weight: var(--weight-semibold); cursor: pointer; transition: opacity 0.2s; }
         #transaction-module .btn-primary:active { opacity: 0.8; }
-        #transaction-module .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; font-size: var(--font-sm); font-weight: var(--weight-semibold); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-        #transaction-module .btn-verify { background: var(--text-main); color: var(--care-white); border: none; padding: 0 20px; border-radius: 12px; font-weight: var(--weight-semibold); cursor: pointer; font-size: var(--font-sm);}
+        #transaction-module .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 10px 16px; border-radius: 4px; font-size: var(--font-sm); font-weight: var(--weight-semibold); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        #transaction-module .btn-verify { background: var(--text-main); color: var(--care-white); border: none; padding: 0 20px; border-radius: 4px; font-weight: var(--weight-semibold); cursor: pointer; font-size: var(--font-sm);}
 
         /* Google Sheet Style Table (Horizontal Scroll) */
-        #transaction-module .table-container { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+        #transaction-module .table-container { background: var(--surface); border-radius: 4px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
         #transaction-module .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         #transaction-module .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px; }
         #transaction-module .saas-table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
         #transaction-module .saas-table th { padding: 12px 16px; font-size: var(--font-xs); font-weight: var(--weight-semibold); color: var(--text-muted); text-transform: uppercase; background: var(--care-surface-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
         #transaction-module .saas-table td { padding: 16px; font-size: var(--font-button); font-weight: var(--weight-medium); border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
 
-        #transaction-module .badge { padding: 4px 10px; border-radius: 6px; font-size: var(--font-size-11px); font-weight: var(--weight-bold); text-transform: uppercase; display: inline-block; }
+        #transaction-module .badge { padding: 4px 10px; border-radius: 4px; font-size: var(--font-size-11px); font-weight: var(--weight-bold); text-transform: uppercase; display: inline-block; }
         #transaction-module .badge-sales { background: rgba(16, 185, 129, 0.1); color: var(--success); }
         #transaction-module .badge-expense { background: rgba(251, 146, 60, 0.1); color: var(--danger); }
         #transaction-module .badge-receipt { background: rgba(100, 116, 139, 0.1); color: var(--secondary); }
 
-        #transaction-module .cta-link { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--care-surface-muted); border: 1px solid var(--border); transition: 0.2s; text-decoration: none; }
+        #transaction-module .cta-link { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 4px; background: var(--care-surface-muted); border: 1px solid var(--border); transition: 0.2s; text-decoration: none; }
         #transaction-module .cta-link:hover { background: var(--surface); transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
         /* Patient Summary Dash */
-        #patientSummaryDash { display: none; background: #fef5e8; border: 1px dashed var(--primary); padding: 16px; border-radius: 12px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+        #patientSummaryDash { display: none; background: #fef5e8; border: 1px dashed var(--primary); padding: 16px; border-radius: 4px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
         #transaction-module .summary-metric { display: flex; flex-direction: column; }
         #transaction-module .summary-metric span { font-size: var(--font-size-11px); font-weight: var(--weight-semibold); color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;}
         #transaction-module .summary-metric strong { font-size: var(--font-lg); font-weight: var(--weight-extrabold); color: var(--text-main); }
@@ -59,27 +59,27 @@
         #transaction-module .txn-topbar { display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px; }
         #transaction-module .txn-heading h2 { margin:0;font-size:var(--font-2xl);line-height:1.15;font-weight:var(--weight-extra-semibold);color:var(--text-main); }
         #transaction-module .txn-heading p { margin:5px 0 0;color:var(--text-muted);font-size:var(--font-sm); }
-        #transaction-module .txn-add-btn { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border:0;border-radius:12px;background:var(--care-navy);color:var(--care-white);font-size:var(--font-sm);font-weight:var(--weight-bold);cursor:pointer;box-shadow:0 2px 5px rgba(11,31,75,.2); }
+        #transaction-module .txn-add-btn { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border:0;border-radius:4px;background:var(--care-navy);color:var(--care-white);font-size:var(--font-sm);font-weight:var(--weight-bold);cursor:pointer;box-shadow:0 2px 5px rgba(11,31,75,.2); }
         #transaction-module .txn-add-btn:hover { background:var(--care-navy); }
         #transaction-module .txn-modal { display:none;position:fixed;inset:0;z-index:10050;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.48);backdrop-filter:blur(3px); }
         #transaction-module .txn-modal.show { display:flex; }
-        #transaction-module .txn-modal .form-card { width:min(920px,100%);max-height:92vh;overflow:auto;margin:0;border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(15,23,42,.24); }
+        #transaction-module .txn-modal .form-card { width:min(920px,100%);max-height:92vh;overflow:auto;margin:0;border-radius:4px;padding:22px;box-shadow:0 24px 70px rgba(15,23,42,.24); }
         #transaction-module .txn-modal-head { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px; }
         #transaction-module .txn-modal-head h3 { margin:0;color:var(--care-navy);font-size:var(--font-lg);font-weight:var(--weight-extra-semibold); }
-        #transaction-module .txn-close-btn { width:38px;height:38px;border:1px solid var(--border);border-radius:12px;background:var(--surface,var(--care-white));color:var(--care-slate);display:grid;place-items:center;cursor:pointer; }
+        #transaction-module .txn-close-btn { width:38px;height:38px;border:1px solid var(--border);border-radius:4px;background:var(--surface,var(--care-white));color:var(--care-slate);display:grid;place-items:center;cursor:pointer; }
         #transaction-module .txn-close-btn:hover { background:var(--care-canvas-soft); }
         #transaction-module .form-label { font-size:var(--font-size-11px);letter-spacing:.45px; }
-        #transaction-module .form-input { min-height:44px;padding:11px 13px;border-radius:12px;background:var(--care-canvas-soft);transition:border-color .18s,box-shadow .18s,background .18s; }
+        #transaction-module .form-input { min-height:44px;padding:11px 13px;border-radius:4px;background:var(--care-canvas-soft);transition:border-color .18s,box-shadow .18s,background .18s; }
         #transaction-module .form-input:focus { border-color:#6750A4;box-shadow:0 0 0 3px rgba(103,80,164,.12);background:var(--surface,var(--care-white)); }
-        #transaction-module .btn-primary,#transaction-module .btn-outline,#transaction-module .btn-verify { min-height:42px;border-radius:12px; }
+        #transaction-module .btn-primary,#transaction-module .btn-outline,#transaction-module .btn-verify { min-height:42px;border-radius:4px; }
         #transaction-module .btn-primary { padding:0 18px;background:#6750A4; }
         #transaction-module .btn-primary:hover { background:#57418F; }
         #transaction-module .btn-verify { background:#E8DEF8;color:#1D192B;padding:0 15px; }
         #transaction-module .btn-verify:hover { background:#DDD0F1; }
         #transaction-module .btn-outline { padding:0 14px; }
-        #transaction-module .txn-toolbar { display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--care-canvas-soft); }
-        #transaction-module .txn-toolbar .form-input { min-height:40px;padding:8px 10px;border-radius:10px;background:var(--surface,var(--care-white));font-size:var(--font-xs); }
-        #transaction-module .txn-search { display:flex;align-items:center;gap:7px;flex:1 1 210px;min-width:190px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface,var(--care-white));color:var(--text-muted); }
+        #transaction-module .txn-toolbar { display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px;border:1px solid var(--border);border-radius:4px;background:var(--care-canvas-soft); }
+        #transaction-module .txn-toolbar .form-input { min-height:40px;padding:8px 10px;border-radius:4px;background:var(--surface,var(--care-white));font-size:var(--font-xs); }
+        #transaction-module .txn-search { display:flex;align-items:center;gap:7px;flex:1 1 210px;min-width:190px;padding:0 10px;border:1px solid var(--border);border-radius:4px;background:var(--surface,var(--care-white));color:var(--text-muted); }
         #transaction-module .txn-search input { width:100%;height:40px;border:0;outline:0;background:transparent;font-size:var(--font-sm);color:var(--text-main); }
         #transaction-module .txn-toolbar .txn-date-range { display:flex;align-items:center;gap:6px; }
         #transaction-module .txn-toolbar .txn-date-range .form-input { width:142px; }
@@ -88,26 +88,26 @@
         #transaction-module .ledger-heading h4 { margin:0;font-size:var(--font-base);font-weight:var(--weight-extra-semibold); }
         #transaction-module .patient-report-modal { display:none;position:fixed;inset:0;z-index:10060;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.5);backdrop-filter:blur(3px); }
         #transaction-module .patient-report-modal.show { display:flex; }
-        #transaction-module .patient-report-card { width:min(1080px,100%);max-height:92vh;overflow:auto;border:1px solid var(--care-outline-soft);border-radius:20px;background:var(--surface,var(--care-white));box-shadow:0 24px 70px rgba(15,23,42,.24); }
+        #transaction-module .patient-report-card { width:min(1080px,100%);max-height:92vh;overflow:auto;border:1px solid var(--care-outline-soft);border-radius:4px;background:var(--surface,var(--care-white));box-shadow:0 24px 70px rgba(15,23,42,.24); }
         #transaction-module .patient-report-head { position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.96);backdrop-filter:blur(8px); }
         #transaction-module .patient-report-head h3 { margin:0;font-size:var(--font-lg);font-weight:var(--weight-extra-semibold); }
         #transaction-module .patient-report-body { padding:16px; }
         #transaction-module .report-summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px; }
-        #transaction-module .report-metric { padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--care-panel-surface); }
+        #transaction-module .report-metric { padding:12px 14px;border:1px solid var(--border);border-radius:4px;background:var(--care-panel-surface); }
         #transaction-module .report-metric span { display:block;color:var(--text-muted);font-size:var(--font-size-11px);font-weight:var(--weight-strong); }
         #transaction-module .report-metric strong { display:block;margin-top:4px;font-size:var(--font-lg);font-weight:var(--weight-extrabold); }
-        #transaction-module .patient-report-search { display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface,var(--care-white));color:var(--text-muted); }
+        #transaction-module .patient-report-search { display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:0 12px;border:1px solid var(--border);border-radius:4px;background:var(--surface,var(--care-white));color:var(--text-muted); }
         #transaction-module .patient-report-search input { width:100%;height:42px;border:0;outline:0;background:transparent;font-size:var(--font-sm); }
-        #transaction-module .report-table-wrap { overflow:auto;border:1px solid var(--border);border-radius:12px; }
+        #transaction-module .report-table-wrap { overflow:auto;border:1px solid var(--border);border-radius:4px; }
         #transaction-module .report-table { width:100%;min-width:700px;border-collapse:collapse;text-align:left; }
         #transaction-module .report-table th { padding:11px 12px;background:var(--care-canvas-soft);border-bottom:1px solid var(--border);color:var(--text-muted);font-size:var(--font-size-10px);font-weight:var(--weight-extra-semibold);text-transform:uppercase;white-space:nowrap; }
         #transaction-module .report-table td { padding:11px 12px;border-bottom:1px solid #EEF2F7;font-size:var(--font-xs);vertical-align:middle; }
         #transaction-module .report-actions { display:flex;justify-content:flex-end;gap:6px; }
-        #transaction-module .report-icon-btn { display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface,var(--care-white));color:var(--care-slate);cursor:pointer; }
+        #transaction-module .report-icon-btn { display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:4px;background:var(--surface,var(--care-white));color:var(--care-slate);cursor:pointer; }
         #transaction-module .report-icon-btn:hover { background:var(--care-canvas-soft); }
         #transaction-module .report-icon-btn.whatsapp { color:#128C4A;background:#F0FDF4;border-color:#BBF7D0; }
         #transaction-module .report-icon-btn.download { color:var(--care-navy);background:var(--care-blue-wash);border-color:#CCD5E3; }
-        #transaction-module .report-detail { display:none;margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:#FCFCFD; }
+        #transaction-module .report-detail { display:none;margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:4px;background:#FCFCFD; }
         #transaction-module .report-detail.show { display:block; }
         #transaction-module .report-detail-head { display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px; }
         #transaction-module .report-detail-head h4 { margin:0;font-size:var(--font-button); }
@@ -123,10 +123,10 @@
             #transaction-module .txn-toolbar .txn-date-range .form-input { width:100%;min-width:0; }
             #transaction-module .txn-search { flex:1 1 100%; }
             #transaction-module .txn-modal { padding:8px; }
-            #transaction-module .txn-modal .form-card { max-height:96vh;padding:16px;border-radius:16px; }
+            #transaction-module .txn-modal .form-card { max-height:96vh;padding:16px;border-radius:4px; }
             #transaction-module .input-group.three-cols { grid-template-columns:1fr; }
             #transaction-module .patient-report-modal { padding:8px; }
-            #transaction-module .patient-report-card { max-height:96vh;border-radius:16px; }
+            #transaction-module .patient-report-card { max-height:96vh;border-radius:4px; }
             #transaction-module .patient-report-body { padding:10px; }
             #transaction-module .report-summary { gap:6px; }
             #transaction-module .report-metric { padding:10px; }
@@ -136,29 +136,29 @@
         #transaction-module{width:100%;max-width:1200px;margin:0 auto;color:var(--text,var(--care-ink));font-family:var(--font-family);font-size:var(--font-button);line-height:var(--line-normal)}
         #transaction-module .txn-topbar{min-height:54px;align-items:center;margin-bottom:18px}
         #transaction-module .txn-heading{display:flex;align-items:center;gap:12px}
-        #transaction-module .txn-heading::before{content:"payments";font-family:var(--font-symbols-rounded);font-size:var(--font-size-25px);font-weight:var(--weight-normal);font-style:normal;line-height:1;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid var(--care-neutral-surface);border-radius:16px;background:var(--surface,var(--care-white));color:var(--care-navy);box-shadow:0 1px 3px rgba(31,35,40,.06)}
+        #transaction-module .txn-heading::before{content:"payments";font-family:var(--font-symbols-rounded);font-size:var(--font-size-25px);font-weight:var(--weight-normal);font-style:normal;line-height:1;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid var(--care-neutral-surface);border-radius:4px;background:var(--surface,var(--care-white));color:var(--care-navy);box-shadow:0 1px 3px rgba(31,35,40,.06)}
         #transaction-module .txn-heading h2{font-size:var(--font-size-25px);line-height:var(--line-tight);font-weight:var(--weight-semibold);letter-spacing:-.35px;color:var(--text,var(--care-ink))}
         #transaction-module .txn-heading p{margin-top:4px;color:var(--muted,#6B7280);font-size:var(--font-sm)}
-        #transaction-module .txn-add-btn{min-height:44px;padding:0 19px;border:1px solid var(--care-navy);border-radius:22px;background:var(--care-navy);color:var(--care-white);font:600 var(--font-sm) var(--font-family);box-shadow:0 2px 8px rgba(11,31,75,.16)}
+        #transaction-module .txn-add-btn{min-height:44px;padding:0 19px;border:1px solid var(--care-navy);border-radius:4px;background:var(--care-navy);color:var(--care-white);font:600 var(--font-sm) var(--font-family);box-shadow:0 2px 8px rgba(11,31,75,.16)}
         #transaction-module .txn-add-btn:hover{background:#071630}
-        #transaction-module .transactions-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;padding:15px 16px;border:1px solid var(--care-neutral-surface);border-radius:26px;background:var(--surface,var(--care-white));box-shadow:0 1px 3px rgba(31,35,40,.06)}
-        #transaction-module .txn-search{height:46px;flex:1 1 215px;min-width:190px;padding:0 13px;border:1px solid transparent;border-radius:18px;background:var(--care-input-surface);color:#8290A2}
+        #transaction-module .transactions-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;padding:15px 16px;border:1px solid var(--care-neutral-surface);border-radius:4px;background:var(--surface,var(--care-white));box-shadow:0 1px 3px rgba(31,35,40,.06)}
+        #transaction-module .txn-search{height:46px;flex:1 1 215px;min-width:190px;padding:0 13px;border:1px solid transparent;border-radius:4px;background:var(--care-input-surface);color:#8290A2}
         #transaction-module .txn-search:focus-within{border-color:var(--care-outline-focus);background:var(--surface,var(--care-white));box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #transaction-module .txn-search input{height:44px;font:var(--font-sm) var(--font-family)}
         #transaction-module .txn-search input::placeholder{color:#718096}
         #transaction-module .txn-toolbar-control{position:relative;flex:0 1 150px;min-width:125px}
-        #transaction-module .txn-toolbar-control select,#transaction-module .txn-toolbar-control input{width:100%;height:44px;padding:0 32px 0 12px;border:1px solid transparent;border-radius:17px;background:var(--care-input-surface);color:var(--care-text-strong);font:500 var(--font-xs) var(--font-family);outline:0;appearance:none}
+        #transaction-module .txn-toolbar-control select,#transaction-module .txn-toolbar-control input{width:100%;height:44px;padding:0 32px 0 12px;border:1px solid transparent;border-radius:4px;background:var(--care-input-surface);color:var(--care-text-strong);font:500 var(--font-xs) var(--font-family);outline:0;appearance:none}
         #transaction-module .txn-toolbar-control input{padding-right:9px}
         #transaction-module .txn-toolbar-control select:focus,#transaction-module .txn-toolbar-control input:focus{border-color:var(--care-outline-focus);background:var(--surface,var(--care-white));box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #transaction-module .txn-toolbar-control .material-symbols-rounded{position:absolute;right:9px;top:50%;transform:translateY(-50%);pointer-events:none;color:#8290A2;font-size:var(--font-lg)}
         #transaction-module .txn-date-control{flex:0 1 145px}
         #transaction-module .txn-date-control input{padding-left:10px;font-size:var(--font-size-11px)}
         #transaction-module .txn-toolbar-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
-        #transaction-module .txn-toolbar-actions .btn-outline{min-height:42px;padding:0 13px;border:1px solid #C4C7C5;border-radius:22px;background:var(--surface,var(--care-white));color:var(--care-charcoal-muted);font:600 var(--font-xs) var(--font-family);white-space:nowrap}
+        #transaction-module .txn-toolbar-actions .btn-outline{min-height:42px;padding:0 13px;border:1px solid #C4C7C5;border-radius:4px;background:var(--surface,var(--care-white));color:var(--care-charcoal-muted);font:600 var(--font-xs) var(--font-family);white-space:nowrap}
         #transaction-module .txn-toolbar-actions .btn-outline:hover{background:#F7F9FC}
-        #transaction-module .transactions-toolbar .clear-filters{width:42px;min-width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--care-outline);border-radius:50%;background:var(--surface,var(--care-white));color:#5E6672}
+        #transaction-module .transactions-toolbar .clear-filters{width:42px;min-width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--care-outline);4px;background:var(--surface,var(--care-white));color:#5E6672}
         #transaction-module .transactions-toolbar .clear-filters:hover{background:#F0F4F9;color:var(--care-navy)}
-        #transaction-module .table-container{overflow:hidden;margin:0;border:1px solid var(--care-outline);border-radius:26px;background:var(--surface,var(--care-white));box-shadow:0 1px 3px rgba(31,35,40,.06),0 8px 25px rgba(31,35,40,.035)}
+        #transaction-module .table-container{overflow:hidden;margin:0;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white));box-shadow:0 1px 3px rgba(31,35,40,.06),0 8px 25px rgba(31,35,40,.035)}
         #transaction-module .table-header{padding:15px 20px;border-bottom:1px solid #F0F2F5}
         #transaction-module .ledger-heading{min-height:30px}
         #transaction-module .ledger-heading h4{color:var(--text,var(--care-ink));font-size:var(--font-base);font-weight:var(--weight-semibold)}
@@ -168,34 +168,34 @@
         #transaction-module .saas-table tbody tr:nth-child(even){background:#FCFCFD}
         #transaction-module .saas-table tbody tr:hover{background:#F6F9FE}
         #transaction-module .saas-table tr:last-child td{border-bottom:0}
-        #transaction-module .badge{padding:4px 9px;border-radius:999px;font-size:var(--font-size-10px);font-weight:var(--weight-semibold);letter-spacing:.15px}
+        #transaction-module .badge{padding:4px 9px;border-radius:4px;font-size:var(--font-size-10px);font-weight:var(--weight-semibold);letter-spacing:.15px}
         #transaction-module .badge-sales{background:var(--care-green-soft);color:var(--success,var(--care-success))}
         #transaction-module .badge-expense{background:#FFF4E5;color:#8A4B08}
         #transaction-module .badge-receipt{background:var(--care-blue-wash);color:var(--care-navy)}
-        #transaction-module .cta-link{width:30px;height:30px;border-radius:50%;background:var(--surface,var(--care-white))}
+        #transaction-module .cta-link{width:30px;height:30px;4px;background:var(--surface,var(--care-white))}
         #transaction-module .transaction-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}
-        #transaction-module .transaction-row-action{width:33px;height:33px;display:grid;place-items:center;border:1px solid var(--care-outline);border-radius:50%;background:var(--surface,var(--care-white));color:#5E6672;cursor:pointer}
+        #transaction-module .transaction-row-action{width:33px;height:33px;display:grid;place-items:center;border:1px solid var(--care-outline);4px;background:var(--surface,var(--care-white));color:#5E6672;cursor:pointer}
         #transaction-module .transaction-row-action:hover{background:var(--care-blue-wash);color:var(--care-navy)}
         #transaction-module .transaction-row-action.danger{color:var(--danger,var(--care-danger))}
         #transaction-module .transaction-row-action.danger:hover{background:var(--care-red-soft)}
-        #transaction-module #patientSummaryDash{border-color:#D2E3FC;border-radius:16px;background:var(--care-input-surface)}
+        #transaction-module #patientSummaryDash{border-color:#D2E3FC;border-radius:4px;background:var(--care-input-surface)}
         #transaction-module .summary-metric strong{font-size:var(--font-size-17px);font-weight:var(--weight-semibold)}
         #transaction-module .txn-modal{background:rgba(31,35,40,.42)}
-        #transaction-module .txn-modal .form-card{border:1px solid var(--care-outline);border-radius:24px;box-shadow:0 20px 50px rgba(31,35,40,.2)}
+        #transaction-module .txn-modal .form-card{border:1px solid var(--care-outline);border-radius:4px;box-shadow:0 20px 50px rgba(31,35,40,.2)}
         #transaction-module .txn-modal-head h3{color:var(--text,var(--care-ink));font-size:var(--font-lg);font-weight:var(--weight-semibold)}
-        #transaction-module .txn-modal .form-input{border:1px solid transparent;border-radius:12px;background:var(--care-input-surface)}
+        #transaction-module .txn-modal .form-input{border:1px solid transparent;border-radius:4px;background:var(--care-input-surface)}
         #transaction-module .txn-modal .form-input:focus{border-color:var(--care-navy);box-shadow:0 0 0 3px rgba(11,31,75,.1);background:var(--surface,var(--care-white))}
-        #transaction-module .txn-modal .btn-primary{border-radius:22px;background:var(--care-navy);color:var(--care-white)}
+        #transaction-module .txn-modal .btn-primary{border-radius:4px;background:var(--care-navy);color:var(--care-white)}
         #transaction-module .txn-modal .btn-primary:hover{background:#071630}
-        #transaction-module .txn-modal .btn-outline{border-radius:22px}
+        #transaction-module .txn-modal .btn-outline{border-radius:4px}
         #transaction-module .btn-verify{background:var(--care-navy);color:var(--care-white)}
         #transaction-module .btn-verify:hover{background:#071630}
-        #transaction-module .txn-close-btn{border-radius:50%}
-        #transaction-module .patient-report-card{border-color:var(--care-outline);border-radius:24px}
+        #transaction-module .txn-close-btn{4px}
+        #transaction-module .patient-report-card{border-color:var(--care-outline);border-radius:4px}
         #transaction-module .patient-report-head h3{font-weight:var(--weight-semibold)}
-        #transaction-module .report-metric{border-color:var(--care-outline);border-radius:15px;background:#F7F9FC}
+        #transaction-module .report-metric{border-color:var(--care-outline);border-radius:4px;background:#F7F9FC}
         #transaction-module .report-metric strong{font-weight:var(--weight-semibold)}
-        #transaction-module .report-table-wrap{border-color:var(--care-outline);border-radius:14px}
+        #transaction-module .report-table-wrap{border-color:var(--care-outline);border-radius:4px}
         #transaction-module .report-table th{background:#FAFBFC}
         @media (max-width:1050px){
             #transaction-module .txn-toolbar-control{flex:1 1 145px}
@@ -205,10 +205,10 @@
         @media (max-width:700px){
             #transaction-module .txn-topbar{align-items:flex-start}
             #transaction-module .txn-heading{align-items:flex-start}
-            #transaction-module .txn-heading::before{flex-basis:42px;width:42px;height:42px;border-radius:14px;font-size:var(--font-size-22px)}
+            #transaction-module .txn-heading::before{flex-basis:42px;width:42px;height:42px;border-radius:4px;font-size:var(--font-size-22px)}
             #transaction-module .txn-heading h2{font-size:var(--font-xl)}
             #transaction-module .txn-heading p{font-size:var(--font-xs)}
-            #transaction-module .transactions-toolbar{gap:8px;padding:11px;border-radius:20px}
+            #transaction-module .transactions-toolbar{gap:8px;padding:11px;border-radius:4px}
             #transaction-module .txn-search{flex:1 1 100%;min-width:0}
             #transaction-module .txn-toolbar-control{flex:1 1 calc(50% - 8px);min-width:0}
             #transaction-module .txn-date-control{flex:1 1 calc(50% - 8px)}
@@ -216,12 +216,12 @@
             #transaction-module .txn-toolbar-actions .txn-add-btn{grid-column:1 / -1}
             #transaction-module .txn-toolbar-actions .btn-outline{min-height:42px}
             #transaction-module .transactions-toolbar .clear-filters{flex:0 0 42px}
-            #transaction-module .table-container{border-radius:20px}
+            #transaction-module .table-container{border-radius:4px}
             #transaction-module .table-header{padding:13px 15px}
             #transaction-module .txn-modal{padding:8px}
-            #transaction-module .txn-modal .form-card{max-height:96vh;padding:15px;border-radius:19px}
+            #transaction-module .txn-modal .form-card{max-height:96vh;padding:15px;border-radius:4px}
             #transaction-module .patient-report-modal{padding:8px}
-            #transaction-module .patient-report-card{max-height:96vh;border-radius:19px}
+            #transaction-module .patient-report-card{max-height:96vh;border-radius:4px}
             #transaction-module .patient-report-body{padding:10px}
             #transaction-module .report-summary{grid-template-columns:1fr;gap:7px}
             #transaction-module .report-metric{padding:10px}

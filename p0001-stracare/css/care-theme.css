@@ -5,25 +5,40 @@
   --font-family: "Inter", system-ui, sans-serif;
   --font-symbols-rounded: "Material Symbols Rounded";
   --font-symbols-outlined: "Material Symbols Outlined";
-  --font-xs: 12px;
-  --font-sm: 13px;
-  --font-base: 15px;
+  --font-xs: 14px;
+  --font-sm: 14px;
+  --font-base: 16px;
   --font-md: 16px;
   --font-lg: 18px;
-  --font-xl: 21px;
-  --font-2xl: 26px;
-  --font-3xl: 32px;
-  --font-hero-title: 22px;
-  --font-page-title: 21px;
+  --font-xl: 22px;
+  --font-2xl: 28px;
+  --font-3xl: 36px;
+  --font-hero-title: 24px;
+  --font-page-title: 24px;
   --font-card-title: 16px;
   --font-form-title: 18px;
   --font-label: 13px;
   --font-input: 16px;
   --font-button: 14px;
   --font-table: 14px;
-  --font-caption: 12px;
-  --font-kpi: 26px;
-  --font-navigation: 13px;
+  --font-caption: 14px;
+  --font-kpi: 28px;
+  --font-navigation: 14px;
+  --type-display-large: 57px;
+  --type-display-medium: 45px;
+  --type-display-small: 36px;
+  --type-headline-large: 32px;
+  --type-headline-medium: 28px;
+  --type-headline-small: 24px;
+  --type-title-large: 22px;
+  --type-title-medium: 16px;
+  --type-title-small: 14px;
+  --type-body-large: 16px;
+  --type-body-medium: 14px;
+  --type-body-small: 14px;
+  --type-label-large: 14px;
+  --type-label-medium: 14px;
+  --type-label-small: 14px;
   --icon-size-sm: 16px;
   --icon-size-18px: 18px;
   --icon-size-md: 20px;
@@ -130,18 +145,30 @@
   --tracking-label: 0.03em;
 
   /* Canonical semantic tokens; legacy names remain compatible. */
-  --brand-primary: var(--accent);
-  --brand-primary-hover: #117a60;
-  --brand-primary-soft: var(--accent-soft);
+  --brand-primary: #0b57d0;
+  --brand-primary-hover: #0842a0;
+  --brand-primary-soft: #d3e3fd;
+  --md3-primary: var(--brand-primary);
+  --md3-on-primary: #fff;
+  --md3-primary-container: var(--brand-primary-soft);
+  --md3-on-primary-container: #001b3f;
+  --md3-surface: #fff;
+  --md3-surface-container: #f3f6fc;
+  --md3-surface-container-low: #f8f9fc;
+  --md3-on-surface: #1f1f1f;
+  --md3-on-surface-variant: #444746;
+  --md3-outline: #747775;
+  --md3-outline-variant: #c4c7c5;
+  --md3-error: #b3261e;
   --care-white: #fff;
-  --care-navy: #0b1f4b;
+  --care-navy: var(--brand-primary);
   --care-ink: #1f1f1f;
   --care-text-strong: #334155;
   --care-text-muted: #64748b;
   --care-outline: #e1e4e2;
   --care-outline-soft: #e2e8f0;
-  --care-outline-focus: #c8d2e1;
-  --care-blue-wash: #e8eef7;
+  --care-outline-focus: #a8c7fa;
+  --care-blue-wash: #d3e3fd;
   --care-canvas-soft: #f8fafc;
   --care-surface-muted: #fafafa;
   --care-input-surface: #f4f7fc;
@@ -167,28 +194,28 @@
   --space-md: 12px;
   --space-lg: 16px;
   --space-xl: 24px;
-  --radius-button: 6px;
-  --radius-card: 16px;
-  --radius-input: 8px;
+  --radius-button: 4px;
+  --radius-card: 4px;
+  --radius-input: 4px;
   --input-height: 44px;
   --button-height: 44px;
   --icon-size: 20px;
   --page-padding: var(--space-lg);
   --card-padding: var(--space-lg);
   --component-gap: var(--space-md);
-  --care-charcoal: var(--brand-primary);
+  --care-charcoal: #1f1f1f;
   --care-hero-min-height: clamp(100px, 10vw, 114px);
-  --care-canvas: var(--canvas);
+  --care-canvas: #f8f9fc;
   --care-line: #e3e2dc;
   --care-yellow: var(--accent-soft);
   --care-gold: var(--accent);
-  --care-blue: var(--care-charcoal);
+  --care-blue: var(--brand-primary);
   --care-blue-hover: var(--brand-primary-hover);
   --care-blue-soft: var(--brand-primary-soft);
   --care-icon: #5e625e;
   --care-navigation-icon: #777;
-  --care-icon-on-blue: #edf0f4;
-  --care-icon-surface: #f0f0eb;
+  --care-icon-on-blue: #fff;
+  --care-icon-surface: var(--brand-primary-soft);
   --care-button-radius: var(--radius-button);
 
   /* Compatibility aliases for legacy module styles, owned by this theme root. */
@@ -215,9 +242,9 @@
   --warning: #f9ab00 !important;
   --shadow: 0 1px 3px rgba(31, 35, 40, .08), 0 8px 28px rgba(31, 35, 40, .05) !important;
   --shadow-sm: var(--shadow) !important;
-  --radius-sm: 10px !important;
-  --radius-md: var(--radius-card) !important;
-  --radius-lg: 24px !important;
+  --radius-sm: 4px !important;
+  --radius-md: 4px !important;
+  --radius-lg: 4px !important;
 }
 
 .care-wordmark {
@@ -265,7 +292,7 @@
   display: block;
   width: min(100%, 216px);
   height: auto;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 /* Shared light-blue surface for dashboard and module headers. */
@@ -419,23 +446,23 @@
 
 @media screen and (max-width: 767px) {
   :root {
-    --font-xs: 12px;
-    --font-sm: 13px;
-    --font-base: 15px;
+    --font-xs: 14px;
+    --font-sm: 14px;
+    --font-base: 16px;
     --font-md: 16px;
     --font-lg: 18px;
-    --font-xl: 20px;
-    --font-2xl: 21px;
-    --font-page-title: 21px;
+    --font-xl: 22px;
+    --font-2xl: 28px;
+    --font-page-title: 22px;
     --font-card-title: 16px;
     --font-form-title: 18px;
-    --font-label: 13px;
+    --font-label: 14px;
     --font-input: 16px;
     --font-button: 14px;
     --font-table: 14px;
-    --font-caption: 12px;
+    --font-caption: 14px;
     --font-kpi: 28px;
-    --font-navigation: 13px;
+    --font-navigation: 14px;
   }
   html {
     -webkit-text-size-adjust: 100%;

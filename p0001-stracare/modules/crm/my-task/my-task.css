@@ -27,7 +27,7 @@
             height: 46px;
             display: grid;
             place-items: center;
-            border-radius: 15px;
+            border-radius: 4px;
             background: var(--primary-soft);
             color: var(--primary);
         }
@@ -127,7 +127,7 @@
             min-height: 42px;
             padding: 9px 11px;
             border: 1px solid var(--outline);
-            border-radius: 10px;
+            border-radius: 4px;
             outline: none;
             background: var(--care-white);
             color: var(--text);
@@ -161,7 +161,7 @@
             gap: 7px;
             padding: 0 15px;
             border: 1px solid var(--outline-soft);
-            border-radius: 22px;
+            border-radius: 4px;
             background: var(--care-white);
             color: var(--text);
             font: inherit;
@@ -204,7 +204,7 @@
         #my-task-module .task-card {
             min-width: 0;
             padding: 15px;
-            border-radius: 15px;
+            border-radius: 4px;
         }
 
         #my-task-module .task-card-top {
@@ -238,7 +238,7 @@
         #my-task-module .task-badge {
             padding: 4px 8px;
             border: 1px solid var(--primary-soft);
-            border-radius: 99px;
+            border-radius: 4px;
             background: #F4F8FF;
             color: var(--primary);
             font-size: var(--font-size-10px);
@@ -288,7 +288,7 @@
             min-height: 34px;
             padding: 4px 7px;
             border: 1px solid var(--outline-soft);
-            border-radius: 8px;
+            border-radius: 4px;
             background: var(--care-white);
             color: var(--text);
             font: inherit;
@@ -301,7 +301,7 @@
             display: grid;
             place-items: center;
             border: 1px solid var(--outline-soft);
-            border-radius: 50%;
+            4px;
             background: var(--care-white);
             color: var(--primary);
             cursor: pointer;
@@ -314,7 +314,7 @@
             grid-column: 1 / -1;
             padding: 28px 14px;
             border: 1px dashed var(--outline);
-            border-radius: 14px;
+            border-radius: 4px;
             color: var(--muted);
             text-align: center;
             font-size: var(--font-sm);
@@ -336,7 +336,7 @@
             #my-task-module .task-stats { gap: 8px; }
             #my-task-module .task-stat { padding: 12px; }
             #my-task-module .task-stat strong { font-size: var(--font-size-22px); }
-            #my-task-module .task-panel { padding: 14px; border-radius: 17px; }
+            #my-task-module .task-panel { padding: 14px; border-radius: 4px; }
             #my-task-module .task-form-grid,
             #my-task-module .task-list { grid-template-columns: 1fr; }
             #my-task-module .task-field.wide { grid-column: auto; }

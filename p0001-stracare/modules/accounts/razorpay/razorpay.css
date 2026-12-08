@@ -18,7 +18,7 @@
     min-width: 0;
     padding: clamp(14px, 3vw, 22px);
     border: 1px solid var(--care-line);
-    border-radius: 16px;
+    border-radius: 4px;
     background: white;
 }
 

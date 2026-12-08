@@ -327,9 +327,18 @@ function updateSidebarSelection(targetId) {
         else link.removeAttribute('aria-current');
     });
     const selectedLink = document.querySelector(`#sidebar-nav .nav-link[data-target="${targetId}"]`);
-    selectedLink?.closest('.sidebar-nav-subgroup, .sidebar-nav-group')?.classList.add('open');
-    selectedLink?.closest('.sidebar-nav-subgroup')?.querySelector(':scope > .sidebar-nav-submenu-trigger')?.setAttribute('aria-expanded', 'true');
-    selectedLink?.closest('.sidebar-nav-group')?.querySelector(':scope > .sidebar-nav-trigger')?.setAttribute('aria-expanded', 'true');
+    const selectedGroups = new Set();
+    let selectedGroup = selectedLink?.closest('.sidebar-nav-subgroup, .sidebar-nav-group');
+    while (selectedGroup) {
+        selectedGroups.add(selectedGroup);
+        selectedGroup = selectedGroup.parentElement?.closest('.sidebar-nav-subgroup, .sidebar-nav-group');
+    }
+    document.querySelectorAll('#sidebar-nav .sidebar-nav-group, #sidebar-nav .sidebar-nav-subgroup').forEach(group => {
+        const shouldOpen = selectedGroups.has(group);
+        group.classList.toggle('open', shouldOpen);
+        group.querySelector(':scope > .sidebar-nav-trigger, :scope > .sidebar-nav-submenu-trigger')
+            ?.setAttribute('aria-expanded', String(shouldOpen));
+    });
 }
 
 window.buildSidebarNavigation = function() {
@@ -445,11 +454,6 @@ window.buildSidebarNavigation = function() {
             if (voucherLinks.length) {
                 const voucherGroup = createGroup('Vouchers', 'receipt_long', voucherLinks, 'sidebar-nav-subgroup', 'sidebar-submenu-content');
                 group.querySelector('.sidebar-nav-content').prepend(voucherGroup);
-                // Keep the Accounts label and its Vouchers submenu discoverable on mobile.
-                if (category === 'Accounts') {
-                    group.classList.add('open');
-                    group.querySelector(':scope > .sidebar-nav-trigger')?.setAttribute('aria-expanded', 'true');
-                }
             }
             nav.appendChild(group);
         }

@@ -15,7 +15,7 @@
 .booking-card {
     background: var(--care-white);
     border: 1px solid var(--care-line);
-    border-radius: 16px;
+    border-radius: 4px;
 }
 
 .booking-brand {

@@ -17,7 +17,7 @@
             display: grid;
             place-items: center;
             border: 1px solid var(--care-neutral-surface);
-            border-radius: 16px;
+            border-radius: 4px;
             background: var(--surface,var(--care-white));
             box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
             color: var(--care-navy);
@@ -40,7 +40,7 @@
             min-height: 72px;
             padding: 14px 16px;
             border: 1px solid var(--care-neutral-surface);
-            border-radius: 24px;
+            border-radius: 4px;
             background: var(--surface,var(--care-white));
             box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
         }
@@ -55,7 +55,7 @@
             gap: 8px;
             padding: 0 18px;
             border: 1px solid transparent;
-            border-radius: 22px;
+            border-radius: 4px;
             font-family: inherit;
             font-size: var(--font-sm);
             font-weight: var(--weight-semibold);
@@ -73,7 +73,7 @@
         #company-module .form-card {
             overflow: hidden;
             border: 1px solid var(--care-neutral-surface);
-            border-radius: 24px;
+            border-radius: 4px;
             background: var(--surface,var(--care-white));
             box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
         }
@@ -98,7 +98,7 @@
             min-height: 43px;
             padding: 10px 14px;
             border: 1px solid transparent;
-            border-radius: 12px;
+            border-radius: 4px;
             outline: none;
             background: var(--care-input-surface);
             color: #1e293b;
@@ -126,9 +126,9 @@
         #company-module .company-form-footer[hidden] { display: none; }
         @media (max-width: 600px) {
             #company-module { gap: 15px; }
-            #company-module .company-page-icon { width: 44px; height: 44px; flex-basis: 44px; border-radius: 14px; }
+            #company-module .company-page-icon { width: 44px; height: 44px; flex-basis: 44px; border-radius: 4px; }
             #company-module .company-page-heading h1 { font-size: var(--font-xl); }
-            #company-module .company-toolbar { min-height: 0; padding: 13px; border-radius: 20px; }
+            #company-module .company-toolbar { min-height: 0; padding: 13px; border-radius: 4px; }
             #company-module .company-toolbar-copy { max-width: 56%; font-size: var(--font-xs); }
             #company-module .company-form-section { padding: 19px 16px; }
             #company-module .input-group { grid-template-columns: minmax(0, 1fr); gap: 13px; }
@@ -144,12 +144,12 @@
 
 #company-module .company-toolbar{display:none!important}
 #editCompanyBtn[hidden]{display:none!important}
-#company-module .form-card{padding:0!important;border-radius:12px;box-shadow:none}
+#company-module .form-card{padding:0!important;border-radius:4px;box-shadow:none}
 #company-module .company-form-section{border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--care-border-neutral)!important;padding:18px 16px}
 #company-module .readonly-input:not(.editable){border:0!important;background:transparent!important;box-shadow:none!important;padding:2px 0!important;min-height:28px;color:var(--care-text-strong);opacity:1;-webkit-text-fill-color:var(--care-text-strong)}
 #company-module select.readonly-input:not(.editable){appearance:none}
 #company-module .form-label{margin-left:0;color:var(--care-text-muted)}
-#company-module .company-button{border-radius:8px;box-shadow:none}
+#company-module .company-button{border-radius:4px;box-shadow:none}
 #company-module .company-form-footer[hidden]{display:none!important}
 @media(max-width:600px){#company-module:not(.company-editing) .input-group{gap:10px}}
 
@@ -163,6 +163,6 @@
  #company-module .company-edit-close{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--care-slate);box-shadow:none}
  #company-module.company-editing .company-form-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 12px}
  #company-module.company-editing .company-form-footer{flex:none;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface,var(--care-white));border-top:1px solid var(--care-outline-soft);box-shadow:0 -4px 16px #0f172a08}
- #company-module.company-editing .company-form-footer button{min-height:44px;min-width:100px;border-radius:6px}
+ #company-module.company-editing .company-form-footer button{min-height:44px;min-width:100px;border-radius:4px}
  #company-module.company-editing .form-input{font-size:var(--font-md)}
 }

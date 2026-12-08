@@ -23,7 +23,7 @@ body.sign-in-page {
 .auth-card {
     padding: clamp(20px, 6vw, 32px);
     border: 1px solid var(--care-line);
-    border-radius: 24px;
+    border-radius: 4px;
     background: var(--care-white);
 }
 .auth-heading h2 { margin: 0 0 20px; font-size: var(--font-size-24px); }
@@ -32,7 +32,7 @@ body.sign-in-page {
 .auth-field-label { font-size: var(--font-button); font-weight: var(--weight-semibold); }
 .auth-input {
     width: 100%; min-height: 46px; padding: 9px 12px; border: 1px solid var(--care-line);
-    border-radius: 10px; background: var(--care-white); color: var(--care-charcoal);
+    border-radius: 4px; background: var(--care-white); color: var(--care-charcoal);
 }
 .auth-input-wrap { display: block; position: relative; }
 .auth-input.has-trailing { padding-right: 46px; }
@@ -43,7 +43,7 @@ body.sign-in-page {
 .back-to-login { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
 .auth-submit {
     display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
-    min-height: 46px; border-radius: 10px; background: var(--care-charcoal); color: var(--care-white); cursor: pointer;
+    min-height: 46px; border-radius: 4px; background: var(--care-charcoal); color: var(--care-white); cursor: pointer;
 }
 .auth-submit:disabled { opacity: .65; cursor: wait; }
 .auth-error, .auth-message { display: none; margin-top: 12px; }
@@ -56,7 +56,7 @@ body.sign-in-page {
     min-height: 44px;
     padding: 6px;
     border: 1px solid var(--care-line);
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--care-white);
     color: var(--care-charcoal);
     cursor: pointer;
@@ -135,7 +135,7 @@ body.sign-in-page {
     overflow: hidden;
     padding: clamp(22px, 5.3vw, 34px);
     border: 1px solid var(--auth-border);
-    border-radius: 20px;
+    border-radius: 4px;
     background: var(--care-white);
     box-shadow: 0 16px 45px rgba(31,35,40,.07), 0 2px 8px rgba(31,35,40,.035);
 }
@@ -168,14 +168,14 @@ body.sign-in-page {
     padding: 4px;
     background: var(--surface-container);
     border: 1px solid var(--auth-border);
-    border-radius: 11px;
+    border-radius: 4px;
 }
 .sign-in-page .auth-methods button {
     min-width: 0;
     min-height: 42px;
     padding: 9px 4px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 4px;
     background: transparent;
     color: var(--auth-muted);
     font-family: inherit;
@@ -227,7 +227,7 @@ body.sign-in-page {
     margin: 0;
     padding: 11px 14px;
     border: 1px solid var(--auth-border);
-    border-radius: 9px;
+    border-radius: 4px;
     outline: none;
     background: var(--surface-soft);
     color: var(--text);
@@ -253,7 +253,7 @@ body.sign-in-page {
     place-items: center;
     width: 48px;
     border: 0;
-    border-radius: 0 9px 9px 0;
+    border-radius: 0 4px 4px 0;
     background: transparent;
     color: var(--auth-muted);
     cursor: pointer;
@@ -266,7 +266,7 @@ body.sign-in-page {
     margin-top: 6px;
     padding: 11px 16px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 4px;
     background: var(--auth-blue);
     color: var(--care-white);
     font-family: inherit;
@@ -317,7 +317,7 @@ body.sign-in-page {
 .sign-in-page .auth-feedback {
     padding: 10px 12px;
     border: 1px solid #BBDCCD;
-    border-radius: 9px;
+    border-radius: 4px;
     background: #F1FAF6;
     color: #11765C;
     font-size: var(--font-xs);
@@ -351,7 +351,7 @@ body.sign-in-page {
     .sign-in-page .sign-in-shell {max-width: 410px; min-height: calc(100dvh - 54px);}
     .sign-in-page .sign-in-welcome {margin-bottom: 19px;}
     .sign-in-page .sign-in-welcome h1 {font-size: clamp(23px, 6.4vw, 29px);}
-    .sign-in-page .auth-card {padding: 22px 20px 24px; border-radius: 17px;}
+    .sign-in-page .auth-card {padding: 22px 20px 24px; border-radius: 4px;}
     .sign-in-page .auth-heading h2 {margin-bottom: 18px; font-size: var(--font-size-25px);}
     .sign-in-page .auth-methods {margin-bottom: 15px;}
     .sign-in-page .auth-options {margin-top: 17px;}
