@@ -138,7 +138,7 @@
 #appointment-module .modal-head{padding:17px 20px;border-bottom-color:var(--care-outline)}
 #appointment-module .modal-head h3{font-size:var(--font-lg)!important;font-weight:var(--weight-semibold)!important;color:var(--text,var(--care-ink))}
 #appointment-module .modal-body{padding:20px}
-#appointment-module .close{border-color:var(--care-outline);4px;color:#5E6672}
+#appointment-module .close{border-color:var(--care-outline);border-radius:4px;color:#5E6672}
 #appointment-module .section{padding:16px;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white))}
 #appointment-module .section h4{font-size:var(--font-button)!important;font-weight:var(--weight-semibold)!important;color:var(--care-navy)}
 #appointment-module .field label{font-size:var(--font-size-11px);color:#646A73;letter-spacing:.35px}
@@ -156,7 +156,7 @@
 #appointment-module .appointment-toolbar .searchbox input{flex:1 1 0;width:0;min-width:0;height:44px;margin:0;padding:0;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;font-size:var(--font-button);color:var(--text,var(--care-ink))}
 #appointment-module .appointment-toolbar .searchbox input:focus{border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
 #appointment-module .appointment-toolbar .searchbox input::placeholder{color:#718096}
-#appointment-module .appointment-toolbar .searchbox .close{display:grid;flex:0 0 30px;place-items:center;width:30px!important;min-width:30px;height:30px!important;margin:0;padding:0;border:0!important;4px;background:transparent!important;color:var(--care-text-muted);cursor:pointer}
+#appointment-module .appointment-toolbar .searchbox .close{display:grid;flex:0 0 30px;place-items:center;width:30px!important;min-width:30px;height:30px!important;margin:0;padding:0;border:0!important;border-radius:4px;background:transparent!important;color:var(--care-text-muted);cursor:pointer}
 #appointment-module .appointment-toolbar .searchbox .close:hover{background:var(--care-blue-wash)!important;color:var(--care-navy)}
 #appointment-module .appointment-filter-select{position:relative;flex:0 1 170px;min-width:140px}
 #appointment-module .appointment-filter-select.sort-select{flex-basis:180px;min-width:150px}
@@ -165,7 +165,7 @@
 #appointment-module .appointment-filter-select .material-symbols-rounded{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#8290A2;font-size:var(--font-size-20px)}
 #appointment-module .appointment-page-header .new-btn{position:static!important;inset:auto!important;align-self:center;height:48px!important;margin-left:auto;padding:0 22px!important;white-space:nowrap}
 #appointment-module .appointment-toolbar .tool{flex:0 0 auto}
-#appointment-module .appointment-toolbar .more-actions-btn{height:48px;width:48px;border:1px solid var(--care-outline);4px;background:var(--surface,var(--care-white));color:#5E6672}
+#appointment-module .appointment-toolbar .more-actions-btn{height:48px;width:48px;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white));color:#5E6672}
 #appointment-module .appointment-toolbar .more-actions-btn:hover{background:#F0F4F9;color:var(--care-navy)}
 #appointment-module .panel{overflow:visible;margin-bottom:0;border-radius:4px}
 #appointment-module .panel-head{padding:15px 20px;border-bottom-color:#F0F2F5}
@@ -175,7 +175,7 @@
 #appointment-module .table th{padding:16px 18px;background:#FAFBFC;color:#65748B;font-size:var(--font-size-11px);letter-spacing:.55px}
 #appointment-module .table td{padding:16px 18px;vertical-align:middle}
 #appointment-module .patient-cell{display:flex;align-items:center;gap:12px;min-width:190px}
-#appointment-module .patient-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;4px;background:var(--care-blue-wash);color:var(--care-navy);font-size:var(--font-base);font-weight:var(--weight-semibold)}
+#appointment-module .patient-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:4px;background:var(--care-blue-wash);color:var(--care-navy);font-size:var(--font-base);font-weight:var(--weight-semibold)}
 #appointment-module .patient-cell .patient-name{font-size:var(--font-button)}
 #appointment-module .table tbody tr:nth-child(even){background:#FCFCFD}
 #appointment-module .table tbody tr:hover{background:#F6F9FE}
@@ -655,4 +655,106 @@
  #main-content #appointment-module .therapist-report-header h2{font-size:var(--font-card-title);line-height:var(--line-compact);min-width:0;margin:0;}
  #main-content #appointment-module .therapist-report-actions{flex:0 0 auto;}
  #main-content #appointment-module .therapist-report-actions .btn{min-height:var(--button-height,44px);white-space:nowrap;}
+}
+
+/* Searchable therapist picker: explicit viewport sizing avoids native dialog clipping on phones. */
+#appointment-module .apt-therapist-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: min(78vh, 680px);
+  margin: 0;
+  padding: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--care-outline-soft);
+  border-radius: 4px;
+  background: var(--surface, var(--care-white));
+  color: var(--care-text-strong);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, .24);
+}
+#appointment-module .apt-therapist-dialog::backdrop { background: rgba(15, 23, 42, .48); }
+#appointment-module .apt-therapist-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+#appointment-module .apt-therapist-dialog-head h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-card-title);
+  line-height: var(--line-compact);
+}
+#appointment-module .apt-therapist-search-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+}
+#appointment-module #aptTherapistSearch {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  font-size: var(--font-base);
+}
+#appointment-module .apt-therapist-results {
+  display: grid;
+  gap: 4px;
+  max-height: min(calc(78vh - 160px), 440px);
+  margin-top: 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#appointment-module .apt-therapist-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--care-text-strong);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#appointment-module .apt-therapist-option:hover,
+#appointment-module .apt-therapist-option[aria-selected="true"] {
+  border-color: #c9dcfa;
+  background: var(--brand-primary-soft, #d3e3fd);
+}
+#appointment-module .apt-therapist-option:focus-visible {
+  outline: 2px solid var(--brand-primary, #0b57d0);
+  outline-offset: 1px;
+}
+#appointment-module .apt-therapist-empty {
+  padding: 16px 10px;
+  color: var(--care-text-muted);
+  font-size: var(--font-sm);
+  line-height: var(--line-control, 1.45);
+  text-align: center;
+}
+@media (max-width: 700px) {
+  #appointment-module .apt-therapist-dialog {
+    inset: auto 0 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    max-height: min(78dvh, 680px);
+    padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+  }
+  #appointment-module .apt-therapist-results { max-height: min(calc(78dvh - 150px), 440px); }
+  #appointment-module .apt-therapist-option { min-height: 50px; }
 }

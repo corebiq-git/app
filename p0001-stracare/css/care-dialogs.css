@@ -120,7 +120,7 @@
 .care-dialog:is([data-tone="error"],[data-tone="warning"],[data-tone="danger"]) {--result-ink:#B42332;--result-badge:#FFF0F1;--result-line:#F5D4D8;}
 .care-dialog[data-tone] .care-dialog-heading {display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:10px;}
 .care-dialog[data-tone] header {color:var(--result-ink);margin:0;font-size:var(--font-size-20px);}
-.care-dialog[data-tone] .care-dialog-result {display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;4px;background:var(--result-badge);border:1px solid var(--result-line);color:var(--result-ink);}
+.care-dialog[data-tone] .care-dialog-result {display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border-radius:4px;background:var(--result-badge);border:1px solid var(--result-line);color:var(--result-ink);}
 .care-dialog-result svg {width:34px;height:34px;}
 .care-dialog:is([data-tone="warning"],[data-tone="danger"]) .care-dialog-tick {display:none;}
 .care-dialog[data-tone="info"] .care-dialog-result {display:none;}

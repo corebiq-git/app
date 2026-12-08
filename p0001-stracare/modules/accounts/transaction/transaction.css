@@ -156,7 +156,7 @@
         #transaction-module .txn-toolbar-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
         #transaction-module .txn-toolbar-actions .btn-outline{min-height:42px;padding:0 13px;border:1px solid #C4C7C5;border-radius:4px;background:var(--surface,var(--care-white));color:var(--care-charcoal-muted);font:600 var(--font-xs) var(--font-family);white-space:nowrap}
         #transaction-module .txn-toolbar-actions .btn-outline:hover{background:#F7F9FC}
-        #transaction-module .transactions-toolbar .clear-filters{width:42px;min-width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--care-outline);4px;background:var(--surface,var(--care-white));color:#5E6672}
+        #transaction-module .transactions-toolbar .clear-filters{width:42px;min-width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white));color:#5E6672}
         #transaction-module .transactions-toolbar .clear-filters:hover{background:#F0F4F9;color:var(--care-navy)}
         #transaction-module .table-container{overflow:hidden;margin:0;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white));box-shadow:0 1px 3px rgba(31,35,40,.06),0 8px 25px rgba(31,35,40,.035)}
         #transaction-module .table-header{padding:15px 20px;border-bottom:1px solid #F0F2F5}
@@ -172,9 +172,9 @@
         #transaction-module .badge-sales{background:var(--care-green-soft);color:var(--success,var(--care-success))}
         #transaction-module .badge-expense{background:#FFF4E5;color:#8A4B08}
         #transaction-module .badge-receipt{background:var(--care-blue-wash);color:var(--care-navy)}
-        #transaction-module .cta-link{width:30px;height:30px;4px;background:var(--surface,var(--care-white))}
+        #transaction-module .cta-link{width:30px;height:30px;border-radius:4px;background:var(--surface,var(--care-white))}
         #transaction-module .transaction-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}
-        #transaction-module .transaction-row-action{width:33px;height:33px;display:grid;place-items:center;border:1px solid var(--care-outline);4px;background:var(--surface,var(--care-white));color:#5E6672;cursor:pointer}
+        #transaction-module .transaction-row-action{width:33px;height:33px;display:grid;place-items:center;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white));color:#5E6672;cursor:pointer}
         #transaction-module .transaction-row-action:hover{background:var(--care-blue-wash);color:var(--care-navy)}
         #transaction-module .transaction-row-action.danger{color:var(--danger,var(--care-danger))}
         #transaction-module .transaction-row-action.danger:hover{background:var(--care-red-soft)}

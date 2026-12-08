@@ -154,7 +154,7 @@
             display: grid;
             flex: 0 0 46px;
             place-items: center;
-            4px;
+            border-radius: 4px;
             background: var(--care-blue-wash);
             color: var(--care-navy);
             font-size: var(--font-base);
@@ -213,7 +213,7 @@
             display: grid;
             place-items: center;
             border: 1px solid var(--outline-soft);
-            4px;
+            border-radius: 4px;
             background: var(--care-white);
             color: var(--primary);
             text-decoration: none;

@@ -167,7 +167,7 @@
 .dashboard-chart-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .dashboard-chart-legend-item{display:flex;align-items:center;gap:4px;min-width:0;color:var(--text-muted);font-size:var(--font-size-10px)}
 .dashboard-chart-legend-item strong{margin-left:auto;color:var(--text-main);font-size:var(--font-size-11px)}
-.dashboard-chart-dot{width:7px;height:7px;flex:0 0 7px;4px;background:#80868B}
+.dashboard-chart-dot{width:7px;height:7px;flex:0 0 7px;border-radius:4px;background:#80868B}
 .dashboard-chart-dot.present,
 .dashboard-chart-dot.completed,
 .dashboard-chart-dot.received{background:var(--care-success)}
@@ -175,9 +175,9 @@
 .dashboard-chart-dot.due,
 .dashboard-chart-dot.pending{background:#D93025}
 .dashboard-chart-dot.half-day{background:#F9AB00}
-.dashboard-appointment-donut{display:grid;width:74px;height:74px;flex:0 0 74px;place-items:center;4px;background:conic-gradient(var(--care-success) 0deg var(--completed-angle,0deg),#D93025 var(--completed-angle,0deg) 360deg)}
+.dashboard-appointment-donut{display:grid;width:74px;height:74px;flex:0 0 74px;place-items:center;border-radius:4px;background:conic-gradient(var(--care-success) 0deg var(--completed-angle,0deg),#D93025 var(--completed-angle,0deg) 360deg)}
 .dashboard-appointment-donut.is-empty{background:var(--care-blue-wash)}
-.dashboard-appointment-donut::before{content:"";grid-area:1/1;width:54px;height:54px;4px;background:var(--surface,var(--care-white))}
+.dashboard-appointment-donut::before{content:"";grid-area:1/1;width:54px;height:54px;border-radius:4px;background:var(--surface,var(--care-white))}
 .dashboard-appointment-donut-center{z-index:1;grid-area:1/1;color:var(--text-main);font-size:var(--font-base);font-weight:var(--weight-extrabold)}
 .dashboard-appointment-legend{display:grid;flex:1;gap:8px;min-width:0}
 .dashboard-fee-rows{display:grid;flex:1;align-content:center;gap:12px;width:100%;min-width:0;margin-top:8px}
@@ -254,7 +254,7 @@
     width:300px;
     height:300px;
     border:1px solid rgba(255,255,255,.10);
-    4px;
+    border-radius: 4px;
     background:radial-gradient(circle,rgba(112,165,232,.18) 0%,rgba(112,165,232,.06) 48%,transparent 70%);
     content:"";
     pointer-events:none;
@@ -564,7 +564,7 @@
     transform:translateX(-50%);
     width:4px;
     height:4px;
-    4px;
+    border-radius: 4px;
     background:var(--care-danger);
 }
 .cal-day.active.has-event::after{background:var(--surface,var(--care-white))}
@@ -937,4 +937,46 @@
 
 #view-dashboard :is(.dash-kpi-lucide, .dashboard-activity-bar .activity-icon svg) {
     color: var(--care-navigation-icon) !important;
+}
+
+/* Quick tools sit directly under the dashboard hero as a single-row shortcut bar. */
+#view-dashboard .dashboard-quick-tools {
+    margin: -8px 0 18px;
+    padding: 12px;
+    border: 1px solid #c9dcfa;
+    border-radius: 4px;
+    background: linear-gradient(110deg, #eaf3ff 0%, #f4f8ff 55%, #eaf3ff 100%);
+    box-shadow: 0 3px 12px rgba(11, 87, 208, .08);
+}
+#view-dashboard .dashboard-quick-tools-head { margin: 0 0 8px; }
+#view-dashboard .dashboard-quick-tools-title { color: #1f1f1f; }
+#view-dashboard .dashboard-quick-tools-title .material-symbols-rounded { color: var(--brand-primary); }
+#view-dashboard .dashboard-quick-tools-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: none;
+}
+#view-dashboard .dashboard-quick-tool {
+    min-height: 68px;
+    aspect-ratio: auto;
+    gap: 6px;
+    padding: 8px 5px;
+    border-color: #d5e2f4;
+    background: rgba(255, 255, 255, .88);
+    box-shadow: 0 1px 3px rgba(20, 54, 100, .07);
+}
+#view-dashboard .dashboard-quick-tool:hover {
+    transform: translateY(-1px);
+    border-color: var(--brand-primary);
+    background: #fff;
+}
+#view-dashboard .dashboard-quick-tool-icon { width: 25px; stroke: var(--brand-primary); }
+#view-dashboard .dashboard-quick-tool-name { color: #1f1f1f; font-size: var(--font-sm); line-height: 1.2; }
+@media(max-width:480px) {
+    #view-dashboard .dashboard-quick-tools { margin-top: -8px; padding: 9px; }
+    #view-dashboard .dashboard-quick-tools-grid { gap: 6px; }
+    #view-dashboard .dashboard-quick-tool { min-height: 62px; padding: 6px 3px; }
+    #view-dashboard .dashboard-quick-tool-icon { width: 22px; }
+    #view-dashboard .dashboard-quick-tool-name { font-size: var(--font-sm); }
 }

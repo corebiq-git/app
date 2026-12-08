@@ -392,7 +392,7 @@
         margin: 0 auto;
         padding: 8px;
         border: 0;
-        4px;
+        border-radius: 4px;
         background: transparent;
         overflow: hidden;
         font-size: 0;
@@ -418,7 +418,7 @@
         height: 42px;
         margin: 0;
         place-items: center;
-        4px;
+        border-radius: 4px;
         background: transparent;
         font-size: var(--icon-size-navigation);
         transition: color 0.2s ease, background-color 0.2s ease;
@@ -639,6 +639,27 @@
     #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger {
         font-size: var(--font-size-17px);
         font-weight: var(--weight-semibold, 600);
+    }
+
+    /* Match the light-blue selected treatment used by the mobile navigation. */
+    #sidebar-nav > .nav-link:is(.active, [aria-current="page"]),
+    #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger[aria-expanded="true"],
+    #sidebar-nav > .sidebar-nav-group:has(.nav-link[aria-current="page"]) > .sidebar-nav-trigger,
+    #sidebar-nav .sidebar-nav-content .nav-link:is(.active, [aria-current="page"]),
+    #sidebar-nav .sidebar-submenu-content .nav-link:is(.active, [aria-current="page"]) {
+        background: var(--md3-primary-container);
+        color: #000;
+    }
+    #sidebar-nav > .nav-link:is(.active, [aria-current="page"]) .material-symbols-rounded,
+    #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger[aria-expanded="true"] .material-symbols-rounded,
+    #sidebar-nav > .sidebar-nav-group:has(.nav-link[aria-current="page"]) > .sidebar-nav-trigger .material-symbols-rounded,
+    #sidebar-nav .sidebar-nav-content .nav-link:is(.active, [aria-current="page"]) .material-symbols-rounded,
+    #sidebar-nav .sidebar-submenu-content .nav-link:is(.active, [aria-current="page"]) .material-symbols-rounded {
+        color: #000 !important;
+    }
+    #sidebar-nav :is(.nav-link, .sidebar-nav-trigger, .sidebar-nav-submenu-trigger),
+    #sidebar-nav :is(.nav-link, .sidebar-nav-trigger, .sidebar-nav-submenu-trigger) .material-symbols-rounded {
+        color: #000;
     }
 </style>
 

@@ -58,6 +58,33 @@
                     </div>
                 </section>
 
+                <section class="dashboard-quick-tools" aria-labelledby="dashboard-quick-tools-title">
+                    <div class="dashboard-quick-tools-head">
+                        <h2 class="dashboard-quick-tools-title" id="dashboard-quick-tools-title">
+                            <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>
+                            Quick Tools
+                        </h2>
+                    </div>
+                    <div class="dashboard-quick-tools-grid" id="dashboard-quick-tools-list" role="group" aria-label="Quick tools">
+                        <button class="dashboard-quick-tool dashboard-quick-tool-transactions" type="button" onclick="window.switchView('view-transaction', null)" aria-label="Open Transactions">
+                            <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5h12v17l-3-1.5-3 1.5-3-1.5-3 1.5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+                            <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Transactions</span></span>
+                        </button>
+                        <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-letterhead', null)" aria-label="Open Letter Head">
+                            <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 15.5h4"/></svg>
+                            <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Letter Head</span></span>
+                        </button>
+                        <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-report', null)" aria-label="Open Report Template">
+                            <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M8 8h8M8 12h3"/><path d="m13 17 5.5-5.5 2.5 2.5-5.5 5.5-3 1z"/></svg>
+                            <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Report Template</span></span>
+                        </button>
+                        <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-email', null)" aria-label="Open Email module">
+                            <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m5 8 6 4.5a1.7 1.7 0 0 0 2 0L19 8"/></svg>
+                            <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Email</span></span>
+                        </button>
+                    </div>
+                </section>
+
                 <div class="dashboard-calendar-kpi-row">
                 <section class="dashboard-week-card" aria-label="Choose a day to view dashboard records">
                     <div class="dashboard-week-header">
@@ -79,32 +106,6 @@
                             </button>
                         </div>
                     </div>
-                    <section class="dashboard-quick-tools" aria-labelledby="dashboard-quick-tools-title">
-                        <div class="dashboard-quick-tools-head">
-                            <h2 class="dashboard-quick-tools-title" id="dashboard-quick-tools-title">
-                                <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>
-                                Quick Tools
-                            </h2>
-                        </div>
-                        <div class="dashboard-quick-tools-grid" id="dashboard-quick-tools-list" role="group" aria-label="Quick tools">
-                            <button class="dashboard-quick-tool dashboard-quick-tool-transactions" type="button" onclick="window.switchView('view-transaction', null)" aria-label="Open Transactions">
-                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5h12v17l-3-1.5-3 1.5-3-1.5-3 1.5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
-                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Transactions</span></span>
-                            </button>
-                            <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-letterhead', null)" aria-label="Open Letter Head">
-                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 15.5h4"/></svg>
-                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Letter Head</span></span>
-                            </button>
-                            <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-report', null)" aria-label="Open Report Template">
-                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M8 8h8M8 12h3"/><path d="m13 17 5.5-5.5 2.5 2.5-5.5 5.5-3 1z"/></svg>
-                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Report Template</span></span>
-                            </button>
-                            <button class="dashboard-quick-tool" type="button" onclick="window.switchView('view-email', null)" aria-label="Open Email module">
-                                <svg class="dashboard-quick-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m5 8 6 4.5a1.7 1.7 0 0 0 2 0L19 8"/></svg>
-                                <span class="dashboard-quick-tool-copy"><span class="dashboard-quick-tool-name">Email</span></span>
-                            </button>
-                        </div>
-                    </section>
                 </section>
 
                 <section class="dashboard-count-row" aria-label="Selected date attendance, appointments, and fees">

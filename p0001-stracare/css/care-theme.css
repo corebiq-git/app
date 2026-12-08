@@ -187,7 +187,8 @@
   --accent: #159B78;
   --accent-soft: #DDF4E9;
   --care-panel-surface: #fff;
-  --care-hero-surface: #eaf3ff;
+  --care-hero-surface: #f3f8ff;
+  --care-hero-border-gradient: linear-gradient(105deg, var(--brand-primary) 0%, var(--care-success) 100%);
   --canvas: var(--care-panel-surface);
   --space-xs: 4px;
   --space-sm: 8px;
@@ -295,13 +296,36 @@
   border-radius: 4px;
 }
 
-/* Shared light-blue surface for dashboard and module headers. */
-:is(.care-dashboard-hero, .care-module-card) {
+/* Shared subtle blue-green hero cards across application modules. */
+:is(
+  .care-dashboard-hero,
+  .care-module-card,
+  .page-header,
+  .txn-topbar,
+  .appointment-page-header,
+  .patients-hero,
+  .calendar-hero,
+  .contacts-heading,
+  .task-heading,
+  .branches-heading,
+  .studio-heading,
+  .ledger-hero,
+  .estimate-hero,
+  .razorpay-hero,
+  .company-page-header
+) {
   position: relative;
   isolation: isolate;
-  background: var(--care-hero-surface);
-  border: 1px solid var(--care-line);
+  background:
+    linear-gradient(110deg, #f3f8ff 0%, #f4faf6 100%) padding-box,
+    var(--care-hero-border-gradient) border-box !important;
+  border: 1px solid transparent !important;
+  border-radius: 4px !important;
   box-shadow: var(--shadow);
+}
+
+:is(.contacts-heading, .task-heading, .branches-heading, .studio-heading, .txn-topbar) {
+  padding: clamp(12px, 1.6vw, 20px);
 }
 
 .care-dashboard-hero:has(.care-hero-add[open]) { z-index: 2; }

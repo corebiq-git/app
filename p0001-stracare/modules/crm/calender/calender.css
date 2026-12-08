@@ -129,7 +129,7 @@
       width: 36px;
       height: 36px;
       border: 1px solid var(--cal-border);
-      4px;
+      border-radius: 4px;
       background: var(--care-white);
       color: #5E6672;
       cursor: pointer;
@@ -170,7 +170,7 @@
     #calendar-module .day-cell:not(.has-appointments) .day-count { visibility: hidden; }
     #calendar-module .calendar-legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 14px; color: var(--cal-muted); font-size: var(--font-size-11px); }
     #calendar-module .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    #calendar-module .legend-dot { width: 8px; height: 8px; 4px; background: var(--cal-primary); }
+    #calendar-module .legend-dot { width: 8px; height: 8px;border-radius:4px; background: var(--cal-primary); }
     #calendar-module .legend-dot.today-dot { background: #8394B3; }
     #calendar-module .agenda-date { color: var(--cal-muted); font-size: var(--font-xs); font-weight: var(--weight-medium); }
     #calendar-module .agenda-count { min-width: 26px; height: 26px; display: inline-grid; place-items: center; padding: 0 7px; border-radius: 4px; background: var(--cal-primary-soft); color: var(--cal-primary); font-size: var(--font-size-11px); font-weight: var(--weight-bold); }
@@ -178,7 +178,7 @@
     #calendar-module .appointment-card { padding: 13px; border: 1px solid var(--cal-border); border-radius: 4px; background: var(--care-white); }
     #calendar-module .appointment-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; }
     #calendar-module .appointment-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    #calendar-module .person-avatar { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center; 4px; background: var(--care-blue-wash); color: var(--care-navy); font-size: var(--font-button); font-weight: var(--weight-semibold); }
+    #calendar-module .person-avatar { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center;border-radius:4px; background: var(--care-blue-wash); color: var(--care-navy); font-size: var(--font-button); font-weight: var(--weight-semibold); }
     #calendar-module .person-name { overflow-wrap: anywhere; font-size: var(--font-sm); font-weight: var(--weight-semibold); }
     #calendar-module .person-mobile,.appointment-meta { color: var(--cal-muted); font-size: var(--font-size-11px); }
     #calendar-module .person-mobile { margin-top: 2px; }
