@@ -90,15 +90,22 @@ import { auth, db } from '../../../js/firebase-config.js';
         let linkedPatientCursor = null;
         let linkedPatientRows = [];
         let linkedTopRows = '';
+        let linkedLedgerLoading = false;
+        let linkedLedgerCacheScope = '';
+        let linkedLedgerMigrationReady = false;
+        let linkedLedgerDirty = false;
+        let linkedLedgerRequest = 0;
         const linkedPageSize = 50;
         const linkedLedgerMore = document.createElement('button');
         linkedLedgerMore.type = 'button';
     linkedLedgerMore.id = 'loadMoreLinkedLedgers';
         linkedLedgerMore.className = 'btn-outline';
-        linkedLedgerMore.textContent = 'Load more patient accounts';
-        linkedLedgerMore.hidden = true;
+        linkedLedgerMore.textContent = 'Load patient ledger balances';
+        linkedLedgerMore.hidden = false;
         document.getElementById('linkedLedgerTableBody')?.closest('table')?.insertAdjacentElement('afterend', linkedLedgerMore);
-        linkedLedgerMore.addEventListener('click', () => window.loadLinkedLedgers(false, true));
+        linkedLedgerMore.addEventListener('click', () => window.loadLinkedLedgers(
+            linkedLedgerDirty, !linkedLedgerDirty && (linkedPatientRows.length > 0 || linkedLedgersLoaded)
+        ));
 
         // Linked patient balances are an optional enrichment of the ledger list.
         // Do not let a missing Firestore composite index block the whole ledger page.
@@ -144,9 +151,31 @@ import { auth, db } from '../../../js/firebase-config.js';
         }
 
         window.loadLinkedLedgers = async function(force = false, loadMore = false) {
+            const user = window.currentUser;
+            const scopeKey = JSON.stringify([auth.currentUser?.uid || '', user?.role || '', user?.branch || '']);
+            const tbody = document.getElementById('linkedLedgerTableBody');
+            if (scopeKey !== linkedLedgerCacheScope) {
+                linkedLedgerRequest++;
+                linkedLedgerLoading = false;
+                linkedLedgerCacheScope = scopeKey;
+                linkedLedgersLoaded = false;
+                linkedPatientCursor = null;
+                linkedPatientRows = [];
+                linkedTopRows = '';
+                linkedLedgerMigrationReady = false;
+                tbody.replaceChildren();
+            }
+            if (linkedLedgerLoading) return;
             if (linkedLedgersLoaded && !force && !loadMore) return;
             if (loadMore && !linkedPatientCursor) return;
-            const tbody = document.getElementById('linkedLedgerTableBody');
+            if (linkedPatientRows.length && !force && !loadMore) {
+                tbody.innerHTML = linkedTopRows + linkedPatientRows.join('');
+                linkedLedgerMore.hidden = !linkedPatientCursor;
+                return;
+            }
+            linkedLedgerLoading = true;
+            const requestVersion = ++linkedLedgerRequest;
+            linkedLedgerMore.disabled = true;
             const accountRows = [
                 { name: 'Cash', category: 'Cash-in-Hand', target: 'view-cash-ledger', details: 'Live account from the existing Cash Ledger.' },
                 { name: 'Bank', category: 'Bank Accounts', target: 'view-bank-ledger', details: 'Live account from the existing Bank Ledger.' }
@@ -160,17 +189,24 @@ import { auth, db } from '../../../js/firebase-config.js';
                     <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('${target}',null)">Open ledger</button></td>
                 </tr>`;
             try {
-                const user = window.currentUser;
                 if(!user) throw new Error('User profile is not ready.');
                 if(user.role !== 'admin' && (!user.branch || user.branch === 'Unknown')) throw new Error('Your account has no assigned branch.');
                 if (!loadMore) {
+                    if (force) {
+                        linkedLedgersLoaded = false;
+                        linkedPatientCursor = null;
+                        linkedPatientRows = [];
+                        linkedTopRows = '';
+                        linkedLedgerMigrationReady = false;
+                    }
                     linkedPatientCursor = null;
                     linkedPatientRows = [];
                     linkedTopRows = '';
                     const migration=await getDoc(doc(db,'migration_status','transaction_date_key_v2'));
-                    const migrationReady=migration.exists()&&migration.data().status==='complete';
+                    if (requestVersion !== linkedLedgerRequest) return;
+                    linkedLedgerMigrationReady=migration.exists()&&migration.data().status==='complete';
                     let cash={balance:0,exact:false},bank={balance:0,exact:false},sales=null,receipts=null,payroll=null;
-                    if(migrationReady){
+                    if(linkedLedgerMigrationReady){
                         const branchScope = user.role === 'admin' ? [] : [where('branch', '==', user.branch)];
                         const base = collection(db, 'transactions');
                         [cash,bank,sales,receipts,payroll]=await Promise.all([
@@ -180,6 +216,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                             safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('type', '==', 'Receipt')),{ amount: sum('cashIn') })),
                             safeAggregate(() => getAggregateFromServer(query(base, ...branchScope, where('mobileKey', '>', ''), where('linkedPayrollId', '>', '')),{ records: count() }))
                         ]);
+                        if (requestVersion !== linkedLedgerRequest) return;
                     }
                     const renderAccount = account => renderAccountRow({
                         ...account,
@@ -187,7 +224,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                         exact: account.target === 'view-cash-ledger' ? cash.exact : bank.exact
                     });
                     const salesTotal = Number(sales?.amount || 0), receiptTotal = Number(receipts?.amount || 0);
-                    const receivablesExact = migrationReady && sales && receipts && payroll && Number(payroll.records || 0) === 0;
+                    const receivablesExact = linkedLedgerMigrationReady && sales && receipts && payroll && Number(payroll.records || 0) === 0;
                     const due = salesTotal - receiptTotal;
                     const salesInfo = `Sales ${formatCurrency(salesTotal)} · Receipts ${formatCurrency(receiptTotal)} · Patient receivables`;
                     const salesRow = `<tr class="ledger-row" data-search="sales sundry debtors patients">
@@ -203,13 +240,14 @@ import { auth, db } from '../../../js/firebase-config.js';
                 if (branch) patientsQuery = query(patientsQuery, where('branch', '==', branch));
                 patientsQuery = query(patientsQuery, orderBy(documentId(), 'desc'), limit(linkedPageSize), ...(loadMore && linkedPatientCursor ? [startAfter(linkedPatientCursor)] : []));
                 const patientSnapshot = await getDocs(patientsQuery);
+                if (requestVersion !== linkedLedgerRequest) return;
                 linkedPatientCursor = patientSnapshot.size === linkedPageSize ? patientSnapshot.docs.at(-1) : null;
                 for (let offset = 0; offset < patientSnapshot.docs.length; offset += 5) {
                     const batch = patientSnapshot.docs.slice(offset, offset + 5);
                     const rows = await Promise.all(batch.map(async patientDoc => {
                         const patient = patientDoc.data();
                         const mobile = normalizeMobileKey(patient.mobile);
-                        const totals = await patientReceivable(String(patient.branch || branch || ''), patient.mobile || mobile, migrationReady);
+                        const totals = await patientReceivable(String(patient.branch || branch || ''), patient.mobile || mobile, linkedLedgerMigrationReady);
                         const due = totals.sales - totals.receipts;
                         const balanceType = due < 0 ? 'Cr' : 'Dr';
                         const info = totals.exact ? `Sales ${formatCurrency(totals.sales)} · Receipts ${formatCurrency(totals.receipts)} · ${mobile || 'No mobile'}` : `Payroll-linked mobile entries need review · ${mobile || 'No mobile'}`;
@@ -222,21 +260,32 @@ import { auth, db } from '../../../js/firebase-config.js';
                             <td><span style="font-size:var(--font-xs);color:var(--secondary)">${escapeHtml(info)}</span></td>
                             <td style="text-align:right"><button type="button" class="btn btn-outline" onclick="window.switchView('view-patients',null)">Patient</button></td></tr>`;
                     }));
+                    if (requestVersion !== linkedLedgerRequest) return;
                     linkedPatientRows.push(...rows);
                 }
                 linkedLedgersLoaded = !linkedPatientCursor;
+                linkedLedgerDirty = false;
                 tbody.innerHTML = linkedTopRows + linkedPatientRows.join('');
                 if (!linkedPatientRows.length) tbody.insertAdjacentHTML('beforeend', '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">No patient accounts found under Sundry Debtors.</td></tr>');
                 linkedLedgerMore.hidden = !linkedPatientCursor;
+                linkedLedgerMore.textContent = 'Load more patient accounts';
                 linkedLedgerMore.disabled = false;
             } catch(error) {
+                if (requestVersion !== linkedLedgerRequest) return;
                 console.error('Error loading linked ledger accounts', error);
-                linkedLedgerMore.disabled = false;
                 tbody.insertAdjacentHTML('beforeend', `<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--danger);">Unable to load patient balances: ${escapeHtml(error.message || 'Check access and try again.')}</td></tr>`);
+            } finally {
+                if (requestVersion === linkedLedgerRequest) {
+                    linkedLedgerLoading = false;
+                    linkedLedgerMore.disabled = false;
+                }
             }
         };
 
         let ledgerRecords = [];
+        let ledgerCursor = null;
+        let ledgerHasMore = false;
+        let ledgerLoadVersion = 0;
         let ledgerCreatedFilter = 'today';
 
         function createdDateKey(value) {
@@ -318,26 +367,44 @@ import { auth, db } from '../../../js/firebase-config.js';
         }
 
         // 2. Load Ledgers & Auto-generate Ledger No.
-        window.loadLedgers = async function() {
-            try {
-                const snap = await getDocs(collection(db, "ledgers"));
+        window.loadLedgers = async function(loadMore = false) {
+            if (loadMore && (!ledgerHasMore || !ledgerCursor)) return;
+            const requestVersion = ++ledgerLoadVersion;
+            if (!loadMore) {
+                ledgerCursor = null;
+                ledgerHasMore = false;
+                ledgerRecords = [];
                 window.ledgerDataCache = {};
-                
-                try {
-                    nextLedgerNo = await getNextDocumentIdPreview(
-                        db, 'ledgers', 'LDR', window.currentUser?.role === 'admin'
-                    );
-                    if (!ledgerDocId.value) ledgerNoInput.value = nextLedgerNo;
-                } catch (error) {
-                    console.error('Unable to preview the next ledger number:', error);
+            }
+            const loadMoreButton = document.getElementById('loadMoreLedgers');
+            if (loadMoreButton) loadMoreButton.disabled = true;
+            try {
+                const pageQuery = query(
+                    collection(db, 'ledgers'), orderBy(documentId(), 'desc'), limit(100),
+                    ...(loadMore && ledgerCursor ? [startAfter(ledgerCursor)] : [])
+                );
+                const snap = await getDocs(pageQuery);
+                if (requestVersion !== ledgerLoadVersion) return;
+                if (!loadMore) {
+                    try {
+                        nextLedgerNo = await getNextDocumentIdPreview(
+                            db, 'ledgers', 'LDR', window.currentUser?.role === 'admin'
+                        );
+                        if (!ledgerDocId.value) ledgerNoInput.value = nextLedgerNo;
+                    } catch (error) {
+                        console.error('Unable to preview the next ledger number:', error);
+                    }
                 }
-
-                const arr = [];
-                snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-                ledgerRecords = arr;
+                ledgerRecords.push(...snap.docs.map(d => ({ id: d.id, ...d.data() })));
+                ledgerCursor = snap.docs.at(-1) || ledgerCursor;
+                ledgerHasMore = snap.size === 100;
                 renderLedgers();
-
-            } catch (error) { console.error("Error loading ledgers", error); }
+                if (loadMoreButton) loadMoreButton.hidden = !ledgerHasMore;
+            } catch (error) {
+                console.error('Error loading ledgers', error);
+            } finally {
+                if (loadMoreButton && requestVersion === ledgerLoadVersion) loadMoreButton.disabled = false;
+            }
         };
 
         // 3. Save Ledger
@@ -452,14 +519,9 @@ import { auth, db } from '../../../js/firebase-config.js';
 
         // Bootstrap Module
         window.loadLedgers();
-        const ledgerView = document.getElementById('ledger-module')?.closest('.view-section');
-        const loadLinkedLedgersWhenVisible = () => {
-            if (ledgerView?.classList.contains('active')) void window.loadLinkedLedgers();
-        };
-        const ledgerViewObserver = ledgerView && new MutationObserver(loadLinkedLedgersWhenVisible);
-        ledgerViewObserver?.observe(ledgerView, { attributes: true, attributeFilter: ['class'] });
-        loadLinkedLedgersWhenVisible();
         window.addEventListener('care:transactions-changed', () => {
-            linkedLedgersLoaded = false;
-            loadLinkedLedgersWhenVisible();
+            linkedLedgerDirty = true;
+            linkedLedgerMore.hidden = false;
+            linkedLedgerMore.textContent = 'Refresh patient balances';
         });
+        document.getElementById('linkedLedgerTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">Patient balances are optional. Load them when needed.</td></tr>';

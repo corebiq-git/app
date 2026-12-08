@@ -3,7 +3,7 @@ import { readBranches, readEmployees, sharedRead } from '../../js/firebase-reads
 import { normalizePatientName } from '../../js/patient-search.mjs';
 import { auth, db } from '../../js/firebase-config.js';
 import { reserveNextDocumentIds } from '../../js/document-ids.js';
-import { doc, getDoc, collection, getDocs, query, where, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { doc, getDoc, collection, getDocs, query, where, limit, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 
 // Share concurrent reads only; never retain stale financial or patient snapshots.
@@ -326,7 +326,8 @@ window.saveDashboardAppointment = async function(event) {
         const patientMatches = await getDocs(query(
             collection(db, 'patients'),
             where('mobile', '==', mobile),
-            where('branch', '==', branch)
+            where('branch', '==', branch),
+            limit(1)
         ));
         const [appointmentId] = await reserveNextDocumentIds(
             db, 'appointments', 'APT', 1, window.currentUser?.role === 'admin'

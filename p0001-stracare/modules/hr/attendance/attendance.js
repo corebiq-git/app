@@ -89,14 +89,6 @@ import { auth, db } from "../../../js/firebase-config.js";
                 )));
             });
             const monthRequest = Promise.all(requests)
-                .catch(error => {
-                    if (isAdmin || error?.code !== 'failed-precondition') throw error;
-                    console.warn('Attendance date index unavailable; falling back to the assigned-branch query.', error);
-                    return getDocs(query(
-                        collection(db, 'daily_attendance'),
-                        where('branch', '==', currentUserBranch)
-                    )).then(snapshot => [snapshot]);
-                })
                 .then(snapshots => {
                     const records = new Map();
                     snapshots.forEach(snapshot => snapshot.docs.forEach(docSnap => {

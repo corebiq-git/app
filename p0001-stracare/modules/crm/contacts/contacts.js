@@ -1,18 +1,24 @@
 import { careProfileKey } from '../../../js/care-access.js';
 import { auth, db } from '../../../js/firebase-config.js';
+import { sharedRead } from '../../../js/firebase-reads.js';
         import {
             collection,
             doc,
             getDoc,
             getDocs,
             query,
-            where
+            where,
+            orderBy,
+            documentId,
+            limit,
+            startAfter
         } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
         import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 
         const contactsList = document.getElementById('contacts-list');
         const searchInput = document.getElementById('contacts-search-input');
         const countElement = document.getElementById('contacts-count');
+        const loadMoreButton = document.getElementById('contacts-load-more');
         const tabs = Array.from(document.querySelectorAll('.contacts-tab'));
         const contactTypes = {
             patients: { collection: 'patients', label: 'patient', idField: 'patientId' },
@@ -20,6 +26,9 @@ import { auth, db } from '../../../js/firebase-config.js';
             therapists: { collection: 'therapists', label: 'therapist', idField: 'therapistId' }
         };
         const contactsByType = { patients: null, staff: null, therapists: null };
+        const contactsCursor = { patients: null, staff: null, therapists: null };
+        const contactsHasMore = { patients: false, staff: false, therapists: false };
+        const contactLoadVersions = { patients: 0, staff: 0, therapists: 0 };
         const loadingTypes = new Set();
         let activeType = 'patients';
         let currentAuthUser = null;
@@ -106,6 +115,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 `${contact.name} ${contact.mobile} ${contact.recordId} ${contact.detail} ${contact.branch}`.toLocaleLowerCase().includes(search)
             );
             countElement.textContent = `${filtered.length} ${filtered.length === 1 ? 'contact' : 'contacts'}`;
+            loadMoreButton.hidden = !contactsHasMore[activeType];
             contactsList.replaceChildren();
             if (!filtered.length) {
                 const state = document.createElement('div');
@@ -122,6 +132,7 @@ import { auth, db } from '../../../js/firebase-config.js';
         function setActiveType(type) {
             if (!contactTypes[type]) return;
             activeType = type;
+            loadMoreButton.disabled = loadingTypes.has(type);
             tabs.forEach(tab => {
                 const selected = tab.dataset.contactType === type;
                 tab.classList.toggle('active', selected);
@@ -136,9 +147,13 @@ import { auth, db } from '../../../js/firebase-config.js';
         }
 
         async function loadContacts(user, type) {
-            if (!user || !contactTypes[type] || contactsByType[type] || loadingTypes.has(type)) return;
+            const append = contactsByType[type] !== null;
+            if (!user || !contactTypes[type] || (append && !contactsHasMore[type]) || loadingTypes.has(type)) return;
             loadingTypes.add(type);
+            const requestVersion = ++contactLoadVersions[type];
+            const requestUid = user.uid;
             const label = contactTypes[type].label;
+            if (type === activeType) loadMoreButton.disabled = true;
             if (type === activeType) {
                 contactsList.replaceChildren();
                 const state = document.createElement('div');
@@ -150,22 +165,25 @@ import { auth, db } from '../../../js/firebase-config.js';
 
             try {
                 if (!currentUserProfile) {
-                    const userSnapshot = await getDoc(doc(db, 'users', careProfileKey(user)));
+                    const userSnapshot = await sharedRead(['contacts-profile', requestUid], () => getDoc(doc(db, 'users', careProfileKey(user))));
                     if (!userSnapshot.exists()) throw new Error('User profile was not found.');
+                    if (requestVersion !== contactLoadVersions[type] || auth.currentUser?.uid !== requestUid) return;
                     currentUserProfile = userSnapshot.data();
                 }
+                if (requestVersion !== contactLoadVersions[type] || auth.currentUser?.uid !== requestUid) return;
                 const typeConfig = contactTypes[type];
-                let contactQuery;
+                const constraints = [];
                 if (currentUserProfile && currentUserProfile.role !== 'admin') {
-                    contactQuery = query(
-                        collection(db, typeConfig.collection),
-                        where('branch', '==', currentUserProfile.branch)
-                    );
-                } else {
-                    contactQuery = collection(db, typeConfig.collection);
+                    constraints.push(where('branch', '==', currentUserProfile.branch));
                 }
+                const contactQuery = query(
+                    collection(db, typeConfig.collection), ...constraints,
+                    orderBy(documentId(), 'desc'), limit(100),
+                    ...(append && contactsCursor[type] ? [startAfter(contactsCursor[type])] : [])
+                );
                 const snapshot = await getDocs(contactQuery);
-                contactsByType[type] = snapshot.docs.map(contactDoc => {
+                if (requestVersion !== contactLoadVersions[type] || auth.currentUser?.uid !== requestUid) return;
+                const page = snapshot.docs.map(contactDoc => {
                     const data = contactDoc.data();
                     const mobile = String(data.mobile || data.contact || '').trim();
                     return {
@@ -176,15 +194,26 @@ import { auth, db } from '../../../js/firebase-config.js';
                         branch: String(data.branch || '').trim(),
                         phoneDigits: normalizePhone(mobile)
                     };
-                }).sort((a, b) => a.name.localeCompare(b.name));
+                });
+                contactsByType[type] = [...(append ? contactsByType[type] : []), ...page]
+                    .sort((a, b) => a.name.localeCompare(b.name));
+                contactsCursor[type] = snapshot.docs.at(-1) || contactsCursor[type];
+                contactsHasMore[type] = snapshot.size === 100;
                 if (type === activeType) renderContacts();
             } catch (error) {
                 console.error(`Unable to load ${label} contacts:`, error);
-                if (type === activeType) showState(`Could not load ${label} contacts: ${error.message}`, true);
+                if (requestVersion === contactLoadVersions[type] && auth.currentUser?.uid === requestUid && type === activeType) {
+                    showState(`Could not load ${label} contacts: ${error.message}`, true);
+                }
             } finally {
-                loadingTypes.delete(type);
+                if (requestVersion === contactLoadVersions[type]) {
+                    loadingTypes.delete(type);
+                    if (type === activeType) loadMoreButton.disabled = false;
+                }
             }
         }
+
+        loadMoreButton.addEventListener('click', () => loadContacts(currentAuthUser, activeType));
 
         searchInput.addEventListener('input', renderContacts);
         tabs.forEach((tab, index) => {
@@ -202,14 +231,27 @@ import { auth, db } from '../../../js/firebase-config.js';
             if (!user) {
                 currentAuthUser = null;
                 currentUserProfile = null;
-                Object.keys(contactsByType).forEach(type => { contactsByType[type] = null; });
+                Object.keys(contactsByType).forEach(type => {
+                    contactsByType[type] = null;
+                    contactsCursor[type] = null;
+                    contactsHasMore[type] = false;
+                    contactLoadVersions[type]++;
+                });
+                loadingTypes.clear();
+                loadMoreButton.hidden = true;
                 showState('Sign in to view patient contacts.', true);
                 return;
             }
             if (currentAuthUser?.uid !== user.uid) {
                 currentAuthUser = user;
                 currentUserProfile = null;
-                Object.keys(contactsByType).forEach(type => { contactsByType[type] = null; });
+                Object.keys(contactsByType).forEach(type => {
+                    contactsByType[type] = null;
+                    contactsCursor[type] = null;
+                    contactsHasMore[type] = false;
+                    contactLoadVersions[type]++;
+                });
+                loadingTypes.clear();
             }
             loadContacts(user, activeType);
         });

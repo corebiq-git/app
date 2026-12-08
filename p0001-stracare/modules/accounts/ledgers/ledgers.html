@@ -47,13 +47,14 @@
                     </tr>
                 </thead>
                 <tbody id="linkedLedgerTableBody">
-                    <tr><td colspan="6" class="ledger-empty">Loading linked accounts…</td></tr>
+                    <tr><td colspan="6" class="ledger-empty">Patient balances are optional. Load them when needed.</td></tr>
                 </tbody>
                 <tbody id="ledgerTableBody">
                     <tr><td colspan="6" class="ledger-empty">Loading ledgers…</td></tr>
                 </tbody>
             </table>
         </div>
+        <button type="button" class="btn btn-outline" id="loadMoreLedgers" onclick="window.loadLedgers(true)" hidden>Load more ledgers</button>
     </section>
 
     <dialog class="care-entry-modal ledger-editor" id="ledgerEditor" aria-labelledby="ledgerEditorTitle">
