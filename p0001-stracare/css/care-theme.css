@@ -115,9 +115,9 @@
   --tracking-label: 0.03em;
 
   /* Canonical semantic tokens; legacy names remain compatible. */
-  --brand-primary: #4b5320;
-  --brand-primary-hover: #3d4519;
-  --brand-primary-soft: #eef0e6;
+  --brand-primary: var(--accent);
+  --brand-primary-hover: #117a60;
+  --brand-primary-soft: var(--accent-soft);
   --accent: #159B78;
   --accent-soft: #DDF4E9;
   --care-panel-surface: #fff;
