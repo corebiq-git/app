@@ -12,37 +12,6 @@
         z-index: 60;
     }
 
-    .care-header-home {
-        display: inline-flex;
-        width: 82px;
-        height: 48px;
-        flex: 0 0 82px;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-        border: 0;
-        border-radius: 8px;
-        background: transparent;
-        cursor: pointer;
-        transition: opacity .2s ease;
-    }
-    .care-header-home:hover { opacity: .88; }
-    .care-header-home:focus-visible {
-        outline: 2px solid var(--primary);
-        outline-offset: 3px;
-    }
-    .care-header-home img {
-        width: 82px;
-        height: 46px;
-        aspect-ratio: 126 / 68;
-        object-fit: contain;
-        display: block;
-    }
-    @media (max-width: 768px) {
-        .care-header-home { width: 64px; height: 40px; flex-basis: 64px; }
-        .care-header-home img { width: 64px; height: 36px; }
-    }
-
     .sidebar-toggle-button {
         width: 42px;
         height: 42px;
@@ -913,9 +882,6 @@
     </nav>
 
     <div class="header-actions">
-        <button class="care-header-home" type="button" aria-label="Go to home" title="Home" onclick="window.goToCareHome()">
-            <img src="assets/care-home-logo.png" alt="">
-        </button>
         <div class="module-search">
             <div class="module-search-box">
                 <button
