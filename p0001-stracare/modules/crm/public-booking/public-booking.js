@@ -1,8 +1,11 @@
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import '../../../js/corebiq-locale.js';
-import { db } from '../../../js/firebase-config.js';
-import { readBranches } from '../../../js/firebase-reads.js';
-import { addDoc, collection, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { app } from '../../../js/firebase-config.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
+
+const functions = getFunctions(app, 'us-central1');
+const getPublicBranches = httpsCallable(functions, 'getPublicBranches');
+const createPublicBooking = httpsCallable(functions, 'createPublicBooking');
 
 const form = document.getElementById('publicBookingForm');
 const branchSelect = document.getElementById('bookingBranch');
@@ -36,9 +39,9 @@ mobileInput.addEventListener('input', () => {
 
 async function loadBranches() {
     try {
-        const snapshot = await readBranches();
-        const branches = [...new Set(snapshot.docs.map(branch => String(branch.data().name || '').trim()).filter(Boolean))]
-            .sort((a, b) => a.localeCompare(b));
+        const { data } = await getPublicBranches();
+        const branches = Array.isArray(data.branches) ? [...new Set(data.branches
+            .map(name => String(name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)) : [];
         branchSelect.innerHTML = '<option value="">Select a branch</option>';
         branches.forEach(name => {
             const option = document.createElement('option');
@@ -81,15 +84,13 @@ form.addEventListener('submit', async event => {
     submitButton.disabled = true;
     submitLabel.textContent = 'Sending…';
     try {
-        await addDoc(collection(db, 'booking_requests'), {
+        await createPublicBooking({
             name,
             mobile,
             branch,
             date,
             time,
-            notes,
-            status: 'pending',
-            createdAt: serverTimestamp()
+            notes
         });
         form.reset();
         document.getElementById('bookingDate').min = localToday();

@@ -1,6 +1,7 @@
 import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloadA4WordDocument } from '../../../js/a4-word-export.js';
 import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         import { db } from '../../../js/firebase-config.js';
+        import { readBranches } from '../../../js/firebase-reads.js';
         import { collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
         const letterheadDocumentSelections = {
@@ -166,7 +167,7 @@ import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         async function loadLetterheadBranchNames() {
             const branchNames = document.getElementById('letterhead-branch-names');
             try {
-                const snapshot = await getDocs(collection(db, 'branches'));
+                const snapshot = await readBranches();
                 const names = snapshot.docs
                     .filter(branch => String(branch.data().branchId || '').trim().toUpperCase() !== 'B6')
                     .map(branch => branch.data().name)

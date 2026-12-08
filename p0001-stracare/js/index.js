@@ -181,10 +181,9 @@ window.canCarePerformAction = function(moduleId, action) {
     if (user.role === 'admin') return true;
     if (user.role === 'developer') return action === 'view' && developerViews.has(moduleId);
     const permissions = user.modulePermissions;
-    // Profiles created before module permissions retain their current role access.
-    if (!permissions || typeof permissions !== 'object') return true;
+    if (!permissions || typeof permissions !== 'object') return false;
     const modulePermissions = permissions[moduleId];
-    if (!modulePermissions || typeof modulePermissions !== 'object') return true;
+    if (!modulePermissions || typeof modulePermissions !== 'object') return false;
     return modulePermissions[action] === true;
 };
 

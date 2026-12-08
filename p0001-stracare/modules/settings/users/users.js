@@ -260,7 +260,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         passwordInput.placeholder = 'Leave blank to keep current password';
         roleInput.value = user.role || 'user';
         branchInput.value = user.branch || branchNameById.get(user.branchId) || '';
-        setModulePermissions(user.modulePermissions, !user.modulePermissions);
+        setModulePermissions(user.modulePermissions, false);
         document.getElementById('userFormTitle').textContent = `Edit ${email}`;
         saveButton.textContent = 'Save Changes';
         window.toggleBranchInput();

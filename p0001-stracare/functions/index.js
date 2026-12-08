@@ -1,9 +1,10 @@
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
-const { getFirestore, FieldPath } = require('firebase-admin/firestore');
+const { getFirestore, FieldPath, FieldValue, Timestamp } = require('firebase-admin/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { logger } = require('firebase-functions');
 const { GoogleAuth } = require('google-auth-library');
+const crypto = require('node:crypto');
 
 const firebaseApp = initializeApp();
 
@@ -106,6 +107,30 @@ const CARE_MODULE_KEYS = Object.freeze([
   'view-backup','view-calc'
 ]);
 const CARE_MODULE_ACTIONS = Object.freeze(['view','add','edit','delete']);
+const DEFAULT_USER_VIEW_MODULES = new Set([
+  'view-dashboard','view-patients','view-appointments','view-my-tasks','view-voucher',
+  'view-transaction','view-cash-ledger','view-bank-ledger','view-branches','view-therapist',
+  'view-calender','view-staff','view-attendance'
+]);
+function defaultUserModulePermissions() {
+  return Object.fromEntries(CARE_MODULE_KEYS.map(moduleId => [moduleId, Object.fromEntries(
+    CARE_MODULE_ACTIONS.map(action => [action, action === 'view' && DEFAULT_USER_VIEW_MODULES.has(moduleId)])
+  )]));
+}
+async function migrateUserModulePermissions(db, key, uid, profile) {
+  if (profile?.role !== 'user' || (profile.modulePermissions && typeof profile.modulePermissions === 'object' && !Array.isArray(profile.modulePermissions))) return profile;
+  const ref = db.doc(`users/${key}`);
+  return db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists) throw new HttpsError('not-found', 'The Care user profile is unavailable.');
+    const current = snapshot.data();
+    if (current.authUid !== uid || current.role !== 'user') throw new HttpsError('permission-denied', 'The Care user profile is not linked to this account.');
+    if (current.modulePermissions && typeof current.modulePermissions === 'object' && !Array.isArray(current.modulePermissions)) return current;
+    const modulePermissions = defaultUserModulePermissions();
+    transaction.update(ref, { modulePermissions, updatedAt: FieldValue.serverTimestamp() });
+    return { ...current, modulePermissions };
+  });
+}
 function isSuperAdminIdentity(auth) {
   const email = auth?.token?.email;
   return auth?.token?.email_verified === true
@@ -821,9 +846,81 @@ function registrationRef(db, uid) {
   return db.collection('registration_requests').doc(uid);
 }
 
+const PUBLIC_BOOKING_WINDOW_MS = 60 * 60 * 1000;
+function bookingRateRef(db, scope, identity, bucket) {
+  const digest = crypto.createHash('sha256').update(`${scope}:${bucket}:${identity}`).digest('hex');
+  return db.doc(`public_booking_rate_limits/${scope}_${digest}`);
+}
+function indiaDateAndTime(now = new Date()) {
+  const date = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(now);
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).format(now);
+  return { date, time };
+}
+function validBookingDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+exports.getPublicBranches = onCall({ region: 'us-central1', invoker: 'public', cors: ['https://app.corebiq.com'] }, async () => {
+  const snapshot = await careFirestore().collection('branches').select('name').orderBy('name').limit(100).get();
+  return {
+    branches: [...new Set(snapshot.docs.map(doc => String(doc.get('name') || '').trim()).filter(Boolean))]
+  };
+});
+
+exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public', cors: ['https://app.corebiq.com'] }, async request => {
+  const data = request.data || {};
+  const name = typeof data.name === 'string' ? data.name.trim() : '';
+  const mobile = typeof data.mobile === 'string' ? data.mobile.trim() : '';
+  const branch = typeof data.branch === 'string' ? data.branch.trim() : '';
+  const date = typeof data.date === 'string' ? data.date.trim() : '';
+  const time = typeof data.time === 'string' ? data.time.trim() : '';
+  const notes = typeof data.notes === 'string' ? data.notes.trim() : '';
+  const { date: today, time: currentTime } = indiaDateAndTime();
+  if (name.length < 2 || name.length > 100 || !/^[0-9]{10}$/.test(mobile) || !branch || branch.length > 100 ||
+      !validBookingDate(date) || date < today || (date === today && time <= currentTime) ||
+      !/^(0[9]|1[0-9]|20):[0-5][0-9]$|^21:00$/.test(time) || notes.length > 500) {
+    throw new HttpsError('invalid-argument', 'Check the name, mobile, branch, date, time, and message fields.');
+  }
+
+  const db = careFirestore();
+  const branchSnapshot = await db.collection('branches').where('name', '==', branch).limit(1).get();
+  if (branchSnapshot.empty) throw new HttpsError('failed-precondition', 'That clinic branch is unavailable.');
+
+  const rawIp = request.rawRequest?.ip || request.rawRequest?.socket?.remoteAddress || '';
+  const ip = rawIp.replace(/^::ffff:/i, '').trim();
+  if (!ip) throw new HttpsError('failed-precondition', 'Booking protection could not verify this request. Please try again.');
+  const now = Date.now();
+  const bucket = Math.floor(now / PUBLIC_BOOKING_WINDOW_MS);
+  const ipRef = bookingRateRef(db, 'ip', ip, bucket);
+  const mobileRef = bookingRateRef(db, 'mobile', mobile, bucket);
+  const bookingRef = db.collection('booking_requests').doc();
+  const expiresAt = Timestamp.fromMillis((bucket + 2) * PUBLIC_BOOKING_WINDOW_MS);
+  const createdAt = Timestamp.fromMillis(now);
+
+  await db.runTransaction(async transaction => {
+    const [ipSnapshot, mobileSnapshot] = await Promise.all([transaction.get(ipRef), transaction.get(mobileRef)]);
+    const ipCount = Number(ipSnapshot.data()?.count || 0);
+    const mobileCount = Number(mobileSnapshot.data()?.count || 0);
+    if (ipCount >= 10 || mobileCount >= 3) {
+      throw new HttpsError('resource-exhausted', 'Too many booking requests. Please try again later.');
+    }
+    transaction.set(ipRef, { count: ipCount + 1, expiresAt });
+    transaction.set(mobileRef, { count: mobileCount + 1, expiresAt });
+    transaction.create(bookingRef, { name, mobile, branch, date, time, notes, status: 'pending', createdAt });
+  });
+  return { id: bookingRef.id, status: 'pending' };
+});
+
 exports.getCareAccess = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   await ensureSuperAdminProfile(request);
-  const { db, key, profile } = await careProfile(request);
+  const { db, key, profile: loadedProfile } = await careProfile(request);
+  const profile = await migrateUserModulePermissions(db, key, request.auth.uid, loadedProfile);
   if (profile) {
     if (!isSuperAdminIdentity(request.auth)) {
       try { await assertLicenceActive(db); }

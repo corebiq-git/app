@@ -2,6 +2,7 @@ import { printLegacyReceipt } from '../../../js/legacy-receipt-print.js';
 import { patientBranchFilters } from '../../../js/patient-search.mjs';
 import { normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
 import { db } from "../../../js/firebase-config.js";
+import { readBranches } from "../../../js/firebase-reads.js";
         import { readTransactionTypePage, readTransactionTypeTotals } from '../../../js/transaction-queries.js';
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
@@ -40,7 +41,7 @@ import { db } from "../../../js/firebase-config.js";
                 return; 
             }
             try {
-                const snap = await getDocs(collection(db, "branches"));
+                const snap = await readBranches();
                 let branchList = [];
                 snap.forEach(doc => { if(doc.data().name) branchList.push(doc.data().name); });
                 branchList.sort();

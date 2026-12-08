@@ -1,10 +1,15 @@
 import {auth,db} from './firebase-config.js';
-import {collection,getDocs,doc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import {collection,getDocs,doc,query,where,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 // Advisory preview only. Never writes or returns patient names or phone numbers.
 export async function previewPatientReconciliation(){
  if(!auth.currentUser || window.currentUser?.role !== 'admin') throw Error('Administrator access required.');
- const [patients,transactions,links,masters]=await Promise.all([getDocs(collection(db,'patients')),getDocs(collection(db,'transactions')),getDocs(collection(db,'ledger_master_links')),getDocs(collection(db,'ledger_masters'))]);
+ const [patients,transactions,links,masters]=await Promise.all([
+  getDocs(collection(db,'patients')),
+  getDocs(query(collection(db,'transactions'),where('type','in',['Sales','Receipt']))),
+  getDocs(query(collection(db,'ledger_master_links'),where('sourceCollection','==','patients'))),
+  getDocs(query(collection(db,'ledger_masters'),where('sourceCollection','==','patients')))
+ ]);
  const linkMap=new Map(links.docs.map(d=>[d.id,d.data()])),masterMap=new Map(masters.docs.map(d=>[d.id,d.data()]));
  const normalize=v=>String(v??'').trim().toLowerCase();
  const key=r=>JSON.stringify([normalize(r.branch),normalize(r.mobile)]);

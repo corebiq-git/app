@@ -1,4 +1,5 @@
 import { db } from '../../../js/firebase-config.js';
+import { readBranches } from '../../../js/firebase-reads.js';
 import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         import { collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
@@ -25,7 +26,7 @@ import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
 
         const loadInvoiceBranches = async () => {
             try {
-                const branches = await getDocs(collection(db, 'branches'));
+                const branches = await readBranches();
                 const names = branches.docs
                     .filter(branch => String(branch.data().branchId || '').trim().toUpperCase() !== 'B6')
                     .map(branch => branch.data().name)

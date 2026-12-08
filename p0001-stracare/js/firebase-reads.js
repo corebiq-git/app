@@ -78,9 +78,15 @@ export function sharedRead(key, loader) {
     return request;
 }
 export function readBranches(ordered = false) {
-    return directoryRead(ordered ? 'branches:name' : 'branches:unordered', () => getDocs(ordered
-        ? query(collection(db, 'branches'), orderBy('name'))
-        : collection(db, 'branches')));
+    const user = window.currentUser;
+    const branch = String(user?.branch || '').trim();
+    if (user?.role !== 'admin' && (user?.role !== 'user' || !branch)) {
+        return Promise.reject(new Error('An active administrator or branch profile is required to read branches.'));
+    }
+    const constraints = user.role === 'admin' ? [] : [where('name', '==', branch)];
+    if (ordered) constraints.push(orderBy('name'));
+    const key = JSON.stringify(['branches', user.role, branch, ordered]);
+    return directoryRead(key, () => getDocs(query(collection(db, 'branches'), ...constraints)));
 }
 
 export function readEmployees(kind, isAdmin, branch) {

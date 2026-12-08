@@ -1,36 +1,16 @@
-# COREBIQ | CARE — Revised Auth Starter
+# COREBIQ | CARE — Stracare
 
-Authentication is separate at `auth/signin.html`.
+This is the production Stracare app under `p0001-stracare/`. Authentication is served from `login.html` and uses Firebase Authentication. Care profiles are stored in `users/{lowercase-email}` or `users/phone_{Firebase UID}` and are bound to Firebase Auth through `authUid`.
 
-User profile:
-`users/{Firebase UID}`
+Profiles use `role: "admin"`, `"user"`, or `"developer"`. Branch users have a `branch` name and an explicit `modulePermissions` map; missing legacy maps are migrated at sign-in to the standard view-only module defaults. Admin and Developer access is enforced by callable functions and Firestore rules, not by client-side visibility alone.
 
-Expected fields:
-- uid
-- email
-- name
-- role: `admin` or `user`
-- companyId
-- branchId
-- branchName
-- status: `active` / `inactive`
-
-Admin:
-- Full access within the assigned company.
-
-Staff/User:
-- Access only to records with the same companyId and branchId.
-
-IMPORTANT:
-Firestore Security Rules are the real security boundary. Client-side checks are only for UI/routing.
-Edit `js/firebase-config.js` with your Firebase Web App config.
-Deploy `firebase/firestore.rules` with Firebase CLI or the Firebase console.
+Firestore Security Rules are the data security boundary. Firebase client configuration is in `js/firebase-config.js`. The named production database is `cmdb-p0001-stracare`; the production Firebase project is `cmp0001-stracare`.
 
 ## Public appointment booking
 
 `modules/crm/public-booking/public-booking.html` is the shareable, unauthenticated booking request page. It collects a preferred branch, date/time, patient name, and 10-digit mobile number. Requests remain pending until staff review them in **Appointments → Public Booking Requests**, where the mobile is matched against patients in the selected branch and the request can be converted into an appointment.
 
-Deploy the updated `firebase/firestore.rules` before publishing the page. Public access to the `branches` collection is used to populate the branch selector; keep branch documents limited to information intended for public visibility. Public requests can be submitted but cannot be read by unauthenticated users.
+Deploy the updated Firestore rules, indexes, and callable functions before publishing the page. The public branch selector uses `getPublicBranches`, which returns branch names only; full branch documents are readable only by administrators and users assigned to that branch. Public requests are submitted through `createPublicBooking`, which validates fields, verifies the branch, and applies per-IP and per-mobile hourly limits. Rate-limit documents expire through a Firestore TTL policy. Booking requests cannot be read or written directly by unauthenticated Firestore clients.
 Admins can review requests for all branches. Branch users can view, convert, or decline requests only for their assigned branch; Firestore rules enforce this restriction.
 
 Appointment saves check for duplicates using branch, date, time, therapist, and patient filters before creating the appointment in a transaction. The matching composite index is listed in `firebase/firestore.indexes.json`. Appointment document IDs use the `APT-####` sequence, and the record's `id` field matches its document ID.
