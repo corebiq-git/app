@@ -1,7 +1,7 @@
 export const APP_METADATA = Object.freeze({
-    name: 'Care',
-    shortName: 'Care',
-    description: 'Care manages clinic operations.',
+    name: 'CARE ADMIN',
+    shortName: 'CARE ADMIN',
+    description: 'CARE ADMIN manages clinic operations.',
     moduleRoutes: Object.freeze({
         'view-dashboard': 'modules/dashboard/dashboard.html',
         'view-patients': 'modules/crm/patients/patients.html',

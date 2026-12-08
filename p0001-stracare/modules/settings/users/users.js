@@ -32,13 +32,18 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         'view-transaction','view-cash-ledger','view-bank-ledger','view-branches','view-therapist',
         'view-calender','view-staff','view-attendance'
     ]);
+    const defaultUserFullAccess = new Set([
+        'view-patients','view-appointments','view-public-booking','view-transaction',
+        'view-ledgers','view-payroll','view-attendance'
+    ]);
     const moduleLabels = {
         'view-calender': 'Calendar', 'view-corebiq-ai': 'COREBIQ AI', 'view-my-tasks': 'My Tasks',
         'view-bank-ledger': 'Bank Ledger', 'view-cash-ledger': 'Cash Ledger', 'view-ledger-master': 'Ledger Master',
         'view-licenceinfo': 'Licence Information', 'view-payroll-template': 'Payroll Template',
+        'view-public-booking': 'Public Booking Requests',
         'view-qr': 'UPI QR', 'view-users': 'Users', 'view-aboutapp': 'About Care'
     };
-    const moduleKeys = Object.keys(APP_METADATA.moduleRoutes);
+    const moduleKeys = [...new Set([...Object.keys(APP_METADATA.moduleRoutes), 'view-public-booking'])];
     const permissionLabel = key => moduleLabels[key] || key.slice(5).replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
     for (const key of moduleKeys) {
         const row = document.createElement('tr');
@@ -67,7 +72,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
                 const checkbox = permissionInputs.get(key)[action];
                 checkbox.checked = source
                     ? source[key]?.[action] === true
-                    : defaultAll || (action === 'view' && defaultUserViews.has(key));
+                    : defaultAll || defaultUserFullAccess.has(key) || (action === 'view' && defaultUserViews.has(key));
             }
         }
     }

@@ -1,7 +1,7 @@
 {
-  "name": "Care",
-  "short_name": "Care",
-  "description": "Care manages clinic operations.",
+  "name": "CARE ADMIN",
+  "short_name": "CARE ADMIN",
+  "description": "CARE ADMIN manages clinic operations.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,8 +9,8 @@
   "theme_color": "#f8f7f2",
   "icons": [
     {
-      "src": "assets/app-icon.png?v=1.001",
-      "sizes": "2000x2000",
+      "src": "assets/app-icon.png?v=1.002",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
     }

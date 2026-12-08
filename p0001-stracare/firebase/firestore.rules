@@ -77,12 +77,14 @@ service cloud.firestore {
         || (collectionName == 'staff' && modulePermission('view-staff', action))
         || (collectionName == 'therapists' && modulePermission('view-therapist', action))
         || (collectionName == 'daily_attendance' && modulePermission('view-attendance', action))
+        || (collectionName == 'payroll' && modulePermission('view-payroll', action))
+        || (collectionName == 'ledgers' && modulePermission('view-ledgers', action))
         || (collectionName == 'transactions' && transactionPermission(action));
     }
 
     function canReviewBookingRequest() {
       return isAdmin()
-        || (appointmentPermission('edit')
+        || (modulePermission('view-public-booking','edit') && appointmentPermission('edit')
           && isUserBranch(resource.data.branch)
           && request.resource.data.branch == resource.data.branch
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -166,12 +168,36 @@ service cloud.firestore {
     }
 
     match /payroll/{payrollId} {
-      allow read, create: if isAdmin();
-      allow update: if isAdmin() && (resource.data.status == 'Draft'
+      allow get, list: if isAdmin() || (modulePermission('view-payroll','view') && isUserBranch(resource.data.branch));
+      allow create: if isAdmin() || (modulePermission('view-payroll','add')
+        && request.resource.data.id == payrollId
+        && request.resource.data.branch is string && isUserBranch(request.resource.data.branch)
+        && request.resource.data.sourceCollection in ['staff','therapists']
+        && request.resource.data.sourceId is string && request.resource.data.sourceId.size() > 0
+        && exists(/databases/$(database)/documents/$(request.resource.data.sourceCollection)/$(request.resource.data.sourceId))
+        && get(/databases/$(database)/documents/$(request.resource.data.sourceCollection)/$(request.resource.data.sourceId)).data.branch == request.resource.data.branch
+        && get(/databases/$(database)/documents/$(request.resource.data.sourceCollection)/$(request.resource.data.sourceId)).data.name == request.resource.data.name
+        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && request.resource.data.status == 'Draft' && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.masterId == ''
+        && request.resource.data.netPaise is int && request.resource.data.netPaise >= 0);
+      allow update: if (modulePermission('view-payroll','edit')
+        && resource.data.status == 'Draft' && request.resource.data.status == 'Draft'
+        && isUserBranch(resource.data.branch) && request.resource.data.branch == resource.data.branch
+        && request.resource.data.id == payrollId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'attendance','dailyWagePaise','attendanceUnits','basicPaise','allowancePaise',
+          'deductionPaise','netPaise','updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.dailyWagePaise is int && request.resource.data.dailyWagePaise > 0
+        && request.resource.data.netPaise is int && request.resource.data.netPaise >= 0)
+        || isAdmin() && (resource.data.status == 'Draft'
         && request.resource.data.status == 'Approved'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedAt', 'approvedBy'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedAt', 'approvedBy','masterId'])
         && request.resource.data.approvedAt == request.time
         && request.resource.data.approvedBy == request.auth.uid
+        && request.resource.data.masterId is string && request.resource.data.masterId.size() > 0
         || resource.data.status in ['Draft','Approved'] && request.resource.data.status == 'Cancelled'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','cancelledAt','cancelledBy','cancelReason'])
         && request.resource.data.cancelledAt == request.time && request.resource.data.cancelledBy == request.auth.uid
@@ -199,11 +225,22 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.type == 'Receipt'
         && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.branch == resource.data.branch
         && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.mode == resource.data.paymentMode);
-      allow delete: if false;
+      allow delete: if isAdmin() || (modulePermission('view-payroll','delete')
+        && resource.data.status == 'Draft' && isUserBranch(resource.data.branch));
     }
     match /payroll_keys/{keyId} {
-      allow read, create: if isAdmin();
-      allow update, delete: if false;
+      allow get, list: if isAdmin() || (resource == null && isBranchUser())
+        || (modulePermission('view-payroll','view')
+          && isUserBranch(resource.data.get('branch', get(/databases/$(database)/documents/payroll/$(resource.data.payrollId)).data.branch)));
+      allow create: if isAdmin() || (modulePermission('view-payroll','add')
+        && request.resource.data.branch is string && isUserBranch(request.resource.data.branch)
+        && request.resource.data.payrollId is string
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.payrollId)).data.branch == request.resource.data.branch
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.payrollId)).data.status == 'Draft');
+      allow delete: if isAdmin() || (modulePermission('view-payroll','delete')
+        && isUserBranch(resource.data.get('branch', get(/databases/$(database)/documents/payroll/$(resource.data.payrollId)).data.branch))
+        && get(/databases/$(database)/documents/payroll/$(resource.data.payrollId)).data.status == 'Draft');
+      allow update: if false;
     }
     match /ledger_masters/{masterId} {
       allow read, create, update: if isAdmin();
@@ -213,7 +250,10 @@ service cloud.firestore {
     }
 
     match /ledgers/{document=**} {
-      allow read, write, delete: if isAdmin();
+      allow read: if isAdmin() || modulePermission('view-ledgers','view');
+      allow create: if isAdmin() || modulePermission('view-ledgers','add');
+      allow update: if isAdmin() || modulePermission('view-ledgers','edit');
+      allow delete: if isAdmin() || modulePermission('view-ledgers','delete');
     }
 
     match /branches/{branchId} {
@@ -228,7 +268,8 @@ service cloud.firestore {
 
     match /booking_requests/{requestId} {
       allow create: if false;
-      allow get, list: if isAdmin() || (appointmentPermission('view') && isUserBranch(resource.data.branch));
+      allow get, list: if isAdmin() || (modulePermission('view-public-booking','view')
+        && appointmentPermission('view') && isUserBranch(resource.data.branch));
       allow update: if canReviewBookingRequest();
       allow delete: if isAdmin();
     }

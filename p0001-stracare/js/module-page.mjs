@@ -299,7 +299,7 @@ export function mountModuleCard(view, title, home) {
     breadcrumb.className = 'care-module-path';
     const link = document.createElement('a');
     link.href = './index.html';
-    link.textContent = 'Care';
+    link.textContent = 'CARE ADMIN';
     link.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

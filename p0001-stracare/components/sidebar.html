@@ -635,6 +635,20 @@
         font-size: var(--font-size-17px);
         font-weight: var(--weight-semibold, 600);
     }
+
+    /* Keep the selected module readable without using a solid green fill. */
+    #sidebar-nav .nav-link:is(.active, [aria-current="page"]),
+    #sidebar-nav .nav-link:is(.active, [aria-current="page"]):hover,
+    #sidebar-nav .nav-link:is(.active, [aria-current="page"]):active {
+        background: #EEF3F1;
+        border-color: transparent;
+        color: #26332F;
+        box-shadow: none;
+    }
+    #sidebar-nav .nav-link:is(.active, [aria-current="page"]) .material-symbols-rounded {
+        background: transparent;
+        color: #34443E !important;
+    }
 </style>
 
 

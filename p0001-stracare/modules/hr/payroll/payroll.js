@@ -1,12 +1,14 @@
 import {auth,db} from '../../../js/firebase-config.js';
-import {collection,getDocs,query,where,doc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import {collection,getDocs,getDoc,query,where,doc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import {sharedRead,readEmployees} from '../../../js/firebase-reads.js';
 import {normalizeDateKey} from '../../../js/date-utils.js';
 import {reserveNextDocumentIds} from '../../../js/document-ids.js';
 import {ensureLedgerMaster} from '../../../js/ledger-master-service.js';
 
 const root=document.getElementById('payroll-module');
-if(root&&window.currentUser?.role==='admin'){
+if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerformAction('view-payroll','view')){
+  const isAdmin=window.currentUser.role==='admin';
+  const userBranch=isAdmin?'':String(window.currentUser.branch||'');
   const el=id=>root.querySelector('#'+id);
   const people=[];
   let selectedPersonId='';
@@ -15,6 +17,7 @@ if(root&&window.currentUser?.role==='admin'){
   let attendanceRequest=0;
   let payrollVersion=0;
   let payrollRecords=[];
+  let editingPayrollId='';
   let directoryStatus='Loading Staff and Therapists…';
 
   const todayParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric'}).formatToParts(new Date());
@@ -177,18 +180,21 @@ if(root&&window.currentUser?.role==='admin'){
 
   async function approvePayroll(id,button){
     const uid=auth.currentUser?.uid;
-    if(!uid||window.currentUser?.role!=='admin'||button.disabled)return;
+    if(!uid||!isAdmin||button.disabled)return;
     if(!await (window.careConfirm??window.confirm.bind(window))('Approve payroll '+id+'? This does not record payment.'))return;
     if(auth.currentUser?.uid!==uid)return;
     button.disabled=true;
     try{
       const reference=doc(db,'payroll',id);
+      const initial=await getDoc(reference);
+      if(!initial.exists()||initial.data().status!=='Draft')throw Error('Only a draft can be approved.');
+      const data=initial.data();
+      if(!Number.isSafeInteger(data.netPaise)||data.netPaise<0)throw Error('Invalid payroll amount.');
+      const masterId=data.masterId||await ensureLedgerMaster(data.sourceCollection,data.sourceId,data.name);
       await runTransaction(db,async transaction=>{
         const snapshot=await transaction.get(reference);
-        if(!snapshot.exists()||snapshot.data().status!=='Draft')throw Error('Only a draft can be approved.');
-        const data=snapshot.data();
-        if(!Number.isSafeInteger(data.netPaise)||data.netPaise<0)throw Error('Invalid payroll amount.');
-        transaction.update(reference,{status:'Approved',approvedAt:serverTimestamp(),approvedBy:uid});
+        if(!snapshot.exists()||snapshot.data().status!=='Draft'||snapshot.data().sourceId!==data.sourceId||snapshot.data().sourceCollection!==data.sourceCollection)throw Error('This payroll draft changed before approval.');
+        transaction.update(reference,{status:'Approved',masterId,approvedAt:serverTimestamp(),approvedBy:uid});
       });
       await loadPayroll();
     }catch(error){alert(error.message);}finally{button.disabled=false;}
@@ -196,7 +202,7 @@ if(root&&window.currentUser?.role==='admin'){
 
   async function recordPayrollPayment(id,button,mode,referenceText){
     const uid=auth.currentUser?.uid;
-    if(!uid||window.currentUser?.role!=='admin'||button.disabled||!['Cash','Bank'].includes(mode))return;
+    if(!uid||!isAdmin||button.disabled||!['Cash','Bank'].includes(mode))return;
     if(mode==='Bank'&&!referenceText.trim()){alert('Enter the bank payment reference.');return;}
     button.disabled=true;
     try{
@@ -220,7 +226,7 @@ if(root&&window.currentUser?.role==='admin'){
 
   async function cancelPayroll(id,button){
     const uid=auth.currentUser?.uid;
-    if(!uid||window.currentUser?.role!=='admin'||button.disabled)return;
+    if(!uid||!isAdmin||button.disabled)return;
     const reason=window.prompt('Reason for cancelling '+id+' (unpaid payroll only):')?.trim();
     if(!reason||reason.length>300)return;
     button.disabled=true;
@@ -236,7 +242,7 @@ if(root&&window.currentUser?.role==='admin'){
 
   async function reversePayroll(id,button){
     const uid=auth.currentUser?.uid;
-    if(!uid||window.currentUser?.role!=='admin'||button.disabled)return;
+    if(!uid||!isAdmin||button.disabled)return;
     const reason=window.prompt('Reason for full salary recovery (maximum 300 characters):')?.trim();
     if(!reason||reason.length>300)return;
     const referenceText=window.prompt('Recovery receipt or bank reference:')?.trim();
@@ -271,6 +277,24 @@ if(root&&window.currentUser?.role==='admin'){
     button.innerHTML=icon;
     button.addEventListener('click',handler);
     return button;
+  }
+
+  async function deleteDraftPayroll(item,button){
+    if(button.disabled||!window.canCarePerformAction('view-payroll','delete'))return;
+    if(!await (window.careConfirm??window.confirm.bind(window))('Delete draft payroll '+item.id+'?'))return;
+    button.disabled=true;
+    try{
+      await runTransaction(db,async transaction=>{
+        const payrollRef=doc(db,'payroll',item.id);
+        const snapshot=await transaction.get(payrollRef);
+        if(!snapshot.exists()||snapshot.data().status!=='Draft'||(!isAdmin&&snapshot.data().branch!==userBranch))throw Error('Only an unapproved payroll draft in your assigned branch can be deleted.');
+        const keyRef=doc(db,'payroll_keys',encodeURIComponent(snapshot.data().sourceCollection+':'+snapshot.data().sourceId+':'+snapshot.data().month));
+        const key=await transaction.get(keyRef);
+        transaction.delete(payrollRef);
+        if(key.exists()&&key.data().payrollId===item.id)transaction.delete(keyRef);
+      });
+      await loadPayroll();
+    }catch(error){alert(error.message);}finally{button.disabled=false;}
   }
 
   function renderPayrollRows(){
@@ -311,18 +335,26 @@ if(root&&window.currentUser?.role==='admin'){
       const actions=document.createElement('div');
       actions.className='payroll-record-actions';
       if(data.status==='Draft'){
-        const approve=document.createElement('button');
-        approve.type='button';approve.textContent='Approve';approve.addEventListener('click',()=>approvePayroll(item.id,approve));
-        actions.append(approve);
+        if(isAdmin){
+          const approve=document.createElement('button');
+          approve.type='button';approve.textContent='Approve';approve.addEventListener('click',()=>approvePayroll(item.id,approve));
+          actions.append(approve);
+        }
+        if(window.canCarePerformAction('view-payroll','edit')){
+          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit draft';edit.addEventListener('click',()=>editDraft(item));actions.append(edit);
+        }
+        if(window.canCarePerformAction('view-payroll','delete')){
+          const remove=document.createElement('button');remove.type='button';remove.textContent='Delete draft';remove.addEventListener('click',()=>deleteDraftPayroll(item,remove));actions.append(remove);
+        }
       }
-      if(data.status==='Approved'){
+      if(data.status==='Approved'&&isAdmin){
         const mode=document.createElement('select');mode.setAttribute('aria-label','Payment method');
         for(const value of ['Cash','Bank'])mode.add(new Option(value,value));
         const reference=document.createElement('input');reference.placeholder='Payment reference';reference.maxLength=150;reference.setAttribute('aria-label','Payment reference');
         const payment=document.createElement('button');payment.type='button';payment.textContent='Record payment';payment.addEventListener('click',()=>recordPayrollPayment(item.id,payment,mode.value,reference.value));
         actions.append(mode,reference,payment);
       }
-      if(['Approved','Paid'].includes(data.status)){
+      if(isAdmin&&['Approved','Paid'].includes(data.status)){
         const view=actionButton('View payslip','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',async()=>{
           const uid=auth.currentUser?.uid;
           if(!uid||window.currentUser?.role!=='admin')return;
@@ -338,10 +370,10 @@ if(root&&window.currentUser?.role==='admin'){
         });
         actions.append(view);
       }
-      if(['Draft','Approved'].includes(data.status)){
+      if(isAdmin&&['Draft','Approved'].includes(data.status)){
         const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.addEventListener('click',()=>cancelPayroll(item.id,cancel));actions.append(cancel);
       }
-      if(data.status==='Paid'){
+      if(isAdmin&&data.status==='Paid'){
         const reverse=document.createElement('button');reverse.type='button';reverse.textContent='Record recovery';reverse.addEventListener('click',()=>reversePayroll(item.id,reverse));actions.append(reverse);
       }
       if(data.status==='Reversed'||data.status==='Cancelled'){
@@ -361,10 +393,10 @@ if(root&&window.currentUser?.role==='admin'){
     const month=selectedMonth;
     payrollRecords=[];
     renderPayrollRows();
-    if(!uid||!month||window.currentUser?.role!=='admin')return;
+    if(!uid||!month||!['admin','user'].includes(window.currentUser?.role))return;
     el('payroll-period-label').textContent=monthName(month);
     try{
-      const snapshot=await sharedRead(['payroll-month',month],()=>getDocs(query(collection(db,'payroll'),where('month','==',month))));
+      const snapshot=await sharedRead(['payroll-month',month,userBranch],()=>getDocs(query(collection(db,'payroll'),where('month','==',month),...(isAdmin?[]:[where('branch','==',userBranch)]))));
       if(version!==payrollVersion||auth.currentUser?.uid!==uid)return;
       payrollRecords=snapshot.docs.map(item=>({id:item.id,data:item.data()}));
       renderPayrollRows();
@@ -377,6 +409,10 @@ if(root&&window.currentUser?.role==='admin'){
   }
 
   function resetDraft(){
+    editingPayrollId='';
+    el('payroll-person-search').disabled=false;
+    el('payroll-draft-year').disabled=false;
+    el('payroll-draft-month').disabled=false;
     selectedPersonId='';
     attendanceSnapshot=null;
     attendanceRequest++;
@@ -391,9 +427,11 @@ if(root&&window.currentUser?.role==='admin'){
     el('payroll-attendance').textContent='Select a person to view monthly attendance.';
     el('payroll-save-status').textContent='';
     el('payroll-save').disabled=false;
+    el('payroll-save').textContent='Save draft';
     updateCalculation();
   }
 
+  el('payroll-add').hidden=!window.canCarePerformAction('view-payroll','add');
   el('payroll-add').addEventListener('click',()=>{resetDraft();el('payroll-draft').showModal();el('payroll-person-search').focus();renderPersonOptions();});
   el('payroll-close').addEventListener('click',()=>el('payroll-draft').close());
   el('payroll-cancel').addEventListener('click',()=>el('payroll-draft').close());
@@ -435,28 +473,47 @@ if(root&&window.currentUser?.role==='admin'){
   el('payroll-status-filter').addEventListener('change',applyPayrollFilters);
   for(const id of ['payroll-daily-wage','payroll-allowance','payroll-deduction'])el(id).addEventListener('input',updateCalculation);
 
+  async function editDraft(item){
+    if(!window.canCarePerformAction('view-payroll','edit')||item.data.status!=='Draft')return;
+    const person=people.find(entry=>entry.type===item.data.sourceCollection&&entry.id.slice(entry.type.length+1)===item.data.sourceId);
+    if(!person){alert('The employee is not available in your assigned branch.');return;}
+    resetDraft();editingPayrollId=item.id;selectedPersonId=person.id;el('payroll-person-search').value=person.label;
+    setDraftMonth(item.data.month);el('payroll-person-search').disabled=true;el('payroll-draft-year').disabled=true;el('payroll-draft-month').disabled=true;
+    await loadAttendance();
+    if(item.data.dailyWagePaise!=null)el('payroll-daily-wage').value=(item.data.dailyWagePaise/100).toFixed(2);
+    if(item.data.allowancePaise!=null)el('payroll-allowance').value=(item.data.allowancePaise/100).toFixed(2);
+    if(item.data.deductionPaise!=null)el('payroll-deduction').value=(item.data.deductionPaise/100).toFixed(2);
+    updateCalculation();el('payroll-save').textContent='Update Draft';el('payroll-draft').showModal();
+  }
+
   initPeriodSelectors();
 
   el('payroll-save').addEventListener('click',async()=>{
     const button=el('payroll-save'),status=el('payroll-save-status'),uid=auth.currentUser?.uid;
-    if(button.disabled||!uid||window.currentUser?.role!=='admin')return;
+    if(button.disabled||!uid||(!isAdmin&&!window.canCarePerformAction('view-payroll',editingPayrollId?'edit':'add')))return;
     const person=people.find(entry=>entry.id===selectedPersonId);
     const month=draftMonthKey();
     const amountsValid=['payroll-daily-wage','payroll-allowance','payroll-deduction'].every(validAmount);
     const calculation=updateCalculation();
-    if(!person||!month||month>lastKey||!calculation.snapshot||calculation.snapshot.personId!==person.id||calculation.snapshot.month!==month){status.textContent='Select a staff member or therapist and load attendance for a completed month.';return;}
+    if(!person||(!isAdmin&&person.branch!==userBranch)||!month||month>lastKey||!calculation.snapshot||calculation.snapshot.personId!==person.id||calculation.snapshot.month!==month){status.textContent='Select a staff member or therapist in your assigned branch and load attendance for a completed month.';return;}
     const enteredAmounts=['payroll-daily-wage','payroll-allowance','payroll-deduction'].map(amountPaise);
     if(!amountsValid||enteredAmounts.some(amount=>!Number.isSafeInteger(amount))||calculation.dailyWagePaise<=0||!Number.isSafeInteger(calculation.basicPaise)||!Number.isSafeInteger(calculation.netPaise)||calculation.netPaise<0){status.textContent='Enter valid daily wages, allowances and deductions. Salary cannot be negative.';return;}
     const attendance={...calculation.snapshot,payableUnits:calculation.payableUnits};
     button.disabled=true;status.textContent='Saving draft…';
     try{
       const sourceId=person.id.slice(person.type.length+1);
-      const masterId=await ensureLedgerMaster(person.type,sourceId,person.name);
-      const [id]=await reserveNextDocumentIds(db,'payroll','PAY',1,true);
+      const masterId=isAdmin?await ensureLedgerMaster(person.type,sourceId,person.name):'';
+      const [id]=editingPayrollId?[editingPayrollId]:await reserveNextDocumentIds(db,'payroll','PAY',1,isAdmin);
       const payrollRef=doc(db,'payroll',id),keyRef=doc(db,'payroll_keys',encodeURIComponent(person.id+':'+month));
       if(auth.currentUser?.uid!==uid)throw Error('Account changed.');
       await runTransaction(db,async transaction=>{
-        const [existing,lock]=await Promise.all([transaction.get(payrollRef),transaction.get(keyRef)]);
+        const existing=await transaction.get(payrollRef);
+        if(editingPayrollId){
+          if(!existing.exists()||existing.data().status!=='Draft'||(!isAdmin&&existing.data().branch!==userBranch))throw Error('This draft is no longer editable.');
+          transaction.update(payrollRef,{attendance,dailyWagePaise:calculation.dailyWagePaise,attendanceUnits:calculation.payableUnits,basicPaise:calculation.basicPaise,allowancePaise:calculation.allowancePaise,deductionPaise:calculation.deductionPaise,netPaise:calculation.netPaise,updatedAt:serverTimestamp()});
+          return;
+        }
+        const lock=await transaction.get(keyRef);
         if(existing.exists()||lock.exists())throw Error('Payroll draft already exists for this employee and month.');
         transaction.set(payrollRef,{
           id,sourceCollection:person.type,sourceId,name:person.name,branch:person.branch,month,masterId,attendance,
@@ -464,7 +521,7 @@ if(root&&window.currentUser?.role==='admin'){
           basicPaise:calculation.basicPaise,allowancePaise:calculation.allowancePaise,deductionPaise:calculation.deductionPaise,
           netPaise:calculation.netPaise,status:'Draft',createdAt:serverTimestamp(),createdBy:uid
         });
-        transaction.set(keyRef,{payrollId:id});
+        transaction.set(keyRef,{payrollId:id,branch:person.branch});
       });
       status.textContent='Saved '+id;
       await loadPayroll();
@@ -472,8 +529,8 @@ if(root&&window.currentUser?.role==='admin'){
   });
 
   loadPayroll();
-  Promise.allSettled(['staff','therapists'].map(type=>readEmployees(type,true,''))).then(results=>{
-    if(!root.isConnected||window.currentUser?.role!=='admin')return;
+  Promise.allSettled(['staff','therapists'].map(type=>readEmployees(type,isAdmin,userBranch))).then(results=>{
+    if(!root.isConnected||!['admin','user'].includes(window.currentUser?.role))return;
     directoryStatus=results.some(result=>result.status==='rejected')?'Unable to load the Staff/Therapist directory.':'No Staff or Therapist records found.';
     results.forEach((result,index)=>{
       if(result.status!=='fulfilled')return;

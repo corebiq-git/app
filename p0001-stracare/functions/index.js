@@ -98,7 +98,7 @@ async function careProfile(request) {
 
 const SUPER_ADMIN_EMAIL = 'corebiq@gmail.com';
 const CARE_MODULE_KEYS = Object.freeze([
-  'view-dashboard','view-patients','view-corebiq-ai','view-contacts','view-appointments',
+  'view-dashboard','view-patients','view-corebiq-ai','view-contacts','view-appointments','view-public-booking',
   'view-my-tasks','view-razorpay','view-voucher','view-transaction','view-cash-ledger',
   'view-bank-ledger','view-ledger-master','view-ledgers','view-branches','view-therapist',
   'view-calender','view-staff','view-attendance','view-payroll','view-users','view-developer',
@@ -112,20 +112,35 @@ const DEFAULT_USER_VIEW_MODULES = new Set([
   'view-transaction','view-cash-ledger','view-bank-ledger','view-branches','view-therapist',
   'view-calender','view-staff','view-attendance'
 ]);
+const DEFAULT_USER_FULL_ACCESS_MODULES = new Set([
+  'view-patients','view-appointments','view-public-booking','view-transaction',
+  'view-ledgers','view-payroll','view-attendance'
+]);
+const LEGACY_DEFAULT_USER_MODULE_KEYS = CARE_MODULE_KEYS.filter(key => key !== 'view-public-booking');
 function defaultUserModulePermissions() {
   return Object.fromEntries(CARE_MODULE_KEYS.map(moduleId => [moduleId, Object.fromEntries(
-    CARE_MODULE_ACTIONS.map(action => [action, action === 'view' && DEFAULT_USER_VIEW_MODULES.has(moduleId)])
+    CARE_MODULE_ACTIONS.map(action => [action, DEFAULT_USER_FULL_ACCESS_MODULES.has(moduleId)
+      || (action === 'view' && DEFAULT_USER_VIEW_MODULES.has(moduleId))])
   )]));
 }
+function isLegacyDefaultUserModulePermissions(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  if (Object.keys(value).length !== LEGACY_DEFAULT_USER_MODULE_KEYS.length) return false;
+  return LEGACY_DEFAULT_USER_MODULE_KEYS.every(key => CARE_MODULE_ACTIONS.every(action =>
+    typeof value[key]?.[action] === 'boolean'
+      && value[key][action] === (action === 'view' && DEFAULT_USER_VIEW_MODULES.has(key))));
+}
 async function migrateUserModulePermissions(db, key, uid, profile) {
-  if (profile?.role !== 'user' || (profile.modulePermissions && typeof profile.modulePermissions === 'object' && !Array.isArray(profile.modulePermissions))) return profile;
+  const hasPermissions = profile?.modulePermissions && typeof profile.modulePermissions === 'object' && !Array.isArray(profile.modulePermissions);
+  if (profile?.role !== 'user' || (hasPermissions && !isLegacyDefaultUserModulePermissions(profile.modulePermissions))) return profile;
   const ref = db.doc(`users/${key}`);
   return db.runTransaction(async transaction => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) throw new HttpsError('not-found', 'The Care user profile is unavailable.');
     const current = snapshot.data();
     if (current.authUid !== uid || current.role !== 'user') throw new HttpsError('permission-denied', 'The Care user profile is not linked to this account.');
-    if (current.modulePermissions && typeof current.modulePermissions === 'object' && !Array.isArray(current.modulePermissions)) return current;
+    const currentHasPermissions = current.modulePermissions && typeof current.modulePermissions === 'object' && !Array.isArray(current.modulePermissions);
+    if (currentHasPermissions && !isLegacyDefaultUserModulePermissions(current.modulePermissions)) return current;
     const modulePermissions = defaultUserModulePermissions();
     transaction.update(ref, { modulePermissions, updatedAt: FieldValue.serverTimestamp() });
     return { ...current, modulePermissions };
