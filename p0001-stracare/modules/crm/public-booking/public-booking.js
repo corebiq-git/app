@@ -20,7 +20,20 @@ const localToday = () => {
         timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
     }).format(new Date());
 };
-document.getElementById('bookingDate').min = localToday();
+const localTime = () => new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+}).format(new Date());
+const bookingDateInput = document.getElementById('bookingDate');
+const bookingTimeInput = document.getElementById('bookingTime');
+function updateBookingDateLimits() {
+    const today = localToday();
+    bookingDateInput.min = today;
+    bookingTimeInput.min = bookingDateInput.value === today
+        ? (localTime() > '09:00' ? localTime() : '09:00')
+        : '09:00';
+}
+updateBookingDateLimits();
+bookingDateInput.addEventListener('change', updateBookingDateLimits);
 
 function showNotice(message, isError = false) {
     if (typeof window.careNotice === 'function') {
@@ -76,7 +89,7 @@ form.addEventListener('submit', async event => {
     const date = document.getElementById('bookingDate').value;
     const time = document.getElementById('bookingTime').value;
     const notes = document.getElementById('bookingNotes').value.trim();
-    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || !date || date < localToday() || !time || !/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(time)) {
+    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || !date || date < localToday() || !time || (date === localToday() && time <= localTime()) || !/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(time)) {
         showNotice('Please check the patient name, 10-digit mobile, branch, today or a future date, and time between 9:00 AM and 9:00 PM.', true);
         return;
     }
@@ -93,11 +106,19 @@ form.addEventListener('submit', async event => {
             notes
         });
         form.reset();
-        document.getElementById('bookingDate').min = localToday();
+        updateBookingDateLimits();
         showNotice('Your request has been sent. Our team will contact you to confirm your appointment.');
     } catch (error) {
         console.error('Could not submit public appointment request:', error);
-        showNotice('We could not send your request. Please try again or contact the clinic.', true);
+        const code = String(error?.code || '').replace(/^functions\//, '');
+        const errorMessage = code === 'resource-exhausted'
+            ? 'Too many booking requests were sent recently. Please try again later.'
+            : code === 'failed-precondition'
+                ? 'That branch or requested time is no longer available. Choose another date, time, or branch.'
+                : code === 'invalid-argument'
+                    ? 'Please choose a future time and check the name, mobile number, branch, and message.'
+                    : 'We could not send your request. Please check your connection and try again.';
+        showNotice(errorMessage, true);
     } finally {
         submitButton.disabled = false;
         submitLabel.textContent = 'Send booking request';

@@ -22,7 +22,7 @@ let clientSearchTimer;
 let clientSearchVersion=0;
 let clientDueVersion=0;
 const clientSearchCache=new Map();
-let allAppointments=[]; let sortMode='dateDesc'; let appointmentCursor=null; let appointmentHasMore=false; let appointmentDateSources=[]; let appointmentTherapistNames=new Set();
+let allAppointments=[]; let sortMode='dateDesc'; let appointmentCursor=null; let appointmentHasMore=false; let appointmentDateSources=[]; let appointmentTherapistNames=new Set();let appointmentTherapistList=[];let appointmentTherapistLoadVersion=0;
 const appointmentsRequestCache=new Map();
 let appointmentsLoadVersion=0;
 
@@ -53,6 +53,7 @@ function paymentStatusDisplay(v){
   return {text:'Not Paid',cls:'payment-not-paid',detail:`Due ${displayMoney(n)}`};
 }
 const todayISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const currentIndiaTime=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 const setAppointmentDateBounds=()=>{
   const today=todayISO();
   for(const id of ['aptDate','aptRescheduleDate']){
@@ -297,17 +298,54 @@ window.loadBranchesForApt=async()=>{
   try{const s=await readBranches();let l=[];s.forEach(d=>{if(d.data().name)l.push(d.data().name)});l.sort();window.allBranchesString=l.join(' | ');a.innerHTML='<option value="">Select Branch</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');f.innerHTML='<option value="">All Branches</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('')}catch(e){console.error(e)}
 };
 window.loadTherapistsForApt=async(selectedBranch='')=>{
-  const dl=document.getElementById('therapists-datalist');if(!dl)return;
+  const loadVersion=++appointmentTherapistLoadVersion;
+  const therapistInput=document.getElementById('aptTherapist');if(!therapistInput)return;
   const profile=window.currentUser,admin=!profile||profile.role==='admin',branch=String(selectedBranch||(!admin?profile?.branch:'')||'').trim();
   appointmentTherapistNames=new Set();
-  if(!branch){dl.replaceChildren();return;}
+  appointmentTherapistList=[];
+  if(!branch){renderAppointmentTherapistOptions();return;}
+  renderAppointmentTherapistOptions('Loading therapists…');
   try{
     const s=await readEmployees('therapists',admin,branch);
+    if(loadVersion!==appointmentTherapistLoadVersion)return;
     const names=[...new Set(s.docs.map(d=>String(d.data().name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     appointmentTherapistNames=new Set(names.map(name=>name.toLowerCase()));
-    dl.innerHTML=names.map(x=>`<option value="${esc(x)}"></option>`).join('');
-  }catch(e){console.error('Unable to load branch therapists:',e);dl.replaceChildren()}
+    appointmentTherapistList=names;
+    renderAppointmentTherapistOptions();
+  }catch(e){if(loadVersion!==appointmentTherapistLoadVersion)return;console.error('Unable to load branch therapists:',e);renderAppointmentTherapistOptions('Therapist list could not be loaded. Please retry.')}
 };
+function renderAppointmentTherapistOptions(message=''){
+  const results=document.getElementById('aptTherapistResults');
+  if(!results)return;
+  const search=String(document.getElementById('aptTherapistSearch')?.value||'').trim().toLocaleLowerCase();
+  const matches=appointmentTherapistList.filter(name=>name.toLocaleLowerCase().includes(search));
+  results.replaceChildren();
+  if(message||!matches.length){
+    const empty=document.createElement('div');empty.className='apt-therapist-empty';
+    empty.textContent=message||(!appointmentTherapistList.length?'No therapists are available for this branch.':'No therapists match your search.');
+    results.append(empty);return;
+  }
+  const selected=String(document.getElementById('aptTherapist')?.value||'').toLocaleLowerCase();
+  for(const name of matches){
+    const option=document.createElement('button');option.type='button';option.className='apt-therapist-option';option.setAttribute('role','option');option.setAttribute('aria-selected',String(name.toLocaleLowerCase()===selected));option.textContent=name;
+    option.addEventListener('click',()=>{document.getElementById('aptTherapist').value=name;document.getElementById('aptTherapistDialog').close();document.getElementById('aptTherapist').focus()});
+    results.append(option);
+  }
+}
+const therapistPicker=document.getElementById('aptTherapistDialog');
+const openTherapistPicker=()=>{
+  if(!therapistPicker||therapistPicker.open)return;
+  document.getElementById('aptTherapistSearch').value='';
+  renderAppointmentTherapistOptions();
+  therapistPicker.showModal();
+  requestAnimationFrame(()=>document.getElementById('aptTherapistSearch').focus());
+};
+document.getElementById('openAptTherapistPicker')?.addEventListener('click',openTherapistPicker);
+document.getElementById('aptTherapist')?.addEventListener('click',openTherapistPicker);
+document.getElementById('aptTherapist')?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openTherapistPicker()}});
+document.getElementById('closeAptTherapistPicker')?.addEventListener('click',()=>therapistPicker?.close());
+document.getElementById('aptTherapistSearch')?.addEventListener('input',()=>renderAppointmentTherapistOptions());
+therapistPicker?.addEventListener('click',event=>{if(event.target===therapistPicker)therapistPicker.close()});
 document.getElementById('aptBranch')?.addEventListener('change', async event=>{
   const therapist=document.getElementById('aptTherapist');
   if(therapist) therapist.value='';
@@ -466,6 +504,7 @@ window.convertPublicBooking=async requestId=>{
   const request=window.publicBookingRequestsCache?.[requestId];
   if(!request)return alert('This booking request is no longer pending. Refresh the request list.');
   if(!window.canReviewPublicBookingRequest(request))return alert('You can only approve public bookings for your assigned branch.');
+  if(String(request.date||'')<todayISO()||(request.date===todayISO()&&String(request.time||'')<=currentIndiaTime()))return alert('This requested booking time has passed. Decline the request and ask the patient to submit a new date and time.');
   const patientQuery=query(
     collection(db,'patients'),
     where('mobile','==',request.mobile),
@@ -704,6 +743,7 @@ function deduplicateAppointments(records){
   return [...unique.values()];
 }
 async function createAppointmentIfMissing(appointment,{checkLegacyDuplicates=true,id:requestedId,allowCancelledIdReuse=true}={}){
+  if(String(appointment.date||'')<todayISO())throw new Error('Previous-day appointments are not allowed. Choose today or a future date.');
   const [generatedId]=requestedId
     ?[requestedId]
     :await reserveNextDocumentIds(db,'appointments','APT',1,window.currentUser?.role==='admin');
@@ -1335,6 +1375,7 @@ window.importAppointmentsCSV=async file=>{
         const mobile=r.mobile.replace(/\D/g,'');
         if(!/^\d{10}$/.test(mobile))throw Error('Mobile must be 10 digits');
         if(!r.name||!r.branch||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(r.time)||!r.therapist)throw Error('Required value missing or invalid date/time (time must be 9:00 AM–9:00 PM)');
+        if(r.date<todayISO())throw Error('Previous-day bookings are not allowed.');
         if(!window.currentUser||window.currentUser.role!=='admin'){if(r.branch!==window.currentUser.branch)throw Error('Branch mismatch')}
         const fee=parseFloat(r.fee)||0,adv=parseFloat(r.advance)||0,prev=parseFloat(r.prevDues)||0;
         const payload={mobile,name:r.name,age:r.age,gender:r.gender,category:r.category||'Normal',location:r.location,patientNotes:r.patientNotes,branch:r.branch,date:r.date,time:r.time,previousDate:r.previousDate,previousTime:r.previousTime,duration:r.duration,sessionsPerDay:r.sessionsPerDay,therapist:r.therapist,status:r.status||'Pending',statusKey:String(r.status||'Pending').trim().toLowerCase(),fee,advance:adv,balance:fee+prev-adv,prevDues:prev,notes:r.notes,paymentMode:r.paymentMode||'Cash',paymentReference:r.paymentReference,paymentRemarks:r.paymentRemarks,createdAt:new Date(),updatedAt:new Date()};

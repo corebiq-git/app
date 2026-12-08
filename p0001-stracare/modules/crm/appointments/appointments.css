@@ -2,6 +2,18 @@
 #appointment-module{font-family:var(--font-family);width:100%;max-width:1120px;color:var(--text)}
 #appointment-module *{box-sizing:border-box}
 #appointment-module .material-symbols-rounded{font-size:var(--font-size-20px);vertical-align:middle}
+.apt-therapist-control{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:7px;align-items:stretch}
+.apt-therapist-control input[readonly]{cursor:pointer;background:#fff}
+.apt-therapist-dialog{width:min(460px,calc(100vw - 24px));max-height:min(75dvh,620px);padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--surface,#fff);color:var(--text);box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.apt-therapist-dialog::backdrop{background:rgba(15,23,42,.48)}
+.apt-therapist-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.apt-therapist-dialog-head h2{margin:0;font-size:var(--font-lg)}
+.apt-therapist-search-label{display:block;margin-bottom:5px;color:var(--muted);font-size:var(--font-xs);font-weight:650}
+#aptTherapistSearch{width:100%;height:44px}
+.apt-therapist-results{display:grid;gap:6px;max-height:min(48dvh,390px);margin-top:10px;overflow:auto}
+.apt-therapist-option{min-height:44px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface,#fff);color:var(--text);text-align:left;cursor:pointer}
+#appointment-module #aptTherapistDialog .apt-therapist-option:hover,#appointment-module #aptTherapistDialog .apt-therapist-option[aria-selected="true"]{border-color:var(--primary)!important;background:var(--primary-soft)!important;color:var(--primary)!important}
+.apt-therapist-empty{padding:16px;color:var(--muted);text-align:center;font-size:var(--font-sm)}
 .appointment-page-header{position:static!important;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 #appointment-module .title h2{font-size:var(--font-size-27px);line-height:1.1;margin:0;font-weight:750}#appointment-module .title p{font-size:var(--font-button);color:var(--muted);margin:5px 0 0}
 #appointment-module .btn{border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);height:40px;padding:0 12px;border-radius:10px;font-size:var(--font-sm);font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
@@ -49,6 +61,7 @@
 .public-booking-panel{background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
 .public-booking-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
 .public-booking-title{font-size:var(--font-base);font-weight:750}.public-booking-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:#EDE9FE;color:#5B21B6;font-size:var(--font-size-11px);font-weight:800}
+.public-booking-share{color:var(--primary);font-size:var(--font-xs);font-weight:650;text-decoration:none;white-space:nowrap}.public-booking-share:hover{text-decoration:underline}
 .public-booking-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;padding:12px}
 .public-booking-request{border:1px solid var(--border);border-radius:12px;padding:12px;background:#FCFCFD}
 .public-booking-request-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -59,7 +72,7 @@
 .public-booking-empty{padding:18px;text-align:center;color:var(--muted);font-size:var(--font-xs)}
 .patient-match{font-size:var(--font-size-10px);font-weight:750;border-radius:99px;padding:4px 7px;white-space:nowrap}
 .patient-match.existing{background:#ECFDF5;color:#047857}.patient-match.new{background:#E8EEF7;color:#0B1F4B}
-@media(max-width:700px){.appointment-page-header{align-items:flex-start}#appointment-module .title h2{font-size:var(--font-size-22px)}.new-btn span:last-child{display:none}.kpis{gap:7px}.kpi{padding:10px}.kpi .num{font-size:var(--font-size-20px)}.grid,.grid.three{grid-template-columns:1fr}.span2{grid-column:auto}#appointment-module .modal{padding:8px}#appointment-module .modal-box{max-height:96vh}.toolbar{width:100%}.panel-head{align-items:flex-start}.panel-title{width:100%}}
+@media(max-width:700px){.appointment-page-header{align-items:flex-start}#appointment-module .title h2{font-size:var(--font-size-22px)}.new-btn span:last-child{display:none}.kpis{gap:7px}.kpi{padding:10px}.kpi .num{font-size:var(--font-size-20px)}.grid,.grid.three{grid-template-columns:1fr}.span2{grid-column:auto}#appointment-module .modal{padding:8px}#appointment-module .modal-box{max-height:96vh}.toolbar{width:100%}.panel-head{align-items:flex-start}.panel-title{width:100%}.public-booking-head{flex-wrap:wrap}}
 @media print{#appointment-module .no-print,#appointment-module .toolbar,#appointment-module .new-btn,.kpis{display:none!important}.panel{box-shadow:none;border:0}.table{min-width:100%}}
 
 /* Appointment module: match the shared reference page while keeping its tools compact. */

@@ -101,6 +101,7 @@
 <section class="public-booking-panel">
   <header class="public-booking-head">
     <div class="public-booking-title">Public Booking Requests</div>
+    <a class="public-booking-share" href="modules/crm/public-booking/public-booking.html" target="_blank" rel="noopener noreferrer">Open public booking page</a>
     <span id="publicBookingCount" class="public-booking-count">—</span>
   </header>
   <div id="publicBookingList" class="public-booking-list"><div class="public-booking-empty">Loading public booking requests…</div></div>
@@ -133,7 +134,7 @@
           <div class="field"><label>Previous Visit Time</label><input type="time" id="aptPreviousTime" class="form-input"></div>
           <div class="field"><label>Duration of Therapy</label><input id="aptDuration" class="form-input" placeholder="30 minutes / 2 weeks"></div>
           <div class="field"><label>Sessions / Day</label><input type="number" id="aptSessionsPerDay" class="form-input" min="1" step="1"></div>
-          <div class="field"><label>Doctor / Therapist *</label><input list="therapists-datalist" id="aptTherapist" class="form-input" placeholder="Search / Select Therapist" required autocomplete="off"><datalist id="therapists-datalist"></datalist></div>
+          <div class="field"><label for="aptTherapist">Doctor / Therapist *</label><div class="apt-therapist-control"><input id="aptTherapist" class="form-input" placeholder="Select a therapist" required readonly aria-haspopup="dialog" aria-controls="aptTherapistDialog"><button type="button" class="btn" id="openAptTherapistPicker" aria-label="Search therapists" title="Search therapists"><span class="material-symbols-rounded" aria-hidden="true">search</span></button></div></div>
           <div class="field"><label>Status *</label><select id="aptStatus" class="form-input" onchange="window.toggleReschedule(this)" required><option>Pending</option><option>Reported</option><option>Completed</option><option>Rescheduled</option><option>Cancelled</option></select></div>
           <div class="field" id="reschedule-container" style="display:none"><label style="color:var(--danger)">New Reschedule Date</label><input type="date" id="aptRescheduleDate" class="form-input"></div>
           <div class="field span2"><label>Diagnosis Report / Administrative Notes</label><textarea id="aptNotes" class="form-input" rows="3" placeholder="Diagnosis, symptoms, treatment findings, remarks..."></textarea></div>
@@ -158,6 +159,13 @@
 
 <div class="modal" id="notesModal"><div class="modal-box" style="max-width:620px"><div class="modal-head"><h3>Patient Notes & Diagnosis</h3><button class="close" onclick="window.closeModal('notesModal')"><span class="material-symbols-rounded">close</span></button></div><div class="modal-body" id="printNotesArea"><h3 id="modalPatientName" style="margin:0 0 4px"></h3><div id="modalPatientMeta" class="sub" style="margin-bottom:12px"></div><div id="modalPatientNotesText" class="notes-content"></div><div class="form-actions no-print" style="margin-top:12px"><button class="btn primary" onclick="window.printModalNotes()"><span class="material-symbols-rounded">print</span>Print Notes</button></div></div></div></div>
 
+
+<dialog id="aptTherapistDialog" class="apt-therapist-dialog" aria-labelledby="aptTherapistDialogTitle">
+  <div class="apt-therapist-dialog-head"><h2 id="aptTherapistDialogTitle">Select therapist</h2><button type="button" class="close" id="closeAptTherapistPicker" aria-label="Close therapist search"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+  <label class="apt-therapist-search-label" for="aptTherapistSearch">Search by therapist name</label>
+  <input id="aptTherapistSearch" class="form-input" type="search" autocomplete="off" placeholder="Type to filter therapists">
+  <div id="aptTherapistResults" class="apt-therapist-results" role="listbox" aria-label="Available therapists" aria-live="polite"></div>
+</dialog>
 
 <script type="module" src="./appointments.js"></script>
 </div>

@@ -262,8 +262,7 @@
     }
 
     .sidebar-nav-trigger:hover,
-    .sidebar-nav-trigger:active,
-    .sidebar-nav-trigger[aria-expanded="true"] {
+    .sidebar-nav-trigger:active {
         background: var(--primary);
         color: #FFFFFF;
     }
@@ -608,15 +607,11 @@
         background: var(--primary-soft);
         color: var(--primary);
     }
-    #sidebar-nav > .nav-link:is(.active, [aria-current="page"]),
-    #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger[aria-expanded="true"],
-    #sidebar-nav > .sidebar-nav-group:has(.nav-link[aria-current="page"]) > .sidebar-nav-trigger {
+    #sidebar-nav > .nav-link:is(.active, [aria-current="page"]) {
         background: var(--primary);
         color: #FFFFFF;
         box-shadow: none;
     }
-    #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger[aria-expanded="true"] .material-symbols-rounded,
-    #sidebar-nav > .sidebar-nav-group:has(.nav-link[aria-current="page"]) > .sidebar-nav-trigger .material-symbols-rounded,
     #sidebar-nav > .nav-link[aria-current="page"] .material-symbols-rounded {
         color: #FFFFFF !important;
         background: transparent;
