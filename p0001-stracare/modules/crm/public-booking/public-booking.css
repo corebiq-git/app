@@ -1,9 +1,5 @@
-:root {
+#view-public-booking {
     color-scheme: light;
-    background: var(--care-canvas);
-}
-
-body {
     background: var(--care-canvas);
     color: var(--care-charcoal);
     padding: clamp(12px, 3vw, 32px);

@@ -1,4 +1,5 @@
 import { db } from "../../../js/firebase-config.js";
+import { readBranches } from '../../../js/firebase-reads.js';
 import { reserveNextDocumentIds } from "../../../js/document-ids.js";
 import { collection, doc, runTransaction, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -28,7 +29,7 @@ import { collection, doc, runTransaction, getDocs } from "https://www.gstatic.co
             }
 
             try {
-                const snap = await getDocs(collection(db, "branches"));
+                const snap = await readBranches();
                 let branchList = [];
                 snap.forEach(doc => {
                     const bName = doc.data().name;

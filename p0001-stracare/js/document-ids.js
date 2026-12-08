@@ -118,10 +118,10 @@ export async function reserveNextDocumentIds(db, collectionName, prefix, count =
     }
 
     const counterRef = doc(db, 'id_counters', collectionName);
-    if (!(await getDoc(counterRef)).exists()) {
-        if (!canInitialize) {
-            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to initialize this counter.`);
-        }
+    // Normal reservations need only the transaction read below. Only the
+    // explicit administrator path does a preflight read to decide whether it
+    // must scan legacy records and create the counter first.
+    if (canInitialize && !(await getDoc(counterRef)).exists()) {
         await initializeCounter(db, collectionName, prefix);
     }
 

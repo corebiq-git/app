@@ -1,4 +1,4 @@
-:root {
+#view-invoice {
     /* Material 3 inspired tokens */
     --md-sys-color-primary: #0B1F4B;
     --md-sys-color-on-primary: #ffffff;
@@ -22,20 +22,15 @@
 /* =========================================
    1. BASE LAYOUT & TYPOGRAPHY
    ========================================= */
-body {
+#view-invoice {
     font-family:var(--font-family);
     background-color: var(--md-sys-color-surface);
     color: #1f1f1f;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
     min-height: 100vh;
     margin: 0;
     padding: 16px clamp(12px, 3vw, 40px) 24px;
-    gap: 12px;
 }
 
 /* =========================================
@@ -973,7 +968,7 @@ input.clean-input:focus {
 }
 
 @media screen and (max-width: 520px) {
-    body { padding: 8px 8px 18px; gap: 8px; }
+    #view-invoice { padding: 8px 8px 18px; }
     .invoice-actions-card { align-items: stretch; flex-direction: column; gap: 10px; padding: 8px; }
     .invoice-toolbar { justify-content: space-between; gap: 4px; }
     .invoice-toolbar > button { width: 36px; height: 36px; }
@@ -992,7 +987,7 @@ input.clean-input:focus {
    STRACARE | Premium Healthcare Invoice · Blue / Slate Grey
    This layer preserves the existing editable invoice fields.
    ========================================================== */
-:root {
+#view-invoice {
     --invoice-brand-blue: #235A9F;
     --invoice-brand-green: #159B78;
     --invoice-border-light: #DCE4EE;

@@ -1,4 +1,5 @@
 import { db } from "../../../js/firebase-config.js";
+import { readBranches } from '../../../js/firebase-reads.js';
         import { readTransactionTypePage, readTransactionTypeTotals } from '../../../js/transaction-queries.js';
         import { normalizeDateKey } from '../../../js/date-utils.js';
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
@@ -25,7 +26,7 @@ import { db } from "../../../js/firebase-config.js";
                 return; 
             }
             try {
-                const snap = await getDocs(collection(db, "branches"));
+                const snap = await readBranches();
                 let branchList = [];
                 snap.forEach(doc => { if(doc.data().name) branchList.push(doc.data().name); });
                 branchList.sort();

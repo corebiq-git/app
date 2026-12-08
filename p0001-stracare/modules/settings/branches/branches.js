@@ -3,6 +3,7 @@ import { db, app } from "../../../js/firebase-config.js";
 
         import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
         import { branchDisplayId } from '../../../js/branch-identifiers.js';
+import { readBranches } from '../../../js/firebase-reads.js';
         const createLicensedBranch = httpsCallable(getFunctions(app,'us-central1'),'createLicensedBranch');
         window.branchDataCache = {};
 
@@ -70,7 +71,7 @@ import { db, app } from "../../../js/firebase-config.js";
             tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading branches...</td></tr>';
 
             try {
-                const querySnapshot = await getDocs(collection(db, "branches"));
+                const querySnapshot = await readBranches();
                 
                 let branchesList = [];
                 window.branchDataCache = {};

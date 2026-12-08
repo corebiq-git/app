@@ -1,6 +1,7 @@
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import '../../../js/corebiq-locale.js';
 import { db } from '../../../js/firebase-config.js';
+import { readBranches } from '../../../js/firebase-reads.js';
 import { addDoc, collection, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 const form = document.getElementById('publicBookingForm');
@@ -35,7 +36,7 @@ mobileInput.addEventListener('input', () => {
 
 async function loadBranches() {
     try {
-        const snapshot = await getDocs(collection(db, 'branches'));
+        const snapshot = await readBranches();
         const branches = [...new Set(snapshot.docs.map(branch => String(branch.data().name || '').trim()).filter(Boolean))]
             .sort((a, b) => a.localeCompare(b));
         branchSelect.innerHTML = '<option value="">Select a branch</option>';
