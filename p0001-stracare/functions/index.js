@@ -235,7 +235,7 @@ async function checkCapacity(db, tx, collectionName, limitKey, writeLock = true)
   // Shared write serializes concurrent provisioning and licence changes.
   if (writeLock) tx.set(ref, {...limits, capacityUpdatedAt:new Date()}, {merge:true});
 }
-exports.saveLicence = onCall({region:'us-central1'}, async request => {
+exports.saveLicence = onCall({region:'us-central1', invoker:'public'}, async request => {
   const { profile } = await careProfile(request);
   if (profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required to change the licence.');
   const {maxAdmins,maxBranches,maxUsers,validUntil=''} = request.data || {};
@@ -255,7 +255,7 @@ exports.saveLicence = onCall({region:'us-central1'}, async request => {
   });
 });
 
-exports.createInitialAdmin = onCall({region:'us-central1'}, async request=>{
+exports.createInitialAdmin = onCall({region:'us-central1', invoker:'public'}, async request=>{
   const {profile,db}=await careProfile(request);
   if(profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
   const email=normalizeEmail(request.data?.email);
@@ -319,7 +319,7 @@ async function initializeBranchCounter(db) {
   });
 }
 
-exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
+exports.createLicensedBranch = onCall({region:'us-central1', invoker:'public'}, async request=>{
   const {db}=await requireAdmin(request);
   const data=request.data||{};
   const fields={};
@@ -346,7 +346,7 @@ exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
   });
 });
 
-exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
+exports.createManagedUser = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   const { db } = await requireAdmin(request);
   const email = normalizeEmail(request.data?.email);
   protectOwner(email);
@@ -401,7 +401,7 @@ exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
   return { email };
 });
 
-exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
+exports.updateManagedUser = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   const { db, callerEmail } = await requireAdmin(request);
   const currentEmail = managedProfileKey(request.data?.currentEmail);
   const phoneOnly = currentEmail.startsWith('phone_') && !currentEmail.includes('@');
@@ -498,7 +498,7 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
   return { email };
 });
 
-exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
+exports.deleteManagedUser = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   const { db, callerEmail } = await requireAdmin(request);
   const email = managedProfileKey(request.data?.email);
   preventSelfManagement(email, callerEmail);
@@ -605,7 +605,7 @@ function aggregateDailyValues(series, days, mode) {
   return { values, latest: latest.value };
 }
 
-exports.getFirestoreUsage = onCall({ region: 'us-central1' }, async request => {
+exports.getFirestoreUsage = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   await requireAdmin(request);
   return fetchFirestoreUsage();
 });
@@ -686,7 +686,7 @@ function workspaceSections(role, settings) {
   ]));
 }
 
-exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request => {
+exports.getDeveloperWorkspace = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   const { role, isSuperAdmin } = await requireDeveloperWorkspaceRole(request);
   const settings = (await workspaceRef().get()).data() || {};
   const sections = workspaceSections(role, settings);
@@ -728,7 +728,7 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request 
   };
 });
 
-exports.saveDeveloperWorkspaceSettings = onCall({ region: 'us-central1' }, async request => {
+exports.saveDeveloperWorkspaceSettings = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   await requireAdmin(request);
   const submitted = request.data?.adminSections;
   if (!submitted || Object.keys(adminDefaults).some(key => typeof submitted[key] !== 'boolean')) {
@@ -798,7 +798,7 @@ async function fetchWorkspaceBilling() {
   return billingRequest;
 }
 
-exports.getDeveloperWorkspaceMetrics = onCall({ region: 'us-central1' }, async request => {
+exports.getDeveloperWorkspaceMetrics = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   const { role } = await requireDeveloperWorkspaceRole(request);
   const settings = (await workspaceRef().get()).data() || {};
   const sections = workspaceSections(role, settings);
@@ -821,7 +821,7 @@ function registrationRef(db, uid) {
   return db.collection('registration_requests').doc(uid);
 }
 
-exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
+exports.getCareAccess = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   await ensureSuperAdminProfile(request);
   const { db, key, profile } = await careProfile(request);
   if (profile) {
@@ -849,7 +849,7 @@ exports.getCareAccess = onCall({ region: 'us-central1' }, async request => {
   return { status: status === 'approved' ? 'unavailable' : status || 'unregistered' };
 });
 
-exports.requestCareAccess = onCall({ region: 'us-central1' }, async request => {
+exports.requestCareAccess = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   const { db, key, profile } = await careProfile(request);
   if (profile) {
     if (!isSuperAdminIdentity(request.auth)) {
@@ -886,7 +886,7 @@ exports.requestCareAccess = onCall({ region: 'us-central1' }, async request => {
   });
 });
 
-exports.listCareAccessRequests = onCall({ region: 'us-central1' }, async request => {
+exports.listCareAccessRequests = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   await requireDeveloperWorkspaceRole(request);
   const db = careFirestore();
   const [registration, branches] = await Promise.all([
@@ -902,7 +902,7 @@ exports.listCareAccessRequests = onCall({ region: 'us-central1' }, async request
   };
 });
 
-exports.reviewCareAccess = onCall({ region: 'us-central1' }, async request => {
+exports.reviewCareAccess = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   await requireDeveloperWorkspaceRole(request);
   const { id, decision, branch } = request.data || {};
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id) || !['approved', 'rejected'].includes(decision)) {
@@ -954,6 +954,7 @@ const razorpayKeySecret = defineSecret('RAZORPAY_KEY_SECRET');
 
 exports.manageRazorpayPayments = onCall({
   region: 'us-central1',
+  invoker: 'public',
   secrets: [razorpayKeyId, razorpayKeySecret]
 }, async request => {
   await requireAdmin(request);
