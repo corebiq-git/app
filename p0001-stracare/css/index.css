@@ -30,8 +30,8 @@ body{margin:0!important;padding:0!important}
     transition:width .25s ease,flex-basis .25s ease,transform .3s ease;
     z-index:1000;
 }
-#sidebar-container,
 #bottomnav-container{display:none!important}
+#top-module-nav{display:none}
 #sidebar-container.is-collapsed{width:84px;flex-basis:84px}
 .main-wrapper{
     flex:1;
