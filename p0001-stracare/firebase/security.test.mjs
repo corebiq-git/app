@@ -8,7 +8,13 @@ before(async()=>{
  await env.clearFirestore();
  await env.withSecurityRulesDisabled(async ctx=>{
  const db=ctx.firestore();
- for(const [id,data] of Object.entries({'admin@example.test':{authUid:'admin',role:'admin'},'branch@example.test':{authUid:'branch',role:'user',branch:'A'}}))await setDoc(doc(db,'users',id),data);
+ for(const [id,data] of Object.entries({
+  'admin@example.test':{authUid:'admin',role:'admin'},
+  'branch@example.test':{authUid:'branch',role:'user',branch:'A',modulePermissions:{
+   'view-patients':{view:true},
+   'view-transaction':{view:true,add:true,edit:true,delete:false}
+  }}
+ }))await setDoc(doc(db,'users',id),data);
  await setDoc(doc(db,'patients','p1'),{branch:'A',name:'Synthetic Patient',mobile:'1234567890'});
  await setDoc(doc(db,'patients','p2'),{branch:'B'});
  await setDoc(doc(db,'transactions','t1'),{branch:'A',type:'Sales',cashOut:100});
@@ -20,6 +26,11 @@ const admin=()=>env.authenticatedContext('admin',{email:'admin@example.test'}).f
 const branch=()=>env.authenticatedContext('branch',{email:'branch@example.test'}).firestore();
 test('anonymous patient access denied',async()=>assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),'patients','p1'))));
 test('branch patient isolation',async()=>{await assertSucceeds(getDoc(doc(branch(),'patients','p1')));await assertFails(getDoc(doc(branch(),'patients','p2')))});
+test('branch access requires explicit module permissions',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'users','unconfigured@example.test'),{authUid:'unconfigured',role:'user',branch:'A'}));
+ const unconfigured=env.authenticatedContext('unconfigured',{email:'unconfigured@example.test'}).firestore();
+ await assertFails(getDoc(doc(unconfigured,'patients','p1')));
+});
 test('administrator cross branch read',async()=>assertSucceeds(getDoc(doc(admin(),'patients','p2'))));
 test('branch cannot change patient branch',async()=>assertFails(updateDoc(doc(branch(),'patients','p1'),{branch:'B'})));
 test('payroll linked transaction protected',async()=>assertFails(updateDoc(doc(admin(),'transactions','pay1'),{cashOut:999})));
