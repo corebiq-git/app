@@ -7,11 +7,12 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -54,7 +55,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.InputStream;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -88,8 +88,8 @@ public class MainActivity extends Activity {
     private EditText addressField;
     private ProgressBar progress;
     private TextView tabCountView;
-    private TextView backButton;
-    private TextView forwardButton;
+    private ImageView backButton;
+    private ImageView forwardButton;
     private BrowserTab activeTab;
     private int nextTabId = 1;
     private ValueCallback<Uri[]> fileCallback;
@@ -110,8 +110,8 @@ public class MainActivity extends Activity {
 
     private void setupSystemBars() {
         Window window = getWindow();
-        window.setStatusBarColor(Color.WHITE);
-        window.setNavigationBarColor(Color.WHITE);
+        window.setStatusBarColor(Color.rgb(250, 249, 255));
+        window.setNavigationBarColor(Color.rgb(250, 249, 255));
         int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         window.getDecorView().setSystemUiVisibility(flags);
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
     private void createLayout() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(Color.rgb(250, 249, 255));
         root.setFitsSystemWindows(false);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             int top = insets.getSystemWindowInsetTop();
@@ -132,28 +132,26 @@ public class MainActivity extends Activity {
         LinearLayout brandRow = new LinearLayout(this);
         brandRow.setGravity(Gravity.CENTER_VERTICAL);
         brandRow.setPadding(dp(15), dp(7), dp(10), dp(7));
-        brandRow.setBackgroundColor(Color.WHITE);
+        brandRow.setBackgroundColor(Color.rgb(250, 249, 255));
         ImageView logo = new ImageView(this);
-        try (InputStream in = getAssets().open("cm-logo.png")) {
-            Bitmap bitmap = BitmapFactory.decodeStream(in);
-            logo.setImageBitmap(bitmap);
-        } catch (Exception ignored) { }
-        brandRow.addView(logo, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        logo.setImageResource(R.mipmap.ic_launcher);
+        logo.setContentDescription("CM Browser Pro logo");
+        brandRow.addView(logo, new LinearLayout.LayoutParams(dp(40), dp(40)));
         TextView brand = new TextView(this);
         brand.setText("CM Browser Pro");
-        brand.setTextColor(Color.rgb(38, 42, 49));
-        brand.setTextSize(15);
-        brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        brand.setTextColor(Color.rgb(28, 30, 37));
+        brand.setTextSize(16);
+        brand.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         brand.setPadding(dp(10), 0, 0, 0);
         brandRow.addView(brand, new LinearLayout.LayoutParams(0, dp(40), 1));
         TextView statusLabel = new TextView(this);
         statusLabel.setText("COREBIQ");
-        statusLabel.setTextColor(Color.rgb(93, 110, 132));
+        statusLabel.setTextColor(Color.rgb(76, 91, 119));
         statusLabel.setTextSize(10);
         statusLabel.setLetterSpacing(.08f);
         statusLabel.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         statusLabel.setPadding(dp(9), dp(6), dp(9), dp(6));
-        statusLabel.setBackground(roundRect(Color.rgb(246, 248, 251), dp(14), Color.TRANSPARENT, 0));
+        statusLabel.setBackground(roundRect(Color.rgb(239, 242, 250), dp(18), Color.TRANSPARENT, 0));
         brandRow.addView(statusLabel, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         brandRow.setOnClickListener(v -> goHome(activeTab));
         root.addView(brandRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
@@ -163,14 +161,14 @@ public class MainActivity extends Activity {
         addressRow.setPadding(dp(13), dp(2), dp(13), dp(8));
         addressField = new EditText(this);
         addressField.setSingleLine(true);
-        addressField.setTextSize(14);
-        addressField.setTextColor(Color.rgb(43, 47, 54));
-        addressField.setHintTextColor(Color.rgb(125, 130, 137));
+        addressField.setTextSize(15);
+        addressField.setTextColor(Color.rgb(31, 35, 43));
+        addressField.setHintTextColor(Color.rgb(101, 107, 118));
         addressField.setHint("Search or enter address");
-        addressField.setPadding(dp(14), 0, dp(10), 0);
+        addressField.setPadding(dp(17), 0, dp(12), 0);
         addressField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         addressField.setImeOptions(EditorInfo.IME_ACTION_GO);
-        addressField.setBackground(roundRect(Color.rgb(246, 247, 248), dp(24), Color.TRANSPARENT, 0));
+        addressField.setBackground(roundRect(Color.rgb(240, 242, 249), dp(25), Color.TRANSPARENT, 0));
         addressField.setSelectAllOnFocus(true);
         addressField.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_SEARCH || (event != null && event.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER)) {
@@ -181,90 +179,80 @@ public class MainActivity extends Activity {
         });
         LinearLayout.LayoutParams addressParams = new LinearLayout.LayoutParams(0, dp(44), 1);
         addressRow.addView(addressField, addressParams);
-        TextView mic = toolbarButton("🎙", "Voice search");
-        mic.setTextSize(19);
+        ImageView mic = iconButton(R.drawable.ic_mic, "Voice search");
         mic.setOnClickListener(v -> startVoiceSearch());
-        LinearLayout.LayoutParams micParams = new LinearLayout.LayoutParams(dp(42), dp(44));
+        LinearLayout.LayoutParams micParams = new LinearLayout.LayoutParams(dp(44), dp(44));
         micParams.leftMargin = dp(4);
         addressRow.addView(mic, micParams);
         root.addView(addressRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
-        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(22, 131, 255)));
-        progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(238, 243, 250)));
+        progress.setProgressTintList(ColorStateList.valueOf(Color.rgb(60, 100, 220)));
+        progress.setProgressBackgroundTintList(ColorStateList.valueOf(Color.rgb(230, 233, 244)));
         root.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
         progress.setVisibility(View.INVISIBLE);
 
         pageHost = new FrameLayout(this);
         pageHost.setBackgroundColor(Color.WHITE);
         root.addView(pageHost, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        root.addView(createBottomBar(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(62)));
+        root.addView(createBottomBar(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(72)));
         setContentView(root);
         root.requestApplyInsets();
     }
 
     private View createBottomBar() {
+        LinearLayout outer = new LinearLayout(this);
+        outer.setGravity(Gravity.CENTER);
+        outer.setPadding(dp(12), dp(6), dp(12), dp(6));
+        outer.setBackgroundColor(Color.rgb(250, 249, 255));
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(Color.WHITE);
-        bar.setPadding(dp(5), 0, dp(5), 0);
-        View divider = new View(this);
-        divider.setBackgroundColor(Color.rgb(239, 240, 242));
-        LinearLayout outer = new LinearLayout(this);
-        outer.setOrientation(LinearLayout.VERTICAL);
-        outer.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+        bar.setPadding(dp(5), dp(3), dp(5), dp(3));
+        bar.setBackground(roundRect(Color.rgb(242, 243, 250), dp(27), Color.TRANSPARENT, 0));
 
-        backButton = toolbarButton("‹", "Back");
-        backButton.setTextSize(29);
+        backButton = iconButton(R.drawable.ic_back, "Back");
         backButton.setOnClickListener(v -> goBack());
-        bar.addView(backButton, new LinearLayout.LayoutParams(0, dp(55), 1));
-        forwardButton = toolbarButton("›", "Forward");
-        forwardButton.setTextSize(29);
+        bar.addView(backButton, new LinearLayout.LayoutParams(0, dp(52), 1));
+        forwardButton = iconButton(R.drawable.ic_forward, "Forward");
         forwardButton.setOnClickListener(v -> goForward());
-        bar.addView(forwardButton, new LinearLayout.LayoutParams(0, dp(55), 1));
-        TextView search = toolbarButton("⌕", "Search");
-        search.setTextSize(27);
+        bar.addView(forwardButton, new LinearLayout.LayoutParams(0, dp(52), 1));
+        ImageView search = iconButton(R.drawable.ic_search, "Search");
         search.setOnClickListener(v -> {
             addressField.requestFocus();
             addressField.setSelection(addressField.getText().length());
             ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(addressField, InputMethodManager.SHOW_IMPLICIT);
         });
-        bar.addView(search, new LinearLayout.LayoutParams(0, dp(55), 1));
+        bar.addView(search, new LinearLayout.LayoutParams(0, dp(52), 1));
         LinearLayout tabButton = new LinearLayout(this);
         tabButton.setGravity(Gravity.CENTER);
-        TextView tabIcon = new TextView(this);
-        tabIcon.setText("▢");
-        tabIcon.setTextSize(21);
-        tabIcon.setTextColor(Color.rgb(85, 91, 98));
         tabCountView = new TextView(this);
         tabCountView.setText("1");
-        tabCountView.setTextSize(10);
-        tabCountView.setTextColor(Color.rgb(85, 91, 98));
+        tabCountView.setTextSize(11);
+        tabCountView.setTextColor(Color.rgb(62, 70, 88));
         tabCountView.setGravity(Gravity.CENTER);
-        tabCountView.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        tabCountView.setBackground(roundRect(Color.TRANSPARENT, dp(5), Color.rgb(136, 142, 149), dp(1)));
-        LinearLayout.LayoutParams countParams = new LinearLayout.LayoutParams(dp(17), dp(17));
+        tabCountView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tabCountView.setBackground(roundRect(Color.rgb(250, 250, 255), dp(7), Color.rgb(112, 121, 143), dp(1)));
+        LinearLayout.LayoutParams countParams = new LinearLayout.LayoutParams(dp(23), dp(23));
         tabButton.addView(tabCountView, countParams);
         tabButton.setContentDescription("Tabs");
+        tabButton.setBackground(new RippleDrawable(ColorStateList.valueOf(Color.rgb(222, 227, 243)), roundRect(Color.TRANSPARENT, dp(20), Color.TRANSPARENT, 0), null));
         tabButton.setOnClickListener(v -> showTabs());
-        bar.addView(tabButton, new LinearLayout.LayoutParams(0, dp(55), 1));
-        TextView menuButton = toolbarButton("⋮", "Menu");
-        menuButton.setTextSize(25);
+        bar.addView(tabButton, new LinearLayout.LayoutParams(0, dp(52), 1));
+        ImageView menuButton = iconButton(R.drawable.ic_more_vert, "Menu");
         menuButton.setOnClickListener(this::showMenu);
-        bar.addView(menuButton, new LinearLayout.LayoutParams(0, dp(55), 1));
-        outer.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(61)));
+        bar.addView(menuButton, new LinearLayout.LayoutParams(0, dp(52), 1));
+        outer.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58)));
         return outer;
     }
 
-    private TextView toolbarButton(String text, String description) {
-        TextView view = new TextView(this);
-        view.setText(text);
-        view.setTextColor(Color.rgb(90, 96, 104));
-        view.setTextSize(23);
-        view.setGravity(Gravity.CENTER);
+    private ImageView iconButton(int resourceId, String description) {
+        ImageView view = new ImageView(this);
+        view.setImageResource(resourceId);
+        view.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        view.setPadding(dp(12), dp(12), dp(12), dp(12));
         view.setContentDescription(description);
-        view.setBackground(roundRect(Color.TRANSPARENT, dp(18), Color.TRANSPARENT, 0));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(Color.rgb(220, 226, 242)), roundRect(Color.TRANSPARENT, dp(24), Color.TRANSPARENT, 0), null));
         view.setClickable(true);
         view.setFocusable(true);
         return view;

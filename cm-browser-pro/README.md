@@ -2,6 +2,8 @@
 
 An Android browser project styled from the supplied CM logo and browser home-screen reference. The app uses Android System WebView for web pages and a custom mobile home screen.
 
+The interface uses a premium Material 3 inspired palette, Roboto typography, rounded tonal surfaces, monochrome browser controls, and a custom CM launcher icon.
+
 ## Included features
 
 - Google search by default, with Bing and DuckDuckGo selectable in the menu
@@ -20,6 +22,8 @@ Bookmarks, history, and the reading list are stored in app preferences on the de
 
 ## Build the APK
 
+The latest debug APK is published as a direct download: https://github.com/corebiq-git/app/releases/download/cm-browser-pro-v1.0.1/CM-Browser-Pro-v1.0.1.apk
+
 Open the `CM-Browser-Pro` folder in Android Studio, install Android SDK Platform 36, and sync the project. The project uses Android Gradle Plugin 9.5.3 and Java 17; this plugin line requires Gradle 9.6.0 and Build Tools 36.0.0. The official Android Gradle Plugin release notes list the current compatibility requirements: https://developer.android.com/build/releases/agp-9-5-0-release-notes. Then choose **Build > Build Bundle(s) / APK(s) > Build APK(s)**. Android Studio places the debug APK at:
 
 ```text
@@ -28,7 +32,7 @@ app/build/outputs/apk/debug/app-debug.apk
 
 For release distribution, use **Build > Generate Signed Bundle / APK** and sign with a keystore that you control. Do not share a private signing key.
 
-The `corebiq-git/app` repository includes a root-level GitHub Actions workflow that builds this project's debug APK on pushes to `codex/cm-browser-pro-apk-20261208` and uploads it as the `CM-Browser-Pro-debug` workflow artifact.
+The `corebiq-git/app` repository includes a root-level GitHub Actions workflow that builds this project's debug APK on pushes to `codex/cm-browser-pro-apk-20261208`, uploads it as the `CM-Browser-Pro-debug` workflow artifact, and publishes it as a GitHub release download.
 
 ## Project layout
 
