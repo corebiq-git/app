@@ -6,7 +6,7 @@ on:
       - codex/cm-browser-pro-apk-20261208
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -34,10 +34,21 @@ jobs:
         run: gradle --no-daemon --stacktrace :app:assembleDebug
       - name: Verify APK signature
         run: "$ANDROID_HOME/build-tools/36.0.0/apksigner verify --verbose cm-browser-pro/app/build/outputs/apk/debug/app-debug.apk"
+      - name: Prepare browser download filename
+        run: cp cm-browser-pro/app/build/outputs/apk/debug/app-debug.apk cm-browser-pro/app/build/outputs/apk/debug/CM-Browser-Pro-v1.0.0.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: CM-Browser-Pro-debug
-          path: cm-browser-pro/app/build/outputs/apk/debug/app-debug.apk
+          path: cm-browser-pro/app/build/outputs/apk/debug/CM-Browser-Pro-v1.0.0.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish direct browser download
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: cm-browser-pro-v1.0.0
+          name: CM Browser Pro v1.0.0
+          target_commitish: codex/cm-browser-pro-apk-20261208
+          body: Debug-signed APK for Android installation and testing. A release-signed build is required for Play Store publication.
+          prerelease: true
+          files: cm-browser-pro/app/build/outputs/apk/debug/CM-Browser-Pro-v1.0.0.apk
