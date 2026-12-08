@@ -35,7 +35,7 @@
         #my-task-module h1 {
             margin: 0;
             font-size: var(--font-size-25px);
-            font-weight: 650;
+            font-weight: var(--weight-strong);
         }
 
         #my-task-module .task-heading p {
@@ -67,7 +67,7 @@
         #my-task-module .task-stat span {
             color: var(--muted);
             font-size: var(--font-xs);
-            font-weight: 600;
+            font-weight: var(--weight-semibold);
         }
 
         #my-task-module .task-stat strong {
@@ -95,7 +95,7 @@
         #my-task-module h2 {
             margin: 0;
             font-size: var(--font-md);
-            font-weight: 650;
+            font-weight: var(--weight-strong);
         }
 
         #my-task-module .task-form-grid {
@@ -116,7 +116,7 @@
         #my-task-module .task-field label {
             color: #4B5563;
             font-size: var(--font-xs);
-            font-weight: 600;
+            font-weight: var(--weight-semibold);
         }
 
         #my-task-module .task-field input,
@@ -129,7 +129,7 @@
             border: 1px solid var(--outline);
             border-radius: 10px;
             outline: none;
-            background: #fff;
+            background: var(--care-white);
             color: var(--text);
             font: inherit;
             font-size: var(--font-sm);
@@ -162,18 +162,18 @@
             padding: 0 15px;
             border: 1px solid var(--outline-soft);
             border-radius: 22px;
-            background: #fff;
+            background: var(--care-white);
             color: var(--text);
             font: inherit;
             font-size: var(--font-sm);
-            font-weight: 600;
+            font-weight: var(--weight-semibold);
             cursor: pointer;
         }
 
         #my-task-module .task-button.primary {
             border-color: var(--primary);
             background: var(--primary);
-            color: #fff;
+            color: var(--care-white);
         }
 
         #my-task-module .task-button.primary:hover { background: var(--primary-hover); }
@@ -219,7 +219,7 @@
             margin: 0;
             overflow-wrap: anywhere;
             font-size: var(--font-base);
-            font-weight: 650;
+            font-weight: var(--weight-strong);
         }
 
         #my-task-module .task-card.completed .task-card-title {
@@ -242,20 +242,20 @@
             background: #F4F8FF;
             color: var(--primary);
             font-size: var(--font-size-10px);
-            font-weight: 700;
+            font-weight: var(--weight-bold);
             text-transform: capitalize;
         }
 
         #my-task-module .task-badge.priority-high { border-color: #F5D5D3; background: #FFF1F0; color: #C5221F; }
         #my-task-module .task-badge.priority-medium { border-color: #F5E5C8; background: #FFF8E7; color: #8A5A00; }
-        #my-task-module .task-badge.priority-low { border-color: #CFE0FF; background: #EDF4FF; color: #0B1F4B; }
-        #my-task-module .task-badge.status-completed { border-color: #B7DFBD; background: #E8F5E9; color: #188038; }
+        #my-task-module .task-badge.priority-low { border-color: #CFE0FF; background: #EDF4FF; color: var(--care-navy); }
+        #my-task-module .task-badge.status-completed { border-color: #B7DFBD; background: var(--care-green-soft); color: var(--care-success); }
 
         #my-task-module .task-description {
             margin: 9px 0 12px;
             color: var(--muted);
             font-size: var(--font-sm);
-            line-height: 1.5;
+            line-height: var(--line-normal);
             overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
@@ -272,7 +272,7 @@
         #my-task-module .task-due {
             color: var(--muted);
             font-size: var(--font-size-11px);
-            font-weight: 600;
+            font-weight: var(--weight-semibold);
         }
 
         #my-task-module .task-due.overdue { color: #C5221F; }
@@ -289,7 +289,7 @@
             padding: 4px 7px;
             border: 1px solid var(--outline-soft);
             border-radius: 8px;
-            background: #fff;
+            background: var(--care-white);
             color: var(--text);
             font: inherit;
             font-size: var(--font-size-11px);
@@ -302,7 +302,7 @@
             place-items: center;
             border: 1px solid var(--outline-soft);
             border-radius: 50%;
-            background: #fff;
+            background: var(--care-white);
             color: var(--primary);
             cursor: pointer;
         }

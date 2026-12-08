@@ -217,8 +217,8 @@
     text-size-adjust:100%;
   }
   :root{
-    --font-xs:12px;
-    --font-sm:13px;
+    --font-xs:14px;
+    --font-sm:14px;
     --font-base:15px;
     --font-md:16px;
     --font-lg:18px;
@@ -227,12 +227,12 @@
     --font-page-title:21px;
     --font-card-title:16px;
     --font-form-title:18px;
-    --font-label:13px;
+    --font-label:14px;
     --font-input:16px;
     --font-button:14px;
     --font-table:14px;
-    --font-caption:12px;
-    --font-navigation:13px;
+    --font-caption:14px;
+    --font-navigation:14px;
   }
   body,
   #app-container,

@@ -10,7 +10,7 @@
 }
 .care-loading[hidden], .care-startup [hidden] { display: none !important; }
 .care-loading-icon { display: block; width: 46px; height: 46px; }
-.care-loading-label { font-size: 12px; letter-spacing: .11em; text-transform: uppercase; }
+.care-loading-label { font-size: var(--font-xs); letter-spacing: .11em; text-transform: uppercase; }
 .care-loading-sweep {
     width: 104px;
     height: 2px;
@@ -54,7 +54,7 @@
     display: grid;
     place-content: center;
     padding: 24px;
-    background: #f8fafc;
+    background: var(--care-canvas-soft);
 }
 .care-startup .care-loading-icon {
     width: clamp(128px, 29vw, 172px);
@@ -69,7 +69,7 @@
 }
 .care-startup-footer a { display: block; width: min(40vw, 150px); }
 .care-startup-footer img { display: block; width: 100%; height: auto; }
-.care-startup-retry { max-width: 290px; color: #334155; text-align: center; }
+.care-startup-retry { max-width: 290px; color: var(--care-text-strong); text-align: center; }
 .care-startup-retry a {
     display: inline-flex;
     align-items: center;
@@ -78,14 +78,14 @@
     padding: 0 14px;
     border-radius: 8px;
     background: #242623;
-    color: #fff;
+    color: var(--care-white);
     text-decoration: none;
 }
 @media (prefers-reduced-motion: reduce) {
     .care-loading-sweep::after { width: 100%; animation: none; opacity: .45; }
 }
 
-.care-startup{background:#fff}
+.care-startup{background:var(--care-white)}
 .care-startup .care-loading-icon{width:min(76vw,320px);height:auto;object-fit:contain;animation:care-brand-enter .55s ease-out both}
 .care-startup .care-loading-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .care-startup .care-loading-sweep{width:84px;margin-top:8px}
@@ -94,7 +94,7 @@
 @media(prefers-reduced-motion:reduce){.care-startup .care-loading-icon{animation:none}}
 
 /* Opposing diagonal brand glows, confined to startup. */
-.care-startup{background:#fff;overflow:hidden;isolation:isolate}
+.care-startup{background:var(--care-white);overflow:hidden;isolation:isolate}
 .care-startup::before,.care-startup::after{content:"";position:absolute;inset:-45%;pointer-events:none;z-index:-1}
 .care-startup::before{background:radial-gradient(ellipse at center,rgba(52,120,212,.22),rgba(52,120,212,.08) 30%,transparent 62%);animation:care-blue-diagonal 12s ease-in-out infinite alternate}
 .care-startup::after{background:radial-gradient(ellipse at center,rgba(21,155,120,.20),rgba(21,155,120,.07) 30%,transparent 62%);animation:care-green-diagonal 12s ease-in-out infinite alternate}

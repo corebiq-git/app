@@ -1523,7 +1523,7 @@ window.switchView = async function(targetId, navElement) {
                     border-radius:12px;
                     border:1px solid #FEE2E2;
                 ">
-                    <span class="material-symbols-rounded" style="font-size:32px;margin-bottom:8px">error</span>
+                    <span class="material-symbols-rounded" style="font-size:var(--icon-size-xl);margin-bottom:8px">error</span>
                     <br>
                     <b>Unable to load this module.</b>
                     <br>

@@ -1048,7 +1048,7 @@ window.transactionDateFilterChanged=()=>{
 
             try {
                 if (!docId && ['Sales', 'Receipt'].includes(type) && /^\d{10}$/.test(mobile)) {
-                    const matches = await getDocs(query(collection(db, 'patients'), where('branch', '==', branch), where('mobile', '==', mobile)));
+                    const matches = await getDocs(query(collection(db, 'patients'), where('branch', '==', branch), where('mobile', '==', mobile), limit(2)));
                     if (matches.size > 1) throw new Error('Multiple patients share this mobile number. Resolve the patient identity before saving.');
                     if (matches.size === 1) {
                         const patient = matches.docs[0];
@@ -1066,8 +1066,8 @@ window.transactionDateFilterChanged=()=>{
                     // Match the entered reference in Firestore before applying normalized comparison.
                     // This avoids downloading every bank transaction for the branch.
                     const [normalizedMatches, legacyExactMatches] = await Promise.all([
-                        getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type), where('refNormalized', '==', normalizedRef))),
-                        getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type), where('ref', '==', ref)))
+                        getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type), where('refNormalized', '==', normalizedRef), limit(2))),
+                        getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type), where('ref', '==', ref), limit(2)))
                     ]);
                     const matches = new Map([...normalizedMatches.docs, ...legacyExactMatches.docs].map(entry => [entry.id, entry]));
                     const repeated = [...matches.values()].some(entry => {

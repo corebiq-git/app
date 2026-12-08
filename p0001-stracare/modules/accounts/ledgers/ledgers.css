@@ -26,7 +26,7 @@
     border-radius: 14px;
     color: var(--primary);
     background: var(--primary-soft);
-    font-size: 26px;
+    font-size: var(--font-2xl);
 }
 
 #ledger-module .ledger-hero h1 {
@@ -50,8 +50,8 @@
     border: 1px solid var(--primary);
     border-radius: var(--radius-input);
     background: var(--primary);
-    color: #fff;
-    font-weight: 650;
+    color: var(--care-white);
+    font-weight: var(--weight-strong);
     cursor: pointer;
 }
 
@@ -266,7 +266,7 @@
     padding: 4px 8px;
     border-radius: var(--radius-input);
     font-size: var(--font-sm);
-    font-weight: 650;
+    font-weight: var(--weight-strong);
 }
 
 #ledger-module .badge-dr {
@@ -332,7 +332,7 @@
 @media (max-width: 420px) {
     #ledger-module .ledger-hero h1 { font-size: var(--font-lg); }
     #ledger-module .ledger-hero p { font-size: var(--font-xs); }
-    #ledger-module .ledger-hero-icon { width: 40px; height: 40px; font-size: 22px; }
+    #ledger-module .ledger-hero-icon { width: 40px; height: 40px; font-size: var(--font-size-22px); }
     #ledger-module .ledger-hero .new-btn span:last-child { display: none; }
     #ledger-module .ledger-filter-select { flex-basis: calc(100% - 54px); }
 }

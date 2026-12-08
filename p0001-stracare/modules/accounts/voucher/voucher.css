@@ -11,9 +11,9 @@
     padding: 8px 12px;
     border: 1px solid var(--outline);
     border-radius: var(--radius-button);
-    background: #fff;
+    background: var(--care-white);
     color: var(--text);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     cursor: pointer;
 }
 

@@ -24,6 +24,12 @@
   --font-caption: 12px;
   --font-kpi: 26px;
   --font-navigation: 13px;
+  --icon-size-sm: 16px;
+  --icon-size-18px: 18px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
+  --icon-size-xl: 32px;
+  --icon-size-navigation: 22px;
 
   /* Shared Bank and Cash Ledger type scale. */
   --ledger-title: 25px;
@@ -68,6 +74,7 @@
   --font-size-28px: 28px;
   --font-size-30px: 30px;
   --font-size-34px: 34px;
+  --font-size-42px: 42px;
   --font-size-46px: 46px;
   --font-size-48px: 48px;
   --font-size-56px: 56px;
@@ -104,11 +111,19 @@
 
   --weight-light: 300;
   --weight-normal: 400;
+  --weight-book: 450;
   --weight-medium: 500;
+  --weight-medium-plus: 550;
   --weight-semibold: 600;
+  --weight-strong: 650;
+  --weight-extra-semibold: 750;
   --weight-bold: 700;
+  --weight-extrabold: 800;
   --line-tight: 1.2;
+  --line-compact: 1.3;
+  --line-control: 1.4;
   --line-normal: 1.5;
+  --line-loose: 1.6;
   --line-relaxed: 1.65;
   --tracking-normal: 0;
   --tracking-heading: -0.02em;
@@ -118,6 +133,30 @@
   --brand-primary: var(--accent);
   --brand-primary-hover: #117a60;
   --brand-primary-soft: var(--accent-soft);
+  --care-white: #fff;
+  --care-navy: #0b1f4b;
+  --care-ink: #1f1f1f;
+  --care-text-strong: #334155;
+  --care-text-muted: #64748b;
+  --care-outline: #e1e4e2;
+  --care-outline-soft: #e2e8f0;
+  --care-outline-focus: #c8d2e1;
+  --care-blue-wash: #e8eef7;
+  --care-canvas-soft: #f8fafc;
+  --care-surface-muted: #fafafa;
+  --care-input-surface: #f4f7fc;
+  --care-neutral-surface: #eef0f4;
+  --care-success: #188038;
+  --care-danger: #b3261e;
+  --care-danger-bright: #ef4444;
+  --care-disabled-surface: #f3f4f6;
+  --care-border-neutral: #e5e7eb;
+  --care-charcoal-muted: #40454d;
+  --care-slate-strong: #344054;
+  --care-slate: #475569;
+  --care-black: #202124;
+  --care-red-soft: #fce8e6;
+  --care-green-soft: #e8f5e9;
   --accent: #159B78;
   --accent-soft: #DDF4E9;
   --care-panel-surface: #fff;
@@ -151,17 +190,51 @@
   --care-icon-on-blue: #edf0f4;
   --care-icon-surface: #f0f0eb;
   --care-button-radius: var(--radius-button);
+
+  /* Compatibility aliases for legacy module styles, owned by this theme root. */
+  --primary: var(--care-blue) !important;
+  --primary-hover: var(--care-blue-hover) !important;
+  --primary-soft: var(--care-blue-soft) !important;
+  --primary-light: var(--primary-soft) !important;
+  --surface: var(--care-panel-surface) !important;
+  --surface-soft: var(--care-canvas) !important;
+  --surface-container: #f0f4f9 !important;
+  --bg: var(--surface-soft) !important;
+  --text: var(--care-ink) !important;
+  --text-main: var(--text) !important;
+  --muted: #6b7280 !important;
+  --text-muted: var(--muted) !important;
+  --secondary: var(--muted) !important;
+  --outline: #c4c7c5 !important;
+  --outline-soft: var(--care-line) !important;
+  --border: var(--outline-soft) !important;
+  --grey-light: var(--surface-container) !important;
+  --grey-med: var(--outline) !important;
+  --success: var(--care-success) !important;
+  --danger: var(--care-danger) !important;
+  --warning: #f9ab00 !important;
+  --shadow: 0 1px 3px rgba(31, 35, 40, .08), 0 8px 28px rgba(31, 35, 40, .05) !important;
+  --shadow-sm: var(--shadow) !important;
+  --radius-sm: 10px !important;
+  --radius-md: var(--radius-card) !important;
+  --radius-lg: 24px !important;
 }
 
 .care-wordmark {
   color: var(--text, #182230);
-  font-size: 1.375rem;
+  font-size: var(--font-hero-title);
   font-weight: 700;
   letter-spacing: -.02em;
 }
 
 
 /* Interactive glyphs use a neutral palette across module styles. */
+:is(#app-container, .module-container)
+  :is(.material-symbols-rounded, .material-symbols-outlined, .material-icons, .lucide) {
+  font-size: var(--icon-size-md);
+  line-height: 1;
+}
+
 :is(#app-container, .module-container) :is(button, [role="button"], .btn, .page-title-icon)
   :is(.material-symbols-rounded, .material-symbols-outlined, .material-icons, .lucide) {
   color: var(--care-icon) !important;
@@ -216,7 +289,7 @@
 .care-field-phone > span {
   flex: 0 0 auto;
   color: var(--care-charcoal);
-  font-size: 14px;
+  font-size: var(--font-button);
   font-weight: 650;
 }
 .care-field-phone > input { min-width: 0; width: 100%; }
@@ -262,9 +335,9 @@
   font-size: var(--font-navigation) !important;
 }
 #main-content :is(.nav-item, .bottom-nav-item) :is(.material-symbols-rounded, .material-symbols-outlined, svg) {
-  width: 22px !important;
-  height: 22px !important;
-  font-size: 22px !important;
+  width: var(--icon-size-navigation, 22px) !important;
+  height: var(--icon-size-navigation, 22px) !important;
+  font-size: var(--icon-size-navigation, 22px) !important;
 }
 
 /* Dashboard: readable at every size, independent of card breakpoints. */
@@ -306,16 +379,16 @@
   flex-basis: 42px !important;
 }
 #view-dashboard .dashboard-count-icon :is(.material-symbols-rounded, svg) {
-  width: 24px !important;
-  height: 24px !important;
-  font-size: 24px !important;
+  width: var(--icon-size-lg) !important;
+  height: var(--icon-size-lg) !important;
+  font-size: var(--icon-size-lg) !important;
 }
 #view-dashboard .dashboard-chart-legend-item svg,
 #view-dashboard .dashboard-entry-heading .material-symbols-rounded,
 #view-dashboard .dashboard-week-title > .material-symbols-rounded {
-  width: 20px !important;
-  height: 20px !important;
-  font-size: 20px !important;
+  width: var(--icon-size-md) !important;
+  height: var(--icon-size-md) !important;
+  font-size: var(--icon-size-md) !important;
 }
 #view-dashboard .dashboard-quick-tool-name {
   font-size: var(--font-sm) !important;
@@ -330,9 +403,9 @@
   font-size: var(--font-sm) !important;
 }
 #view-dashboard .dashboard-week-control .material-symbols-rounded {
-  width: 20px !important;
-  height: 20px !important;
-  font-size: 20px !important;
+  width: var(--icon-size-md) !important;
+  height: var(--icon-size-md) !important;
+  font-size: var(--icon-size-md) !important;
 }
 #view-dashboard .dashboard-week-day-name {
   font-size: var(--font-xs) !important;
@@ -372,25 +445,25 @@
     font-size: var(--font-base) !important;
   }
   #main-content :is(h1, .page-title h1) {
-    font-size: 21px !important;
+    font-size: var(--font-page-title) !important;
   }
   #main-content :is(h2, .section-title, .section-header) {
-    font-size: 18px !important;
+    font-size: var(--font-form-title) !important;
   }
   #main-content :is(h3, h4, h5, h6) {
-    font-size: 16px !important;
+    font-size: var(--font-md) !important;
   }
   #main-content :is(p, td, th, li, label, legend, small) {
-    font-size: 14px !important;
+    font-size: var(--font-base) !important;
   }
   #main-content :is(input, select, textarea, .form-input, .form-control) {
-    font-size: 16px !important;
+    font-size: var(--font-input) !important;
   }
   #main-content :is(button, .btn, .btn-primary, .btn-outline, .btn-whatsapp) {
-    font-size: 14px !important;
+    font-size: var(--font-button) !important;
   }
   #main-content :is(.nav-item, .bottom-nav-item) {
-    font-size: 13px !important;
+    font-size: var(--font-navigation) !important;
   }
   #view-dashboard .dashboard-count-heading-title,
   #view-dashboard .dashboard-entry-title-text,
@@ -398,10 +471,10 @@
   #view-dashboard .dashboard-quick-tools-title,
   #view-dashboard .activity-heading h2,
   #view-dashboard .dashboard-record-name {
-    font-size: 14px !important;
+    font-size: var(--font-base) !important;
   }
   #view-dashboard .dashboard-count-total {
-    font-size: 28px !important;
+    font-size: var(--font-size-28px) !important;
   }
   #view-dashboard .dashboard-count-icon {
     width: 32px !important;
@@ -411,21 +484,21 @@
   #view-dashboard .dashboard-count-icon :is(.material-symbols-rounded, svg) {
     width: 20px !important;
     height: 20px !important;
-    font-size: 20px !important;
+    font-size: var(--icon-size-md) !important;
   }
   #view-dashboard .dashboard-chart-legend-item svg {
     width: 18px !important;
     height: 18px !important;
   }
   #view-dashboard .dashboard-chart-legend-item {
-    font-size: 11px !important;
+    font-size: var(--font-xs) !important;
   }
   #view-dashboard .dashboard-chart-legend-item strong,
   #view-dashboard .dashboard-fee-row-copy strong {
-    font-size: 13px !important;
+    font-size: var(--font-sm) !important;
   }
   #view-dashboard .dashboard-quick-tool-name {
-    font-size: 12px !important;
+    font-size: var(--font-xs) !important;
   }
   #view-dashboard .dashboard-quick-tool-icon {
     width: clamp(24px, 7vw, 34px) !important;
@@ -433,10 +506,10 @@
   }
   #view-dashboard .dashboard-week-day-name,
   #view-dashboard .dashboard-week-day-year {
-    font-size: 11px !important;
+    font-size: var(--font-xs) !important;
   }
   #view-dashboard .dashboard-week-day-number {
-    font-size: 16px !important;
+    font-size: var(--font-md) !important;
   }
   #view-dashboard .dashboard-week-control {
     min-height: 44px !important;
@@ -450,6 +523,49 @@
   #view-dashboard .dashboard-fee-row-label,
   #view-dashboard .dashboard-activity-bar small,
   #view-dashboard .activity-count {
-    font-size: 12px !important;
+    font-size: var(--font-xs) !important;
+  }
+}
+
+/* Readable screen scale: compact print typography remains unchanged. */
+@media screen {
+  :root {
+    --font-xs: 14px;
+    --font-sm: 14px;
+    --font-caption: 14px;
+    --font-label: 14px;
+    --font-navigation: 14px;
+    --ledger-button: 14px;
+    --ledger-label: 14px;
+    --ledger-filter: 14px;
+    --ledger-table-heading: 14px;
+    --ledger-table: 14px;
+    --ledger-badge: 14px;
+    --ledger-label-mobile: 14px;
+    --font-size-7px: 14px;
+    --font-size-8px: 14px;
+    --font-size-9px: 14px;
+    --font-size-10px: 14px;
+    --font-size-11px: 14px;
+    --font-size-clamp-7px-1p13vw-9px: 14px;
+    --font-size-clamp-8px-2p5vw-11px: 14px;
+    --font-size-clamp-8px-2p14vw-17px: clamp(14px, 2.14vw, 17px);
+    --font-size-clamp-8px-2p27vw-18px: clamp(14px, 2.27vw, 18px);
+    --font-size-clamp-9px-1p64vw-13px: 14px;
+    --font-size-clamp-9px-1p76vw-14px: 14px;
+    --font-size-clamp-9px-2p3vw-13px: 14px;
+    --font-size-clamp-10px-1p9vw-15px: clamp(14px, 1.9vw, 15px);
+    --font-size-clamp-10px-1p76vw-14px: 14px;
+    --font-size-clamp-10px-2p8vw-13px: 14px;
+    --font-size-clamp-10px-3vw-14px: 14px;
+    --font-size-clamp-11px-2p14vw-17px: clamp(14px, 2.14vw, 17px);
+    --font-size-clamp-11px-2p27vw-18px: clamp(14px, 2.27vw, 18px);
+    --font-size-clamp-11px-2vw-16px: clamp(14px, 2vw, 16px);
+    --font-size-clamp-11px-3p1vw-18px: clamp(14px, 3.1vw, 18px);
+    --font-size-clamp-11px-3p2vw-14px: 14px;
+    --font-size-clamp-11px-3p4vw-15px: clamp(14px, 3.4vw, 15px);
+    --font-size-clamp-11px-3vw-16px: clamp(14px, 3vw, 16px);
+    --font-size-clamp-12px-2p8vw-18px: clamp(14px, 2.8vw, 18px);
+    --font-size-clamp-13px-3vw-20px: clamp(14px, 3vw, 20px);
   }
 }

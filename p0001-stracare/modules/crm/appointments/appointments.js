@@ -1155,24 +1155,23 @@ window.openInvoiceTemplate=async(id,action='view')=>{
   let invoiceLinkError='',patientLinkError='';
   if(d.mobile){
     try{
-      let patientQuery=query(collection(db,'patients'),where('mobile','==',d.mobile));
+      let patientQuery=query(collection(db,'patients'),where('mobile','==',d.mobile),limit(1));
       if(window.currentUser&&window.currentUser.role!=='admin'){
         patientQuery=query(
           collection(db,'patients'),
           where('mobile','==',d.mobile),
-          where('branch','==',window.currentUser.branch)
+          where('branch','==',window.currentUser.branch),
+          limit(1)
         );
       }else if(d.branch){
         patientQuery=query(
           collection(db,'patients'),
           where('mobile','==',d.mobile),
-          where('branch','==',d.branch)
+          where('branch','==',d.branch),
+          limit(1)
         );
       }
       let patientSnapshot=await getDocs(patientQuery);
-      if(patientSnapshot.empty&&window.currentUser?.role==='admin'&&d.branch){
-        patientSnapshot=await getDocs(query(collection(db,'patients'),where('mobile','==',d.mobile)));
-      }
       const patient=patientSnapshot.docs[0]?.data();
       if(patient){
         invoiceData={

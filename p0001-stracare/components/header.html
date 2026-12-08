@@ -12,6 +12,37 @@
         z-index: 60;
     }
 
+    .care-header-home {
+        display: inline-flex;
+        width: 82px;
+        height: 48px;
+        flex: 0 0 82px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
+        transition: opacity .2s ease;
+    }
+    .care-header-home:hover { opacity: .88; }
+    .care-header-home:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+    }
+    .care-header-home img {
+        width: 82px;
+        height: 46px;
+        aspect-ratio: 126 / 68;
+        object-fit: contain;
+        display: block;
+    }
+    @media (max-width: 768px) {
+        .care-header-home { width: 64px; height: 40px; flex-basis: 64px; }
+        .care-header-home img { width: 64px; height: 36px; }
+    }
+
     .sidebar-toggle-button {
         width: 42px;
         height: 42px;
@@ -42,7 +73,7 @@
     }
 
     .sidebar-toggle-button .material-symbols-rounded {
-        font-size: 22px;
+        font-size: var(--font-size-22px);
     }
 
     .module-search {
@@ -120,7 +151,7 @@
         background: transparent;
         color: var(--text);
         font: inherit;
-        font-size: 14px;
+        font-size: var(--font-button);
     }
 
     .module-search.open .module-search-input {
@@ -133,7 +164,7 @@
     }
 
     .module-search-toggle .material-symbols-rounded {
-        font-size: 22px;
+        font-size: var(--font-size-22px);
     }
 
     .module-search-input::placeholder {
@@ -165,7 +196,7 @@
     }
 
     .module-search-clear .material-symbols-rounded {
-        font-size: 19px;
+        font-size: var(--font-size-19px);
     }
 
     .module-search-results {
@@ -201,7 +232,7 @@
         text-align: left;
         cursor: pointer;
         font: inherit;
-        font-size: 13px;
+        font-size: var(--font-sm);
     }
 
     .module-search-result:hover,
@@ -213,13 +244,13 @@
 
     .module-search-result .material-symbols-rounded {
         color: var(--primary);
-        font-size: 20px;
+        font-size: var(--font-size-20px);
     }
 
     .module-search-empty {
         padding: 14px 12px;
         color: var(--muted);
-        font-size: 13px;
+        font-size: var(--font-sm);
     }
 
     .header-actions {
@@ -254,7 +285,7 @@
     }
 
     .install-app-button:focus-visible { outline: 2px solid #0F7A52; outline-offset: 2px; }
-    .install-app-button .material-symbols-rounded { font-size: 22px; }
+    .install-app-button .material-symbols-rounded { font-size: var(--font-size-22px); }
 
     .support-actions {
         position: relative;
@@ -285,7 +316,7 @@
     }
 
     .support-button .material-symbols-rounded {
-        font-size: 23px;
+        font-size: var(--font-size-23px);
     }
 
     .support-menu {
@@ -315,7 +346,7 @@
     .support-menu-title {
         margin: 4px 9px 6px;
         color: var(--muted);
-        font-size: 11px;
+        font-size: var(--font-size-11px);
         font-weight: 650;
     }
 
@@ -327,7 +358,7 @@
         padding: 0 10px;
         border-radius: 9px;
         color: var(--text);
-        font-size: 13px;
+        font-size: var(--font-sm);
         font-weight: 600;
         text-decoration: none;
         transition: background-color .16s ease;
@@ -341,7 +372,7 @@
 
     .support-menu-link .material-symbols-rounded {
         color: #0B1F4B;
-        font-size: 20px;
+        font-size: var(--font-size-20px);
     }
 
     .support-menu-link svg {
@@ -407,7 +438,7 @@
     }
 
     .notification-button .material-symbols-rounded {
-        font-size: 22px;
+        font-size: var(--font-size-22px);
     }
 
     .profile-button {
@@ -429,7 +460,7 @@
     }
 
     .profile-button .material-symbols-rounded {
-        font-size: 23px;
+        font-size: var(--font-size-23px);
     }
 
     .profile-button { padding: 0; flex-shrink: 0; }
@@ -466,7 +497,7 @@
     .profile-name {
         margin: 0;
         color: var(--text);
-        font-size: 15px;
+        font-size: var(--font-base);
         font-weight: 700;
         overflow-wrap: anywhere;
     }
@@ -512,7 +543,7 @@
         background: var(--primary-soft);
         color: var(--primary);
         font: inherit;
-        font-size: 13px;
+        font-size: var(--font-sm);
         font-weight: 600;
         cursor: pointer;
     }
@@ -585,10 +616,10 @@
         color: var(--primary);
     }
     .top-nav-trigger:focus-visible { outline: 2px solid #1A73E8; outline-offset: 1px; }
-    .top-nav-trigger .material-symbols-rounded { font-size: 18px; color: #5F6368; }
-    .top-nav-trigger .top-nav-category-icon { font-size: 18px; }
+    .top-nav-trigger .material-symbols-rounded { font-size: var(--font-lg); color: #5F6368; }
+    .top-nav-trigger .top-nav-category-icon { font-size: var(--font-lg); }
     .top-nav-group .top-nav-category-icon { color: var(--care-icon); }
-    .top-nav-trigger .top-nav-chevron { font-size: 17px; transition: transform .16s ease; }
+    .top-nav-trigger .top-nav-chevron { font-size: var(--font-size-17px); transition: transform .16s ease; }
     .top-nav-trigger[aria-expanded="true"] .top-nav-chevron { transform: rotate(180deg); }
     .top-nav-menu {
         position: fixed;
@@ -647,7 +678,7 @@
     .top-nav-menu .top-nav-link:active .material-symbols-rounded,
     .top-nav-menu .top-nav-link.active .material-symbols-rounded,
     .top-nav-menu .top-nav-link[aria-current="page"] .material-symbols-rounded { color: #80868B !important; }
-    .top-nav-menu .top-nav-link .material-symbols-rounded { font-size: 19px; color: #80868B !important; }
+    .top-nav-menu .top-nav-link .material-symbols-rounded { font-size: var(--font-size-19px); color: #80868B !important; }
     .top-nav-submenu-group { display: grid; gap: 2px; }
     .top-nav-submenu-group[hidden] { display: none; }
     .top-nav-submenu-trigger {
@@ -673,7 +704,7 @@
         background: #EEF0F4;
         color: #80868B;
     }
-    .top-nav-submenu-trigger .material-symbols-rounded { font-size: 19px; color: #80868B !important; }
+    .top-nav-submenu-trigger .material-symbols-rounded { font-size: var(--font-size-19px); color: #80868B !important; }
     .top-nav-submenu-trigger:hover .material-symbols-rounded,
     .top-nav-submenu-trigger:focus-visible .material-symbols-rounded,
     .top-nav-submenu-trigger[aria-expanded="true"] .material-symbols-rounded { color: #80868B !important; }
@@ -705,13 +736,13 @@
         background: #EEF0F4;
         color: #80868B;
     }
-    .top-nav-menu .top-nav-menu-action > .material-symbols-rounded { color: #80868B !important; font-size: 19px; }
+    .top-nav-menu .top-nav-menu-action > .material-symbols-rounded { color: #80868B !important; font-size: var(--font-size-19px); }
     .top-nav-menu .top-nav-menu-action .notification-badge { margin-left: auto; }
     .top-nav-menu .top-nav-support-actions { position: static; }
     .top-nav-menu .top-nav-support-actions .support-button { width: 100%; height: 40px; display: flex; justify-content: flex-start; gap: 10px; padding: 0 10px; border-radius: 8px; background: transparent; color: #80868B; font: 400 14px var(--font-family); text-align: left; }
     .top-nav-menu .top-nav-support-actions .support-button:hover,
     .top-nav-menu .top-nav-support-actions .support-button[aria-expanded="true"] { background: #EEF0F4; color: #80868B; }
-    .top-nav-menu .top-nav-support-actions .support-button .material-symbols-rounded { color: #80868B; font-size: 19px; }
+    .top-nav-menu .top-nav-support-actions .support-button .material-symbols-rounded { color: #80868B; font-size: var(--font-size-19px); }
     .top-nav-menu .top-nav-support-actions .support-menu { position: static; display: none; width: auto; margin: 0 0 4px; padding: 4px; border: 0; border-radius: 8px; background: #F8F9FA; box-shadow: none; }
     .top-nav-menu .top-nav-support-actions .support-menu.open { display: block; }
     .top-nav-menu .top-nav-support-actions .support-menu-link { min-height: 36px; color: #80868B; font-size: var(--font-navigation, 13px); }
@@ -729,8 +760,8 @@
 
         .sidebar-toggle-button { display: none; }
         .top-module-nav { display: none; }
-        .top-nav-trigger { min-height: 38px; gap: 2px; padding: 0 7px; font-size: 13px; }
-        .top-nav-trigger .top-nav-chevron { font-size: 15px; }
+        .top-nav-trigger { min-height: 38px; gap: 2px; padding: 0 7px; font-size: var(--font-sm); }
+        .top-nav-trigger .top-nav-chevron { font-size: var(--font-base); }
         .top-nav-menu { max-width: calc(100vw - 16px); }
 
         .module-search {
@@ -882,6 +913,9 @@
     </nav>
 
     <div class="header-actions">
+        <button class="care-header-home" type="button" aria-label="Go to home" title="Home" onclick="window.goToCareHome()">
+            <img src="assets/care-home-logo.png" alt="">
+        </button>
         <div class="module-search">
             <div class="module-search-box">
                 <button

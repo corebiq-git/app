@@ -6,7 +6,7 @@
     padding: clamp(14px, 3vw, 22px);
     border: 1px solid var(--care-line);
     border-radius: 14px;
-    background: #fff;
+    background: var(--care-white);
     overflow-wrap: anywhere;
 }
 .developer-wide { grid-column: 1 / -1; }
@@ -17,9 +17,9 @@
 .developer-card ul { padding-inline-start: 20px; }
 .developer-card dl { display: grid; gap: 8px; }
 .developer-card dl > div { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
-.developer-card dd { font-weight: 700; }
+.developer-card dd { font-weight: var(--weight-bold); }
 .developer-card fieldset { display: flex; flex-wrap: wrap; gap: 10px 18px; border: 0; margin-bottom: 12px; }
-.developer-card legend { margin-bottom: 6px; font-weight: 600; }
+.developer-card legend { margin-bottom: 6px; font-weight: var(--weight-semibold); }
 .developer-notice-field { display: grid; gap: 5px; margin-bottom: 10px; }
 .developer-notice-field textarea { width: 100%; }
 .developer-action { min-height: 44px; padding: 7px 12px; border-radius: 9px; background: var(--care-icon-surface); cursor: pointer; }
@@ -39,7 +39,7 @@
     display: grid;
     gap: 5px;
     min-width: 0;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
 }
 .developer-provisioning-fields input {
     width: 100%;

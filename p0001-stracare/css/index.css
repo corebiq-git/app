@@ -11,7 +11,6 @@ body{
     background:var(--care-panel-surface);
     color:var(--text-main);
 }
-body{margin:0!important;padding:0!important}
 #app-container{
     display:flex;
     height:100%;
@@ -30,8 +29,8 @@ body{margin:0!important;padding:0!important}
     transition:width .25s ease,flex-basis .25s ease,transform .3s ease;
     z-index:1000;
 }
+#sidebar-container,
 #bottomnav-container{display:none!important}
-#top-module-nav{display:none}
 #sidebar-container.is-collapsed{width:84px;flex-basis:84px}
 .main-wrapper{
     flex:1;
@@ -55,12 +54,12 @@ body{margin:0!important;padding:0!important}
     background:var(--care-panel-surface);
     -webkit-overflow-scrolling:touch;
 }
-#main-content.patient-main-active{background:#fff}
+#main-content.patient-main-active{background:var(--care-white)}
 #invoice-frame{display:block;width:100%;height:calc(100dvh - 160px);min-height:680px;border:0;background:transparent}
 .view-section{display:none;animation:fadeIn .3s ease-in-out}
 .view-section.active{display:flex;min-width:0;flex:1 0 auto;flex-direction:column;background:var(--care-panel-surface)}
-#view-patients.active{background:#fff}
-#view-patients.active > #patient-module{background:#fff!important}
+#view-patients.active{background:var(--care-white)}
+#view-patients.active > #patient-module{background:var(--care-white)!important}
 .view-section.active > .module-container{display:flex;flex:1 0 auto;flex-direction:column;background:var(--care-panel-surface)!important}
 @keyframes fadeIn{
     from{opacity:0;transform:translateY(10px)}
@@ -74,7 +73,7 @@ body{margin:0!important;padding:0!important}
     overflow:hidden;
     border:1px solid var(--border);
     border-radius:16px;
-    background:#FFFFFF;
+    background:var(--care-white);
 }
 .email-module-toolbar{
     display:flex;
@@ -85,8 +84,8 @@ body{margin:0!important;padding:0!important}
     padding:12px 18px;
     border-bottom:1px solid var(--border);
 }
-.email-module-toolbar h1{color:var(--text-main);font-size:17px;font-weight:700}
-.email-module-toolbar p{margin-top:4px;color:var(--text-muted);font-size:12px}
+.email-module-toolbar h1{color:var(--text-main);font-size:var(--font-size-17px);font-weight:var(--weight-bold)}
+.email-module-toolbar p{margin-top:4px;color:var(--text-muted);font-size:var(--font-xs)}
 .email-module-toolbar a{
     display:inline-flex;
     min-height:38px;
@@ -96,19 +95,19 @@ body{margin:0!important;padding:0!important}
     padding:0 12px;
     border:1px solid var(--border);
     border-radius:9px;
-    background:#FFFFFF;
+    background:var(--care-white);
     color:var(--primary);
-    font-size:12px;
-    font-weight:600;
+    font-size:var(--font-xs);
+    font-weight:var(--weight-semibold);
     text-decoration:none;
     white-space:nowrap;
 }
 .email-module-toolbar a:hover{background:var(--primary-soft)}
-.email-module-toolbar a .material-symbols-rounded{font-size:18px}
-.email-module-container iframe{width:100%;min-height:0;flex:1;border:0;background:#FFFFFF}
+.email-module-toolbar a .material-symbols-rounded{font-size:var(--font-lg)}
+.email-module-container iframe{width:100%;min-height:0;flex:1;border:0;background:var(--care-white)}
 .card-title{
-    font-size:14px;
-    font-weight:700;
+    font-size:var(--font-button);
+    font-weight:var(--weight-bold);
     color:var(--text-main);
     margin-bottom:20px;
     display:flex;
@@ -119,9 +118,9 @@ body{margin:0!important;padding:0!important}
 .sales-trend-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px}
 .sales-trend-heading .card-title{margin:0}
 .sales-trend-total{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
-.sales-trend-total-label{color:var(--text-muted);font-size:11px;font-weight:600}
-.sales-trend-total-value{color:var(--primary);font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-.sales-trend-caption{margin:-3px 0 12px;color:var(--text-muted);font-size:12px}
+.sales-trend-total-label{color:var(--text-muted);font-size:var(--font-size-11px);font-weight:var(--weight-semibold)}
+.sales-trend-total-value{color:var(--primary);font-size:var(--font-xl);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums}
+.sales-trend-caption{margin:-3px 0 12px;color:var(--text-muted);font-size:var(--font-xs)}
 .sales-trend-chart{height:190px;width:100%;position:relative}
 .dot{width:8px;height:8px;border-radius:50%}
 .calendar-week-card{margin-bottom:24px}
@@ -135,7 +134,7 @@ body{margin:0!important;padding:0!important}
     background:var(--surface-soft);
     border:1px solid var(--border);
     border-radius:9px;
-    font-size:20px;
+    font-size:var(--font-size-20px);
     color:var(--primary);
     cursor:pointer;
     display:flex;
@@ -160,8 +159,8 @@ body{margin:0!important;padding:0!important}
 }
 .saas-table th{
     padding:14px 20px;
-    font-size:11px;
-    font-weight:700;
+    font-size:var(--font-size-11px);
+    font-weight:var(--weight-bold);
     color:var(--text-muted);
     text-transform:uppercase;
     background:var(--surface-soft);
@@ -170,8 +169,8 @@ body{margin:0!important;padding:0!important}
 }
 .saas-table td{
     padding:16px 20px;
-    font-size:13px;
-    font-weight:500;
+    font-size:var(--font-sm);
+    font-weight:var(--weight-medium);
     border-bottom:1px solid var(--border);
     color:var(--text-main);
     vertical-align:middle;
@@ -196,7 +195,7 @@ body{margin:0!important;padding:0!important}
     right:20px;
     width:320px;
     height:480px;
-    background:#fff;
+    background:var(--care-white);
     border-radius:12px;
     box-shadow:0 10px 40px rgba(0,0,0,.25);
     border:1px solid var(--border);
@@ -274,7 +273,7 @@ body{margin:0!important;padding:0!important}
     background: var(--care-canvas) !important;
 }
 #app-container .dashboard-header {
-    background: #fff;
+    background: var(--care-white);
     border: 0;
     box-shadow: none;
 }
@@ -283,7 +282,7 @@ body{margin:0!important;padding:0!important}
     width: 44px;
     height: 44px;
     border-radius: 14px;
-    background: #fff;
+    background: var(--care-white);
     color: var(--care-charcoal);
 }
 @media (max-width: 768px) {
@@ -304,14 +303,14 @@ body{margin:0!important;padding:0!important}
     justify-content: center;
     border: 0;
     border-radius: 14px;
-    background: #fff;
+    background: var(--care-white);
 }
 #app-container .header-actions :is(.module-search-toggle, .notification-button) {
     width: 44px;
     min-height: 44px;
     flex: 0 0 44px;
     border-radius: 14px;
-    background: #fff;
+    background: var(--care-white);
     color: var(--care-charcoal);
 }
 #app-container .header-actions .module-search-input { display: none; }
