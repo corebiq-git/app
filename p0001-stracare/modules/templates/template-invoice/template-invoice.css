@@ -652,7 +652,7 @@ input.clean-input:focus {
     justify-content: center;
     gap: 6px;
     padding: 8px 16px;
-    border-radius: 10px;
+    border-radius: 4px;
     font-weight: 500;
     font-size: var(--font-sm);
     transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
@@ -709,7 +709,7 @@ input.clean-input:focus {
     width: 42px;
     height: 42px;
     padding: 0;
-    border-radius: 10px;
+    border-radius: 4px;
 }
 
 .invoice-toolbar > button:focus-visible {
@@ -759,7 +759,7 @@ input.clean-input:focus {
     height: 40px;
     padding: 0 16px;
     border: 1px solid #D1D5DB;
-    border-radius: 8px;
+    border-radius: 4px;
     background: #fff;
     color: #374151;
     font:500 var(--font-sm) var(--font-family);
@@ -776,7 +776,7 @@ input.clean-input:focus {
     background-color: #313033;
     color: #f4eff4;
     padding: 12px 20px;
-    border-radius: 8px;
+    border-radius: 4px;
     font-size: var(--font-sm);
     opacity: 0;
     transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
@@ -1006,7 +1006,7 @@ input.clean-input:focus {
     background-size: 52%;
 }
 #invoice-container .invoice-letterhead {
-    border-radius: 12px 12px 0 0;
+    border-radius: 4px 4px 0 0;
     background: linear-gradient(120deg, #F0F5FA, #FFFFFF 72%);
     padding: 14px 16px 14px;
     border: 1px solid #E0E8F1;
@@ -1042,7 +1042,7 @@ input.clean-input:focus {
 #invoice-container .patient-report-section {
     padding: 12px 13px;
     border: 1px solid #DFE7F0;
-    border-radius: 10px;
+    border-radius: 4px;
     background: #FBFCFE;
 }
 #invoice-container .patient-report-field {
@@ -1059,7 +1059,7 @@ input.clean-input:focus {
     background: #EDF3FA;
     border: 1px solid #D7E3F0;
     border-left: 3px solid #2A619E;
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 10px 12px;
 }
 #invoice-container #invoice-meta > span:nth-child(odd) { color: #697C91; }
@@ -1068,7 +1068,7 @@ input.clean-input:focus {
     border: 1px solid #DFE7EF;
     border-collapse: separate;
     border-spacing: 0;
-    border-radius: 7px;
+    border-radius: 4px;
     overflow: hidden;
 }
 #invoice-container #invoice-table thead {
@@ -1088,7 +1088,7 @@ input.clean-input:focus {
 #invoice-container #invoice-table tbody td { border-bottom: 1px solid #E8EDF4; }
 #invoice-container .invoice-panel > section.w-full.max-w-sm {
     border: 1px solid #DCE6F0;
-    border-radius: 9px;
+    border-radius: 4px;
     padding: 12px 13px;
     background: #F5F8FC;
 }
@@ -1097,7 +1097,7 @@ input.clean-input:focus {
 #bank-details-container {
     padding: 10px 12px;
     border: 1px solid #DFE7F0;
-    border-radius: 9px;
+    border-radius: 4px;
     background: #FBFCFF;
 }
 #bank-details-container #upi-id { color: #245D96; }
@@ -1109,11 +1109,11 @@ input.clean-input:focus {
 #invoice-container .invoice-branches { color: #53677E; font-size: var(--font-size-11px); }
 .invoice-actions-card {
     border: 1px solid #DEE6F0;
-    border-radius: 12px;
+    border-radius: 4px;
     background: #F8FAFD;
 }
 .invoice-toolbar > button {
-    border-radius: 8px;
+    border-radius: 4px;
 }
 #download-invoice-btn {
     background: #235A9F;
@@ -1124,7 +1124,7 @@ input.clean-input:focus {
 @media screen and (max-width: 640px) {
     #invoice-container:not(.pdf-export-mode) .invoice-letterhead {
         padding: 12px;
-        border-radius: 9px 9px 0 0;
+        border-radius: 4px 4px 0 0;
     }
     #invoice-container:not(.pdf-export-mode) .patient-report-title { font-size: var(--font-size-16pt); }
     #invoice-container:not(.pdf-export-mode) .patient-report-section { padding: 10px; }
@@ -1258,10 +1258,10 @@ input.clean-input:focus {
 }
 
 /* Match the shared document studio hero, including embedded invoice view. */
-.invoice-template-hero{box-sizing:border-box;width:100%;max-width:210mm;margin:0 auto 14px;padding:18px;background:linear-gradient(120deg,#222725,#303b49);color:#fff;border-radius:12px}
+.invoice-template-hero{box-sizing:border-box;width:100%;max-width:210mm;margin:0 auto 14px;padding:18px;background:linear-gradient(120deg,#222725,#303b49);color:#fff;border-radius:4px}
 .invoice-hero-title{font-size:var(--font-size-22px);font-weight:700}.invoice-hero-path{font-size:var(--font-xs);color:#cbd5e1;margin-top:4px}
 .invoice-template-hero .invoice-toolbar{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #ffffff25;background:transparent;box-shadow:none}
-.invoice-template-hero .invoice-toolbar>button{display:flex!important;flex:1 1 44px;min-width:44px;min-height:44px;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#e5e7eb!important;border-radius:6px;font-size:var(--font-size-10px)}
+.invoice-template-hero .invoice-toolbar>button{display:flex!important;flex:1 1 44px;min-width:44px;min-height:44px;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#e5e7eb!important;border-radius:4px;font-size:var(--font-size-10px)}
 .invoice-template-hero .invoice-toolbar>button>span:not(.material-symbols-outlined){display:block;font-size:var(--font-size-10px);white-space:nowrap}.invoice-template-hero .invoice-toolbar svg{width:23px;height:25px}.invoice-template-hero #send-invoice-whatsapp-btn{color:#25d366!important}.invoice-template-hero .invoice-toolbar>button:hover{background:#ffffff12!important}
 @media print{@page{size:A4 portrait;margin:0}.invoice-template-hero,.invoice-actions-card{display:none!important}}
 

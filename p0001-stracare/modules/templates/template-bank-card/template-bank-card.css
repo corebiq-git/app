@@ -32,7 +32,7 @@
 #bank-card-module .bank-card-panel {
     padding: 20px;
     border: 1px solid #E1E4E2;
-    border-radius: 14px;
+    border-radius: 4px;
     background: #fff;
 }
 
@@ -63,7 +63,7 @@
     height: 40px;
     padding: 0 10px;
     border: 1px solid #DADCE0;
-    border-radius: 8px;
+    border-radius: 4px;
     background: #fff;
     color: #202633;
     font: var(--font-sm) var(--font-family);
@@ -90,7 +90,7 @@
     gap: 7px;
     padding: 0 10px;
     border: 1px solid #DADCE0;
-    border-radius: 9px;
+    border-radius: 4px;
     background: #fff;
     color: #0B1F4B;
     font:600 var(--font-xs) var(--font-family);
@@ -142,7 +142,7 @@
     width: 100%;
     height: auto;
     border: 1px solid #E1E4E2;
-    border-radius: 12px;
+    border-radius: 4px;
     background: #fff;
     box-shadow: 0 8px 26px rgba(31, 35, 40, .1);
 }

@@ -44,7 +44,7 @@
         #report-module .studio-heading { display: flex; align-items: center; gap: 16px; min-width: 0; }
         #report-module .studio-icon {
             width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; 
-            border-radius: 10px; background: var(--bg-light); color: var(--primary); 
+            border-radius: 4px; background: var(--bg-light); color: var(--primary);
         }
         #report-module .studio-icon .material-symbols-rounded { font-size: var(--font-size-24px); }
         #report-module .studio-heading h1 { margin: 0; font-size: var(--font-md); font-weight: 700; color: #111827; }
@@ -58,7 +58,7 @@
         #report-module .studio-actions button.action-button {
             position: relative; flex: 0 0 42px; width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 0; display: inline-flex;
             flex-direction: row; align-items: center; justify-content: center; gap: 0; border: 1px solid #DADCE0;
-            border-radius: 10px !important; background: #FFFFFF; color: #202124; cursor: pointer; white-space: nowrap;
+            border-radius: 4px !important; background: #FFFFFF; color: #202124; cursor: pointer; white-space: nowrap;
             box-shadow: none; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
         }
         #report-module .studio-actions button.action-button:hover,
@@ -69,13 +69,13 @@
         #report-module .studio-actions .dropdown-caret { display: none; }
         #report-module .action-menu {
             display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 100; min-width: 175px;
-            padding: 5px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+            padding: 5px; border: 1px solid var(--border); border-radius: 4px; background: #fff;
             box-shadow: 0 12px 28px rgba(15,23,42,.16);
         }
         #report-module .action-menu.visible { display: grid; gap: 2px; }
         #report-module .action-menu button,
         #report-module .placement-choice {
-            min-height: 38px; padding: 8px 10px; border: 0; border-radius: 7px; background: #fff;
+            min-height: 38px; padding: 8px 10px; border: 0; border-radius: 4px; background: #fff;
             color: var(--text-main); font:600 var(--font-xs) var(--font-family); text-align: left; cursor: pointer;
         }
         #report-module .action-menu button { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
@@ -84,7 +84,7 @@
         #report-module .action-menu .material-symbols-rounded { font-size: var(--font-lg); color: var(--primary); }
         #report-module .placement-modal { display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; padding: 16px; background: rgba(15,23,42,.5); }
         #report-module .placement-modal.visible { display: flex; }
-        #report-module .placement-dialog { width: min(100%, 360px); padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px rgba(15,23,42,.2); }
+        #report-module .placement-dialog { width: min(100%, 360px); padding: 20px; border-radius: 4px; background: #fff; box-shadow: 0 16px 40px rgba(15,23,42,.2); }
         #report-module .placement-dialog h3 { margin: 0 0 8px; color: var(--primary); font-size: var(--font-size-17px); }
         #report-module .placement-dialog p { margin: 0 0 16px; color: var(--text-muted); font-size: var(--font-sm); }
         #report-module .placement-actions { display: flex; gap: 10px; }
@@ -347,7 +347,7 @@
         }
 
         #report-module .footer-branches-heading {
-            padding: 3px 12px; border: 1px solid var(--primary); border-radius: 12px;
+            padding: 3px 12px; border: 1px solid var(--primary); border-radius: 4px;
             color: var(--primary); font-size: var(--font-size-9px); font-weight: 700; letter-spacing: 1.5px;
         }
         

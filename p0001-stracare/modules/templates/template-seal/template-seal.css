@@ -15,11 +15,11 @@
         #seal-module { font-family:var(--font-family); width: 100%; max-width: 800px; margin: 0 auto; }
         
         #seal-module .section-title { font-size: var(--font-lg); font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
-        #seal-module .form-card { background: var(--surface); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }
+        #seal-module .form-card { background: var(--surface); border-radius: 4px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }
         
         /* --- Controls --- */
         .seal-selector-group { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-        .seal-option { flex: 1; min-width: 200px; border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; background: #FAFAFA; }
+        .seal-option { flex: 1; min-width: 200px; border: 1px solid var(--border); border-radius: 4px; padding: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; background: #FAFAFA; }
         .seal-option:hover { border-color: var(--primary); }
         .seal-option.active { border-color: var(--primary); background: var(--primary-light); }
         .seal-option input[type="radio"] { accent-color: var(--primary); transform: scale(1.2); cursor: pointer; }
@@ -27,11 +27,11 @@
         .seal-option-title { font-size: var(--font-button); font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
         .seal-option-desc { font-size: var(--font-xs); color: var(--text-muted); }
 
-        .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 12px 24px; border-radius: 12px; font-size: var(--font-button); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 12px 24px; border-radius: 4px; font-size: var(--font-button); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
         .btn-outline:hover { background: #FAFAFA; }
 
         /* --- Preview Canvas --- */
-        .canvas-area { background: var(--care-panel-surface); border-radius: 16px; padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 300px; border: 1px dashed #CCC; }
+        .canvas-area { background: var(--care-panel-surface); border-radius: 4px; padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 300px; border: 1px dashed #CCC; }
 
         #seal-module .canvas-area { width: 100%; box-sizing: border-box; padding: 0; border: 0; border-radius: 0; background: transparent; min-height: 0; }
         #seal-module .seal-a4-sheet { width: 210mm; height: 297mm; min-height: 297mm; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: #fff; box-shadow: 0 8px 26px rgba(15,23,42,.08); }
