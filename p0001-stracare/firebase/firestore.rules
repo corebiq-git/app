@@ -77,6 +77,7 @@ service cloud.firestore {
         || (collectionName == 'staff' && modulePermission('view-staff', action))
         || (collectionName == 'therapists' && modulePermission('view-therapist', action))
         || (collectionName == 'daily_attendance' && modulePermission('view-attendance', action))
+        || (collectionName == 'leave_requests' && modulePermission('view-attendance', action))
         || (collectionName == 'payroll' && modulePermission('view-payroll', action))
         || (collectionName == 'ledgers' && modulePermission('view-ledgers', action))
         || (collectionName == 'transactions' && transactionPermission(action));
@@ -168,7 +169,9 @@ service cloud.firestore {
     }
 
     match /payroll/{payrollId} {
-      allow get, list: if isAdmin() || (modulePermission('view-payroll','view') && isUserBranch(resource.data.branch));
+      allow get: if isAdmin() || (resource == null && modulePermission('view-payroll','add'))
+        || (modulePermission('view-payroll','view') && isUserBranch(resource.data.branch));
+      allow list: if isAdmin() || (modulePermission('view-payroll','view') && isUserBranch(resource.data.branch));
       allow create: if isAdmin() || (modulePermission('view-payroll','add')
         && request.resource.data.id == payrollId
         && request.resource.data.branch is string && isUserBranch(request.resource.data.branch)
@@ -251,6 +254,7 @@ service cloud.firestore {
 
     match /ledgers/{document=**} {
       allow read: if isAdmin() || modulePermission('view-ledgers','view');
+      allow get: if resource == null && modulePermission('view-ledgers','add');
       allow create: if isAdmin() || modulePermission('view-ledgers','add');
       allow update: if isAdmin() || modulePermission('view-ledgers','edit');
       allow delete: if isAdmin() || modulePermission('view-ledgers','delete');
@@ -277,7 +281,8 @@ service cloud.firestore {
     }
 
     match /leave_requests/{requestId} {
-      allow get: if isAdmin() || (modulePermission('view-attendance','view') && ((resource == null && isBranchUser()) || isUserBranch(resource.data.branch)));
+      allow get: if isAdmin() || (resource == null && modulePermission('view-attendance','add'))
+        || (modulePermission('view-attendance','view') && ((resource == null && isBranchUser()) || isUserBranch(resource.data.branch)));
       allow list: if isAdmin() || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
       allow create: if isAdmin() || (modulePermission('view-attendance','add')
         && request.resource.data.keys().hasOnly(['leaveId', 'date', 'empId', 'empName', 'empType', 'branch', 'reason', 'status', 'createdAt'])
@@ -306,6 +311,7 @@ service cloud.firestore {
 
     match /staff/{document=**} {
       allow read, write, delete: if isAdmin();
+      allow get: if resource == null && modulePermission('view-staff','add');
       allow read: if modulePermission('view-staff','view') && isUserBranch(resource.data.branch);
       allow create: if modulePermission('view-staff','add') && isUserBranch(request.resource.data.branch);
       allow update: if modulePermission('view-staff','edit') && isUserBranch(resource.data.branch)
@@ -328,6 +334,7 @@ service cloud.firestore {
 
     match /patients/{document=**} {
       allow read, write, delete: if isAdmin();
+      allow get: if resource == null && modulePermission('view-patients','add');
       allow read: if modulePermission('view-patients','view') && isUserBranch(resource.data.branch);
       allow create: if modulePermission('view-patients','add') && isUserBranch(request.resource.data.branch);
       allow update: if modulePermission('view-patients','edit') && isUserBranch(resource.data.branch)
@@ -434,6 +441,7 @@ service cloud.firestore {
 
     match /therapists/{document=**} {
       allow read, write, delete: if isAdmin();
+      allow get: if resource == null && modulePermission('view-therapist','add');
       allow read: if modulePermission('view-therapist','view') && isUserBranch(resource.data.branch);
       allow create: if modulePermission('view-therapist','add') && isUserBranch(request.resource.data.branch);
       allow update: if modulePermission('view-therapist','edit') && isUserBranch(resource.data.branch)
@@ -442,7 +450,9 @@ service cloud.firestore {
     }
 
     match /daily_attendance/{document=**} {
-      allow get, list: if isAdmin() || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
+      allow get: if isAdmin() || (resource == null && modulePermission('view-attendance','add'))
+        || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
+      allow list: if isAdmin() || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
       allow create: if isAdmin()
         || (request.resource.data.branch is string
           && modulePermission('view-attendance','add')

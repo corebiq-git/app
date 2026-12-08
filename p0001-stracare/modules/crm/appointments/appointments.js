@@ -773,11 +773,25 @@ async function createAppointmentIfMissing(appointment,{checkLegacyDuplicates=tru
   const appointmentRef=doc(db,'appointments',id);
   await runTransaction(db,async transaction=>{
     const existing=await transaction.get(appointmentRef);
-    if(existing.exists()&&!allowCancelledIdReuse){
-      throw new Error('An appointment with this ID already exists.');
+    if(existing.exists()){
+      if(!allowCancelledIdReuse) throw new Error('An appointment with this ID already exists.');
+      if(String(existing.data().status||'').toLowerCase()!=='cancelled'){
+        throw new Error('An appointment already exists for this patient, therapist, branch, date, and time.');
+      }
+      throw new Error('Appointment IDs are never reused, including cancelled appointments.');
     }
-    if(existing.exists()&&String(existing.data().status||'').toLowerCase()!=='cancelled'){
-      throw new Error('An appointment already exists for this patient, therapist, branch, date, and time.');
+    if(requestedId&&!existing.exists()){
+      const counterRef=doc(db,'id_counters','appointments');
+      const counter=await transaction.get(counterRef);
+      const serial=Number(String(id).match(/^APT-(\d{4,})$/)?.[1]);
+      const lastIssued=Number(counter.data()?.lastIssued);
+      if(!counter.exists()||!Number.isSafeInteger(lastIssued)||lastIssued<0){
+        throw new Error('The appointment ID counter is unavailable. Ask an administrator to initialize it.');
+      }
+      if(!Number.isSafeInteger(serial)||serial<=lastIssued){
+        throw new Error('This appointment ID was already reserved or used. Import a new, higher appointment ID.');
+      }
+      transaction.update(counterRef,{lastIssued:serial,updatedAt:serverTimestamp()});
     }
     transaction.set(appointmentRef,appointmentData);
   });
@@ -1364,10 +1378,14 @@ function normalizeCsvDate(value){
 window.importAppointmentsCSV=async file=>{
   if(!file)return;try{const rows=parseCSV(await file.text());if(rows.length<2)throw Error('CSV contains no appointment rows.');const hm={};rows[0].forEach((h,i)=>hm[norm(h)]=i);const req=['id','mobile','name','branch','date','time','therapist'];const miss=req.filter(k=>hm[norm(k)]===undefined);if(miss.length)throw Error('Missing required columns: '+miss.join(', '));
     let ok=0,fail=[],importedIds=[];
-    for(let ri=1;ri<rows.length;ri++){
+    const importRows=rows.slice(1).map((row,index)=>({row,rowNumber:index+2})).sort((a,b)=>{
+      const serial=item=>Number(String(item.row[hm[norm('id')]]||'').trim().match(/^APT-(\d{4,})$/)?.[1]||Number.MAX_SAFE_INTEGER);
+      return serial(a)-serial(b);
+    });
+    for(const {row:csvRow,rowNumber} of importRows){
       try{
         const r={};
-        CSV_HEADERS.forEach(k=>r[k]=hm[norm(k)]===undefined?'':String(rows[ri][hm[norm(k)]]??'').trim());
+        CSV_HEADERS.forEach(k=>r[k]=hm[norm(k)]===undefined?'':String(csvRow[hm[norm(k)]]??'').trim());
         if(!/^APT-\d{4,}$/.test(r.id))throw Error('ID must use APT-0001 format');
         r.date=normalizeCsvDate(r.date);
         r.previousDate=normalizeCsvDate(r.previousDate);
@@ -1394,7 +1412,7 @@ window.importAppointmentsCSV=async file=>{
         try{await window.syncTransactions(appointmentId,payload)}catch(tx){console.error(tx)}
         importedIds.push(appointmentId);
         ok++;
-      }catch(e){fail.push(`Row ${ri+1}: ${e.message}`)}
+      }catch(e){fail.push(`Row ${rowNumber}: ${e.message}`)}
     }
     alert(`CSV import complete.\n\nImported: ${ok}\nFailed: ${fail.length}${fail.length?'\n\n'+fail.slice(0,15).join('\n'):''}`);
     if(ok){

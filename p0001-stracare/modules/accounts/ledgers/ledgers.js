@@ -1,7 +1,7 @@
 import { readLedgerTotals } from '../../../js/ledger-query-service.js';
 import { normalizeMobileKey } from '../../../js/date-utils.js';
 import { auth, db } from '../../../js/firebase-config.js'; 
-        import { collection, addDoc, query, where, getDocs, getDoc, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, orderBy, documentId, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, getDoc, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, orderBy, documentId, limit, startAfter, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { getNextDocumentIdPreview, reserveNextDocumentIds } from '../../../js/document-ids.js';
 
         const ledgerForm = document.getElementById('ledger-form');
@@ -449,7 +449,12 @@ import { auth, db } from '../../../js/firebase-config.js';
                     );
                     payload.ledgerNo = ledgerNo;
                     payload.createdAt = new Date();
-                    await addDoc(collection(db, "ledgers"), payload);
+                    const ledgerRef = doc(db, 'ledgers', ledgerNo);
+                    await runTransaction(db, async transaction => {
+                        const existing = await transaction.get(ledgerRef);
+                        if (existing.exists()) throw new Error('This ledger ID is already in use. Reload and try again.');
+                        transaction.set(ledgerRef, payload);
+                    });
                     nextLedgerNo = '';
                 }
             } catch (error) {

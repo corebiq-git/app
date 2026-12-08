@@ -7,7 +7,8 @@ import {
     limit,
     startAfter,
     runTransaction,
-    serverTimestamp
+    serverTimestamp,
+    where
 } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 export const DOCUMENT_ID_CONFIG = Object.freeze([
@@ -126,25 +127,56 @@ export async function reserveNextDocumentIds(db, collectionName, prefix, count =
     }
 
     const { separator, minDigits } = getDocumentIdFormat(collectionName);
-    return runTransaction(db, async transaction => {
-        const counter = await transaction.get(counterRef);
-        if (!counter.exists()) {
-            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to initialize this counter.`);
-        }
-        const lastIssued = Number(counter.data().lastIssued);
-        if (!Number.isSafeInteger(lastIssued) || lastIssued < 0) {
-            throw new Error(`The ${collectionName} ID counter is invalid.`);
-        }
-        if (!Number.isSafeInteger(lastIssued + count)) throw new Error('Document ID counter exhausted.');
-        const first = lastIssued + 1;
-        transaction.update(counterRef, {
-            lastIssued: lastIssued + count,
-            updatedAt: serverTimestamp()
+    // Counters can lag after manual console edits or old imports. Check the
+    // candidate document keys in the same transaction that advances the
+    // counter; otherwise a stale counter could overwrite a live record.
+    for (let attempt = 0; attempt < 32; attempt += 1) {
+        const result = await runTransaction(db, async transaction => {
+            const counter = await transaction.get(counterRef);
+            if (!counter.exists()) {
+                throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to initialize this counter.`);
+            }
+            const lastIssued = Number(counter.data().lastIssued);
+            if (!Number.isSafeInteger(lastIssued) || lastIssued < 0) {
+                throw new Error(`The ${collectionName} ID counter is invalid.`);
+            }
+            if (!Number.isSafeInteger(lastIssued + count)) throw new Error('Document ID counter exhausted.');
+            const first = lastIssued + 1;
+            const ids = Array.from({ length: count }, (_, index) =>
+                `${prefix}${separator}${String(first + index).padStart(minDigits, '0')}`
+            );
+            const refs = ids.map(id => doc(db, collectionName, id));
+            const snapshots = [];
+            for (const ref of refs) snapshots.push(await transaction.get(ref));
+            let sourceFieldCollision = false;
+            const sourceField = getDocumentIdFormat(collectionName).sourceField;
+            if (sourceField && canInitialize) {
+                for (const id of ids) {
+                    const matches = await transaction.get(query(
+                        collection(db, collectionName), where(sourceField, '==', id), limit(1)
+                    ));
+                    if (!matches.empty) sourceFieldCollision = true;
+                }
+            }
+
+            if (sourceFieldCollision || snapshots.some(snapshot => snapshot.exists())) {
+                // Burn a small window to recover efficiently from a badly
+                // stale counter; gaps are intentional and IDs are never reused.
+                const next = lastIssued + Math.max(count, 64);
+                if (!Number.isSafeInteger(next)) throw new Error('Document ID counter exhausted.');
+                transaction.update(counterRef, { lastIssued: next, updatedAt: serverTimestamp() });
+                return null;
+            }
+
+            transaction.update(counterRef, {
+                lastIssued: lastIssued + count,
+                updatedAt: serverTimestamp()
+            });
+            return ids;
         });
-        return Array.from({ length: count }, (_, index) =>
-            `${prefix}${separator}${String(first + index).padStart(minDigits, '0')}`
-        );
-    });
+        if (result) return result;
+    }
+    throw new Error(`Unable to reserve unused ${collectionName} IDs. The counter may be far behind existing records; ask an administrator to reconcile it.`);
 }
 
 export async function getNextDocumentIdPreview(db, collectionName, prefix, canInitialize = false) {
@@ -179,7 +211,7 @@ export async function advanceDocumentIdCounter(db, collectionName, prefix, ids, 
         })
         .filter(Number.isSafeInteger)
         .reduce((highest, number) => Math.max(highest, number), 0);
-    if (!highestImported) return;
+    if (!highestImported) return 0;
 
     const counterRef = doc(db, 'id_counters', collectionName);
     if (!(await getDoc(counterRef)).exists()) {
@@ -194,11 +226,15 @@ export async function advanceDocumentIdCounter(db, collectionName, prefix, ids, 
             throw new Error(`Sequential IDs for ${collectionName} are not initialized.`);
         }
         const lastIssued = Number(counter.data().lastIssued);
+        if (!Number.isSafeInteger(lastIssued) || lastIssued < 0) {
+            throw new Error(`The ${collectionName} ID counter is invalid.`);
+        }
         if (highestImported > lastIssued) {
             transaction.update(counterRef, {
                 lastIssued: highestImported,
                 updatedAt: serverTimestamp()
             });
         }
+        return lastIssued;
     });
 }

@@ -352,13 +352,14 @@ import { auth, db } from '../../../js/firebase-config.js';
 
                 let completed = 0;
                 const idConfig = DOCUMENT_ID_CONFIG.find(item => item.collection === collectionName);
+                let counterBeforeImport = null;
                 const importedSequenceValues = idConfig?.sourceField
                     ? records.map(record => record.data[idConfig.sourceField])
                     : config.idField
                         ? records.map(record => record.id)
                         : [];
                 if (idConfig && importedSequenceValues.length) {
-                    await advanceDocumentIdCounter(
+                    counterBeforeImport = await advanceDocumentIdCounter(
                         db, collectionName, idConfig.prefix, importedSequenceValues, true
                     );
                 }
@@ -370,6 +371,13 @@ import { auth, db } from '../../../js/firebase-config.js';
                         const created = [];
                         snapshots.forEach((snapshot, index) => {
                             if (snapshot.exists()) return;
+                            const sequenceValue = idConfig?.sourceField
+                                ? chunk[index].data[idConfig.sourceField]
+                                : chunk[index].id;
+                            const sequenceNumber = idConfig && importedSequenceNumber(collectionName, idConfig.prefix, sequenceValue);
+                            if (counterBeforeImport !== null && sequenceNumber !== null && sequenceNumber <= counterBeforeImport) {
+                                throw new Error(`Cannot import unused ${collectionName} ID ${sequenceValue}: it was already reserved. Existing records are skipped; use a new, higher ID.`);
+                            }
                             transaction.set(references[index], chunk[index].data);
                             created.push(chunk[index].id);
                         });
@@ -656,6 +664,18 @@ import { auth, db } from '../../../js/firebase-config.js';
             return collectionName === 'settings'
                 ? doc(db, 'settings', id)
                 : doc(collection(db, collectionName), id);
+        }
+
+        function importedSequenceNumber(collectionName, prefix, value) {
+            const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const match = String(value || '').match(new RegExp(`^${escaped}-(\\d+)$`));
+            if (match) return Number(match[1]);
+            const legacyMatch = {
+                branches: /^BRA-(\d+)$/i,
+                staff: /^STA-(\d+)$/i,
+                ledgers: /^LD\/COREBIQ\/(\d+)$/i
+            }[collectionName]?.exec(String(value || ''));
+            return legacyMatch ? Number(legacyMatch[1]) : null;
         }
 
         function chunkImportRecords(records) {
@@ -1012,11 +1032,12 @@ import { auth, db } from '../../../js/firebase-config.js';
                 let completed = 0;
                 for (const [collectionName, records] of recordsByCollection) {
                     const idConfig = DOCUMENT_ID_CONFIG.find(config => config.collection === collectionName);
+                    let counterBeforeImport = null;
                     if (idConfig) {
                         const importedSequenceValues = idConfig.sourceField
                             ? records.map(record => record.data[idConfig.sourceField])
                             : records.map(record => record.id);
-                        await advanceDocumentIdCounter(
+                        counterBeforeImport = await advanceDocumentIdCounter(
                             db, collectionName, idConfig.prefix, importedSequenceValues, true
                         );
                     }
@@ -1028,6 +1049,13 @@ import { auth, db } from '../../../js/firebase-config.js';
                             const created = [];
                             snapshots.forEach((snapshot, index) => {
                                 if (snapshot.exists()) return;
+                                const sequenceValue = idConfig?.sourceField
+                                    ? chunk[index].data[idConfig.sourceField]
+                                    : chunk[index].id;
+                                const sequenceNumber = idConfig && importedSequenceNumber(collectionName, idConfig.prefix, sequenceValue);
+                                if (counterBeforeImport !== null && sequenceNumber !== null && sequenceNumber <= counterBeforeImport) {
+                                    throw new Error(`Cannot import unused ${collectionName} ID ${sequenceValue}: it was already reserved. Existing records are skipped; use a new, higher ID.`);
+                                }
                                 transaction.set(references[index], chunk[index].data);
                                 created.push(chunk[index].id);
                             });
