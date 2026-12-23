@@ -7,3 +7,6 @@
 
 @media screen and (max-width:850px){.panel .actions,.panel .invoice-actions,.report-tools .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.panel .actions>.btn,.panel .invoice-actions>.btn,.report-tools .actions>.btn{min-height:44px;height:auto;padding:8px 6px;font-size:12px;gap:5px}.history-actions{display:grid;grid-template-columns:1fr;gap:6px}.history-actions .btn{width:100%;min-height:44px;padding:6px;font-size:11px}.quick-grid{align-items:stretch}.install-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}}
 @media screen and (max-width:320px){.panel .actions,.panel .invoice-actions,.report-tools .actions{grid-template-columns:1fr}}
+
+/* Navigation touch feedback: selected icon pill only */
+@media screen and (max-width:850px){.nav3,.nav3 button,.nav3 button *{-webkit-tap-highlight-color:transparent}.nav3 button,.nav3 button:active,.nav3 button:hover,.nav3 button:focus,.nav3 button[aria-current=true]{background:transparent!important;box-shadow:none!important}.nav3 button .navicon{background:transparent}.nav3 button[aria-current=true] .navicon{background:#d3e3fd!important;color:#0b57d0}.nav3 button:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}.nav3 button:focus:not(:focus-visible){outline:none}}
