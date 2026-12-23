@@ -4,3 +4,6 @@
 
 @media screen and (max-width:850px){.panel .invoice-actions{gap:8px}.panel .invoice-actions .btn{padding:6px;font-size:12px;border-radius:10px}}
 @media screen and (max-width:360px){.panel .invoice-actions .btn{font-size:11px;gap:4px}.panel .invoice-actions .btn svg{width:16px;height:16px;flex-basis:16px}}
+
+@media screen and (max-width:850px){.panel .actions,.panel .invoice-actions,.report-tools .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.panel .actions>.btn,.panel .invoice-actions>.btn,.report-tools .actions>.btn{min-height:44px;height:auto;padding:8px 6px;font-size:12px;gap:5px}.history-actions{display:grid;grid-template-columns:1fr;gap:6px}.history-actions .btn{width:100%;min-height:44px;padding:6px;font-size:11px}.quick-grid{align-items:stretch}.install-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}}
+@media screen and (max-width:320px){.panel .actions,.panel .invoice-actions,.report-tools .actions{grid-template-columns:1fr}}
