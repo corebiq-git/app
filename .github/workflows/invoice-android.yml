@@ -1,0 +1,40 @@
+name: CM Invoice Pro Android
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/invoice/inventory/android/**'
+      - '.github/workflows/invoice-android.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/invoice/inventory/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Bundle web libraries
+        run: |
+          mkdir -p app/src/main/assets/assets/vendor
+          cd app/src/main/assets/assets/vendor
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js -o jspdf.js
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js -o autotable.js
+          curl -fsSL https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js -o lucide.js
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js -o qrcode.js
+      - run: gradle assembleDebug lintDebug
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: cd tools/invoice/inventory/android && gradle connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CM-Invoice-Pro-debug
+          path: tools/invoice/inventory/android/app/build/outputs/apk/debug/*.apk

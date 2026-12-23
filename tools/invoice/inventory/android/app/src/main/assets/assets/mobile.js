@@ -1,0 +1,1 @@
+(()=>{"use strict";const mq=matchMedia("(max-width:850px)");function update(){document.documentElement.classList.toggle("mobile-layout",mq.matches)}update();if(mq.addEventListener)mq.addEventListener("change",update);else mq.addListener(update);})();

@@ -1,0 +1,12 @@
+/* Mobile-only layout, independent of desktop and print. */
+@media screen and (max-width:850px){html,body{max-width:100%;overflow-x:clip}.nav3{padding-bottom:env(safe-area-inset-bottom,0px)}.nav3 button{flex:1;min-width:0}.hero-stats>div{min-width:0}.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-grid .quick{min-width:0;text-align:center}.quick-grid .quick b{overflow-wrap:anywhere}.history-actions .btn{min-height:44px}.gst-registration{gap:12px}.gst-registration label{min-height:44px}.fields input,.fields select,.fields textarea{max-width:100%;box-sizing:border-box}.sticky-preview{max-width:100%;overflow-x:auto}.report-tools .actions .btn{min-height:44px}}
+@media screen and (max-width:360px){.hero-stats small{font-size:10px}.quick-grid{gap:6px}.quick-grid .quick{padding:8px 4px}.nav3 button{font-size:11px}}
+
+@media screen and (max-width:850px){.panel .invoice-actions{gap:8px}.panel .invoice-actions .btn{padding:6px;font-size:12px;border-radius:10px}}
+@media screen and (max-width:360px){.panel .invoice-actions .btn{font-size:11px;gap:4px}.panel .invoice-actions .btn svg{width:16px;height:16px;flex-basis:16px}}
+
+@media screen and (max-width:850px){.panel .actions,.panel .invoice-actions,.report-tools .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.panel .actions>.btn,.panel .invoice-actions>.btn,.report-tools .actions>.btn{min-height:44px;height:auto;padding:8px 6px;font-size:12px;gap:5px}.history-actions{display:grid;grid-template-columns:1fr;gap:6px}.history-actions .btn{width:100%;min-height:44px;padding:6px;font-size:11px}.quick-grid{align-items:stretch}.install-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}}
+@media screen and (max-width:320px){.panel .actions,.panel .invoice-actions,.report-tools .actions{grid-template-columns:1fr}}
+
+/* Navigation touch feedback: selected icon pill only */
+@media screen and (max-width:850px){.nav3,.nav3 button,.nav3 button *{-webkit-tap-highlight-color:transparent}.nav3 button,.nav3 button:active,.nav3 button:hover,.nav3 button:focus,.nav3 button[aria-current=true]{background:transparent!important;box-shadow:none!important}.nav3 button .navicon{background:transparent}.nav3 button[aria-current=true] .navicon{background:#d3e3fd!important;color:#0b57d0}.nav3 button:focus-visible{outline:2px solid #0b57d0;outline-offset:-2px}.nav3 button:focus:not(:focus-visible){outline:none}}

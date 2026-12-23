@@ -1,0 +1,2 @@
+# CM Invoice Pro Android
+Native Android WebView package, API 29+, version 1.0. Build using JDK 17, Gradle 8.9 and Android SDK 35. Run the repository Android workflow to bundle pinned web dependencies, compile a debug APK and run an emulator launch test. Release signing is not configured. Login is a local demonstration gate, not secure authentication. No HEXA sample data. Native downloads and share chooser use Android storage APIs. Full invoice workflow testing is still required.
