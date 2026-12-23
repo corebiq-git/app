@@ -77,3 +77,5 @@ header.no-print .brand-home img[src*="header-logo"]{width:90px;height:48px;objec
 @media(max-width:850px){header.no-print .brand-home img[src*="header-logo"]{width:72px;height:44px}}
 
 #saveSettingsBtn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#0b57d0;color:white;border-color:#0b57d0}#saveSettingsBtn[hidden],#settingsSaved[hidden]{display:none!important}#settingsSaved{flex-basis:100%;font-size:13px} @media(max-width:630px){#saveSettingsBtn:not([hidden]){width:100%}}
+
+@media screen{.adjust-group{border:1px solid #dce3ea;border-radius:14px;padding:14px;margin:12px 0;background:#f8fafd}.adjust-group h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 12px}.adjust-group h3 svg{width:20px;height:20px}.adjust-group.add h3{color:#137333}.adjust-group.less h3{color:#b3261e}.adjust-group .fields{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:630px){.adjust-group .fields{grid-template-columns:minmax(0,1fr)}}}
