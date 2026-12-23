@@ -1,0 +1,10 @@
+{
+  "name": "TAXODIT Admin App",
+  "short_name": "TAXODIT",
+  "start_url": "../",
+  "display": "standalone",
+  "background_color": "#f0f4f9",
+  "theme_color": "#1a73e8",
+  "orientation": "portrait",
+  "scope": "../"
+}
