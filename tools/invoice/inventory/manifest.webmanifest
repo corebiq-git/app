@@ -1,0 +1,19 @@
+{
+  "name": "CM Invoice Pro | Inventory",
+  "short_name": "CM Invoice Pro",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#0756e5",
+  "description": "GST inventory invoice maker with A4 PDF download and local invoice storage",
+  "icons": [
+    {
+      "src": "assets/app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
