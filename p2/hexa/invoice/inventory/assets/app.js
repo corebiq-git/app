@@ -50,14 +50,19 @@ const bottomY=278-bottomHeight;
 const summ=[["Gross amount",c.gross],["Discount",c.discount],["Taxable value",c.taxable]];
 if(state.taxMode==="inter")summ.push(["IGST",c.gst]);else summ.push(["CGST",c.gst/2],["SGST",c.gst/2]);
 summ.push(["Other charges",num(state.charges)],["Invoice total",c.total],...(num(state.previousDue)?[["Add: Previous due",num(state.previousDue)]]:[]),["Less: Advance",num(state.received)],...(num(state.tds)?[["Less: TDS",num(state.tds)]]:[]),["Balance due",c.balance]);
+const upiId=String(state.bank.upi||"").trim();
+let paymentQR=null;
+if(upiId){if(!/^[^\s@]+@[^\s@]+$/.test(upiId))throw Error("Invalid UPI ID in Settings");if(typeof window.qrcode!=="function")throw Error("UPI QR library unavailable. Reconnect and reload before downloading.");paymentQR=window.qrcode(0,"M");paymentQR.addData("upi://pay?pa="+encodeURIComponent(upiId)+"&pn="+encodeURIComponent(state.bank.holder||state.company.name)+"&cu=INR");paymentQR.make()}
+const qrExtra=paymentQR?45:0;
 const summaryHeight=10+summ.length*6+4;
-if(after+Math.max(summaryHeight,20+wordsLines.length*4)>Math.max(100,bottomY-8)){doc.addPage();after=20}
+if(after+Math.max(summaryHeight,26+wordsLines.length*4+qrExtra)>Math.max(100,bottomY-8)){doc.addPage();after=20}
 doc.setTextColor(...ink);doc.setFont("helvetica","bold");doc.text("Total Qty: "+c.qty+"  |  Total Weight: "+money(c.kg)+" kg",12,after+4);
 doc.setFontSize(9);doc.text("AMOUNT IN WORDS",12,after+17);doc.setFont("helvetica","normal");doc.text(wordsLines,12,after+23);
+if(paymentQR){const qy=after+27+wordsLines.length*4;doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text("SCAN TO PAY VIA UPI",12,qy);const n=paymentQR.getModuleCount(),unit=32/(n+8);doc.setFillColor(255);doc.rect(12,qy+2,32,32,"F");doc.setFillColor(0);for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(paymentQR.isDark(row,col))doc.rect(12+(col+4)*unit,qy+2+(row+4)*unit,unit,unit,"F");doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(doc.splitTextToSize(upiId,54),48,qy+13);doc.text("Enter payment amount",48,qy+23);doc.setFontSize(9)}
 doc.setFillColor(...ink);doc.roundedRect(115,after,83,8,1,1,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.text("INVOICE SUMMARY",119,after+5.4);
 let ry=after+8;
 for(const [label,val] of summ){const total=label==="Invoice total",balance=label==="Balance due";doc.setFillColor(...(total?ink:balance?[221,234,248]:[245,247,250]));doc.rect(115,ry,83,6,"F");doc.setTextColor(...(total?[255,255,255]:ink));doc.setFont("helvetica",total||balance?"bold":"normal");doc.setFontSize(total||balance?10:9);doc.text(label,119,ry+4.2);doc.setFont("helvetica","bold");doc.text(money(val),194,ry+4.2,{align:"right"});ry+=6}
-let fy=Math.max(bottomY,ry+10,after+26+wordsLines.length*4);
+let fy=Math.max(bottomY,ry+10,after+26+wordsLines.length*4+qrExtra);
 if(fy+bottomHeight>278){doc.addPage();fy=Math.max(20,bottomY)}
 doc.setTextColor(...ink);doc.setDrawColor(190,201,214);doc.line(12,fy,198,fy);
 let ly=fy+7;const ensure=(height)=>{if(ly+height>276){doc.addPage();ly=20}};
