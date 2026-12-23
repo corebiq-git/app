@@ -10,10 +10,10 @@
   "description": "HEXA Super Market GST inventory invoice maker with A4 PDF download and local invoice storage",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "assets/app-icon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
