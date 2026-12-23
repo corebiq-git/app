@@ -1,3 +1,6 @@
 /* Mobile-only layout, independent of desktop and print. */
 @media screen and (max-width:850px){html,body{max-width:100%;overflow-x:clip}.nav3{padding-bottom:env(safe-area-inset-bottom,0px)}.nav3 button{flex:1;min-width:0}.hero-stats>div{min-width:0}.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-grid .quick{min-width:0;text-align:center}.quick-grid .quick b{overflow-wrap:anywhere}.history-actions .btn{min-height:44px}.gst-registration{gap:12px}.gst-registration label{min-height:44px}.fields input,.fields select,.fields textarea{max-width:100%;box-sizing:border-box}.sticky-preview{max-width:100%;overflow-x:auto}.report-tools .actions .btn{min-height:44px}}
 @media screen and (max-width:360px){.hero-stats small{font-size:10px}.quick-grid{gap:6px}.quick-grid .quick{padding:8px 4px}.nav3 button{font-size:11px}}
+
+@media screen and (max-width:850px){.panel .invoice-actions{gap:8px}.panel .invoice-actions .btn{padding:6px;font-size:12px;border-radius:10px}}
+@media screen and (max-width:360px){.panel .invoice-actions .btn{font-size:11px;gap:4px}.panel .invoice-actions .btn svg{width:16px;height:16px;flex-basis:16px}}
