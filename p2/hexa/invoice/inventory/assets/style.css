@@ -75,3 +75,5 @@ header .brand-home{display:inline-flex;align-items:center;justify-content:center
 /* v32: larger header brand, unchanged login and splash */
 header.no-print .brand-home img[src*="header-logo"]{width:90px;height:48px;object-fit:contain;border-radius:0;display:block}
 @media(max-width:850px){header.no-print .brand-home img[src*="header-logo"]{width:72px;height:44px}}
+
+#saveSettingsBtn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#0b57d0;color:white;border-color:#0b57d0}#saveSettingsBtn[hidden],#settingsSaved[hidden]{display:none!important}#settingsSaved{flex-basis:100%;font-size:13px} @media(max-width:630px){#saveSettingsBtn:not([hidden]){width:100%}}
