@@ -1,1 +1,202 @@
-<!doctype html><html lang="en" class="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f0f4f9"><title>CM Calculator</title><link rel="icon" href="../../assets/favicon.png"><link rel="apple-touch-icon" href="../../assets/app-icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=Roboto+Mono:wght@400;600&display=swap"><link rel="stylesheet" href="../../css/app.css"><link rel="stylesheet" href="../../css/index.css"><script src="https://unpkg.com/lucide@latest" defer></script><link rel="stylesheet" href="calculator.css"><script src="calculator.js" defer></script></head><body><div class="app-shell calc-shell"><header><a href="../../" aria-label="COREBIQ home"><img src="../../assets/logo-header.png" alt="COREBIQ"></a><div><h1>CM Calculator</h1><small>Financial tools</small></div><button data-tab="history" aria-label="History"><i data-lucide="history"></i></button></header><main><section id="calc"><div class="rainbow-border-wrap"><div class="display"><div class="display-top"><span>CALCULATOR</span><button id="copy" aria-label="Copy result"><i data-lucide="copy"></i></button></div><div id="expression"></div><output id="result" aria-live="polite">0</output></div></div><div class="keypad" id="keys"></div><div class="card"><h2>Quick Tools</h2><div class="quick"><button data-gst="add"><i data-lucide="plus-circle"></i>Add GST</button><button data-gst="extract"><i data-lucide="minus-circle"></i>Extract GST</button></div></div></section><section id="gst" hidden><div class="card"><h2>GST Calculator</h2><label>Amount (INR)<input id="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00"></label><label>GST rate (%)<input id="rate" type="number" min="0" max="100" step="any" value="18"></label><div id="rates" class="rates"></div><div class="quick"><button data-mode="add" class="selected">Add GST</button><button data-mode="extract">Extract GST</button></div><label>Supply type<select id="supply"><option value="local">Intra-state (CGST + SGST)</option><option value="inter">Inter-state (IGST)</option></select></label><div id="breakdown" aria-live="polite"></div><button id="saveGST" class="primary">Save calculation</button></div></section><section id="history" hidden><div class="card"><div class="heading"><h2>Saved history</h2><button id="clearHistory" aria-label="Clear history"><i data-lucide="trash-2"></i></button></div><div id="records"></div></div></section><footer><a href="https://corebiq.com"><img src="../../assets/poweredby.png" alt="Powered by CM"></a></footer></main><nav aria-label="Main navigation"><button data-tab="calc" class="active"><span><i data-lucide="calculator"></i></span>Calculator</button><button data-tab="gst"><span><i data-lucide="percent"></i></span>GST</button><button data-tab="history"><span><i data-lucide="history"></i></span>History</button></nav></div></body></html>
+<!doctype html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f0f4f9">
+  <title>Calc-IQ</title>
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/app-icon.png">
+  <link rel="stylesheet" href="../../css/app.css">
+  <link rel="stylesheet" href="../../css/index.css">
+  <script src="vendor/jsbi-umd.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="calculator.js" defer></script>
+</head>
+<body class="calc-page">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-standard" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h1m5 0h1m-7 4h1m5 0h1"/></symbol>
+    <symbol id="i-business" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a20 20 0 0 0 18 0M12 12v3"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 6v6h6m3-4v4l3 2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M22 7a2 2 0 0 0-2-2H9l-7 7 7 7h11a2 2 0 0 0 2-2zM12 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+  </svg>
+
+  <div class="app-shell calc-shell">
+    <header class="app-header">
+      <div class="brand">
+        <a class="brand-mark" href="../../" aria-label="COREBIQ home">
+          <img src="../../assets/logo-header.png" alt="">
+        </a>
+        <div>
+          <h1>Calc-IQ</h1>
+          <p>Powered by <strong>COREBIQ</strong></p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline history-button" id="show-history">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history" xlink:href="#i-history"/></svg>
+        History
+      </button>
+    </header>
+
+    <main class="calc-content">
+      <div class="modes" role="tablist" aria-label="Calculator mode">
+        <button type="button" id="tab-standard" class="btn mode" role="tab" aria-selected="true" aria-controls="standard">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-standard" xlink:href="#i-standard"/></svg>
+          Standard
+        </button>
+        <button type="button" id="tab-business" class="btn mode" role="tab" aria-selected="false" aria-controls="business" tabindex="-1">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-business" xlink:href="#i-business"/></svg>
+          Business
+        </button>
+      </div>
+
+      <section id="standard" role="tabpanel" aria-labelledby="tab-standard">
+        <div class="rainbow-border-wrap"><div class="display">
+          <div class="display-top">
+            <span class="display-caption">Calculation</span>
+            <span id="memory-marker" class="memory-marker" aria-label="Value in memory" hidden>M</span>
+            <button type="button" class="btn btn-icon copy-button" data-copy="standard" aria-label="Copy result">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" xlink:href="#i-copy"/></svg>
+            </button>
+          </div>
+          <div class="expression font-mono-num" id="expression" aria-label="Expression">&nbsp;</div>
+          <output class="readout font-mono-num" id="readout" aria-label="Calculator display" aria-live="off">0</output>
+          <p class="display-error" id="standard-error" hidden></p>
+        </div></div>
+
+        <div class="memory" aria-label="Memory controls">
+          <button type="button" class="btn btn-ghost" data-memory="clear" aria-label="Clear memory">MC</button>
+          <button type="button" class="btn btn-ghost" data-memory="recall" aria-label="Recall memory">MR</button>
+          <button type="button" class="btn btn-ghost" data-memory="add" aria-label="Add to memory">M+</button>
+          <button type="button" class="btn btn-ghost" data-memory="subtract" aria-label="Subtract from memory">M−</button>
+        </div>
+
+        <div class="keypad" aria-label="Calculator keypad">
+          <button type="button" class="btn btn-tonal key utility clear-key" data-key="clear" aria-label="All clear">AC</button>
+          <button type="button" class="btn btn-tonal key utility" data-key="backspace" aria-label="Backspace">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-delete" xlink:href="#i-delete"/></svg>
+          </button>
+          <button type="button" class="btn btn-tonal key utility" data-key="percent" aria-label="Percent">%</button>
+          <button type="button" class="btn key operator" data-key="/" aria-label="Divide">÷</button>
+          <button type="button" class="btn key number" data-key="7">7</button>
+          <button type="button" class="btn key number" data-key="8">8</button>
+          <button type="button" class="btn key number" data-key="9">9</button>
+          <button type="button" class="btn key operator" data-key="*" aria-label="Multiply">×</button>
+          <button type="button" class="btn key number" data-key="4">4</button>
+          <button type="button" class="btn key number" data-key="5">5</button>
+          <button type="button" class="btn key number" data-key="6">6</button>
+          <button type="button" class="btn key operator" data-key="-" aria-label="Subtract">−</button>
+          <button type="button" class="btn key number" data-key="1">1</button>
+          <button type="button" class="btn key number" data-key="2">2</button>
+          <button type="button" class="btn key number" data-key="3">3</button>
+          <button type="button" class="btn key operator" data-key="+" aria-label="Add">+</button>
+          <button type="button" class="btn key number sign-key" data-key="sign" aria-label="Change sign">+/−</button>
+          <button type="button" class="btn key number" data-key="0">0</button>
+          <button type="button" class="btn key number" data-key="." aria-label="Decimal point">.</button>
+          <button type="button" class="btn btn-primary key equals-key" data-key="equals" aria-label="Equals">=</button>
+        </div>
+        <div class="gst-quick" aria-label="GST shortcuts">
+          <button type="button" class="btn btn-outline" data-quick-gst="add-tax">Add GST</button>
+          <button type="button" class="btn btn-outline" data-quick-gst="remove-tax">Extract GST</button>
+        </div>
+      </section>
+
+      <section id="business" role="tabpanel" aria-labelledby="tab-business" hidden>
+        <div class="rainbow-border-wrap"><div class="display">
+          <div class="display-top">
+            <span class="display-caption" id="business-caption">Total including GST</span>
+            <button type="button" class="btn btn-icon copy-button" data-copy="business" aria-label="Copy business result" disabled>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy" xlink:href="#i-copy"/></svg>
+            </button>
+          </div>
+          <div class="expression font-mono-num" id="business-expression">&nbsp;</div>
+          <output class="readout font-mono-num" id="business-total" for="business-amount business-rate" aria-label="Business result" aria-live="off">—</output>
+        </div></div>
+
+        <form class="business-form" id="business-form" novalidate>
+          <div>
+            <label for="business-tool">Calculation type</label>
+            <select class="field" id="business-tool">
+              <option value="add-tax">Add GST</option>
+              <option value="remove-tax">Extract GST</option>
+              <option value="discount">Discount</option>
+              <option value="markup">Markup</option>
+              <option value="margin">Target margin</option>
+            </select>
+          </div>
+          <div class="business-fields">
+            <div>
+              <label for="business-amount" id="amount-label">Net amount</label>
+              <input class="field" id="business-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="24">
+            </div>
+            <div>
+              <label for="business-rate" id="rate-label">GST rate (%)</label>
+              <input class="field" id="business-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="12" value="18">
+            </div>
+          </div>
+          <div id="gst-options">
+            <div class="gst-rates" aria-label="GST rate shortcuts">
+              <button type="button" class="btn btn-outline" data-rate="0">0%</button>
+              <button type="button" class="btn btn-outline" data-rate="3">3%</button>
+              <button type="button" class="btn btn-outline" data-rate="5">5%</button>
+              <button type="button" class="btn btn-outline" data-rate="12">12%</button>
+              <button type="button" class="btn btn-outline" data-rate="18">18%</button>
+              <button type="button" class="btn btn-outline" data-rate="28">28%</button>
+              <button type="button" class="btn btn-outline" data-rate="40">40%</button>
+            </div>
+            <label for="gst-supply">Supply type</label>
+            <select class="field" id="gst-supply">
+              <option value="local">Intra-state (CGST + SGST)</option>
+              <option value="inter">Inter-state (IGST)</option>
+            </select>
+          </div>
+          <dl class="business-breakdown" id="business-breakdown" hidden>
+            <div class="business-difference">
+              <dt id="business-difference-label">GST amount</dt>
+              <dd id="business-difference">—</dd>
+            </div>
+            <div class="gst-breakdown" id="gst-breakdown" hidden></div>
+          </dl>
+          <p id="business-error" class="form-error" hidden></p>
+          <button type="submit" class="btn btn-primary calculate-button">
+            Calculate
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" xlink:href="#i-arrow"/></svg>
+          </button>
+        </form>
+      </section>
+    </main>
+    <footer class="calc-footer">
+      <a href="https://corebiq.com"><img src="../../assets/poweredby.png" alt="Powered by COREBIQ"></a>
+    </footer>
+  </div>
+
+  <div class="sheet-overlay" id="history-overlay" hidden>
+    <section class="history-sheet" role="dialog" aria-modal="true" aria-labelledby="history-title" tabindex="-1">
+      <div class="sheet-header">
+        <h2 id="history-title">History</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="close-history" aria-label="Close history">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close" xlink:href="#i-close"/></svg>
+        </button>
+      </div>
+      <p class="history-empty" id="history-empty">Your completed calculations will appear here.</p>
+      <ul class="history-list" id="history-list"></ul>
+      <div class="sheet-footer" id="history-footer" hidden>
+        <button type="button" class="btn btn-ghost" id="clear-history">Clear history</button>
+        <div id="history-confirm" hidden>
+          <p>Clear all saved calculations?</p>
+          <div class="sheet-actions">
+            <button type="button" class="btn btn-outline" id="cancel-clear">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirm-clear">Clear history</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="status-banner" id="notice" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
+</body>
+</html>

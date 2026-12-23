@@ -1,1 +1,598 @@
-'use strict';const $=id=>document.getElementById(id);let entry='0',acc=null,op=null,fresh=true,mode='add',records=[];try{const x=JSON.parse(localStorage.getItem('cm-calculator-history')||'[]');if(Array.isArray(x))records=x.filter(r=>r&&typeof r.label==='string'&&Number.isFinite(r.value)).slice(0,100)}catch{}const money=n=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});const norm=n=>Number.isFinite(n)?String(Number(n.toPrecision(12))):'Error';function draw(){$('result').textContent=entry;$('expression').textContent=acc===null?'':acc+' '+op;}function save(label,value){if(!Number.isFinite(value))return;records.unshift({label,value,date:new Date().toISOString()});records=records.slice(0,100);try{localStorage.setItem('cm-calculator-history',JSON.stringify(records))}catch{alert('History could not be saved on this device.')}historyView()}function compute(a,b,o){return o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:b===0?NaN:a/b}function key(k){if(k==='AC'){entry='0';acc=null;op=null;fresh=true}else if(k==='⌫'){if(!fresh)entry=entry.length>1?entry.slice(0,-1):'0';if(entry==='-')entry='0'}else if(k==='±'){if(entry!=='Error')entry=norm(-Number(entry))}else if(k==='%'){if(entry!=='Error')entry=norm(Number(entry)/100)}else if('0123456789.'.includes(k)){if(fresh||entry==='Error'){entry=k==='.'?'0.':k;fresh=false}else if(k!=='.'||!entry.includes('.')){if(entry.length<16)entry=entry==='0'&&k!=='.'?k:entry+k}}else if(['+','−','×','÷','='].includes(k)){if(entry==='Error')return;let n=Number(entry);if(acc!==null&&op&&!fresh){const label=acc+' '+op+' '+n;entry=norm(compute(acc,n,op));if(k==='=')save(label,Number(entry));}if(k==='='||entry==='Error'){acc=null;op=null}else{acc=Number(entry);op=k}fresh=true}draw()}const keys=['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','⌫','0','.','='];for(const k of keys){const b=document.createElement('button');b.textContent=k;b.className=k==='AC'?'clear':k==='='?'equal':['±','%','÷','×','−','+','⌫'].includes(k)?'op':'';b.onclick=()=>key(k);$('keys').append(b)}function tab(t){for(const id of ['calc','gst','history'])$(id).hidden=id!==t;document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='history')historyView();window.scrollTo(0,0)}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));gst()}document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.querySelectorAll('[data-gst]').forEach(b=>b.onclick=()=>{$('amount').value=Number.isFinite(Number(entry))?entry:'';setMode(b.dataset.gst);tab('gst')});for(const r of [0,3,5,12,18,28,40]){const b=document.createElement('button');b.textContent=r+'%';b.dataset.rate=r;b.onclick=()=>{$('rate').value=r;gst()};$('rates').append(b)}function gst(){const a=Number($('amount').value),r=Number($('rate').value);document.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rate)===r));if(!Number.isFinite(a)||!Number.isFinite(r)||a<0||r<0||r>100){$('breakdown').textContent='Enter a valid amount and rate.';return null}const round=n=>Math.round((n+Number.EPSILON)*100)/100;const base=round(mode==='add'?a:a/(1+r/100)),tax=round(mode==='add'?base*r/100:a-base),total=round(base+tax);const rows=[['Taxable value',base],...($('supply').value==='local'?[['CGST',round(tax/2)],['SGST',round(tax-round(tax/2))]]:[['IGST',tax]]),['Total GST',tax],['Invoice total',total]];$('breakdown').replaceChildren(...rows.map(([l,v])=>{const div=document.createElement('div');div.className='line';const span=document.createElement('span');span.textContent=l;const strong=document.createElement('strong');strong.textContent='₹'+money(v);div.append(span,strong);return div}));return {base,tax,total,a,r}}for(const id of ['amount','rate','supply'])$(id).addEventListener('input',gst);$('saveGST').onclick=()=>{const v=gst();if(v){save((mode==='add'?'Add':'Extract')+' GST '+v.r+'% · ₹'+money(v.a),mode==='add'?v.total:v.base);tab('history')}};function historyView(){$('records').replaceChildren();if(!records.length){$('records').textContent='No saved calculations yet.';return}for(const r of records){const div=document.createElement('div');div.className='record';const b=document.createElement('button');b.textContent=r.label+' = '+norm(r.value);const small=document.createElement('small');small.textContent=r.date?new Date(r.date).toLocaleString('en-IN'):'';b.append(small);b.onclick=()=>{entry=norm(r.value);acc=null;op=null;fresh=true;draw();tab('calc')};div.append(b);$('records').append(div)}}$('clearHistory').onclick=()=>{if(confirm('Clear all saved calculations?')){records=[];try{localStorage.removeItem('cm-calculator-history')}catch{}historyView()}};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(entry);$('copy').setAttribute('aria-label','Copied result')}catch{alert('Copy unavailable: '+entry)}};document.addEventListener('keydown',e=>{if(e.target.matches('input,select,button')||$('calc').hidden)return;const k=({'Enter':'=','Backspace':'⌫','Escape':'AC','*':'×','/':'÷','-':'−'})[e.key]||e.key;if(keys.includes(k)){e.preventDefault();key(k)}});draw();gst();historyView();window.lucide?.createIcons();
+"use strict";
+
+(() => {
+  const get = id => document.getElementById(id);
+  const q = selector => document.querySelector(selector);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const { evaluate, calculateBusiness, splitGST, combine, group } = CalcEngine;
+  const glyphs = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+  const operators = Object.keys(glyphs);
+  const STORAGE = "calc-iq/1";
+  const MAX_TOKENS = 80;
+  const HISTORY_LIMIT = 100;
+
+  const tools = {
+    "add-tax": ["Add GST", "Net amount", "GST rate (%)", "Total including GST", "GST amount"],
+    "remove-tax": ["Extract GST", "Gross amount", "GST rate (%)", "Amount before GST", "GST amount"],
+    discount: ["Discount", "Original price", "Discount (%)", "Price after discount", "Amount saved"],
+    markup: ["Markup", "Cost price", "Markup (%)", "Selling price", "Markup amount"],
+    margin: ["Target margin", "Cost price", "Margin (%)", "Selling price", "Gross profit"]
+  };
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE)) || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function previousHistory() {
+    try {
+      const items = JSON.parse(localStorage.getItem("cm-calculator-history"));
+      if (!Array.isArray(items)) return [];
+      return items.filter(item => item && typeof item.label === "string" && Number.isFinite(item.value))
+        .slice(0, HISTORY_LIMIT).map(item => ({
+          mode: "standard",
+          expression: item.label,
+          result: item.value.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 16 }),
+          date: item.date
+        }));
+    } catch (_) {
+      return [];
+    }
+  }
+
+  const saved = load();
+  let history = Array.isArray(saved.history) ? saved.history.slice(0, HISTORY_LIMIT) : previousHistory();
+  let memory = typeof saved.memory === "string" ? saved.memory : null;
+  let mode = saved.mode === "business" ? "business" : "standard";
+  let tokens = Array.isArray(saved.tokens) ? saved.tokens.slice(0, MAX_TOKENS) : [];
+  let entry = typeof saved.entry === "string" ? saved.entry : null;
+  let percent = saved.percent === true;
+  let solved = typeof saved.solved === "string" ? saved.solved : null;
+  let standardError = "";
+  let businessResult = null;
+  let noticeTimer;
+  const businessTool = get("business-tool");
+  const businessAmount = get("business-amount");
+  const businessRate = get("business-rate");
+  const gstSupply = get("gst-supply");
+  const isGST = tool => tool === "add-tax" || tool === "remove-tax";
+
+  function displayGST(value) {
+    const [whole, decimals = ""] = value.split(".");
+    const formatted = whole.replace(/(\d)(?=(?:\d{2})*\d{3}$)/g, "$1,");
+    return "₹" + formatted + "." + decimals.padEnd(2, "0");
+  }
+  const overlay = get("history-overlay");
+  const sheet = q(".history-sheet");
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify({
+        history, memory, mode, tokens, entry, percent, solved,
+        tool: businessTool.value, amount: businessAmount.value, rate: businessRate.value,
+        supply: gstSupply.value, businessComplete: Boolean(businessResult)
+      }));
+    } catch (_) {
+      // The calculator remains usable if local storage becomes unavailable.
+    }
+  }
+
+  function showNotice(message) {
+    const notice = get("notice");
+    clearTimeout(noticeTimer);
+    notice.textContent = message;
+    noticeTimer = setTimeout(() => { notice.textContent = ""; }, 1700);
+  }
+
+  function announce(message) {
+    get("announcement").textContent = message;
+  }
+
+  function setReadout(element, text) {
+    element.textContent = text;
+    element.dataset.fit = text.length > 17 ? "small" : text.length > 10 ? "medium" : "large";
+    element.scrollLeft = element.scrollWidth;
+  }
+
+  function setExpression(element, text) {
+    element.textContent = text || "\u00a0";
+    element.scrollLeft = element.scrollWidth;
+  }
+
+  function chooseMode(next) {
+    mode = next;
+    for (const name of ["standard", "business"]) {
+      const selected = name === mode;
+      const tab = get("tab-" + name);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      get(name).hidden = !selected;
+    }
+    if (next === "standard") renderStandard();
+    else renderBusiness();
+    persist();
+  }
+
+  function currentOperand() {
+    return { text: entry === null ? "0" : entry, percent };
+  }
+
+  function completeTokens() {
+    if (entry !== null) return [...tokens, currentOperand()];
+    return tokens.length ? tokens.slice(0, -1) : [currentOperand()];
+  }
+
+  function expressionText(list) {
+    return list.map(token => typeof token === "string"
+      ? glyphs[token]
+      : group(token.text) + (token.percent ? "%" : "")
+    ).join(" ");
+  }
+
+  function numericDisplay() {
+    if (standardError) return null;
+    if (entry !== null) return percent ? evaluate([currentOperand()]) : entry;
+    return evaluate(completeTokens());
+  }
+
+  function renderStandard() {
+    let text = "0";
+    try {
+      text = standardError ? "Error" : group(numericDisplay());
+    } catch (_) {
+      text = "—";
+    }
+    setReadout(get("readout"), text);
+    setExpression(get("expression"), solved || (tokens.length
+      ? expressionText(entry === null ? tokens : [...tokens, currentOperand()])
+      : percent ? expressionText([currentOperand()]) : ""));
+    get("standard-error").hidden = !standardError;
+    get("standard-error").textContent = standardError;
+    get("memory-marker").hidden = memory === null;
+    q('[data-copy="standard"]').disabled = text === "Error" || text === "—";
+    for (const button of all(".operator")) {
+      button.classList.toggle("selected", entry === null && button.dataset.key === tokens[tokens.length - 1]);
+    }
+  }
+
+  function resetStandard() {
+    tokens = [];
+    entry = null;
+    percent = false;
+    solved = null;
+    standardError = "";
+  }
+
+  function finishStandard() {
+    const list = completeTokens();
+    try {
+      entry = evaluate(list);
+      solved = expressionText(list) + " =";
+      tokens = [];
+      percent = false;
+      addHistory({ mode: "standard", expression: solved, result: entry });
+      announce("Result " + group(entry));
+    } catch (error) {
+      standardError = error.message;
+      announce(standardError);
+    }
+  }
+
+  function enterDigit(key) {
+    if (solved || standardError) resetStandard();
+    if (percent) {
+      percent = false;
+      entry = null;
+    }
+    if (entry === null) entry = "0";
+    if (key === ".") {
+      if (!entry.includes(".")) entry += ".";
+    } else if (entry === "0" || entry === "-0") {
+      entry = entry === "-0" ? "-" + key : key;
+    } else if (entry.replace(/\D/g, "").length < 16) {
+      entry += key;
+    }
+  }
+
+  function enterOperator(key) {
+    if (standardError) return;
+    solved = null;
+    if (entry === null && tokens.length) {
+      tokens[tokens.length - 1] = key;
+    } else if (tokens.length < MAX_TOKENS) {
+      tokens.push(currentOperand(), key);
+      entry = null;
+      percent = false;
+    } else {
+      showNotice("Press equals to continue this calculation.");
+    }
+  }
+
+  function erase() {
+    if (standardError) standardError = "";
+    solved = null;
+    if (percent) {
+      percent = false;
+    } else if (entry !== null) {
+      entry = entry.slice(0, -1);
+      if (!entry || entry === "-") entry = null;
+    } else if (tokens.length) {
+      tokens.pop();
+      const operand = tokens.pop();
+      entry = operand.text;
+      percent = operand.percent;
+    }
+  }
+
+  function press(key) {
+    if (/^[0-9.]$/.test(key)) enterDigit(key);
+    else if (operators.includes(key)) enterOperator(key);
+    else if (key === "clear") resetStandard();
+    else if (key === "backspace") erase();
+    else if (key === "equals" && !solved && !standardError && (entry !== null || tokens.length)) finishStandard();
+    else if (key === "sign" && !standardError) {
+      solved = null;
+      entry = entry || "0";
+      entry = entry.startsWith("-") ? entry.slice(1) : "-" + entry;
+    } else if (key === "percent" && entry !== null && !standardError) {
+      solved = null;
+      percent = true;
+    }
+    renderStandard();
+    persist();
+  }
+
+  function useMemory(action) {
+    try {
+      if (action === "clear") {
+        memory = null;
+        showNotice("Memory cleared");
+      } else if (action === "recall") {
+        if (memory === null) return showNotice("Memory is empty");
+        if (solved || standardError) resetStandard();
+        entry = memory;
+        percent = false;
+        announce("Recalled " + group(entry));
+      } else {
+        const value = numericDisplay();
+        if (value === null) return;
+        memory = combine(memory || "0", action === "add" ? "+" : "-", value);
+        showNotice("Memory " + group(memory));
+      }
+      renderStandard();
+      persist();
+    } catch (error) {
+      showNotice(error.message);
+    }
+  }
+
+  function renderGSTBreakdown() {
+    const panel = get("gst-breakdown");
+    const applicable = isGST(businessTool.value);
+    get("gst-options").hidden = !applicable;
+    for (const button of all("[data-rate]")) {
+      const rate = businessRate.value;
+      button.setAttribute("aria-pressed", String(rate !== "" && Number(rate) === Number(button.dataset.rate)));
+    }
+    panel.hidden = !applicable || !businessResult;
+    panel.textContent = "";
+    if (panel.hidden) return;
+
+    const { amount, total, difference } = businessResult;
+    const isAdding = businessTool.value === "add-tax";
+    const taxRows = gstSupply.value === "inter"
+      ? [["IGST", difference]]
+      : splitGST(difference).map((tax, index) => [index === 0 ? "CGST" : "SGST", tax]);
+    for (const [label, value] of [
+      ["Taxable value", isAdding ? amount : total],
+      ...taxRows,
+      ["Invoice total", isAdding ? total : amount]
+    ]) {
+      const term = document.createElement("dt");
+      const detail = document.createElement("dd");
+      term.textContent = label;
+      detail.textContent = displayGST(value);
+      const row = document.createElement("div");
+      row.append(term, detail);
+      panel.append(row);
+    }
+  }
+
+  function renderBusiness() {
+    const labels = tools[businessTool.value];
+    const gst = isGST(businessTool.value);
+    get("amount-label").textContent = labels[1] + (gst ? " (INR)" : "");
+    get("rate-label").textContent = labels[2];
+    get("business-caption").textContent = labels[3];
+    get("business-difference-label").textContent = labels[4];
+    get("business-breakdown").hidden = !businessResult;
+    q('[data-copy="business"]').disabled = !businessResult;
+    setReadout(get("business-total"), businessResult ? (gst ? displayGST(businessResult.total) : group(businessResult.total)) : "—");
+    setExpression(get("business-expression"), businessResult ? businessResult.expression : "");
+    get("business-difference").textContent = businessResult
+      ? (gst ? displayGST(businessResult.difference) : group(businessResult.difference)) : "";
+    renderGSTBreakdown();
+  }
+
+  function clearBusinessFeedback() {
+    get("business-error").hidden = true;
+    for (const input of [businessAmount, businessRate]) {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
+  }
+
+  function refreshBusiness() {
+    businessResult = null;
+    clearBusinessFeedback();
+    renderBusiness();
+    persist();
+  }
+
+  function submitBusiness(record = true) {
+    clearBusinessFeedback();
+    const tool = businessTool.value;
+    const amount = businessAmount.value.trim().replace(/^\./, "0.");
+    const rate = businessRate.value.trim().replace(/^\./, "0.");
+    let invalidField;
+    try {
+      if (!/^\d{1,16}(?:\.\d{0,2})?$/.test(amount)) {
+        invalidField = businessAmount;
+        throw new Error("Enter an amount with up to 16 digits and 2 decimal places.");
+      }
+      if (!/^\d{1,5}(?:\.\d{0,4})?$/.test(rate) || Number(rate) > 10000) {
+        invalidField = businessRate;
+        throw new Error("Enter a rate from 0 to 10,000% with up to 4 decimal places.");
+      }
+      if (tool === "margin" && Number(rate) >= 100) {
+        invalidField = businessRate;
+        throw new Error("Target margin must be below 100%.");
+      }
+      if (isGST(tool) && Number(rate) > 100) {
+        invalidField = businessRate;
+        throw new Error("Enter a GST rate from 0 to 100%.");
+      }
+      if (tool === "discount" && Number(rate) > 100) {
+        invalidField = businessRate;
+        throw new Error("Discount must be 100% or less.");
+      }
+      const result = calculateBusiness(tool, amount, rate);
+      const expression = tools[tool][0] + " · " + group(amount) + " at " + group(rate) + "%";
+      businessResult = { ...result, amount: combine(amount, "+", "0"), expression };
+      if (record) {
+        addHistory({ mode: "business", expression, result: result.total, tool, amount, rate, supply: gstSupply.value });
+        announce(tools[tool][3] + " " + group(result.total));
+      }
+    } catch (error) {
+      businessResult = null;
+      if (record) {
+        get("business-error").textContent = error.message;
+        get("business-error").hidden = false;
+        if (invalidField) {
+          invalidField.setAttribute("aria-invalid", "true");
+          invalidField.setAttribute("aria-describedby", "business-error");
+          invalidField.focus();
+        } else {
+          announce(error.message);
+        }
+      }
+    }
+    renderBusiness();
+    persist();
+  }
+
+  function addHistory(item) {
+    const last = history[0];
+    if (!last || last.expression !== item.expression || last.result !== item.result || last.mode !== item.mode || last.supply !== item.supply) {
+      history = [{ ...item, date: new Date().toISOString() }, ...history.slice(0, HISTORY_LIMIT - 1)];
+    }
+  }
+
+  function renderHistory() {
+    const list = get("history-list");
+    list.textContent = "";
+    get("history-empty").hidden = history.length !== 0;
+    get("history-footer").hidden = history.length === 0;
+    history.forEach((item, index) => {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      const description = document.createElement("span");
+      const result = document.createElement("strong");
+      button.type = "button";
+      button.className = "history-entry";
+      button.dataset.history = String(index);
+      description.textContent = item.expression;
+      result.textContent = group(item.result);
+      button.append(description, result);
+      const savedAt = new Date(item.date);
+      if (item.date && !Number.isNaN(savedAt.getTime())) {
+        const date = document.createElement("time");
+        date.dateTime = savedAt.toISOString();
+        date.textContent = savedAt.toLocaleString("en-IN");
+        button.append(date);
+      }
+      row.append(button);
+      list.append(row);
+    });
+  }
+
+  function clearConfirmation(confirming) {
+    get("history-confirm").hidden = !confirming;
+    get("clear-history").hidden = confirming;
+    if (!overlay.hidden) get(confirming ? "cancel-clear" : "clear-history").focus();
+  }
+
+  function openHistory() {
+    renderHistory();
+    overlay.hidden = false;
+    clearConfirmation(false);
+    document.body.classList.add("history-open");
+    q(".calc-shell").setAttribute("aria-hidden", "true");
+    get("close-history").focus();
+  }
+
+  function closeHistory() {
+    overlay.hidden = true;
+    document.body.classList.remove("history-open");
+    q(".calc-shell").removeAttribute("aria-hidden");
+    get("show-history").focus();
+  }
+
+  function restoreHistory(item) {
+    closeHistory();
+    if (item.mode === "business") {
+      businessTool.value = item.tool;
+      businessAmount.value = item.amount;
+      businessRate.value = item.rate;
+      gstSupply.value = item.supply === "inter" ? "inter" : "local";
+      submitBusiness(false);
+    } else {
+      resetStandard();
+      entry = item.result;
+      solved = item.expression;
+    }
+    chooseMode(item.mode);
+  }
+
+  async function copyResult(source) {
+    let value;
+    try {
+      value = source === "standard" ? numericDisplay() : businessResult && businessResult.total;
+      if (value === null || value === undefined) return;
+      if (window.CalcIqClipboard && window.CalcIqClipboard.copyNumber(value)) {
+        showNotice("Result copied");
+        return;
+      }
+      const field = document.createElement("textarea");
+      field.className = "sr-only";
+      field.readOnly = true;
+      field.value = value;
+      const previousFocus = document.activeElement;
+      document.body.append(field);
+      field.select();
+      let copied;
+      try {
+        copied = document.execCommand("copy");
+      } finally {
+        field.remove();
+        if (previousFocus) previousFocus.focus();
+      }
+      if (!copied) await navigator.clipboard.writeText(value);
+      showNotice("Result copied");
+    } catch (_) {
+      showNotice("Could not copy the result");
+    }
+  }
+
+  function handleBack() {
+    if (!overlay.hidden) {
+      if (!get("history-confirm").hidden) clearConfirmation(false);
+      else closeHistory();
+      return true;
+    }
+    if (mode === "business") {
+      chooseMode("standard");
+      return true;
+    }
+    return false;
+  }
+
+  window.calcIqBack = handleBack;
+
+  for (const tab of all('[role="tab"]')) {
+    tab.addEventListener("click", () => chooseMode(tab.id.replace("tab-", "")));
+    tab.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? "standard" :
+        event.key === "End" || mode === "standard" ? "business" : "standard";
+      chooseMode(next);
+      get("tab-" + next).focus();
+    });
+  }
+
+  for (const key of all("[data-key]")) key.addEventListener("click", () => press(key.dataset.key));
+  for (const key of all("[data-memory]")) key.addEventListener("click", () => useMemory(key.dataset.memory));
+  for (const key of all("[data-copy]")) key.addEventListener("click", () => { void copyResult(key.dataset.copy); });
+  get("show-history").addEventListener("click", openHistory);
+  get("close-history").addEventListener("click", closeHistory);
+  get("clear-history").addEventListener("click", () => clearConfirmation(true));
+  get("cancel-clear").addEventListener("click", () => clearConfirmation(false));
+  get("confirm-clear").addEventListener("click", () => {
+    history = [];
+    persist();
+    renderHistory();
+    clearConfirmation(false);
+    get("close-history").focus();
+  });
+  overlay.addEventListener("click", event => { if (event.target === overlay) closeHistory(); });
+  get("history-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-history]");
+    if (button) restoreHistory(history[Number(button.dataset.history)]);
+  });
+
+  get("business-form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+    submitBusiness();
+  });
+  for (const button of all("[data-rate]")) button.addEventListener("click", () => {
+    businessRate.value = button.dataset.rate;
+    refreshBusiness();
+  });
+  for (const button of all("[data-quick-gst]")) button.addEventListener("click", () => {
+    let amount;
+    try { amount = numericDisplay(); } catch (_) {}
+    businessTool.value = button.dataset.quickGst;
+    if (amount && Number(amount) > 0 && /^\d{1,16}(?:\.\d{1,2})?$/.test(amount)) {
+      businessAmount.value = amount;
+    }
+    refreshBusiness();
+    chooseMode("business");
+    get("tab-business").focus();
+    window.scrollTo(0, 0);
+  });
+  gstSupply.addEventListener("change", () => {
+    renderGSTBreakdown();
+    persist();
+  });
+  businessTool.addEventListener("change", refreshBusiness);
+  businessAmount.addEventListener("input", refreshBusiness);
+  businessRate.addEventListener("input", refreshBusiness);
+
+  document.addEventListener("keydown", event => {
+    if (!overlay.hidden) {
+      if (event.key === "Escape") handleBack();
+      if (event.key === "Tab") {
+        const buttons = [...sheet.querySelectorAll("button")].filter(button => button.getClientRects().length);
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+    if (mode !== "standard" || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Enter" && document.activeElement instanceof HTMLButtonElement) return;
+    const aliases = { Enter: "equals", "=": "equals", Escape: "clear", Delete: "clear", Backspace: "backspace", "%": "percent" };
+    const key = Object.prototype.hasOwnProperty.call(aliases, event.key) ? aliases[event.key] : event.key;
+    if (!/^[\d.]$/.test(key) && !operators.includes(key) && !Object.values(aliases).includes(key)) return;
+    event.preventDefault();
+    press(key);
+  });
+
+  if (Object.prototype.hasOwnProperty.call(tools, saved.tool)) businessTool.value = saved.tool;
+  if (typeof saved.amount === "string") businessAmount.value = saved.amount;
+  if (typeof saved.rate === "string") businessRate.value = saved.rate;
+  if (saved.supply === "inter") gstSupply.value = "inter";
+  if (saved.businessComplete) submitBusiness(false);
+  chooseMode(mode);
+})();

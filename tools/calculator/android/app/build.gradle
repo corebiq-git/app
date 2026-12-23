@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.corebiq.calciq'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'com.corebiq.calciq'
+        minSdk 26
+        targetSdk 36
+        versionCode 2
+        versionName '1.1.0'
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+
+def repositoryRoot = rootProject.layout.projectDirectory.dir('../../..')
+def webAssets = layout.buildDirectory.dir('generated/calculator-web-assets')
+
+def syncCalculatorWebAssets = tasks.register('syncCalculatorWebAssets', Sync) {
+    into webAssets
+    from(repositoryRoot.dir('tools/calculator')) {
+        include 'index.html', 'engine.js', 'calculator.js', 'fonts/**', 'vendor/**'
+        into 'tools/calculator'
+    }
+    from(repositoryRoot.dir('css')) {
+        include 'app.css', 'index.css'
+        into 'css'
+    }
+    from(repositoryRoot.dir('assets')) {
+        include 'favicon.png', 'app-icon.png', 'logo-header.png', 'poweredby.png'
+        into 'assets'
+    }
+}
+
+android.sourceSets.main.assets.srcDir(webAssets)
+tasks.named('preBuild').configure {
+    dependsOn syncCalculatorWebAssets
+}

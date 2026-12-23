@@ -1,0 +1,12 @@
+<resources>
+    <color name="launcher_blue">#0B57D0</color>
+    <string name="app_name">Calc-IQ</string>
+    <string name="browser_unavailable">No browser is available.</string>
+    <style name="Theme.CalcIQ" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F0F4F9</item>
+        <item name="android:colorAccent">#0B57D0</item>
+        <item name="android:statusBarColor">#F0F4F9</item>
+        <item name="android:navigationBarColor">#F0F4F9</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
