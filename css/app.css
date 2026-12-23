@@ -48,3 +48,6 @@
       scrollbar-width: none;
     }
 
+
+/* Shared COREBIQ light theme tokens */
+:root{--corebiq-surface:#f0f4f9;--corebiq-card:#fff;--corebiq-text:#1f1f1f;--corebiq-muted:#444746;--corebiq-border:#dce0e5;--corebiq-primary:#1a73e8;--corebiq-hero:#000;--corebiq-font:'Inter',sans-serif;--corebiq-display:'Outfit',sans-serif;--corebiq-mono:'Roboto Mono',monospace;}
