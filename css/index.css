@@ -1,0 +1,74 @@
+    /* Mobile-First Android Frame */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      background-color: #f0f4f9;
+      color: #1f1f1f;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .dark .app-shell {
+      background-color: #131314;
+      color: #e3e3e3;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+      }
+      .dark .app-shell {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    /* Smooth Drawer, Sheet & Dropdown Transitions */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .dropdown-popup {
+      transform-origin: top left;
+      transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .dropdown-closed {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.95);
+      pointer-events: none;
+    }
+    .dropdown-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Material 3 Active Nav Pill */
+    .nav-pill-active {
+      background-color: #c2e7ff;
+      color: #001d35;
+    }
+    .dark .nav-pill-active {
+      background-color: #004a77;
+      color: #c2e7ff;
+    }
+
+    /* Sidebar Active Item */
+    .sidebar-item-active {
+      background-color: #c2e7ff;
+      color: #001d35;
+      font-weight: 600;
+    }
+    .dark .sidebar-item-active {
+      background-color: #004a77;
+      color: #c2e7ff;
+      font-weight: 600;
+    }
+  
