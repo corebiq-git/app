@@ -1162,3 +1162,49 @@
         hyphens: auto;
     }
 }
+
+/* Welcome hero — dark charcoal / teal reference design. */
+#view-dashboard .care-dashboard-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 0;
+    gap: clamp(18px, 3vw, 28px);
+    padding: clamp(20px, 4vw, 34px);
+    border: 1px solid #344047;
+    border-radius: 26px;
+    background: linear-gradient(115deg, #202724 0%, #252d31 55%, #303b48 100%) !important;
+    color: #f5f7f5;
+    box-shadow: 0 8px 24px rgba(20,30,35,.10);
+}
+#view-dashboard .care-dashboard-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 12% 4% 12% auto;
+    width: min(34%, 180px);
+    background: url("../../assets/app-icon.png") center / contain no-repeat;
+    opacity: .09;
+    pointer-events: none;
+}
+#view-dashboard .care-hero-greeting { color: #e0e5e2; font-size: clamp(14px, 2.4vw, 19px); margin: 0 0 8px; }
+#view-dashboard .care-dashboard-hero .care-hero-copy h1 {
+    color: #28b99a !important;
+    font-size: clamp(26px, 5vw, 42px) !important;
+    font-weight: 750 !important;
+    letter-spacing: -.025em;
+    line-height: 1.15;
+}
+#view-dashboard .care-hero-overview { color: #f5f7f5; font-size: clamp(14px, 2.5vw, 20px); margin: 12px 0 0; line-height: 1.45; }
+#view-dashboard .care-hero-footer { border-top: 1px solid rgba(255,255,255,.16); padding-top: 16px; gap: 10px 16px; }
+#view-dashboard .care-hero-date { color: #e0e5e2; gap: 7px 14px; font-variant-numeric: tabular-nums; }
+#view-dashboard .care-hero-date-item { font-size: clamp(12px, 2vw, 16px); white-space: nowrap; }
+#view-dashboard .care-hero-date-item :is(.material-symbols-rounded,svg) { color: #28b99a; width: 18px; height: 18px; flex-shrink: 0; }
+#view-dashboard .care-hero-add summary { background: #f4f5ef; color: #202724; border: 0; border-radius: 16px; min-height: 48px; padding: 0 20px; font-weight: 700; }
+#view-dashboard .care-hero-add summary:focus-visible { outline-color: #28b99a; }
+#view-dashboard .care-hero-options { border-radius: 14px; z-index: 20; }
+@media (max-width: 480px) {
+    #view-dashboard .care-dashboard-hero { border-radius: 22px; padding: 20px 18px; gap: 20px; }
+    #view-dashboard .care-hero-footer { gap: 10px; }
+    #view-dashboard .care-hero-date { flex-direction: column; align-items: flex-start; gap: 5px; }
+    #view-dashboard .care-hero-add summary { padding: 0 15px; min-height: 46px; }
+}
