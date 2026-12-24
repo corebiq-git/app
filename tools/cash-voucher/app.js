@@ -282,7 +282,7 @@
   function renderCategories() {
     var root = document.getElementById("categoryGrid");
     var empty = document.getElementById("categoriesEmpty");
-    var typeIcons = { Asset: "landmark", Liability: "hand-coins", Equity: "badge-indian-rupee", Income: "trending-up", Expense: "trending-down", Transfer: "arrow-left-right" };
+    var typeIcons = { Asset: "landmark", Liability: "hand-coins", Equity: "wallet", Income: "trending-up", Expense: "trending-down", Transfer: "arrow-left-right" };
     empty.hidden = state.categories.length > 0;
     root.innerHTML = state.categories.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (category) {
       var used = state.ledgers.filter(function (ledger) { return ledger.categoryId === category.id; }).length;
@@ -356,7 +356,8 @@
     var cash = getCashLedger();
     var id = editId || nextTransactionId(date);
     var amount = Number(document.getElementById("transactionAmount").value) || 0;
-    var temp = { id: id, date: date, amount: amount, ledgerIn: document.getElementById("ledgerIn").value, ledgerOut: document.getElementById("ledgerOut").value, createdAt: "zz-preview" };
+    var existing = state.transactions.find(function (item) { return item.id === editId; });
+    var temp = { id: id, date: date, amount: amount, ledgerIn: document.getElementById("ledgerIn").value, ledgerOut: document.getElementById("ledgerOut").value, createdAt: existing ? existing.createdAt : "zz-preview" };
     var txs = state.transactions.filter(function (item) { return item.id !== editId; }).concat([temp]);
     var result = calculateBalances(txs);
     document.getElementById("balancePreview").textContent = money(cash ? (result.cashByTransaction[id] || 0) : 0);
@@ -603,3 +604,4 @@
   renderAll();
   iconRefresh();
 })();
+
