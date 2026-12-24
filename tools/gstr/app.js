@@ -273,8 +273,8 @@
   }
 
   function supplierStateCode() {
-    const match = String(state.company.gstin || "").toUpperCase().match(/^(\d{2})/);
-    return match ? match[1] : "";
+    const gstin = String(state.company.gstin || "").toUpperCase();
+    return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin) ? gstin.slice(0, 2) : "";
   }
 
   function placeStateCode(place) {
@@ -287,11 +287,13 @@
     const taxable = number(row.taxableValue) * sign;
     const rate = number(row.rate) * (number(row.applicablePct || 100) / 100);
     let tax = taxable * rate / 100;
-    if (sectionKey === "exp" && String(row.exportType || "").toLowerCase().indexOf("without") >= 0) tax = 0;
+    const treatment = String(sectionKey === "exp" ? row.exportType : sectionKey === "cdnr" ? row.noteSupplyType : row.invoiceType || "").toLowerCase();
+    if ((sectionKey === "exp" || sectionKey === "b2b" || sectionKey === "cdnr") && treatment.indexOf("without payment") >= 0) tax = 0;
+    const sezSupply = treatment.indexOf("sez") >= 0;
     let igst = 0;
     let cgst = 0;
     let sgst = 0;
-    if (sectionKey === "exp" || !supplierStateCode() || !placeStateCode(row.pos) || supplierStateCode() !== placeStateCode(row.pos)) {
+    if (sectionKey === "exp" || sezSupply || !supplierStateCode() || !placeStateCode(row.pos) || supplierStateCode() !== placeStateCode(row.pos)) {
       igst = tax;
     } else {
       cgst = tax / 2;
