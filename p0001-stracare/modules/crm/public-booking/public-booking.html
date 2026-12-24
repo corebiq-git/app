@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="../../../css/care-dialogs.css">
 </head>
 <body>
-    <main class="booking-shell">
+    <main id="view-public-booking" class="booking-shell">
         <div class="booking-brand">
             <span class="care-brand"><img src="../../../assets/header-brand.png" alt="Care" width="343" height="115"></span>
         </div>
@@ -33,6 +33,11 @@
                         </select>
                         <p class="hint" id="branchHint" role="status">Loading available branches…</p>
                     </div>
+                    <div class="field full" id="homeCareAddressField" hidden>
+                        <label for="bookingHomeCareAddress">Home care visit address *</label>
+                        <textarea id="bookingHomeCareAddress" name="homeCareAddress" maxlength="300" minlength="5" autocomplete="street-address" placeholder="Enter the full visit address"></textarea>
+                        <p class="hint">Required when you choose Home Care.</p>
+                    </div>
                     <div class="field">
                         <label for="bookingName">Patient name *</label>
                         <input id="bookingName" name="name" type="text" autocomplete="name" maxlength="100" required placeholder="Full name">
@@ -47,8 +52,9 @@
                         <input id="bookingDate" name="date" type="date" required>
                     </div>
                     <div class="field">
-                        <label for="bookingTime">Preferred time * (9:00 AM–9:00 PM)</label>
-                        <input id="bookingTime" name="time" type="time" min="09:00" max="21:00" required>
+                        <label for="bookingTime">Preferred time * (9:30 AM–6:00 PM IST)</label>
+                        <input id="bookingTime" name="time" type="time" min="09:30" max="18:00" required>
+                        <p class="hint" id="bookingTimeHint" role="status"></p>
                     </div>
                     <div class="field full">
                         <label for="bookingNotes">Message (optional)</label>
