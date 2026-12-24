@@ -14,6 +14,11 @@ const submitLabel = document.getElementById('bookingSubmitLabel');
 const branchHint = document.getElementById('branchHint');
 const notice = document.getElementById('bookingNotice');
 const mobileInput = document.getElementById('bookingMobile');
+const homeCareAddressField = document.getElementById('homeCareAddressField');
+const homeCareAddressInput = document.getElementById('bookingHomeCareAddress');
+const bookingTimeHint = document.getElementById('bookingTimeHint');
+const BOOKING_OPEN = '09:30';
+const BOOKING_CLOSE = '18:00';
 
 const localToday = () => {
     return new Intl.DateTimeFormat('en-CA', {
@@ -27,10 +32,21 @@ const bookingDateInput = document.getElementById('bookingDate');
 const bookingTimeInput = document.getElementById('bookingTime');
 function updateBookingDateLimits() {
     const today = localToday();
+    const selectedDate = bookingDateInput.value;
+    const currentTime = localTime();
+    const noTimesRemaining = selectedDate === today && currentTime >= BOOKING_CLOSE;
     bookingDateInput.min = today;
-    bookingTimeInput.min = bookingDateInput.value === today
-        ? (localTime() > '09:00' ? localTime() : '09:00')
-        : '09:00';
+    bookingTimeInput.min = selectedDate === today && currentTime > BOOKING_OPEN
+        ? currentTime
+        : BOOKING_OPEN;
+    bookingTimeInput.max = BOOKING_CLOSE;
+    bookingTimeInput.disabled = noTimesRemaining;
+    bookingTimeHint.textContent = noTimesRemaining
+        ? 'No times remain today. Please choose a future date.'
+        : '';
+    if (noTimesRemaining || (bookingTimeInput.value && bookingTimeInput.value < bookingTimeInput.min)) {
+        bookingTimeInput.value = '';
+    }
 }
 updateBookingDateLimits();
 bookingDateInput.addEventListener('change', updateBookingDateLimits);
@@ -79,6 +95,15 @@ async function loadBranches() {
 }
 loadBranches();
 
+function updateHomeCareAddressField() {
+    const isHomeCare = branchSelect.value === 'Home Care';
+    homeCareAddressField.hidden = !isHomeCare;
+    homeCareAddressInput.required = isHomeCare;
+    if (!isHomeCare) homeCareAddressInput.value = '';
+}
+branchSelect.addEventListener('change', updateHomeCareAddressField);
+updateHomeCareAddressField();
+
 form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submitButton.disabled || !form.reportValidity()) return;
@@ -88,26 +113,48 @@ form.addEventListener('submit', async event => {
     const branch = branchSelect.value;
     const date = document.getElementById('bookingDate').value;
     const time = document.getElementById('bookingTime').value;
-    const notes = document.getElementById('bookingNotes').value.trim();
-    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || !date || date < localToday() || !time || (date === localToday() && time <= localTime()) || !/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(time)) {
-        showNotice('Please check the patient name, 10-digit mobile, branch, today or a future date, and time between 9:00 AM and 9:00 PM.', true);
+    const message = document.getElementById('bookingNotes').value.trim();
+    const homeCareAddress = branch === 'Home Care' ? homeCareAddressInput.value.trim() : '';
+    const requestNotes = [
+        message,
+        homeCareAddress ? `Home visit address: ${homeCareAddress}` : ''
+    ].filter(Boolean).join('\\n\\n');
+    if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || !date || date < localToday() || !time || (date === localToday() && time <= localTime()) || !/^(09:[3-5]\d|1[0-7]:[0-5]\d|18:00)$/.test(time)) {
+        const noTimesLeft = date === localToday() && localTime() >= BOOKING_CLOSE;
+        showNotice(noTimesLeft
+            ? 'No appointment times remain today. Please choose a future date.'
+            : 'Please check the patient name, 10-digit mobile, branch, today or a future date, and time between 9:30 AM and 6:00 PM IST.', true);
+        return;
+    }
+    if (branch === 'Home Care' && homeCareAddress.length < 5) {
+        showNotice('Enter the complete Home Care visit address.', true);
+        homeCareAddressInput.focus();
+        return;
+    }
+    if (requestNotes.length > 500) {
+        showNotice('The message and Home Care address together must be 500 characters or fewer.', true);
         return;
     }
 
     submitButton.disabled = true;
     submitLabel.textContent = 'Sending…';
     try {
-        await createPublicBooking({
+        const result = await createPublicBooking({
             name,
             mobile,
             branch,
             date,
             time,
-            notes
+            notes: message,
+            homeCareAddress
         });
+        const requestId = typeof result?.data?.id === 'string' ? result.data.id : '';
         form.reset();
+        updateHomeCareAddressField();
         updateBookingDateLimits();
-        showNotice('Your request has been sent. Our team will contact you to confirm your appointment.');
+        showNotice(
+            `Your request has been sent.${requestId ? ` Reference ID: ${requestId}.` : ''} Our team will contact you to confirm your appointment.`
+        );
     } catch (error) {
         console.error('Could not submit public appointment request:', error);
         const code = String(error?.code || '').replace(/^functions\//, '');
