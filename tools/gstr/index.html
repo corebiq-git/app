@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#f0f4f9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>GSTR Computation | COREBIQ</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../../assets/app-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <link rel="stylesheet" href="../../css/app.css">
+  <link rel="stylesheet" href="../../css/index.css">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="app-shell gstr-app">
+    <header class="topbar">
+      <a class="brand" href="../../index.html" aria-label="COREBIQ home">
+        <span class="brand-mark"><i data-lucide="receipt-text" aria-hidden="true"></i></span>
+        <span class="brand-copy"><b>COREBIQ</b><small>GSTR Computation</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="save-status" id="saveStatus"><i data-lucide="hard-drive" aria-hidden="true"></i> Saved on this device</span>
+        <button class="button button-soft" id="importButton" type="button"><i data-lucide="upload" aria-hidden="true"></i><span>Import CSV</span></button>
+        <button class="button button-soft" id="exportButton" type="button"><i data-lucide="download" aria-hidden="true"></i><span>Export CSV</span></button>
+        <button class="button button-primary" id="addEntryButton" type="button"><i data-lucide="plus" aria-hidden="true"></i><span>Add entry</span></button>
+      </div>
+    </header>
+
+    <div class="layout-shell">
+      <aside class="app-nav" aria-label="GSTR sections">
+        <div class="nav-caption">RETURN WORKSPACE</div>
+        <button class="nav-item active" type="button" data-view="summary"><i data-lucide="layout-dashboard"></i><span>Summary</span></button>
+        <div class="nav-caption nav-caption-spaced">OUTWARD SUPPLIES</div>
+        <button class="nav-item" type="button" data-view="b2b"><i data-lucide="building-2"></i><span>B2B invoices</span><em>4A</em></button>
+        <button class="nav-item" type="button" data-view="b2cs"><i data-lucide="receipt"></i><span>B2C others</span><em>7</em></button>
+        <button class="nav-item" type="button" data-view="cdnr"><i data-lucide="file-minus-2"></i><span>Credit / debit notes</span><em>9B</em></button>
+        <button class="nav-item" type="button" data-view="exp"><i data-lucide="plane"></i><span>Exports</span><em>6</em></button>
+        <button class="nav-item" type="button" data-view="exemp"><i data-lucide="circle-slash-2"></i><span>Nil / exempt / non-GST</span><em>8</em></button>
+        <div class="nav-caption nav-caption-spaced">SUMMARIES</div>
+        <button class="nav-item" type="button" data-view="hsn"><i data-lucide="barcode"></i><span>HSN summary</span><em>12</em></button>
+        <button class="nav-item" type="button" data-view="docs"><i data-lucide="files"></i><span>Documents issued</span><em>13</em></button>
+        <div class="nav-note"><i data-lucide="lock-keyhole"></i><span>Your draft stays in this browser.</span></div>
+      </aside>
+
+      <main class="workspace">
+        <section id="summaryView" class="view">
+          <div class="page-heading">
+            <div><p class="eyebrow">RETURN WORKSPACE</p><h1>GSTR-1 Computation</h1><p class="muted">Prepare, review and export your outward supply details.</p></div>
+            <button class="button button-outline" id="newDraftButton" type="button"><i data-lucide="file-plus-2"></i><span>New draft</span></button>
+          </div>
+
+          <section class="identity-card" aria-labelledby="identityTitle">
+            <div class="identity-heading">
+              <div class="identity-icon"><i data-lucide="building"></i></div>
+              <div><h2 id="identityTitle">Return details</h2><p>GSTIN, legal name and period are saved with this draft.</p></div>
+              <span class="draft-chip"><i data-lucide="circle-dot"></i> Draft</span>
+            </div>
+            <div class="identity-fields">
+              <label><span>GSTIN</span><input id="companyGstin" maxlength="15" autocomplete="off" autocapitalize="characters" placeholder="15-character GSTIN"></label>
+              <label class="legal-field"><span>Legal name</span><input id="companyName" maxlength="120" autocomplete="organization" placeholder="Registered legal name"></label>
+              <label><span>Tax period</span><input id="companyPeriod" type="month"></label>
+            </div>
+            <p class="identity-hint" id="identityHint">Enter the supplier GSTIN to calculate intra-state and inter-state tax splits.</p>
+          </section>
+
+          <div class="summary-grid" id="summaryCards"></div>
+
+          <div class="summary-columns">
+            <section class="panel summary-panel">
+              <div class="panel-heading"><div><h2>Tax computation</h2><p>Calculated from the taxable values, rates and places of supply entered below.</p></div><span class="panel-icon"><i data-lucide="calculator"></i></span></div>
+              <div class="tax-breakdown" id="taxBreakdown"></div>
+            </section>
+            <section class="panel summary-panel">
+              <div class="panel-heading"><div><h2>Section summary</h2><p>Review record counts and taxable values by section.</p></div><span class="panel-icon"><i data-lucide="list-checks"></i></span></div>
+              <div class="section-summary" id="sectionSummary"></div>
+            </section>
+          </div>
+
+          <section class="notice-card" id="complianceNotice" hidden></section>
+          <p class="footnote"><i data-lucide="info"></i> This tool prepares a local computation draft. Review the figures and complete filing on the GST Portal.</p>
+        </section>
+
+        <section id="sectionView" class="view" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow" id="sectionEyebrow">GSTR-1 SECTION</p><h1 id="sectionTitle">B2B invoices</h1><p class="muted" id="sectionDescription"></p></div>
+            <div class="section-actions">
+              <button class="button button-outline" id="templateButton" type="button"><i data-lucide="file-down"></i><span>CSV template</span></button>
+              <button class="button button-primary" id="sectionAddButton" type="button"><i data-lucide="plus"></i><span>Add entry</span></button>
+            </div>
+          </div>
+          <div class="section-kpis" id="sectionKpis"></div>
+          <section class="panel data-panel">
+            <div class="table-tools">
+              <div class="record-count" id="recordCount"></div>
+              <label class="search-box"><i data-lucide="search"></i><input id="tableSearch" type="search" placeholder="Search this section" autocomplete="off"></label>
+            </div>
+            <div class="table-wrap" id="tableMount"></div>
+          </section>
+          <p class="footnote"><i data-lucide="hard-drive"></i> Changes save automatically in this browser. Use CSV export to keep a separate copy.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="app-dialog" id="entryDialog">
+    <form id="entryForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">MANUAL ENTRY</p><h2 id="entryDialogTitle">Add entry</h2></div><button class="icon-button" type="button" data-close="entryDialog" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <label class="dialog-section-picker"><span>GSTR-1 section</span><select id="entrySection"></select></label>
+      <div class="form-fields" id="entryFields"></div>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-close="entryDialog">Cancel</button><button class="button button-primary" type="submit"><i data-lucide="save"></i><span>Save entry</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="app-dialog compact-dialog" id="csvDialog">
+    <form id="csvForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">CSV TOOLS</p><h2>Import CSV</h2></div><button class="icon-button" type="button" data-close="csvDialog" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <p class="dialog-copy">Choose a GSTR-1 section and a CSV file with a header row. Matching rows will be added to that section.</p>
+      <label><span>Import into</span><select id="csvSection"></select></label>
+      <label class="file-drop"><i data-lucide="file-spreadsheet"></i><b>Select CSV file</b><small>Comma separated values (.csv)</small><input id="csvFile" type="file" accept=".csv,text/csv"></label>
+      <label class="check-row"><input id="replaceRows" type="checkbox"><span>Replace existing rows in this section</span></label>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-close="csvDialog">Cancel</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
