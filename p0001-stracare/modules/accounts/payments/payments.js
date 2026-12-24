@@ -3,7 +3,7 @@ import { readBranches } from '../../../js/firebase-reads.js';
         import { readTransactionTypePage, readTransactionTypeTotals } from '../../../js/transaction-queries.js';
         import { normalizeDateKey } from '../../../js/date-utils.js';
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, getDocs, updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         const formatVoucherTotal = value => window.formatCorebiqCurrency ? window.formatCorebiqCurrency(value) : `${String.fromCharCode(8377)}${(Number(value) || 0).toFixed(2)}`;
 
