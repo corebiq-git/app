@@ -508,7 +508,8 @@ window.convertPublicBooking=async requestId=>{
   const patientQuery=query(
     collection(db,'patients'),
     where('mobile','==',request.mobile),
-    where('branch','==',request.branch)
+    where('branch','==',request.branch),
+    limit(1)
   );
   const patientSnapshot=await getDocs(patientQuery);
   const existingPatient=patientSnapshot.docs[0]?.data()||null;
@@ -1396,7 +1397,7 @@ window.importAppointmentsCSV=async file=>{
         if(!window.currentUser||window.currentUser.role!=='admin'){if(r.branch!==window.currentUser.branch)throw Error('Branch mismatch')}
         const fee=parseFloat(r.fee)||0,adv=parseFloat(r.advance)||0,prev=parseFloat(r.prevDues)||0;
         const payload={mobile,name:r.name,age:r.age,gender:r.gender,category:r.category||'Normal',location:r.location,patientNotes:r.patientNotes,branch:r.branch,date:r.date,time:r.time,previousDate:r.previousDate,previousTime:r.previousTime,duration:r.duration,sessionsPerDay:r.sessionsPerDay,therapist:r.therapist,status:r.status||'Pending',statusKey:String(r.status||'Pending').trim().toLowerCase(),fee,advance:adv,balance:fee+prev-adv,prevDues:prev,notes:r.notes,paymentMode:r.paymentMode||'Cash',paymentReference:r.paymentReference,paymentRemarks:r.paymentRemarks,createdAt:new Date(),updatedAt:new Date()};
-        const patientQuery=query(collection(db,'patients'),where('mobile','==',mobile),where('branch','==',r.branch));
+        const patientQuery=query(collection(db,'patients'),where('mobile','==',mobile),where('branch','==',r.branch),limit(1));
         const patientSnapshot=await getDocs(patientQuery);
         const existingPatientId=patientSnapshot.docs[0]?.id;
         const patientId=existingPatientId||(
