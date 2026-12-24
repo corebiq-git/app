@@ -380,3 +380,8 @@ body{
         pointer-events: none;
     }
 }
+
+/* White navigation surfaces with subtle directional elevation. */
+#app-container #header-container { position: relative; z-index: 30; background: #FFFFFF; box-shadow: 0 4px 12px rgba(16,59,102,.10), 0 1px 3px rgba(16,59,102,.06); }
+#app-container #bottomnav-container .bottom-nav { background: #FFFFFF; box-shadow: 0 -4px 12px rgba(16,59,102,.10), 0 -1px 3px rgba(16,59,102,.06) !important; }
+@media print { #app-container #header-container, #app-container #bottomnav-container .bottom-nav { box-shadow: none !important; } }
