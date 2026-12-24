@@ -898,7 +898,7 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
   const notes = typeof data.notes === 'string' ? data.notes.trim() : '';
   const homeCareAddress = typeof data.homeCareAddress === 'string' ? data.homeCareAddress.trim() : '';
   const isHomeCare = branch === 'Home Care';
-  const requestNotes = [notes, homeCareAddress ? `Home visit address: ${homeCareAddress}` : ''].filter(Boolean).join('\\n\\n');
+  const requestNotes = [notes, homeCareAddress ? `Home visit address: ${homeCareAddress}` : ''].filter(Boolean).join('\n\n');
   const { date: today, time: currentTime } = indiaDateAndTime();
   if (name.length < 2 || name.length > 100 || !/^[0-9]{10}$/.test(mobile) || !branch || branch.length > 100 ||
       !validBookingDate(date) || date < today || (date === today && time <= currentTime) ||
