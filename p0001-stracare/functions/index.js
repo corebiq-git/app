@@ -905,7 +905,7 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
       !/^(09:[3-5][0-9]|1[0-7]:[0-5][0-9]|18:00)$/.test(time) ||
       (isHomeCare && (homeCareAddress.length < 5 || homeCareAddress.length > 300)) ||
       (!isHomeCare && homeCareAddress) || requestNotes.length > 500) {
-    throw new HttpsError('invalid-argument', 'Check the name, mobile, branch, date, time, and message fields.');
+    throw new HttpsError('invalid-argument', 'Check the name, mobile, branch, date, time, message, and Home Care address fields.');
   }
 
   const db = careFirestore();
