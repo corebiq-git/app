@@ -122,7 +122,7 @@ import { readBranches } from '../../../js/firebase-reads.js';
                     }
 
                     const tr = document.createElement('tr');
-                    tr.dataset.recordId = docSnap.id;
+                    tr.dataset.recordId = data.docId;
                     tr.innerHTML = `
                         <td data-label="Branch"><div class="branch-info"><span class="bid">${displayBranchId}</span><strong>${data.name || 'Unknown'}</strong></div></td>
                         <td data-label="Contact">${data.contact || '--'}</td>
