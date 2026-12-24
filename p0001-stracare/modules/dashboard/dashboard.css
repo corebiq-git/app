@@ -1199,7 +1199,7 @@
 #view-dashboard .care-hero-date { color: #e0e5e2; gap: 7px 14px; font-variant-numeric: tabular-nums; }
 #view-dashboard .care-hero-date-item { font-size: clamp(12px, 2vw, 16px); white-space: nowrap; }
 #view-dashboard .care-hero-date-item :is(.material-symbols-rounded,svg) { color: #28b99a; width: 18px; height: 18px; flex-shrink: 0; }
-#view-dashboard .care-hero-add summary { background: #f4f5ef; color: #202724; border: 0; border-radius: 16px; min-height: 48px; padding: 0 20px; font-weight: 700; }
+#view-dashboard .care-hero-add summary { background: #f4f5ef; color: #202724; border: 0; border-radius: 4px; min-height: 48px; padding: 0 20px; font-weight: 700; }
 #view-dashboard .care-hero-add summary:focus-visible { outline-color: #28b99a; }
 #view-dashboard .care-hero-options { border-radius: 14px; z-index: 20; }
 @media (max-width: 480px) {
