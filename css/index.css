@@ -575,3 +575,175 @@
   gap: 8px;
   align-items: baseline;
 }
+
+/* Keep the keypad inside the visible mobile viewport, including browser bars. */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 600px) {
+  .calc-page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  .calc-page .calc-shell {
+    --calc-gap: 7px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    min-height: 0;
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+
+  .calc-page .app-header {
+    min-height: 0;
+    margin-bottom: var(--calc-gap);
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: 4px;
+  }
+
+  .calc-page .brand { gap: 8px; }
+  .calc-page .brand-mark { width: 40px; height: 40px; }
+  .calc-page .brand h1 { font-size: 1.2rem; }
+  .calc-page .history-button.btn { height: 40px; }
+
+  .calc-page .calc-content {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--calc-gap);
+    min-height: 0;
+    padding-left: max(var(--calc-inset), env(safe-area-inset-left));
+    padding-right: max(var(--calc-inset), env(safe-area-inset-right));
+  }
+
+  .calc-page .modes { padding: 3px; margin: 0; }
+  .calc-page .mode.btn { height: 38px; }
+  .calc-page .calc-footer { margin-top: var(--calc-gap); }
+  .calc-page .history-sheet { max-height: 82dvh; }
+  .calc-page .calc-footer img { width: 78px; max-height: 24px; object-fit: contain; }
+
+  .calc-page #standard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: var(--calc-gap);
+    min-height: 0;
+  }
+
+  .calc-page #standard > * { grid-area: auto; }
+  .calc-page .memory,
+  .calc-page .gst-quick { margin: 0; gap: var(--calc-gap); }
+
+  .calc-page .display {
+    min-height: 0;
+    padding: 6px 13px 8px;
+  }
+
+  .calc-page .display-top { min-height: 0; }
+  .calc-page .copy-button.btn { width: 36px; height: 36px; padding: 0; }
+  .calc-page .expression { min-height: 0; margin-top: 0; line-height: 20px; }
+  .calc-page .readout {
+    font-size: 2rem;
+    font-size: clamp(2rem, 6dvh, 3.25rem);
+  }
+
+  .calc-page .readout[data-fit="medium"] { font-size: clamp(1.5rem, 6.5vw, 2.5rem); }
+  .calc-page .readout[data-fit="small"] { font-size: clamp(1rem, 3.6vw, 1.5rem); }
+
+  .calc-page .memory .btn,
+  .calc-page .gst-quick .btn {
+    height: 36px;
+    min-height: 0;
+  }
+
+  .calc-page .keypad {
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: var(--calc-gap);
+    min-height: 0;
+  }
+
+  .calc-page .key.btn { height: 100%; min-height: 0; }
+
+  .calc-page #business {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .calc-page .business-form {
+    margin-top: var(--calc-gap);
+    gap: var(--calc-gap);
+    padding: 10px 12px;
+  }
+
+  .calc-page .business-form label { margin-bottom: 3px; }
+  .calc-page .business-form .field,
+  .calc-page .calculate-button.btn { height: 38px; }
+  .calc-page .business-breakdown { gap: 4px; padding: 7px 8px; }
+  .calc-page .gst-breakdown { gap: 3px; padding-top: 4px; }
+  .calc-page .gst-rates {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0 0 var(--calc-gap);
+  }
+
+  .calc-page .gst-rates .btn { padding: 0; min-height: 36px; font-size: 0.72rem; }
+}
+
+@media (max-width: 600px) and (max-height: 640px) and (orientation: portrait),
+       (orientation: landscape) and (max-height: 440px) {
+  .calc-page .calc-shell { --calc-gap: 4px; }
+  .calc-page .brand-mark,
+  .calc-page .history-button.btn { height: 34px; }
+  .calc-page .mode.btn,
+  .calc-page .memory .btn,
+  .calc-page .gst-quick .btn { height: 30px; }
+  .calc-page .copy-button.btn { width: 32px; height: 32px; }
+  .calc-page .display {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    padding-top: 5px;
+    padding-bottom: 6px;
+  }
+
+  .calc-page .display-top { display: contents; }
+  .calc-page .display-caption { grid-area: 1 / 1; padding-right: 26px; }
+  .calc-page .memory-marker { grid-area: 1 / 1; justify-self: end; }
+  .calc-page .copy-button.btn { grid-area: 1 / 2 / 4 / 3; align-self: center; }
+  .calc-page .display > .expression { grid-area: 2 / 1; }
+  .calc-page .display > .readout { grid-area: 3 / 1; }
+  .calc-page .display-error { grid-column: 1 / -1; }
+  .calc-page .expression { line-height: 16px; }
+  .calc-page .calc-footer img { max-height: 17px; }
+  .calc-page .business-form .field,
+  .calc-page .calculate-button.btn { height: 34px; }
+  .calc-page .gst-rates .btn { min-height: 32px; }
+}
+
+@media (min-width: 480px) and (max-height: 600px) and (orientation: landscape) {
+  .calc-page .calc-shell { max-width: 870px; }
+
+  .calc-page #standard {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: start;
+  }
+
+  .calc-page #standard > .keypad {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+  }
+
+  .calc-page #business {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .calc-page #business .business-form { margin-top: 0; }
+}
