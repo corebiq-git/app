@@ -154,7 +154,7 @@
   --md3-on-primary-container: #001b3f;
   --md3-surface: #fff;
   --md3-surface-container: #f3f6fc;
-  --md3-surface-container-low: #f8f9fc;
+  --md3-surface-container-low: #FFFFFF;
   --md3-on-surface: #1f1f1f;
   --md3-on-surface-variant: #444746;
   --md3-outline: #747775;
@@ -169,7 +169,7 @@
   --care-outline-soft: #e2e8f0;
   --care-outline-focus: #91B9DF;
   --care-blue-wash: #DCECF9;
-  --care-canvas-soft: #f8fafc;
+  --care-canvas-soft: #FFFFFF;
   --care-surface-muted: #fafafa;
   --care-input-surface: #f4f7fc;
   --care-neutral-surface: #eef0f4;
@@ -206,7 +206,7 @@
   --component-gap: var(--space-md);
   --care-charcoal: #1f1f1f;
   --care-hero-min-height: clamp(100px, 10vw, 114px);
-  --care-canvas: #f8f9fc;
+  --care-canvas: #FFFFFF;
   --care-line: #e3e2dc;
   --care-yellow: var(--accent-soft);
   --care-gold: var(--accent);
