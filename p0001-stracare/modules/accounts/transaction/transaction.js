@@ -6,7 +6,7 @@ import { readLedgerTransactions } from "../../../js/ledger-view.js";
 import { readTransactionPage } from '../../../js/transaction-queries.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, runTransaction, orderBy, documentId, startAfter, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, getAggregateFromServer, sum, count, deleteDoc, doc, runTransaction, orderBy, documentId, startAfter, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.txnDataCache = {};
         window.allBranchesStringTxn = "";
