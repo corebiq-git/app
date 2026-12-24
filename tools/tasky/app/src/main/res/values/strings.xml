@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">TASKY</string>
+    <string name="corebiq_more_tools">More tools from COREBIQ</string>
+    <string name="corebiq_visit">Visit us</string>
+    <string name="corebiq_visit_accessibility">More tools from COREBIQ. Visit us at corebiq.com.</string>
+    <string name="corebiq_visit_unavailable">Open corebiq.com in a web browser.</string>
+    <string name="privacy_policy">TASKY is provided by COREBIQ. Tasks, notes, reminders and attached photos or recordings are stored in TASKY’s private storage on your device. TASKY has no account, analytics, advertising or cloud sync and does not send your entries to COREBIQ.\n\nMicrophone access is used when you choose to record a voice note. The Android camera or file picker supplies photos when you choose to attach them. Notification permission is used for reminders you create. You can change permissions through Android settings.\n\nEntries are kept until you delete them. Delete an entry or remove an attachment and save the change to remove it from TASKY. Clearing TASKY’s app data or uninstalling removes its saved entries. Originals in your photo library or file provider are managed separately.\n\nFor privacy questions, use the developer contact in TASKY’s Google Play listing.</string>
+</resources>

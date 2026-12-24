@@ -1,0 +1,14 @@
+<resources>
+    <style name="TaskyBaseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#876100</item>
+        <item name="android:windowBackground">#FBFAF7</item>
+        <item name="android:statusBarColor">#FBFAF7</item>
+    </style>
+    <style name="TaskyTheme" parent="TaskyBaseTheme">
+        <item name="android:navigationBarColor">#1A1D1D</item>
+    </style>
+    <color name="icon_background">#0C0C0C</color>
+</resources>

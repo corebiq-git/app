@@ -1,0 +1,6 @@
+<resources>
+    <item type="id" name="dashboard_scroll" />
+    <item type="id" name="search_input" />
+    <item type="id" name="editor_title" />
+    <item type="id" name="editor_details" />
+</resources>
