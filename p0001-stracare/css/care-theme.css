@@ -145,9 +145,9 @@
   --tracking-label: 0.03em;
 
   /* Canonical semantic tokens; legacy names remain compatible. */
-  --brand-primary: #2466B2;
-  --brand-primary-hover: #0A2552;
-  --brand-primary-soft: #E1ECFA;
+  --brand-primary: #1261A6;
+  --brand-primary-hover: #103B66;
+  --brand-primary-soft: #DCECF9;
   --md3-primary: var(--brand-primary);
   --md3-on-primary: #fff;
   --md3-primary-container: var(--brand-primary-soft);
@@ -167,13 +167,13 @@
   --care-text-muted: #64748b;
   --care-outline: #e1e4e2;
   --care-outline-soft: #e2e8f0;
-  --care-outline-focus: #A9C7E9;
-  --care-blue-wash: #E1ECFA;
+  --care-outline-focus: #91B9DF;
+  --care-blue-wash: #DCECF9;
   --care-canvas-soft: #f8fafc;
   --care-surface-muted: #fafafa;
   --care-input-surface: #f4f7fc;
   --care-neutral-surface: #eef0f4;
-  --care-success: #527D16;
+  --care-success: #007A59;
   --care-danger: #b3261e;
   --care-danger-bright: #ef4444;
   --care-disabled-surface: #f3f4f6;
@@ -183,9 +183,9 @@
   --care-slate: #475569;
   --care-black: #202124;
   --care-red-soft: #fce8e6;
-  --care-green-soft: #EDF7D9;
-  --accent: #9AD53D;
-  --accent-soft: #EDF7D9;
+  --care-green-soft: #E0F4EC;
+  --accent: #008A65;
+  --accent-soft: #E0F4EC;
   --care-panel-surface: #fff;
   --care-hero-surface: #f3f8ff;
   --care-hero-border-gradient: linear-gradient(105deg, var(--brand-primary) 0%, var(--care-success) 100%);
