@@ -1,7 +1,7 @@
 import { db } from "../../../js/firebase-config.js";
 import { readBranches } from '../../../js/firebase-reads.js';
 import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-import { collection, doc, runTransaction, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         // FIXED DATE BUG
         document.getElementById("estDate").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
