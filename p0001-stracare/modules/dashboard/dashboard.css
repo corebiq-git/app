@@ -989,3 +989,176 @@
         hyphens: auto;
     }
 }
+
+
+/* Mobile dashboard card alignment and quick tool wrapping */
+@media (max-width: 768px) {
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi.attendance,
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi.appointments {
+        display: grid !important;
+        grid-template-rows: 50px 40px minmax(0, 1fr) !important;
+        align-content: stretch;
+        align-items: stretch;
+        gap: 0 !important;
+        width: 100% !important;
+        height: clamp(184px, 53vw, 210px) !important;
+        min-height: 184px !important;
+        box-sizing: border-box;
+        padding: 12px !important;
+        overflow: hidden;
+        aspect-ratio: auto !important;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-heading {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-start !important;
+        gap: 7px;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        margin: 0 !important;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-icon {
+        width: 28px !important;
+        height: 28px !important;
+        flex: 0 0 28px !important;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-heading-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-heading-title {
+        font-size: clamp(11px, 2.9vw, 13px) !important;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-date-label {
+        font-size: clamp(10px, 2.6vw, 12px) !important;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-total {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 40px;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        font-size: clamp(28px, 7.2vw, 34px) !important;
+        line-height: 1;
+        text-align: center;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-count-chart-area {
+        display: block !important;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 8px 0 0 !important;
+        border-top: 1px solid var(--care-border-neutral) !important;
+        box-sizing: border-box;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi.attendance .dashboard-attendance-chart {
+        display: block !important;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi.attendance .dashboard-chart-legend,
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi.appointments .dashboard-appointment-legend {
+        display: grid !important;
+        align-content: start;
+        align-items: start;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        gap: 4px;
+        box-sizing: border-box;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi.attendance .dashboard-chart-legend {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi.appointments .dashboard-appointment-legend {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-chart-legend-item {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 3px;
+        width: 100%;
+        min-width: 0;
+        font-size: clamp(10px, 2.7vw, 12px) !important;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-chart-legend-item svg {
+        width: 17px;
+        height: 17px;
+        flex: none;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) .dashboard-chart-legend-item strong {
+        margin: 0 !important;
+        font-size: clamp(12px, 3.3vw, 15px) !important;
+        line-height: 1.1;
+    }
+
+    #view-dashboard .dashboard-calendar-kpi-row .dashboard-mini-kpi:is(.attendance, .appointments) :is(.dashboard-attendance-bar, .dashboard-appointment-donut) {
+        display: none !important;
+    }
+
+    #view-dashboard .dashboard-quick-tool-copy {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #view-dashboard .dashboard-quick-tool-name {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        font-size: clamp(10px, 2.7vw, 12px) !important;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        hyphens: auto;
+    }
+}
