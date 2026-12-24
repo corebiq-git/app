@@ -1423,7 +1423,82 @@ window.importAppointmentsCSV=async file=>{
     }
   }catch(e){console.error(e);alert('CSV import failed: '+e.message)}finally{document.getElementById('aptCsvInput').value=''}};
 window.exportAppointmentsCSV=()=>{const list=filteredAppointments();const rows=[CSV_HEADERS,...list.map(x=>{const d=x.data;return CSV_HEADERS.map(k=>k==='id'?x.id:d[k]??'')})];const csv=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`appointments-${todayISO()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-window.exportAptPDF=()=>window.print();
+
+/**
+ * Print a self-contained snapshot of the currently filtered appointment report.
+ * The application shell is intentionally excluded: on Android it uses a
+ * viewport-locked flex layout which otherwise shrinks to fit the paper.
+ */
+window.printAppointmentReport=()=>{
+  const report=document.getElementById('therapistWiseReportContent');
+  if(!report)return;
+  const rows=filteredAppointments();
+  const groups=groupAppointmentRows(rows);
+  const from=document.getElementById('filterDateFrom')?.value||'';
+  const to=document.getElementById('filterDateTo')?.value||'';
+  const selected=(id)=>document.getElementById(id)?.selectedOptions?.[0]?.textContent?.trim()||'';
+  const filters=[
+    from||to ? `Period: ${from ? window.formatIndianDate(from) : 'Any'} – ${to ? window.formatIndianDate(to) : 'Any'}` : 'Period: All dates',
+    document.getElementById('filterStatus')?.value ? `Status: ${selected('filterStatus')}` : '',
+    document.getElementById('filterCategory')?.value ? `Category: ${selected('filterCategory')}` : '',
+    document.getElementById('filterPayment')?.value ? `Payment: ${selected('filterPayment')}` : '',
+    document.getElementById('filterBranch')?.value ? `Branch: ${selected('filterBranch')}` : '',
+    document.getElementById('aptSearchInput')?.value?.trim() ? `Search: ${document.getElementById('aptSearchInput').value.trim()}` : ''
+  ].filter(Boolean);
+  const printable=report.cloneNode(true);
+  printable.querySelectorAll('.no-print,button,input,select,.act,.actions').forEach(node=>node.remove());
+  printable.querySelectorAll('th,td').forEach(cell=>{if(cell.hasAttribute('colspan'))return;});
+  const now=new Date();
+  const stamp=now.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+  const escapeHTML=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const styles=`
+    @page { size:A4 portrait; margin:12mm 10mm; }
+    *{box-sizing:border-box}
+    html,body{height:auto!important;min-height:0!important;overflow:visible!important}
+    body{margin:0;background:#fff;color:#172033;font:11px/1.45 Arial,Helvetica,sans-serif}
+    .print-heading{padding:0 0 12px;border-bottom:2px solid #174a89;margin-bottom:13px}
+    .print-heading h1{margin:0 0 4px;color:#174a89;font-size:19px}
+    .print-heading .sub{color:#536477;font-size:10px}
+    .print-filters{margin:8px 0;display:flex;flex-wrap:wrap;gap:5px 14px;color:#334155;font-size:10px}
+    .print-summary{display:flex;gap:24px;border:1px solid #dce4ec;background:#f6f9fc;padding:8px 11px;margin-bottom:13px}
+    .print-summary strong{font-size:13px;color:#163c72}
+    .therapist-report-meta{display:none}
+    .therapist-report-group{margin:0 0 15px;break-inside:auto;page-break-inside:auto}
+    .therapist-report-group h3{font-size:12px;background:#edf3fa;border-left:3px solid #174a89;color:#174a89;padding:7px 9px;margin:0 0 0;break-after:avoid;page-break-after:avoid}
+    .therapist-report-group h3 span{font-size:10px;font-weight:normal;float:right;color:#475569}
+    .therapist-report-table-wrap{overflow:visible!important;max-height:none!important}
+    table{width:100%!important;min-width:0!important;border-collapse:collapse;table-layout:auto}
+    thead{display:table-header-group}
+    th,td{text-align:left;vertical-align:top;padding:6px 5px;border:1px solid #dce4ec;font-size:9px;word-break:normal;overflow-wrap:anywhere}
+    th{background:#f1f5f9;color:#334155;font-size:9px}
+    tr{break-inside:avoid;page-break-inside:avoid}
+    .therapist-report-patient{font-weight:700}
+    .therapist-report-mobile{display:block;color:#64748b;font-size:9px}
+    .badge{display:inline;color:inherit;background:none!important;padding:0;font-size:9px;font-weight:600}
+    .empty{padding:30px 8px;text-align:center;color:#64748b}
+    .print-footer{font-size:9px;color:#6b7280;border-top:1px solid #dce4ec;margin-top:12px;padding-top:6px}
+    @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  `;
+  const w=window.open('','_blank');
+  if(!w){
+    alert('Please allow pop-ups to print the appointment report.');
+    return;
+  }
+  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Appointment Report</title><style>${styles}</style></head><body>
+    <header class="print-heading"><h1>Appointments by Doctor / Therapist</h1>
+      <div class="sub">Stra Care Centre for Physiotherapy · Printed ${escapeHTML(stamp)}</div>
+      <div class="print-filters">${filters.map(x=>`<span>${escapeHTML(x)}</span>`).join('')}</div>
+    </header>
+    <div class="print-summary"><span>Appointments: <strong>${rows.length}</strong></span><span>Therapists: <strong>${new Set(groups.map(([therapist])=>therapist)).size}</strong></span></div>
+    <main>${printable.innerHTML}</main>
+    <footer class="print-footer">Stra Care · Appointment schedule report</footer>
+    <script>window.addEventListener('load',()=>{setTimeout(()=>window.print(),200)});<\/script>
+  </body></html>`;
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+};
+window.exportAptPDF=()=>window.printAppointmentReport();
 window.openBulkReschedule=window.executeBulkReschedule;
 
 document.getElementById('aptModal').addEventListener('click',e=>{if(e.target.id==='aptModal')window.closeAppointmentForm()});
