@@ -2,7 +2,7 @@ import { db } from '../../../js/firebase-config.js';
 import { readBranches } from '../../../js/firebase-reads.js';
 import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
 import { branchDisplayId } from '../../../js/branch-identifiers.js';
-        import { collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+        import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
         mountA4PagePreview(document.getElementById('invoice-container'));
 
