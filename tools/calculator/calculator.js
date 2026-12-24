@@ -543,18 +543,6 @@
     businessRate.value = button.dataset.rate;
     refreshBusiness();
   });
-  for (const button of all("[data-quick-gst]")) button.addEventListener("click", () => {
-    let amount;
-    try { amount = numericDisplay(); } catch (_) {}
-    businessTool.value = button.dataset.quickGst;
-    if (amount && Number(amount) > 0 && /^\d{1,16}(?:\.\d{1,2})?$/.test(amount)) {
-      businessAmount.value = amount;
-    }
-    refreshBusiness();
-    chooseMode("business");
-    get("tab-business").focus();
-    window.scrollTo(0, 0);
-  });
   gstSupply.addEventListener("change", () => {
     renderGSTBreakdown();
     persist();
