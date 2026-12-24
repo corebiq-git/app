@@ -11,6 +11,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -61,15 +62,16 @@ public final class MainActivity extends Activity {
     }
 
     private WebView calculator;
+    private FrameLayout viewport;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         calculator = createCalculator();
-        FrameLayout viewport = new FrameLayout(this);
+        viewport = new FrameLayout(this);
         viewport.setBackgroundColor(PAGE_COLOR);
         viewport.addView(calculator, new FrameLayout.LayoutParams(-1, -1));
-        configureWindow(viewport);
+        configureWindow();
         setContentView(viewport);
         calculator.loadUrl(START_PAGE);
         if (Build.VERSION.SDK_INT >= 33) {
@@ -133,6 +135,7 @@ public final class MainActivity extends Activity {
         });
         // The WebView serves only the bundled, allowlisted app assets.
         view.addJavascriptInterface(new ResultClipboard(), "CalcIqClipboard");
+        view.addJavascriptInterface(new CalculatorDevice(), "CalcIqDevice");
         return view;
     }
 
@@ -151,30 +154,57 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void configureWindow(FrameLayout viewport) {
+    public final class CalculatorDevice {
+        @JavascriptInterface
+        public void tap() {
+            runOnUiThread(() -> calculator.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
+        }
+
+        @JavascriptInterface
+        public void setDarkTheme(boolean dark) {
+            runOnUiThread(() -> applyWindowTheme(dark));
+        }
+    }
+
+    private void configureWindow() {
         Window window = getWindow();
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false);
-            WindowInsetsController bars = window.getInsetsController();
-            if (bars != null) {
-                int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                bars.setSystemBarsAppearance(lightBars, lightBars);
-            }
             viewport.setOnApplyWindowInsetsListener((view, insets) -> {
                 var safe = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
                 return insets;
             });
-        } else if (Build.VERSION.SDK_INT >= 27) {
-            window.getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-            );
-        } else {
-            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-            window.setNavigationBarColor(Color.rgb(4, 30, 73));
+        }
+        applyWindowTheme(false);
+    }
+
+    private void applyWindowTheme(boolean dark) {
+        int background = dark ? Color.rgb(19, 19, 20) : PAGE_COLOR;
+        viewport.setBackgroundColor(background);
+        calculator.setBackgroundColor(background);
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = window.getInsetsController();
+            if (bars != null) {
+                int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                bars.setSystemBarsAppearance(dark ? 0 : lightBars, lightBars);
+            }
+        }
+        if (Build.VERSION.SDK_INT < 35) {
+            window.setStatusBarColor(background);
+            window.setNavigationBarColor(Build.VERSION.SDK_INT == 26 && !dark
+                ? Color.rgb(4, 30, 73) : background);
+        }
+        if (Build.VERSION.SDK_INT < 30) {
+            int flags = dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (!dark && Build.VERSION.SDK_INT >= 27) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            window.getDecorView().setSystemUiVisibility(flags);
         }
     }
 

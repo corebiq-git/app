@@ -1,8 +1,8 @@
-# Calc-IQ
+# CM Calc Pro
 
 **Powered by COREBIQ**
 
-Calc-IQ is an offline Android calculator with a standard keypad, memory controls, a copy button, and a local history of the last 100 completed calculations. The Business tab calculates GST-inclusive and GST-exclusive amounts, discounts, markups, and selling prices at a target gross margin.
+CM Calc Pro is an offline Android calculator with a standard keypad, memory controls, a copy button, and a local history of the last 100 completed calculations. The Business tab calculates GST-inclusive and GST-exclusive amounts, discounts, markups, and selling prices at a target gross margin.
 
 ## Build
 
@@ -10,7 +10,7 @@ Calc-IQ is an offline Android calculator with a standard keypad, memory controls
 2. Install Android SDK Platform 36 and Build Tools 36.0.0. The app runs on Android 8.0 (API 26) and later.
 3. Run `./gradlew :app:assembleDebug :app:bundleRelease` or use `gradlew.bat` on Windows.
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The unsigned Play bundle is written to `app/build/outputs/bundle/release/app-release.aab` and uses application ID `com.corebiq.calciq`. Sign the bundle with the upload key for Calc-IQ before submitting it in Play Console. The debug APK uses application ID `com.corebiq.calciq.debug`.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The unsigned Play bundle is written to `app/build/outputs/bundle/release/app-release.aab` and uses application ID `com.corebiq.calciq`. Sign the bundle with the upload key for CM Calc Pro before submitting it in Play Console. The debug APK uses application ID `com.corebiq.calciq.debug`.
 
 ## Calculation and storage
 

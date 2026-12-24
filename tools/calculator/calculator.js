@@ -54,6 +54,10 @@
   let standardError = "";
   let businessResult = null;
   let noticeTimer;
+  let darkTheme = saved.darkTheme === true;
+  let hapticFeedback = saved.hapticFeedback === true;
+  let activeSheet = null;
+  const shell = q(".calc-shell");
   const businessTool = get("business-tool");
   const businessAmount = get("business-amount");
   const businessRate = get("business-rate");
@@ -65,13 +69,11 @@
     const formatted = whole.replace(/(\d)(?=(?:\d{2})*\d{3}$)/g, "$1,");
     return "₹" + formatted + "." + decimals.padEnd(2, "0");
   }
-  const overlay = get("history-overlay");
-  const sheet = q(".history-sheet");
 
   function persist() {
     try {
       localStorage.setItem(STORAGE, JSON.stringify({
-        history, memory, mode, tokens, entry, percent, solved,
+        history, memory, mode, tokens, entry, percent, solved, darkTheme, hapticFeedback,
         tool: businessTool.value, amount: businessAmount.value, rate: businessRate.value,
         supply: gstSupply.value, businessComplete: Boolean(businessResult)
       }));
@@ -422,27 +424,55 @@
   function clearConfirmation(confirming) {
     get("history-confirm").hidden = !confirming;
     get("clear-history").hidden = confirming;
-    if (!overlay.hidden) get(confirming ? "cancel-clear" : "clear-history").focus();
+    if (activeSheet === "history") get(confirming ? "cancel-clear" : "clear-history").focus();
   }
 
-  function openHistory() {
-    renderHistory();
-    overlay.hidden = false;
-    clearConfirmation(false);
-    document.body.classList.add("history-open");
-    q(".calc-shell").setAttribute("aria-hidden", "true");
-    get("close-history").focus();
+  function openSheet(name) {
+    if (name === "history") {
+      renderHistory();
+      clearConfirmation(false);
+    }
+    activeSheet = name;
+    get(name + "-overlay").hidden = false;
+    document.body.classList.add("sheet-open");
+    get("close-" + name).focus();
+    shell.setAttribute("aria-hidden", "true");
+    shell.setAttribute("inert", "");
   }
 
-  function closeHistory() {
-    overlay.hidden = true;
-    document.body.classList.remove("history-open");
-    q(".calc-shell").removeAttribute("aria-hidden");
-    get("show-history").focus();
+  function closeSheet() {
+    const name = activeSheet;
+    if (!name) return;
+    activeSheet = null;
+    get(name + "-overlay").hidden = true;
+    document.body.classList.remove("sheet-open");
+    shell.removeAttribute("aria-hidden");
+    shell.removeAttribute("inert");
+    get("show-" + name).focus();
+  }
+
+  function applyPreferences() {
+    const classes = document.documentElement.classList;
+    classes.toggle("dark", darkTheme);
+    classes.toggle("light", !darkTheme);
+    q('meta[name="theme-color"]').content = darkTheme ? "#131314" : "#f0f4f9";
+    if (window.CalcIqDevice) window.CalcIqDevice.setDarkTheme(darkTheme);
+    get("theme-toggle").setAttribute("aria-checked", String(darkTheme));
+    get(darkTheme ? "theme-sun" : "theme-moon").setAttribute("hidden", "");
+    get(darkTheme ? "theme-moon" : "theme-sun").removeAttribute("hidden");
+    get("theme-value").textContent = darkTheme ? "Dark" : "Light";
+    get("haptic-toggle").setAttribute("aria-checked", String(hapticFeedback));
+    get("haptic-value").textContent = hapticFeedback ? "On" : "Off";
+  }
+
+  function playKeyFeedback(event) {
+    if (!hapticFeedback || !event.isTrusted || event.detail === 0) return;
+    if (window.CalcIqDevice) window.CalcIqDevice.tap();
+    else if (typeof navigator.vibrate === "function") navigator.vibrate(12);
   }
 
   function restoreHistory(item) {
-    closeHistory();
+    closeSheet();
     if (item.mode === "business") {
       businessTool.value = item.tool;
       businessAmount.value = item.amount;
@@ -488,9 +518,9 @@
   }
 
   function handleBack() {
-    if (!overlay.hidden) {
-      if (!get("history-confirm").hidden) clearConfirmation(false);
-      else closeHistory();
+    if (activeSheet) {
+      if (activeSheet === "history" && !get("history-confirm").hidden) clearConfirmation(false);
+      else closeSheet();
       return true;
     }
     if (mode === "business") {
@@ -514,11 +544,32 @@
     });
   }
 
-  for (const key of all("[data-key]")) key.addEventListener("click", () => press(key.dataset.key));
-  for (const key of all("[data-memory]")) key.addEventListener("click", () => useMemory(key.dataset.memory));
+  for (const key of all("[data-key]")) key.addEventListener("click", event => {
+    press(key.dataset.key);
+    playKeyFeedback(event);
+  });
+  for (const key of all("[data-memory]")) key.addEventListener("click", event => {
+    useMemory(key.dataset.memory);
+    playKeyFeedback(event);
+  });
   for (const key of all("[data-copy]")) key.addEventListener("click", () => { void copyResult(key.dataset.copy); });
-  get("show-history").addEventListener("click", openHistory);
-  get("close-history").addEventListener("click", closeHistory);
+  for (const name of ["info", "settings", "history"]) {
+    const overlay = get(name + "-overlay");
+    get("show-" + name).addEventListener("click", () => openSheet(name));
+    get("close-" + name).addEventListener("click", closeSheet);
+    overlay.addEventListener("click", event => { if (event.target === overlay) closeSheet(); });
+  }
+  get("theme-toggle").addEventListener("click", () => {
+    darkTheme = !darkTheme;
+    applyPreferences();
+    persist();
+  });
+  get("haptic-toggle").addEventListener("click", event => {
+    hapticFeedback = !hapticFeedback;
+    applyPreferences();
+    persist();
+    playKeyFeedback(event);
+  });
   get("clear-history").addEventListener("click", () => clearConfirmation(true));
   get("cancel-clear").addEventListener("click", () => clearConfirmation(false));
   get("confirm-clear").addEventListener("click", () => {
@@ -528,7 +579,6 @@
     clearConfirmation(false);
     get("close-history").focus();
   });
-  overlay.addEventListener("click", event => { if (event.target === overlay) closeHistory(); });
   get("history-list").addEventListener("click", event => {
     const button = event.target.closest("[data-history]");
     if (button) restoreHistory(history[Number(button.dataset.history)]);
@@ -552,10 +602,10 @@
   businessRate.addEventListener("input", refreshBusiness);
 
   document.addEventListener("keydown", event => {
-    if (!overlay.hidden) {
+    if (activeSheet) {
       if (event.key === "Escape") handleBack();
       if (event.key === "Tab") {
-        const buttons = [...sheet.querySelectorAll("button")].filter(button => button.getClientRects().length);
+        const buttons = [...get(activeSheet + "-overlay").querySelectorAll("button")].filter(button => button.getClientRects().length);
         const first = buttons[0];
         const last = buttons[buttons.length - 1];
         if (event.shiftKey && document.activeElement === first) {
@@ -577,6 +627,7 @@
     press(key);
   });
 
+  applyPreferences();
   if (Object.prototype.hasOwnProperty.call(tools, saved.tool)) businessTool.value = saved.tool;
   if (typeof saved.amount === "string") businessAmount.value = saved.amount;
   if (typeof saved.rate === "string") businessRate.value = saved.rate;
