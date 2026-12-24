@@ -416,7 +416,15 @@ import { auth, db } from "../../../js/firebase-config.js";
             } catch (error) {
                 if (!isCurrent()) return;
                 console.error("Firebase Read Error:", error);
-                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--danger);">Error loading data.</td></tr>';
+                const errorCode = String(error?.code || 'unknown').replace(/^firestore\\//, '');
+                const errorHint = errorCode === 'permission-denied'
+                    ? 'Check patient access for this branch.'
+                    : errorCode === 'failed-precondition'
+                        ? 'A required Firestore index may be missing or building.'
+                        : errorCode === 'unavailable'
+                            ? 'Check the connection and try again.'
+                            : 'Check the connection and patient permissions.';
+                tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--danger);">Error loading data (${escapeHtml(errorCode)}). ${escapeHtml(errorHint)}</td></tr>`;
             } finally {
                 if (moreButton) { moreButton.hidden = !patientHasMore; moreButton.disabled = false; }
             }
