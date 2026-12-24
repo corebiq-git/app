@@ -2,7 +2,7 @@ import { readEmployees, readBranches, sharedRead } from '../../../js/firebase-re
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { chunkValues, legacyDateValues, normalizeDateKey, formatDisplayDate } from "../../../js/date-utils.js";
-        import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, orderBy, setDoc, writeBatch, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, getDocs, updateDoc, deleteDoc, doc, query, where, setDoc, writeBatch, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         
         window.attDataCache = {};
         let allEmployees = [];
