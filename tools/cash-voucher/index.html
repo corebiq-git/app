@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f0f4f9">
+  <meta name="description" content="COREBIQ Cash Voucher — a simple cash ledger, category and transaction tracker.">
+  <title>Cash Voucher | COREBIQ</title>
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=Outfit:wght@500;600;650;700&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/app.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="cash-page">
+  <div class="cash-app">
+    <header class="topbar">
+      <a class="brand" href="https://corebiq.com" aria-label="COREBIQ home">
+        <img src="../../assets/logo-header.png" alt="COREBIQ">
+        <span class="brand-copy">
+          <strong>Cash Voucher</strong>
+          <small>Simple cash book</small>
+        </span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" type="button" data-action="backup" aria-label="Download backup" title="Download backup"><i data-lucide="download"></i></button>
+        <button class="icon-button" type="button" data-action="import" aria-label="Restore backup" title="Restore backup"><i data-lucide="upload"></i></button>
+        <button class="button button-primary add-top" type="button" data-action="add-transaction"><i data-lucide="plus"></i><span>New transaction</span></button>
+      </div>
+    </header>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-button" type="button" data-view="overview" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
+      <button class="nav-button" type="button" data-view="transactions"><i data-lucide="arrow-left-right"></i><span>Transactions</span></button>
+      <button class="nav-button" type="button" data-view="ledgers"><i data-lucide="book-open"></i><span>Ledgers</span></button>
+      <button class="nav-button" type="button" data-view="categories"><i data-lucide="folder-tree"></i><span>Categories</span></button>
+    </nav>
+
+    <main class="page-content">
+      <section class="page-view" id="view-overview" aria-labelledby="overview-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">CASH CONTROL</p>
+            <h1 id="overview-title">Overview</h1>
+            <p class="subheading">Track cash movement and account balances in one place.</p>
+          </div>
+          <button class="button button-outline" type="button" data-action="print"><i data-lucide="printer"></i><span>Print overview</span></button>
+        </div>
+
+        <section class="hero-card" aria-label="Cash balance">
+          <div class="hero-copy">
+            <div class="hero-label"><span class="live-dot"></span><span id="cashLedgerLabel">Cash balance</span></div>
+            <h2 id="cashBalance">₹0.00</h2>
+            <p id="cashBalanceHint">Opening balance plus recorded cash movement</p>
+          </div>
+          <div class="hero-actions">
+            <button class="hero-button" type="button" data-action="add-transaction"><i data-lucide="plus-circle"></i><span>Record transaction</span></button>
+            <button class="hero-button hero-button-soft" type="button" data-view="ledgers"><i data-lucide="settings-2"></i><span>Manage ledgers</span></button>
+          </div>
+          <div class="hero-mark" aria-hidden="true"><i data-lucide="wallet-cards"></i></div>
+        </section>
+
+        <div class="metric-grid" aria-label="This month">
+          <article class="metric-card">
+            <div class="metric-head"><span>Cash received</span><span class="metric-icon positive"><i data-lucide="arrow-down-left"></i></span></div>
+            <strong id="monthIn">₹0.00</strong>
+            <small>This month</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head"><span>Cash paid</span><span class="metric-icon negative"><i data-lucide="arrow-up-right"></i></span></div>
+            <strong id="monthOut">₹0.00</strong>
+            <small>This month</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head"><span>Net movement</span><span class="metric-icon neutral"><i data-lucide="activity"></i></span></div>
+            <strong id="monthNet">₹0.00</strong>
+            <small>Received minus paid</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head"><span>Transactions</span><span class="metric-icon neutral"><i data-lucide="list-checks"></i></span></div>
+            <strong id="monthCount">0</strong>
+            <small>This month</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel movement-panel">
+            <div class="panel-heading">
+              <div><h2>Cash movement</h2><p>Daily inflow and outflow · last 7 days</p></div>
+              <span class="chart-badge">7 days</span>
+            </div>
+            <div class="chart-legend"><span><i class="legend-dot inflow"></i>Received</span><span><i class="legend-dot outflow"></i>Paid</span></div>
+            <div class="movement-chart" id="movementChart" aria-label="Cash movement over the last seven days"></div>
+          </section>
+          <section class="panel recent-panel">
+            <div class="panel-heading">
+              <div><h2>Recent activity</h2><p>Your latest cash entries</p></div>
+              <button class="text-button" type="button" data-view="transactions">View all <i data-lucide="arrow-right"></i></button>
+            </div>
+            <div id="recentTransactions" class="recent-list"></div>
+          </section>
+        </div>
+        <p class="local-note"><i data-lucide="shield-check"></i> Your records stay in this browser. Download a backup regularly.</p>
+      </section>
+
+      <section class="page-view" id="view-transactions" hidden aria-labelledby="transactions-title">
+        <div class="page-heading">
+          <div><p class="eyebrow">CASH BOOK</p><h1 id="transactions-title">Transactions</h1><p class="subheading">Each entry moves value from one ledger to another.</p></div>
+          <button class="button button-primary" type="button" data-action="add-transaction"><i data-lucide="plus"></i><span>Add transaction</span></button>
+        </div>
+        <section class="panel table-panel">
+          <div class="filter-row">
+            <label class="search-field"><i data-lucide="search"></i><span class="sr-only">Search transactions</span><input id="transactionSearch" type="search" placeholder="Search ID, ledger, reference or notes"></label>
+            <label class="date-filter"><span>From</span><input id="dateFrom" type="date"></label>
+            <label class="date-filter"><span>To</span><input id="dateTo" type="date"></label>
+            <button class="button button-outline export-csv" type="button" data-action="export-csv"><i data-lucide="file-down"></i><span>Export CSV</span></button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Date</th><th>ID</th><th>Ledger In</th><th>Ledger Out</th><th class="align-right">Amount</th><th class="align-right">Balance</th><th>Ref No / Name</th><th>Notes</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="transactionsBody"></tbody>
+            </table>
+            <div class="empty-state" id="transactionsEmpty" hidden><span class="empty-icon"><i data-lucide="receipt-text"></i></span><strong>No transactions found</strong><p>Add a cash entry or change the search filters.</p><button class="button button-outline" type="button" data-action="add-transaction">Add transaction</button></div>
+          </div>
+          <div class="table-footer"><span id="transactionCount">0 transactions</span><span>Balances update automatically when an entry is changed.</span></div>
+        </section>
+      </section>
+
+      <section class="page-view" id="view-ledgers" hidden aria-labelledby="ledgers-title">
+        <div class="page-heading">
+          <div><p class="eyebrow">ACCOUNT SETUP</p><h1 id="ledgers-title">Ledgers</h1><p class="subheading">Set opening balances and choose the ledger that represents cash in hand.</p></div>
+          <button class="button button-primary" type="button" data-action="add-ledger"><i data-lucide="plus"></i><span>Add ledger</span></button>
+        </div>
+        <div class="ledger-summary" id="ledgerSummary"></div>
+        <section class="panel table-panel">
+          <div class="panel-heading ledger-panel-heading"><div><h2>Ledger accounts</h2><p>Opening balance and current balance are shown for each account.</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Ledger</th><th>Category</th><th class="align-right">Opening balance</th><th class="align-right">Current balance</th><th>Cash account</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="ledgersBody"></tbody>
+            </table>
+            <div class="empty-state" id="ledgersEmpty" hidden><span class="empty-icon"><i data-lucide="book-open"></i></span><strong>No ledgers yet</strong><p>Create a cash ledger and at least one other ledger to start recording transactions.</p><button class="button button-primary" type="button" data-action="add-ledger">Create ledger</button></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page-view" id="view-categories" hidden aria-labelledby="categories-title">
+        <div class="page-heading">
+          <div><p class="eyebrow">ACCOUNT SETUP</p><h1 id="categories-title">Categories</h1><p class="subheading">Group ledgers by purpose for a clearer cash book.</p></div>
+          <button class="button button-primary" type="button" data-action="add-category"><i data-lucide="plus"></i><span>Add category</span></button>
+        </div>
+        <section class="panel table-panel">
+          <div class="panel-heading ledger-panel-heading"><div><h2>Ledger categories</h2><p>Categories help organize income, expense and balance accounts.</p></div></div>
+          <div class="category-grid" id="categoryGrid"></div>
+          <div class="empty-state" id="categoriesEmpty" hidden><span class="empty-icon"><i data-lucide="folder-tree"></i></span><strong>No categories yet</strong><p>Add a category before creating ledgers.</p><button class="button button-primary" type="button" data-action="add-category">Create category</button></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Cash Voucher · Local browser storage</span>
+      <a href="https://corebiq.com" target="_blank" rel="noopener"><img src="../../assets/poweredby.png" alt="Powered by COREBIQ"></a>
+    </footer>
+  </div>
+
+  <dialog class="modal" id="transactionDialog" aria-labelledby="transactionDialogTitle">
+    <form id="transactionForm" class="modal-form">
+      <div class="modal-heading"><div><p class="eyebrow">CASH BOOK ENTRY</p><h2 id="transactionDialogTitle">New transaction</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <input type="hidden" id="transactionEditId">
+      <div class="voucher-id"><span>Voucher ID</span><strong id="transactionIdPreview">CV-26-0001</strong><small>Generated automatically</small></div>
+      <div class="form-grid">
+        <label class="field-wrap"><span>Date <b>*</b></span><input class="field" id="transactionDate" type="date" required></label>
+        <label class="field-wrap"><span>Amount <b>*</b></span><div class="amount-input"><span>₹</span><input class="field" id="transactionAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div></label>
+        <label class="field-wrap"><span>Ledger In <b>*</b></span><select class="field" id="ledgerIn" required></select><small>Account receiving the amount</small></label>
+        <label class="field-wrap"><span>Ledger Out <b>*</b></span><select class="field" id="ledgerOut" required></select><small>Account paying the amount</small></label>
+        <label class="field-wrap"><span>Ref No / Name</span><input class="field" id="transactionReference" type="text" maxlength="80" placeholder="Receipt no. or party name"></label>
+        <label class="field-wrap"><span>Cash balance after entry</span><output class="balance-preview" id="balancePreview">₹0.00</output></label>
+        <label class="field-wrap full-span"><span>Notes</span><textarea class="field" id="transactionNotes" rows="3" maxlength="500" placeholder="Add a short note (optional)"></textarea></label>
+      </div>
+      <p class="form-tip"><i data-lucide="info"></i> Choose your cash ledger on either Ledger In or Ledger Out. The balance is recalculated from the entry date.</p>
+      <div class="modal-actions"><button class="button button-outline" type="button" data-action="close-dialog">Cancel</button><button class="button button-primary" type="submit"><i data-lucide="check"></i><span>Save transaction</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="ledgerDialog" aria-labelledby="ledgerDialogTitle">
+    <form id="ledgerForm" class="modal-form">
+      <div class="modal-heading"><div><p class="eyebrow">ACCOUNT SETUP</p><h2 id="ledgerDialogTitle">Add ledger</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <input type="hidden" id="ledgerEditId">
+      <div class="form-grid">
+        <label class="field-wrap full-span"><span>Ledger name <b>*</b></span><input class="field" id="ledgerName" type="text" maxlength="80" placeholder="e.g. Cash in Hand" required></label>
+        <label class="field-wrap full-span"><span>Category <b>*</b></span><select class="field" id="ledgerCategory" required></select></label>
+        <label class="field-wrap"><span>Opening balance</span><div class="amount-input"><span>₹</span><input class="field" id="ledgerOpening" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div></label>
+        <label class="field-wrap"><span>Opening side</span><select class="field" id="ledgerOpeningSide"><option value="debit">Debit (Dr)</option><option value="credit">Credit (Cr)</option></select></label>
+      </div>
+      <label class="toggle-row"><span class="toggle-copy"><strong>Cash in hand ledger</strong><small>Use this account to calculate your cash balance.</small></span><input id="ledgerIsCash" type="checkbox"><span class="toggle-switch" aria-hidden="true"></span></label>
+      <p class="form-tip"><i data-lucide="info"></i> Only one ledger can be marked as the cash in hand account.</p>
+      <div class="modal-actions"><button class="button button-outline" type="button" data-action="close-dialog">Cancel</button><button class="button button-primary" type="submit"><i data-lucide="check"></i><span>Save ledger</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="categoryDialog" aria-labelledby="categoryDialogTitle">
+    <form id="categoryForm" class="modal-form">
+      <div class="modal-heading"><div><p class="eyebrow">ACCOUNT SETUP</p><h2 id="categoryDialogTitle">Add category</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <input type="hidden" id="categoryEditId">
+      <div class="form-grid">
+        <label class="field-wrap full-span"><span>Category name <b>*</b></span><input class="field" id="categoryName" type="text" maxlength="60" placeholder="e.g. Office expenses" required></label>
+        <label class="field-wrap full-span"><span>Category type <b>*</b></span><select class="field" id="categoryType" required><option value="Asset">Asset</option><option value="Liability">Liability</option><option value="Equity">Equity</option><option value="Income">Income</option><option value="Expense">Expense</option><option value="Transfer">Transfer</option></select></label>
+      </div>
+      <div class="modal-actions"><button class="button button-outline" type="button" data-action="close-dialog">Cancel</button><button class="button button-primary" type="submit"><i data-lucide="check"></i><span>Save category</span></button></div>
+    </form>
+  </dialog>
+  <input type="file" id="backupFile" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
