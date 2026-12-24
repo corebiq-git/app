@@ -12,8 +12,15 @@
     <link rel="manifest" href="manifest.webmanifest?v=1.002">
     <link rel="stylesheet" href="css/corebiq.css">
     <link rel="stylesheet" href="css/care-dialogs.css">
-    <link rel="stylesheet" href="css/sign-in.css">
+    <link rel="stylesheet" href="css/sign-in.css?v=20261225-white2">
     <link rel="stylesheet" href="css/care-loader.css">
+    <style>
+      html:has(body.sign-in-page), body.sign-in-page,
+      body.sign-in-page .sign-in-shell, body.sign-in-page .sign-in-footer {
+        background: #FFFFFF !important;
+        background-image: none !important;
+      }
+    </style>
 </head>
 <body class="sign-in-page">
     <main class="sign-in-shell">
