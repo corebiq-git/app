@@ -4,16 +4,8 @@ import { mountCareDates } from './care-form-dates.js';
 import { careProfileKey, resolveCareAccess } from './care-access.js';
 import './corebiq-locale.js';
 import { modulePageTitle, mountModuleCard, mountModuleList, closeMobileListPopup } from './module-page.mjs';
-import { auth, db } from './firebase-config.js';
+import { auth } from './firebase-config.js';
 import { APP_METADATA } from './app-metadata.js';
-import {
-    collection,
-    getDocs,
-    query,
-    where,
-    setDoc,
-    runTransaction
-} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 import {
     onAuthStateChanged,
     signOut
