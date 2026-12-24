@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "COREBIQ Cash Book",
+  "short_name": "Cash Book",
+  "description": "Cash transactions, ledgers and category tracking by COREBIQ.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#f0f4f9",
+  "icons": [
+    {
+      "src": "../../assets/app-icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
