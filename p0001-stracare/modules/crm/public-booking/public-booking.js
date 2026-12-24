@@ -118,7 +118,7 @@ form.addEventListener('submit', async event => {
     const requestNotes = [
         message,
         homeCareAddress ? `Home visit address: ${homeCareAddress}` : ''
-    ].filter(Boolean).join('\\n\\n');
+    ].filter(Boolean).join('\n\n');
     if (name.length < 2 || !/^\d{10}$/.test(mobile) || !branch || !date || date < localToday() || !time || (date === localToday() && time <= localTime()) || !/^(09:[3-5]\d|1[0-7]:[0-5]\d|18:00)$/.test(time)) {
         const noTimesLeft = date === localToday() && localTime() >= BOOKING_CLOSE;
         showNotice(noTimesLeft
