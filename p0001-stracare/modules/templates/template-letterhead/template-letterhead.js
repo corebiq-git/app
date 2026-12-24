@@ -3,7 +3,7 @@ import { branchDisplayId } from '../../../js/branch-identifiers.js';
 import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
         import { db } from '../../../js/firebase-config.js';
         import { readBranches } from '../../../js/firebase-reads.js';
-        import { collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+        import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
         const letterheadDocumentSelections = {
             left: { seal: '', signature: '' },
