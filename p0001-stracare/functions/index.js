@@ -896,10 +896,15 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
   const date = typeof data.date === 'string' ? data.date.trim() : '';
   const time = typeof data.time === 'string' ? data.time.trim() : '';
   const notes = typeof data.notes === 'string' ? data.notes.trim() : '';
+  const homeCareAddress = typeof data.homeCareAddress === 'string' ? data.homeCareAddress.trim() : '';
+  const isHomeCare = branch === 'Home Care';
+  const requestNotes = [notes, homeCareAddress ? `Home visit address: ${homeCareAddress}` : ''].filter(Boolean).join('\\n\\n');
   const { date: today, time: currentTime } = indiaDateAndTime();
   if (name.length < 2 || name.length > 100 || !/^[0-9]{10}$/.test(mobile) || !branch || branch.length > 100 ||
       !validBookingDate(date) || date < today || (date === today && time <= currentTime) ||
-      !/^(0[9]|1[0-9]|20):[0-5][0-9]$|^21:00$/.test(time) || notes.length > 500) {
+      !/^(09:[3-5][0-9]|1[0-7]:[0-5][0-9]|18:00)$/.test(time) ||
+      (isHomeCare && (homeCareAddress.length < 5 || homeCareAddress.length > 300)) ||
+      (!isHomeCare && homeCareAddress) || requestNotes.length > 500) {
     throw new HttpsError('invalid-argument', 'Check the name, mobile, branch, date, time, and message fields.');
   }
 
@@ -927,7 +932,7 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
     }
     transaction.set(ipRef, { count: ipCount + 1, expiresAt });
     transaction.set(mobileRef, { count: mobileCount + 1, expiresAt });
-    transaction.create(bookingRef, { name, mobile, branch, date, time, notes, status: 'pending', createdAt });
+    transaction.create(bookingRef, { name, mobile, branch, date, time, notes: requestNotes, status: 'pending', createdAt });
   });
   return { id: bookingRef.id, status: 'pending' };
 });
