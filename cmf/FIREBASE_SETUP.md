@@ -60,3 +60,16 @@ The callable function and webhook run in `asia-south1`. They currently use the `
 ## Deploying from this repository
 
 The Firebase CLI is not run automatically by GitHub Pages. The app files can be served from the existing CMF path, but Cloud Functions and the merged Firestore rules must be deployed to Firebase separately.
+## Corebiq payment pages
+
+The /admin/pay/ and /client/pay/ pages use createPayRequest and readPayRequest.
+Deploy both and the updated razorpayWebhook from cmf after configuring the secrets above.
+
+    firebase deploy --project cmp0002-cmfilings --only functions:cmf:createPayRequest,functions:cmf:readPayRequest,functions:cmf:razorpayWebhook
+
+CP- requests use cmdb0002-cmfilings, including admin checks. Keep cmf_payment_requests
+private to the Admin SDK. Share the full fragment link only with the intended recipient.
+Avoid personal information in descriptions. Direct UPI goes to corebiq@ybl and requires
+manual reconciliation. Set payload.status to Paid via a trusted admin after confirming
+a UPI credit and set payload.test to false for that manual settlement. Reopening
+a pending request can initiate another payment. Razorpay is test-only.

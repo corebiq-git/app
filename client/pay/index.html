@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Payment request | CM Filings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;700&family=Roboto+Mono&display=swap">
+<link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/pay.css">
+<script src="/cmf/firebase-config.js"></script>
+<script type="module" src="/js/pay.js"></script>
+</head><body><main>
+<header><b>CM</b> CM FILINGS</header><h1>Payment request</h1>
+<div class="rainbow-border-wrap" hidden id="summary"><article>
+<span id="caption">Amount due</span><strong class="font-mono-num" id="total"></strong>
+<div id="breakdown"></div></article></div>
+
+<section hidden id="methods">
+<p id="description"></p>
+<button id="upi">UPI · No extra fee</button>
+<button class="outline" id="razor">Razorpay · 2% fee</button>
+<div id="direct"><canvas hidden></canvas><p>CMFILINGS · corebiq@ybl</p>
+<small>Check the recipient and amount in your UPI app. Confirmation is manual.</small></div>
+<a id="pay">Open UPI app</a>
+</section>
+<p role="status" id="message">Loading…</p>
+<footer>Powered by Corebiq</footer></main></body></html>
