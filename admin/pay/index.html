@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;700&family=Roboto+Mono&display=swap">
 <link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/pay.css">
 <script src="/cmf/firebase-config.js"></script>
-<script type="module" src="/js/pay.js"></script>
+<script type="module" src="/js/pay.js?v=2"></script>
 </head><body><main>
 <header><b>CM</b> CM FILINGS</header><h1>Create payment request</h1>
 <div class="rainbow-border-wrap" hidden id="summary"><article>
@@ -17,8 +17,8 @@
 <form hidden>
 <label>Invoice reference or service<input id="service" required maxlength="100" placeholder="e.g. GST filing · INV-104"></label>
 <label>Amount (₹)<input id="amount" type="number" required min="1" max="9803921.56" step="0.01" inputmode="decimal" placeholder="0.00"></label>
-<label class="row"><input type="checkbox" id="gateway" checked> Include Razorpay (test mode)</label>
-<button id="create">Create client link</button>
+<label class="row"><input type="checkbox" id="gateway"> Include Razorpay (test mode)</label>
+<button id="create">Create UPI link</button>
 </form>
 <section hidden id="result"><input aria-label="Client link" id="url" readonly>
 <div class="row"><button id="copy">Copy link</button><a id="preview" target="_blank" rel="noopener">Preview</a></div>

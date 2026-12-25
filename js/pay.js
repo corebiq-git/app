@@ -24,6 +24,7 @@ function creator(auth, sdk, create) {
   });
   const base = () => Math.round(el('amount').valueAsNumber * 100);
   form.oninput = () => {
+    el('create').textContent = el('gateway').checked ? 'Create test checkout link' : 'Create UPI link';
     el('result').hidden = true;
     summary(base(), Math.round(base()/50), el('gateway').checked);
   };
@@ -33,15 +34,21 @@ function creator(auth, sdk, create) {
     el('result').hidden = true;
     message('Creating request…');
     try {
-      const {data} = await create({base:base(),service:el('service').value.trim(),gateway:el('gateway').checked});
-      const url = location.origin + '/client/pay/#' + data.id;
+      const service = el('service').value.trim();
+      if (!service) return message('Enter an invoice reference.');
+      const gateway = el('gateway').checked;
+      const token = gateway
+        ? (await create({base:base(),service,gateway})).data.id
+        : 'upi?' + new URLSearchParams({amount:base(),ref:service});
+      const url = location.origin + '/client/pay/#' + token;
       el('url').value = el('preview').href = url;
       el('share').href = 'https://wa.me/?text=' + encodeURIComponent('CM Filings payment request · '+money(base())+' '+url);
       el('result').hidden = false;
-      message('Anyone with this link can view the request.');
+      message(gateway ? 'Test link created. Razorpay collects no funds.' :
+        'UPI link ready. Amount and reference are in the link. Confirm payment in your bank account.');
     } catch (e) {
       message(e.code === 'functions/permission-denied' ? 'Approved CMF admin access required.' :
-        'Could not create the request. Check Firebase deployment and Razorpay settings.');
+        'Test checkout unavailable (' + (e.code || 'connection error') + '). Uncheck Razorpay to create a UPI link.');
     } finally { form.inert = false; }
   };
   el('copy').onclick = async () => {
@@ -49,12 +56,18 @@ function creator(auth, sdk, create) {
     catch { el('url').select(); message('Copy the selected link.'); }
   };
 }
-function checkout({base,fee,service,link,status,test}) {
+function checkout({base,fee,service,link,status,test,direct=false}) {
   if (test && status === 'Paid') return message('Test checkout completed. No money was collected.');
   if (status !== 'Pending') return message('Request status · '+status);
-  el('description').textContent = service;
+  el('description').textContent = direct
+    ? 'Check the amount and reference against your invoice. This link is unverified and can be edited.'
+    : service;
+  if (direct) {
+    el('description').prepend(document.createTextNode('Reference · ' + service + ' — '));
+    el('upi').hidden = true;
+  }
   el('methods').hidden = false;
-  const upi = 'upi://pay?pa=corebiq%40ybl&pn=CMFILINGS&cu=INR&am='+(base/100).toFixed(2)+'&tn='+id;
+  const upi = 'upi://pay?pa=corebiq%40ybl&pn=CMFILINGS&cu=INR&am='+(base/100).toFixed(2)+'&tn='+encodeURIComponent(direct ? Array.from(service).slice(0,35).join('') : id);
   el('razor').hidden = !link || !/^https:\/\/(rzp\.io|rzp\.to|razorpay\.com)\//.test(link);
   if (test) el('razor').textContent += ' · Test only';
   function select(gateway) {
@@ -64,7 +77,7 @@ function checkout({base,fee,service,link,status,test}) {
     el('direct').hidden = gateway;
     el('pay').href = gateway ? link : upi;
     el('pay').textContent = gateway ? (test ? 'Open test checkout' : 'Pay with Razorpay') : 'Open UPI app';
-    message(gateway && test ? 'Simulation only. This will not collect money.' : 'Reference · '+id);
+    message(direct ? 'Already paid? Do not pay again. This link does not track payments.' : gateway && test ? 'Simulation only. This will not collect money.' : 'Reference · '+id);
   }
   el('upi').onclick = () => select(false);
   el('razor').onclick = () => select(true);
@@ -75,6 +88,15 @@ function checkout({base,fee,service,link,status,test}) {
     .then(() => canvas.hidden = false).catch(() => canvas.hidden = true);
 }
 async function start() {
+  if (!admin && id.startsWith('upi?')) {
+    const params = new URLSearchParams(id.slice(4));
+    const raw = params.get('amount');
+    const service = params.get('ref')?.trim();
+    if (!/^[1-9][0-9]{2,8}$/.test(raw) || Number(raw) > 980392156 ||
+        !service || service.length > 100 || /[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(service) ||
+        params.size !== 2) return message('Invalid UPI link. Ask for a new payment link.');
+    return checkout({base:Number(raw),service,status:'Pending',direct:true});
+  }
   if (!admin && !/^CP-[a-f0-9]{32}$/.test(id)) return message('Open the full payment link sent by CM Filings.');
   const load = name => import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js');
   const [{initializeApp},sdk,{getFunctions,httpsCallable}] = await Promise.all(['app','auth','functions'].map(load));
