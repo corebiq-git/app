@@ -1,0 +1,82 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const ROOT=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(ROOT,p),'utf8');
+const exists=p=>fs.existsSync(path.join(ROOT,p));
+function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
+  const p=path.join(dir,e.name);return e.isDirectory()?walk(p):[p];
+});}
+test('startup remains a full app, not a blank loading document',()=>{
+ const s=read('index.html');
+ for(const id of ['care-startup','app-container','main-content','header-container','bottomnav-container','view-dashboard'])
+   assert.ok(s.includes('id="'+id+'"'),'Missing app section: '+id);
+ for(const p of ['js/care-loader.js','js/index.js','css/corebiq.css','css/index.css','css/care-loader.css'])
+   assert.ok(s.includes(p),'Missing app dependency: '+p);
+ assert.equal((s.match(/id="care-startup"/g)||[]).length,1);
+ assert.equal((s.match(/class="care-loading care-startup-refresh-loader"/g)||[]).length,1);
+ assert.ok(s.includes('assets/sidebar-brand.webp')&&s.includes('assets/app-icon.png'));
+});
+test('all local HTML assets exist',()=>{
+ for(const name of ['index.html','login.html']){
+  const refs=[...read(name).matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
+  for(const ref of refs){
+   if(/^(https?:|mailto:|tel:|data:|#|\/\/)/i.test(ref))continue;
+   const p=ref.split(/[?#]/)[0].replace(/^\.\//,'');
+   assert.ok(exists(p),name+' missing '+ref);
+  }
+ }
+});
+test('offline files exist and app refresh clears the matching scoped cache',()=>{
+ const sw=read('sw.js');
+ assert.ok(sw.includes('const CACHE_PREFIX = '+String.fromCharCode(96)+'stracare:'+'$'+'{self.registration.scope}:'+String.fromCharCode(96)));
+ const start=sw.indexOf('const CORE = [');
+ assert.ok(start>=0);
+ const core=sw.slice(start,sw.indexOf('];',start));
+ const refs=[...core.matchAll(/"(\.\/[^"]*)"/g)].map(m=>m[1]);
+ assert.ok(refs.length>35);
+ for(const ref of refs)if(ref!=='./')assert.ok(exists(ref.slice(2).split('?')[0]),'Missing offline '+ref);
+ assert.ok(refs.includes('./css/care-ui-standards.css'));
+ assert.ok(read('js/index.js').includes("prefix='stracare:'+scope+':'"));
+});
+test('core module routes resolve; existing unfinished routes are reported',()=>{
+ const routes=[...read('js/app-metadata.js').matchAll(/'(view-[^']+)':\s*'([^']+)'/g)];
+ assert.ok(routes.length>=25);
+ const optional=new Set(['view-corebiq-ai','view-updates','view-licenceinfo','view-aboutapp','view-privacy','view-calc']);
+ const missing=routes.filter(m=>!exists(m[2]));
+ for(const m of missing)assert.ok(optional.has(m[1]),'Broken module route: '+m[1]+' -> '+m[2]);
+ if(missing.length)console.warn('UNFINISHED module routes: '+missing.map(m=>m[1]).join(', '));
+});
+test('authentication and shared design tokens remain present',()=>{
+ const html=read('login.html'),js=read('js/sign-in.js');
+ for(const id of ['loginEmail','loginPassword','rememberMe','login-form','reset-form','resetEmail','access-panel','toggle-login-password'])
+   assert.ok(html.includes('id="'+id+'"'),'Missing authentication control '+id);
+ assert.match(html,/class="auth-methods"[^>]*hidden/);
+ for(const name of ['signInWithEmailAndPassword','sendPasswordResetEmail','browserLocalPersistence','browserSessionPersistence','resolveCareAccess'])
+   assert.ok(js.includes(name),'Missing authentication integration '+name);
+ const core=read('css/corebiq.css'),ui=read('css/care-ui-standards.css'),auth=read('css/sign-in.css');
+ assert.ok(core.includes('care-ui-standards.css'));
+ for(const k of ['--care-ui-primary','--care-ui-success','--care-ui-radius','--care-ui-border'])assert.ok(ui.includes(k));
+ for(const c of ['.auth-input','.auth-submit','.remember-option','.password-toggle','.sign-in-footer'])assert.ok(auth.includes(c));
+ assert.ok(auth.length<15000,'Duplicated auth CSS has returned');
+});
+test('public bookings have bounded submission and stable database configuration',()=>{
+ const booking=read('modules/crm/public-booking/public-booking.js');
+ assert.match(booking,/createPublicBooking',\s*\{\s*timeout:\s*25000\s*\}/);
+ assert.match(booking,/getPublicBranches',\s*\{\s*timeout:\s*15000\s*\}/);
+ assert.ok(booking.includes('finally'));
+ assert.equal(JSON.parse(read('firebase.json')).firestore[0].database,'cmdb-p0001-stracare');
+ assert.ok(read('js/firebase-config.js').includes('getFirestore(app, "cmdb-p0001-stracare")'));
+});
+test('client-side JavaScript parses throughout all app modules',()=>{
+ const candidates=[...walk(path.join(ROOT,'js')),...walk(path.join(ROOT,'modules')),path.join(ROOT,'sw.js')]
+   .filter(p=>/\.(?:js|mjs|cjs)$/.test(p));
+ assert.ok(candidates.length>=40);
+ for(const p of candidates){
+  try{execFileSync(process.execPath,['--check',p],{stdio:'pipe',timeout:10000});}
+  catch(e){assert.fail(path.relative(ROOT,p)+': '+String(e.stderr||e.message).slice(0,1200));}
+ }
+});
