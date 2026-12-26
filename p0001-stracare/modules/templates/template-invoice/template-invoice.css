@@ -1310,3 +1310,32 @@ input.clean-input:focus {
 
 /* Separate the two letterhead rules with a minimal white gap. */
 #invoice-container .invoice-header-accent{height:6px!important;min-height:6px;flex-basis:6px!important;background:linear-gradient(to bottom,#21864e 0 2px,#fff 2px 4px,#254f79 4px 6px)!important;border:0!important;}
+
+/* Compact A4 document flow: keep bank, seals and signatures together;
+   reserve remaining white space below the content, not between sections. */
+#invoice-container > .flex-grow {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+}
+#invoice-container .patient-report-title {margin: 2mm 0 4mm !important;padding: 0 !important;}
+#invoice-container .invoice-content-grid {gap: 4mm !important;}
+#invoice-container #appointment-details {gap: 2mm !important;margin-bottom: 2mm !important;}
+#invoice-container #appointment-details > div {padding: 2mm 2.5mm !important;}
+#invoice-container .invoice-items-section {margin-bottom: 3mm !important;}
+#invoice-container .invoice-signature-grid {
+    margin-top: 5mm !important;
+    padding-top: 0 !important;
+    gap: 4mm !important;
+    align-items: end;
+}
+#invoice-container #bank-details-container {padding: 2.5mm !important;}
+#invoice-container .invoice-seal-area {padding: 2mm 4mm 3mm !important;gap: 4mm !important;align-items: flex-end;}
+#invoice-container .invoice-seal-slot {gap: 1mm !important;justify-content: flex-end;}
+#invoice-container .seal-box-payment {aspect-ratio: auto;min-height: 9mm;}
+#invoice-container .seal-box-doctor,
+#invoice-container .seal-box-sincerely {color: var(--invoice-seal-color) !important;}
+#invoice-container .seal-box-signature img {width: 42mm;height: 22mm;max-width:100%;object-fit:contain;}
+#invoice-container .invoice-branch-footer {margin-top: auto !important;padding: 3mm 4mm 3mm !important;}
+@media print {
+    #invoice-container {justify-content: flex-start !important;}
+}
