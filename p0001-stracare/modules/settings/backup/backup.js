@@ -1146,9 +1146,35 @@ function initializeSystemAudit() {
     const run = document.getElementById('runSystemAudit');
     const output = document.getElementById('systemAuditOutput');
     const exportBtn = document.getElementById('exportSystemAudit');
-    let report = [];
+    const printBtn = document.getElementById('printSystemAudit');
+    let report = [], auditDate = '';
+    const render = () => {
+        output.replaceChildren();
+        if (!report.length) return;
+        const summary = document.createElement('div');
+        summary.className = 'audit-summary';
+        for (const status of ['PASS','FAIL','NOT TESTED']) {
+            const item = document.createElement('div');
+            item.className = 'audit-count';
+            item.dataset.status = status;
+            item.textContent = status + ': ' + report.filter(r=>r.status===status).length;
+            summary.append(item);
+        }
+        const date = document.createElement('p'); date.textContent = 'Audit: '+auditDate;
+        const progress = document.createElement('progress'); progress.max=report.length; progress.value=report.filter(r=>r.status!=='NOT TESTED').length;
+        progress.setAttribute('aria-label','Checks executed');
+        output.append(date,summary,progress);
+        for (const r of report) {
+            const row=document.createElement('details'); row.className='audit-result';
+            const heading=document.createElement('summary');
+            const badge=document.createElement('span'); badge.className='audit-status'; badge.dataset.status=r.status; badge.textContent=r.status;
+            heading.append(badge,document.createTextNode(' '+r.check));
+            const detail=document.createElement('p'); detail.textContent=r.detail;
+            row.append(heading,detail); output.append(row);
+        }
+    };
     run.onclick = async () => {
-        run.disabled = true; exportBtn.disabled = true; report = [];
+        run.disabled = true; exportBtn.disabled = true; printBtn.disabled = true; report = []; auditDate = new Date().toISOString();
         output.textContent = 'Running read-only checks…';
         const record = (check,status,detail) => report.push({check,status,detail});
         try {
@@ -1169,18 +1195,31 @@ function initializeSystemAudit() {
             }
             for (const name of ['Branch staff isolation','Actual accounting reconciliation','Payroll approval and payment','Dashboard totals','Print layouts','Android app']) record(name,'NOT TESTED','Requires dedicated integration or live acceptance test');
         } finally {
-            output.textContent = report.map(r=>r.status+' | '+r.check+' | '+r.detail).join('\n');
+            render();
+            printBtn.disabled = !report.length;
             run.disabled = false; exportBtn.disabled = !report.length;
         }
     };
     exportBtn.onclick = () => {
-        const blob = new Blob([convertToCSV(report)],{type:'text/csv;charset=utf-8'});
+        const blob = new Blob([convertToCSV(report.map(r=>({auditDate,...r})))],{type:'text/csv;charset=utf-8'});
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href=url; a.download='stracare-system-audit.csv'; a.click();
         setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
+    printBtn.onclick = () => {
+        const w=window.open('','_blank');
+        if (!w) { alert('Allow popups to print the audit report.'); return; }
+        const d=w.document;
+        d.title='Stra Care System Audit';
+        const style=d.createElement('style'); style.textContent='body{font:14px Arial;padding:24px;color:#172b40}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left}tr{break-inside:avoid}h1{color:#1261A6}'; d.head.append(style);
+        const h=d.createElement('h1'); h.textContent='Stra Care — System Audit'; d.body.append(h);
+        const p=d.createElement('p'); p.textContent=auditDate+' | Read-only checks and isolated arithmetic'; d.body.append(p);
+        const table=d.createElement('table');
+        for(const values of [['Check','Status','Detail'],...report.map(r=>[r.check,r.status,r.detail])]) { const tr=table.insertRow(); for(const value of values) tr.insertCell().textContent=value; }
+        d.body.append(table); w.focus(); w.print();
+    };
     document.getElementById('clearSystemAudit').onclick = () => {
         if (run.disabled) return;
-        report=[]; output.textContent=''; exportBtn.disabled=true;
+        report=[]; output.textContent=''; exportBtn.disabled=true; printBtn.disabled=true;
     };
 }
