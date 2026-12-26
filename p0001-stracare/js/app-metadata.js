@@ -5,11 +5,9 @@ export const APP_METADATA = Object.freeze({
     moduleRoutes: Object.freeze({
         'view-dashboard': 'modules/dashboard/dashboard.html',
         'view-patients': 'modules/crm/patients/patients.html',
-        'view-corebiq-ai': 'modules/tools/corebiq-ai/corebiq-ai.html',
         'view-contacts': 'modules/crm/contacts/contacts.html',
         'view-appointments': 'modules/crm/appointments/appointments.html',
         'view-my-tasks': 'modules/crm/my-task/my-task.html',
-        'view-razorpay': 'modules/accounts/razorpay/razorpay.html',
         'view-voucher': 'modules/accounts/voucher/voucher.html',
         'view-transaction': 'modules/accounts/transaction/transaction.html',
         'view-cash-ledger': 'modules/accounts/cash/cash.html',
@@ -35,7 +33,6 @@ export const APP_METADATA = Object.freeze({
         'view-licenceinfo': 'modules/app-info/licenceinfo/licenceinfo.html',
         'view-aboutapp': 'modules/app-info/aboutapp/aboutapp.html',
         'view-privacy': 'modules/app-info/privacy/privacy.html',
-        'view-backup': 'modules/settings/backup/backup.html',
-        'view-calc': 'modules/tools/calc/calc.html'
+        'view-backup': 'modules/settings/backup/backup.html'
     })
 });
