@@ -2,7 +2,7 @@ import { printLegacyReceipt } from '../../../js/legacy-receipt-print.js';
 import { patientBranchFilters } from '../../../js/patient-search.mjs';
 import { normalizeDateKey, normalizeMobileKey } from '../../../js/date-utils.js';
 import { db } from "../../../js/firebase-config.js";
-import { readBranches } from "../../../js/firebase-reads.js";
+import { resolveRegisteredBranchId, readBranches } from "../../../js/firebase-reads.js";
         import { readTransactionTypePage, readTransactionTypeTotals } from '../../../js/transaction-queries.js';
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { collection, query, where, limit, getDocs, getAggregateFromServer, sum, count, updateDoc, deleteDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
@@ -379,6 +379,9 @@ import { readBranches } from "../../../js/firebase-reads.js";
             if (type === 'Receipt' && !cashIn) return alert("Please enter the Amount Received.");
             if (type === 'Sales' && !cashOut) return alert("Please enter the Amount Billed.");
 
+            let branchId;
+            try { branchId = await resolveRegisteredBranchId(branch); }
+            catch (error) { return alert(error.message); }
             saveBtn.innerText = "Saving...";
             saveBtn.disabled = true;
 
@@ -387,6 +390,7 @@ import { readBranches } from "../../../js/firebase-reads.js";
                 dateKey: normalizeDateKey(date),
                 type: type,
                 branch: branch,
+                branchId,
                 mobile: mobile,
                 mobileKey: normalizeMobileKey(mobile),
                 name: name,

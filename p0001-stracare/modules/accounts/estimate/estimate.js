@@ -1,5 +1,5 @@
 import { db } from "../../../js/firebase-config.js";
-import { readBranches } from '../../../js/firebase-reads.js';
+import { resolveRegisteredBranchId, readBranches } from '../../../js/firebase-reads.js';
 import { reserveNextDocumentIds } from "../../../js/document-ids.js";
 import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -90,6 +90,7 @@ import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/f
             btn.disabled = true;
 
             try {
+                const branchId = await resolveRegisteredBranchId(branch);
                 const [estimateId] = await reserveNextDocumentIds(db, "estimates", "EST", 1, window.currentUser?.role === "admin");
                 const estimateRef = doc(db, "estimates", estimateId);
                 await runTransaction(db, async transaction => {
@@ -100,6 +101,7 @@ import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/f
                     mobile: mobile,
                     date: date,
                     branch: branch,
+                    branchId,
                     description: document.getElementById('estDesc').value,
                     fee: parseFloat(fee) || 0,
                     advance: parseFloat(document.getElementById('estAdvance').value) || 0,

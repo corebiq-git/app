@@ -1,5 +1,5 @@
 import { db } from "../../../js/firebase-config.js";
-import { readBranches } from '../../../js/firebase-reads.js';
+import { resolveRegisteredBranchId, readBranches } from '../../../js/firebase-reads.js';
         import { readTransactionTypePage, readTransactionTypeTotals } from '../../../js/transaction-queries.js';
         import { normalizeDateKey } from '../../../js/date-utils.js';
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
@@ -244,6 +244,9 @@ import { readBranches } from '../../../js/firebase-reads.js';
 
             if (!name || !date || !type || !branch || !cashOut) return alert("Required fields missing! Ensure amount is entered.");
 
+            let branchId;
+            try { branchId = await resolveRegisteredBranchId(branch); }
+            catch (error) { return alert(error.message); }
             saveBtn.innerText = "Saving...";
             saveBtn.disabled = true;
 
@@ -252,6 +255,7 @@ import { readBranches } from '../../../js/firebase-reads.js';
                 dateKey: normalizeDateKey(date),
                 type: type,
                 branch: branch,
+                branchId,
                 mobile: "", // Not typically needed for vendor payments, but keeping field for schema consistency
                 mobileKey: "",
                 name: name,

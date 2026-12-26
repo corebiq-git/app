@@ -1,4 +1,4 @@
-import { readBranches, sharedRead } from '../../../js/firebase-reads.js';
+import { resolveRegisteredBranchId, readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
@@ -518,6 +518,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             saveBtn.disabled = true;
 
             try {
+                const branchId = await resolveRegisteredBranchId(branch);
                 const patientData = {
                     ...(editingPatientId ? { id: editingPatientId } : {}),
                     ...(editingPatientId ? { patientId: editingPatientId } : {}),
@@ -528,6 +529,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     category: category,
                     gender: gender,
                     branch: branch,
+                    branchId,
                     address: address,
                     notes: notes
                 };
