@@ -191,3 +191,18 @@ test('expired licence denies saved-branch reads without weakening access rules',
   });
  }
 });
+
+test('payroll: staff cannot approve or mark paid; admin approval requires audit fields',async()=>{
+ const id='QA-PAYROLL-APPROVAL';
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'payroll',id),{id,branch:'A',status:'Draft',netPaise:1550000,masterId:''}));
+ const a=admin(), b=auditor();
+ await assertFails(updateDoc(doc(b,'payroll',id),{status:'Approved',approvedAt:serverTimestamp(),approvedBy:'qa-auditor',masterId:'QA-MASTER'}));
+ await assertFails(updateDoc(doc(a,'payroll',id),{status:'Approved'}));
+ await assertSucceeds(updateDoc(doc(a,'payroll',id),{status:'Approved',approvedAt:serverTimestamp(),approvedBy:'admin',masterId:'QA-MASTER'}));
+ await assertFails(updateDoc(doc(a,'payroll',id),{status:'Paid',paidAt:serverTimestamp(),paidBy:'admin',paymentMode:'Cash',paymentTransactionId:'QA-MISSING'}));
+});
+test('payroll: approval cannot silently alter net salary',async()=>{
+ const id='QA-PAYROLL-TAMPER';
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'payroll',id),{id,branch:'A',status:'Draft',netPaise:1550000,masterId:''}));
+ await assertFails(updateDoc(doc(admin(),'payroll',id),{status:'Approved',approvedAt:serverTimestamp(),approvedBy:'admin',masterId:'QA-MASTER',netPaise:1}));
+});
