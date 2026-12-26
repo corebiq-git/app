@@ -1,7 +1,7 @@
 import {test,before,after} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,writeBatch} from 'firebase/firestore';
+import {collection,query,where,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,writeBatch,Timestamp} from 'firebase/firestore';
 let env;
 before(async()=>{
  env=await initializeTestEnvironment({projectId:'demo-stracare',firestore:{rules:readFileSync(new URL('./firestore.rules',import.meta.url),'utf8')}});
@@ -10,11 +10,19 @@ before(async()=>{
  const db=ctx.firestore();
  for(const [id,data] of Object.entries({
   'admin@example.test':{authUid:'admin',role:'admin'},
+  'qa-auditor@example.test':{authUid:'qa-auditor',role:'user',branch:'A',modulePermissions:Object.fromEntries([
+   'view-patients','view-appointments','view-public-booking','view-staff','view-therapist','view-attendance','view-payroll','view-transaction','view-my-tasks','view-ledgers'
+  ].map(module=>[module,{view:true}]))},
   'branch@example.test':{authUid:'branch',role:'user',branch:'A',modulePermissions:{
    'view-patients':{view:true},
    'view-transaction':{view:true,add:true,edit:true,delete:false}
   }}
  }))await setDoc(doc(db,'users',id),data);
+ const samples=JSON.parse(readFileSync(new URL('./qa-samples.json',import.meta.url),'utf8'));
+ for(const [collectionName,records] of Object.entries(samples.collections)) {
+  for(const [id,data] of Object.entries(records)) await setDoc(doc(db,collectionName,id),data);
+ }
+ await setDoc(doc(db,'branches','QA-BRN-2'),{name:'B',address:'Other QA branch'});
  await setDoc(doc(db,'patients','p1'),{branch:'A',name:'Synthetic Patient',mobile:'1234567890'});
  await setDoc(doc(db,'patients','p2'),{branch:'B'});
  await setDoc(doc(db,'transactions','t1'),{branch:'A',type:'Sales',cashOut:100});
@@ -92,4 +100,94 @@ test('transaction appointment link cannot be reassigned',async()=>{
  await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'transactions','apt-linked-test'),{branch:'A',linkedAptId:'apt1',cashIn:100,cashOut:0}));
  await assertFails(updateDoc(doc(admin(),'transactions','apt-linked-test'),{linkedAptId:'apt2'}));
  await assertFails(updateDoc(doc(branch(),'transactions','apt-linked-test'),{linkedAptId:''}));
+});
+
+const auditor=()=>env.authenticatedContext('qa-auditor',{email:'qa-auditor@example.test'}).firestore();
+const isolatedCollections=['patients','appointments','booking_requests','staff','therapists','daily_attendance','leave_requests','payroll','transactions'];
+
+test('branches: administrator lists saved records, branch staff only their own branch',async()=>{
+ const a=admin(), b=branch();
+ await assertSucceeds(getDocs(collection(a,'branches')));
+ await assertSucceeds(getDocs(query(collection(b,'branches'),where('name','==','A'))));
+ await assertSucceeds(getDoc(doc(b,'branches','QA-BRN-1')));
+ await assertFails(getDoc(doc(b,'branches','QA-BRN-2')));
+ await assertFails(getDocs(collection(b,'branches')));
+ await assertFails(getDocs(query(collection(b,'branches'),where('name','==','B'))));
+ await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(),'branches')));
+});
+
+test('branches: direct creation/deletion blocked; admin edit succeeds, staff edit denied',async()=>{
+ const a=admin(), b=branch();
+ await assertFails(setDoc(doc(a,'branches','UNLICENSED-NEW'),{name:'C',address:'No'}));
+ await assertFails(deleteDoc(doc(a,'branches','QA-BRN-1')));
+ await assertFails(updateDoc(doc(b,'branches','QA-BRN-1'),{address:'Changed'}));
+ await assertSucceeds(updateDoc(doc(a,'branches','QA-BRN-1'),{address:'QA-only, updated'}));
+});
+
+test('all branch-scoped clinical and accounting collections deny unscoped and cross-branch lists',async()=>{
+ const a=admin(), b=auditor();
+ for(const collectionName of isolatedCollections){
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await setDoc(doc(ctx.firestore(),collectionName,'QA-OTHER-BRANCH'),{branch:'B',name:'Not visible to branch A'});
+  });
+  await assertSucceeds(getDocs(query(collection(b,collectionName),where('branch','==','A'))));
+  await assertFails(getDocs(collection(b,collectionName)));
+  await assertFails(getDocs(query(collection(b,collectionName),where('branch','==','B'))));
+  await assertFails(getDoc(doc(b,collectionName,'QA-OTHER-BRANCH')));
+  await assertSucceeds(getDocs(collection(a,collectionName)));
+ }
+});
+
+test('tasks: owner-scoped queries work and whole-collection reads fail for branch staff',async()=>{
+ const b=auditor();
+ await assertSucceeds(getDocs(query(collection(b,'tasks'),where('ownerUid','==','qa-auditor'))));
+ await assertFails(getDocs(collection(b,'tasks')));
+});
+
+test('forged or mismatched profile UID cannot view saved branches',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(doc(ctx.firestore(),'users','qa-mismatch@example.test'),{authUid:'other-uid',role:'admin'});
+ });
+ const mismatch=env.authenticatedContext('not-matching',{email:'qa-mismatch@example.test'}).firestore();
+ await assertFails(getDocs(collection(mismatch,'branches')));
+});
+
+test('legacy active licence requires server timestamp before branch reads are permitted',async()=>{
+ const ref=doc(admin(),'settings','licence');
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(doc(ctx.firestore(),'settings','licence'),{validUntil:'2099-12-31'});
+ });
+ try {
+  await assertFails(getDocs(collection(admin(),'branches')));
+  await assertFails(getDocs(query(collection(auditor(),'branches'),where('name','==','A'))));
+  // The getCareAccess callable repairs this field using Admin SDK for active
+  // legacy licences; these assertions cover the exact Firestore rule boundary.
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await updateDoc(doc(ctx.firestore(),'settings','licence'),{
+    validUntilAt:Timestamp.fromDate(new Date('2099-12-31T18:29:59.999Z'))
+   });
+  });
+  await assertSucceeds(getDocs(collection(admin(),'branches')));
+  await assertSucceeds(getDocs(query(collection(auditor(),'branches'),where('name','==','A'))));
+ } finally {
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await deleteDoc(doc(ctx.firestore(),'settings','licence'));
+  });
+ }
+});
+
+test('expired licence denies saved-branch reads without weakening access rules',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(doc(ctx.firestore(),'settings','licence'),{
+   validUntil:'2020-01-01',validUntilAt:Timestamp.fromDate(new Date('2020-01-01T18:29:59.999Z'))
+  });
+ });
+ try {
+  await assertFails(getDocs(collection(admin(),'branches')));
+  await assertFails(getDocs(query(collection(auditor(),'branches'),where('name','==','A'))));
+ } finally {
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await deleteDoc(doc(ctx.firestore(),'settings','licence'));
+  });
+ }
 });
