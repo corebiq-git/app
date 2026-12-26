@@ -115,7 +115,11 @@ import { auth, db } from "../../../js/firebase-config.js";
         window.formatDateToDDMMMYYYY = formatDisplayDate;
 
         // --- UI Modal Controls ---
-        window.openAttModal = function() {
+        window.openAttModal = async function() {
+            if (!document.getElementById('attDocId').value) {
+                try { await window.loadDropdowns(); } catch(e) { return alert('Unable to load staff and therapists: '+(e.code || e.message)); }
+                if (!allEmployees.length) return alert('No staff or therapists found in your accessible directory. Check HR records and branch assignment.');
+            }
             document.getElementById('attModal').style.display = 'flex';
         }
         window.closeAttModal = function() {
@@ -220,8 +224,8 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                 const [bSnap, tSnap, sSnap] = await Promise.all([
                     branchesRequest,
-                    readEmployees('therapists', isAdmin, currentUserBranch),
-                    readEmployees('staff', isAdmin, currentUserBranch)
+                    readEmployees('therapists', isAdmin, isAdmin ? '' : currentUserBranch),
+                    readEmployees('staff', isAdmin, isAdmin ? '' : currentUserBranch)
                 ]);
 
                 if (bSnap) {
