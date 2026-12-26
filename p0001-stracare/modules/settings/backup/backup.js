@@ -1173,6 +1173,34 @@ function initializeSystemAudit() {
             row.append(heading,detail); output.append(row);
         }
     };
+    const sandbox = document.getElementById('runSandboxAudit');
+    if (sandbox) sandbox.onclick = () => {
+        if(run.disabled)return;
+        report=[];auditDate=new Date().toISOString()+' | SANDBOX (fictional, in memory)';
+        const check=(name,actual,expected)=>report.push({check:'Sandbox: '+name,status:actual===expected?'PASS':'FAIL',detail:'Simulated result: '+actual+'; expected: '+expected+'; no live database access.'});
+        const vouchers=[{type:'Sales',amount:150000},{type:'Receipt',mode:'Cash',amount:60000},{type:'Receipt',mode:'Bank',amount:40000},{type:'Payment',mode:'Cash',amount:30000},{type:'Payment',mode:'Bank',amount:20000}];
+        const balance=(mode,opening)=>vouchers.filter(v=>v.mode===mode).reduce((n,v)=>n+(v.type==='Receipt'?v.amount:-v.amount),opening);
+        check('Cash closing balance',balance('Cash',10000),40000);
+        check('Bank closing balance',balance('Bank',100000),120000);
+        check('Billed sales',vouchers.filter(v=>v.type==='Sales').reduce((n,v)=>n+v.amount,0),150000);
+        check('Receivables',150000-vouchers.filter(v=>v.type==='Receipt').reduce((n,v)=>n+v.amount,0),50000);
+        const salary={basic:1500000,allowance:100000,deduction:50000,status:'Draft'};
+        const net=salary.basic+salary.allowance-salary.deduction;
+        check('Net payroll',net,1550000);
+        const transition=(status,next,role,amount)=>role==='admin'&&((status==='Draft'&&next==='Approved')||(status==='Approved'&&next==='Paid'&&amount===net)||(status==='Paid'&&next==='Reversed'&&amount===net));
+        check('Approval simulation',transition('Draft','Approved','admin',0),true);
+        check('Staff approval denied simulation',transition('Draft','Approved','user',0),false);
+        check('Incorrect payment rejected simulation',transition('Approved','Paid','admin',1),false);
+        check('Payment simulation',transition('Approved','Paid','admin',net),true);
+        check('Reversal simulation',transition('Paid','Reversed','admin',net),true);
+        check('Payment and reversal net effect',-net+net,0);
+        const visible=(role,branch,rows)=>rows.filter(v=>role==='admin'||v.branch===branch);
+        const rows=[{branch:'A'},{branch:'B'}];
+        check('Branch filtering simulation',visible('user','A',rows).length,1);
+        check('Administrator filtering simulation',visible('admin','A',rows).length,2);
+        for(const name of ['Production Firestore permissions','Actual dashboard rendering','Print layout','Android native APK','Actual bank statement reconciliation'])report.push({check:name,status:'NOT TESTED',detail:'Requires separate integration or live acceptance testing; sandbox results do not establish production behavior.'});
+        render();exportBtn.disabled=false;printBtn.disabled=false;
+    };
     run.onclick = async () => {
         run.disabled = true; exportBtn.disabled = true; printBtn.disabled = true; report = []; auditDate = new Date().toISOString();
         output.textContent = 'Running read-only checks…';
