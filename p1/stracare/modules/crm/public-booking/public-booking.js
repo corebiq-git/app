@@ -1,7 +1,11 @@
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import '../../../js/corebiq-locale.js';
-import { db } from '../../../js/firebase-config.js';
-import { addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
+const bookingApp = getApps().find(a=>a.name==='care-public-booking') || initializeApp({apiKey:'AIzaSyD2ekpdv6XH-gr-554EElnuYak4qJGMoas',projectId:'cmp0001-stracare',appId:'1:749447165602:web:226a94d5c2abe61d5cc9fb'},'care-public-booking');
+const functions=getFunctions(bookingApp,'us-central1');
+const createPublicBooking=httpsCallable(functions,'createPublicBooking',{timeout:25000});
+const getPublicBranches=httpsCallable(functions,'getPublicBranches',{timeout:15000});
 
 const form = document.getElementById('publicBookingForm');
 const branchSelect = document.getElementById('bookingBranch');
@@ -130,20 +134,20 @@ mobileInput.addEventListener('input', () => {
     mobileInput.value = indianMobileDigits(mobileInput.value);
 });
 
-const bookableBranches = new Set(typeof branches === 'undefined' ? [] : branches.map(({ name }) => name));
-
-branchSelect.options[0].textContent = bookableBranches.size ? 'Select a branch' : 'Branches could not be loaded';
-for (const name of bookableBranches) {
-    const option = document.createElement('option');
-    option.value = name;
-    option.textContent = name;
-    branchSelect.appendChild(option);
-}
-branchSelect.disabled = submitButton.disabled = bookableBranches.size === 0;
-bookingHelp.hidden = bookableBranches.size > 0;
-branchHint.textContent = bookableBranches.size
-    ? 'Choose a branch or Home Care.'
-    : 'Please refresh the page or contact the clinic.';
+const bookableBranches = new Set();
+branchSelect.disabled = submitButton.disabled = true;
+branchHint.textContent='Loading available branches…';
+getPublicBranches().then(({data})=>{
+    for(const name of (Array.isArray(data?.branches)?data.branches:[])){
+        if(typeof name!=='string'||!name.trim()||bookableBranches.has(name))continue;
+        bookableBranches.add(name);
+        const option=document.createElement('option');option.value=name;option.textContent=name;branchSelect.appendChild(option);
+    }
+    branchSelect.options[0].textContent=bookableBranches.size?'Select a branch':'No branches available';
+    branchSelect.disabled=submitButton.disabled=!bookableBranches.size;
+    bookingHelp.hidden=!!bookableBranches.size;
+    branchHint.textContent=bookableBranches.size?'Choose a branch or Home Care.':'Contact the clinic.';
+}).catch(()=>{branchHint.textContent='Could not load branches. Refresh or contact the clinic.';bookingHelp.hidden=false;});
 
 function clearHomeCareLocation() {
     locationRequest++;
@@ -229,26 +233,19 @@ form.addEventListener('submit', async event => {
     submitButton.disabled = true;
     submitLabel.textContent = 'Sending…';
     try {
-        await addDoc(collection(db, 'booking_requests'), {
-            name,
-            mobile,
-            branch,
-            date,
-            time,
-            notes,
-            status: 'pending',
-            createdAt: serverTimestamp()
-        });
+        const result=await createPublicBooking({name,mobile,branch,date,time,notes:branch==='Home Care'?'':notes,homeCareAddress:branch==='Home Care'?notes:''});
+        const reference=result?.data?.id;
+        if(!reference)throw new Error('Missing booking confirmation');
         form.reset();
         updateHomeCareLocation();
         dateInput.value = '';
         dateValue.textContent = 'Select a date';
         datePicker.open = false;
-        showNotice('Your request has been sent. Our team will contact you to confirm your appointment.');
+        showNotice('Your request has been sent. Reference ID: '+reference+'. Our team will contact you to confirm your appointment.');
     } catch (error) {
         console.error('Could not submit public appointment request:', error);
         bookingHelp.hidden = false;
-        showNotice('We could not send your request. Please try again or contact the clinic.', true);
+        showNotice('Booking could not be confirmed. Contact the clinic to check whether it was received before retrying. '+(error.code==='functions/invalid-argument'?'Check your date, time and Home Care address.':''), true);
     } finally {
         submitButton.disabled = false;
         submitLabel.textContent = 'Send booking request';
