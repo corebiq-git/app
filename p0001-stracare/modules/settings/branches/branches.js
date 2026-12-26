@@ -1,9 +1,10 @@
-import { db, app } from "../../../js/firebase-config.js";
-        import { updateDoc, doc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { db, app, auth } from "../../../js/firebase-config.js";
+        import { updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
         import { branchDisplayId } from '../../../js/branch-identifiers.js';
 import { readBranches } from '../../../js/firebase-reads.js';
+import { resolveCareAccess } from '../../../js/care-access.js';
         const createLicensedBranch = httpsCallable(getFunctions(app,'us-central1'),'createLicensedBranch');
         window.branchDataCache = {};
 
@@ -71,7 +72,24 @@ import { readBranches } from '../../../js/firebase-reads.js';
             tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading branches...</td></tr>';
 
             try {
-                const querySnapshot = await readBranches();
+                let querySnapshot;
+                try {
+                    querySnapshot = await readBranches();
+                } catch (error) {
+                    // An active legacy licence may have been approved by the callable
+                    // before its Firestore-readable expiry timestamp was repaired.
+                    // Refresh the trusted profile once, then retry the scoped read.
+                    if (error?.code !== 'permission-denied' || !auth.currentUser) throw error;
+                    const access = await resolveCareAccess(auth.currentUser);
+                    if (access.status !== 'approved') {
+                        throw new Error('Your account is no longer approved. Sign in again or contact an administrator.');
+                    }
+                    if (access.profile && (access.profile.role !== window.currentUser?.role ||
+                        (access.profile.role === 'user' && access.profile.branch !== window.currentUser?.branch))) {
+                        throw new Error('Your branch or role has changed. Sign out and sign in again to refresh access.');
+                    }
+                    querySnapshot = await readBranches();
+                }
                 
                 let branchesList = [];
                 window.branchDataCache = {};
@@ -81,22 +99,8 @@ import { readBranches } from '../../../js/firebase-reads.js';
                     return;
                 }
 
-                // Legacy branch records duplicated their document ID in both
-                // `id` and `branchId`. Strip those fields once for admins;
-                // the Firestore document ID is now the sole canonical ID.
-                if (window.currentUser?.role === 'admin') {
-                    const legacyBranchDocs = querySnapshot.docs.filter(docSnap => {
-                        const data = docSnap.data();
-                        return Object.hasOwn(data, 'id') || Object.hasOwn(data, 'branchId');
-                    });
-                    const migrations = await Promise.allSettled(legacyBranchDocs.map(docSnap =>
-                        updateDoc(doc(db, 'branches', docSnap.id), { id: deleteField(), branchId: deleteField() })
-                    ));
-                    migrations.forEach((result, index) => {
-                        if (result.status === 'rejected') console.warn(`Could not normalize branch ID fields for ${legacyBranchDocs[index].id}:`, result.reason);
-                    });
-                }
-
+                // Never mutate persisted branch records during a read. Historic IDs
+                // remain visible; migrations must be separate, audited actions.
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
                     data.docId = docSnap.id;
@@ -108,33 +112,88 @@ import { readBranches } from '../../../js/firebase-reads.js';
 
                 tableBody.innerHTML = ''; 
 
-                const isAdmin = !(window.currentUser && window.currentUser.role !== 'admin');
+                const isAdmin = window.currentUser?.role === 'admin';
 
                 branchesList.forEach((data, index) => {
                     const displayBranchId = branchDisplayId(data, data.docId, index);
-                    let mapHtml = data.mapLink ? `<a href="${data.mapLink}" target="_blank" rel="noopener noreferrer" class="branch-map-link"><span class="material-symbols-rounded">location_on</span>View Map</a>` : `<span style="color: #999; font-size: var(--font-xs);">N/A</span>`;
-
-                    let actionHtml = '';
-                    if (isAdmin) {
-                        actionHtml = `<button type="button" class="branch-row-action" title="Edit Branch" aria-label="Edit ${data.name || 'branch'}" onclick="window.editBranch('${data.docId}')"><span class="material-symbols-rounded">edit</span></button>`;
-                    } else {
-                        actionHtml = `<span class="branch-row-action" title="Locked" aria-label="Branch editing locked" style="color:var(--grey-med);cursor:default"><span class="material-symbols-rounded">lock</span></span>`;
-                    }
-
                     const tr = document.createElement('tr');
                     tr.dataset.recordId = data.docId;
-                    tr.innerHTML = `
-                        <td data-label="Branch"><div class="branch-info"><span class="bid">${displayBranchId}</span><strong>${data.name || 'Unknown'}</strong></div></td>
-                        <td data-label="Contact">${data.contact || '--'}</td>
-                        <td data-label="Email">${data.email || '--'}</td>
-                        <td data-label="Maps">${mapHtml}</td>
-                        <td data-label="Actions">${actionHtml}</td>
-                    `;
+                    const cell = (label, text) => {
+                        const td = document.createElement('td');
+                        td.dataset.label = label;
+                        td.textContent = String(text ?? '--');
+                        return td;
+                    };
+                    const branchCell = document.createElement('td');
+                    branchCell.dataset.label = 'Branch';
+                    const branchInfo = document.createElement('div');
+                    branchInfo.className = 'branch-info';
+                    const idSpan = document.createElement('span');
+                    idSpan.className = 'bid';
+                    idSpan.textContent = displayBranchId;
+                    const branchName = document.createElement('strong');
+                    branchName.textContent = data.name || 'Unknown';
+                    branchInfo.append(idSpan, branchName);
+                    branchCell.append(branchInfo);
+                    const mapCell = cell('Maps', 'N/A');
+                    if (data.mapLink) {
+                        try {
+                            const map = new URL(data.mapLink);
+                            if (map.protocol === 'https:' || map.protocol === 'http:') {
+                                const link = document.createElement('a');
+                                link.href = map.href;
+                                link.target = '_blank';
+                                link.rel = 'noopener noreferrer';
+                                link.className = 'branch-map-link';
+                                link.textContent = 'View Map';
+                                mapCell.replaceChildren(link);
+                            }
+                        } catch {
+                            // A malformed historical map URL is display-only.
+                        }
+                    }
+                    const actionCell = document.createElement('td');
+                    actionCell.dataset.label = 'Actions';
+                    if (isAdmin) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'branch-row-action';
+                        button.title = 'Edit Branch';
+                        button.setAttribute('aria-label', 'Edit branch');
+                        const icon = document.createElement('span');
+                        icon.className = 'material-symbols-rounded';
+                        icon.textContent = 'edit';
+                        button.append(icon);
+                        button.addEventListener('click', () => window.editBranch(data.docId));
+                        actionCell.append(button);
+                    } else {
+                        const lock = document.createElement('span');
+                        lock.className = 'material-symbols-rounded';
+                        lock.setAttribute('aria-label', 'Branch editing locked');
+                        lock.textContent = 'lock';
+                        actionCell.append(lock);
+                    }
+                    tr.append(branchCell, cell('Contact', data.contact || '--'),
+                        cell('Email', data.email || '--'), mapCell, actionCell);
                     tableBody.appendChild(tr);
                 });
             } catch (error) {
                 console.error("Firebase Read Error:", error);
-                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--danger);">Error loading branches.</td></tr>';
+                const code = String(error?.code || '').replace(/^firestore\\//, '');
+                const detail = code === 'permission-denied'
+                    ? window.currentUser?.role === 'admin'
+                        ? 'Firestore denied the administrator read. Verify the deployed named-database rules, users profile UID and active licence timestamp.'
+                        : 'Firestore denied this branch query. Verify your assigned branch exactly matches the registered branch name.'
+                    : code === 'failed-precondition'
+                        ? 'Firestore requires a query index or an updated configuration.'
+                        : error?.message || 'Check your connection and try again.';
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 5;
+                td.style.cssText = 'text-align:center;padding:20px;color:var(--danger)';
+                td.textContent = 'Unable to load saved branches. ' + detail;
+                tr.append(td);
+                tableBody.replaceChildren(tr);
             }
         }
 
@@ -198,7 +257,7 @@ import { readBranches } from '../../../js/firebase-reads.js';
             };
 
                 if (creating) await createLicensedBranch({name,address,contact,email,mapLink});
-                else await updateDoc(doc(db,'branches',docId), { ...payload, id: deleteField(), branchId: deleteField() });
+                else await updateDoc(doc(db,'branches',docId), payload);
                 alert(creating ? 'Branch created successfully!' : 'Branch updated successfully!');
 
                 window.toggleEditMode(false);
