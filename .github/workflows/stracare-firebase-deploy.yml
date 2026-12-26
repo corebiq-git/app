@@ -3,7 +3,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/stracare-firebase-deploy.yml', 'p0001-stracare/functions/**']
+    paths:
+      - '.github/workflows/stracare-firebase-deploy.yml'
+      - 'p0001-stracare/functions/index.js'
+      - 'p0001-stracare/functions/scripts/branch-audit.cjs'
+      - 'p0001-stracare/functions/package.json'
+      - 'p0001-stracare/functions/package-lock.json'
 permissions:
   contents: read
   id-token: write
@@ -44,4 +49,11 @@ jobs:
           fs.writeFileSync(path, core);
           NODE
       - run: node --check functions/index.js
-      - run: npx --yes firebase-tools@14 deploy --only functions:loadCareDemoData,functions:getCareAccess,functions:getPublicBranches,functions:createPublicBooking,functions:auditCareBranchConsistency --project cmp0001-stracare --non-interactive
+      - name: Deploy Firebase functions one at a time to avoid regional CPU quota spikes
+        run: |
+          set -euo pipefail
+          for fn in getCareAccess auditCareBranchConsistency getPublicBranches createPublicBooking loadCareDemoData; do
+            echo "::group::Deploy $fn"
+            npx --yes firebase-tools@14 deploy --only "functions:${fn}" --project cmp0001-stracare --non-interactive
+            echo "::endgroup::"
+          done
