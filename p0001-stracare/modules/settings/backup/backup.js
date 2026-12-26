@@ -1230,6 +1230,27 @@ function initializeSystemAudit() {
                     record('Saved payroll integrity',invalid?'FAIL':'PASS',snap.size+' records; '+invalid+' missing or invalid salary/status/audit fields. Payment linkage not verified.');
                 }
             } catch(e){record('Saved payroll integrity','FAIL',String(e.code||'read-error'));}
+            try {
+                const [payroll,transactions]=await Promise.all(['payroll','transactions'].map(name=>getDocs(query(collection(db,name),limit(1001)))));
+                if(payroll.size>1000||transactions.size>1000) record('Payroll voucher reconciliation','NOT TESTED','Audit limit exceeded');
+                else {
+                    const byId=new Map(transactions.docs.map(d=>[d.id,d.data()]));
+                    const payrollIds=new Set(payroll.docs.map(d=>d.id));
+                    const linked=transactions.docs.filter(d=>d.data().linkedPayrollId);
+                    let checked=0,issues=linked.filter(d=>!payrollIds.has(d.data().linkedPayrollId)).length;
+                    for(const d of payroll.docs){
+                        const v=d.data();if(!['Paid','Reversed'].includes(v.status))continue;
+                        checked++;
+                        const p=byId.get(v.paymentTransactionId), rev=byId.get(v.reversalTransactionId);
+                        const amount=v.netPaise/100;
+                        const valid=p&&p.linkedPayrollId===d.id&&p.type==='Payment'&&p.branch===v.branch&&p.mode===v.paymentMode&&p.cashOut===amount&&p.cashIn===0;
+                        const reversalValid=v.status!=='Reversed'||(rev&&rev.linkedPayrollId===d.id&&rev.reversesTransactionId===v.paymentTransactionId&&rev.type==='Receipt'&&rev.branch===v.branch&&rev.mode===v.paymentMode&&rev.cashIn===amount&&rev.cashOut===0);
+                        const count=linked.filter(x=>x.data().linkedPayrollId===d.id).length;
+                        if(!Number.isSafeInteger(v.netPaise)||v.netPaise<=0||!valid||!reversalValid||count!==(v.status==='Reversed'?2:1))issues++;
+                    }
+                    record('Payroll voucher reconciliation',issues?'FAIL':checked?'PASS':'NOT TESTED',checked+' paid/reversed payroll records checked; '+issues+' linkage or amount issues. No bank statement comparison.');
+                }
+            } catch(e){record('Payroll voucher reconciliation','FAIL',String(e.code||'read-error'));}
             // Isolated arithmetic fixtures: no Firestore writes and no real balances.
             const vouchers = [{type:'Sales',amount:150000},{type:'Receipt',cash:100000},{type:'Payment',cash:-30000},{type:'Expense',bank:-20000}];
             const cash = vouchers.reduce((n,v)=>n+(v.cash||0),0);
