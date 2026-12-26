@@ -1,6 +1,6 @@
 import { compareRecordIdsDescending } from '../../../js/module-page.mjs';
 import { formatDisplayDate } from '../../../js/date-utils.js';
-import { forEachQueryPage, getDocsPaged, readBranches, readEmployees, sharedRead } from '../../../js/firebase-reads.js';
+import { forEachQueryPage, getDocsPaged, readBranches, readEmployees, sharedRead, resolveRegisteredBranchId } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 function independentAppointmentDue(item) {
   if (['cancelled','canceled'].includes(String(item.status || '').trim().toLowerCase())) return 0;
@@ -505,6 +505,11 @@ window.convertPublicBooking=async requestId=>{
   if(!request)return alert('This booking request is no longer pending. Refresh the request list.');
   if(!window.canReviewPublicBookingRequest(request))return alert('You can only approve public bookings for your assigned branch.');
   if(String(request.date||'')<todayISO()||(request.date===todayISO()&&String(request.time||'')<=currentIndiaTime()))return alert('This requested booking time has passed. Decline the request and ask the patient to submit a new date and time.');
+  let verifiedBookingBranchId;
+  try {
+    verifiedBookingBranchId=await resolveRegisteredBranchId(request.branch);
+    if(request.branchId && request.branchId!==verifiedBookingBranchId)throw new Error('Booking branch ID conflicts with registered branch. Contact an administrator.');
+  }catch(error){return alert(error.message)}
   const patientQuery=query(
     collection(db,'patients'),
     where('mobile','==',request.mobile),
@@ -533,6 +538,7 @@ window.convertPublicBooking=async requestId=>{
     location:existingPatient?.location||'',
     patientNotes:existingPatient?.notes||'',
     branch:request.branch,
+    branchId:verifiedBookingBranchId,
     date:request.date,
     time:request.time,
     previousDate:'',
@@ -572,6 +578,7 @@ window.convertPublicBooking=async requestId=>{
     nameSearch:normalizePatientName(request.name),
     category:'Normal',
     branch:request.branch,
+    branchId:verifiedBookingBranchId,
     location:'',
     notes:'',
     createdAt:serverTimestamp()
@@ -749,7 +756,9 @@ async function createAppointmentIfMissing(appointment,{checkLegacyDuplicates=tru
     ?[requestedId]
     :await reserveNextDocumentIds(db,'appointments','APT',1,window.currentUser?.role==='admin');
   const id=requestedId||generatedId;
-  const appointmentData={...appointment,statusKey:String(appointment.status||'').trim().toLowerCase(),id};
+  const branchId=await resolveRegisteredBranchId(appointment.branch);
+  if(appointment.branchId && appointment.branchId!==branchId)throw new Error('Appointment branch ID conflicts with registered branch.');
+  const appointmentData={...appointment,branchId,statusKey:String(appointment.status||'').trim().toLowerCase(),id};
   if(checkLegacyDuplicates){
     const existingQuery=query(
       collection(db,'appointments'),
@@ -993,7 +1002,9 @@ window.saveAppointment=async()=>{
   btn.disabled=true;btn.textContent='Saving...';
   let savedAppointmentId = null;
   try{
-    const pdata={mobile:payload.mobile,name:payload.name,nameSearch:normalizePatientName(payload.name),age:payload.age,gender:payload.gender,category:payload.category,location:payload.location,notes:payload.patientNotes,branch:payload.branch};
+    payload.branch=document.getElementById('aptBranch').value;
+    payload.branchId=await resolveRegisteredBranchId(payload.branch);
+    const pdata={mobile:payload.mobile,name:payload.name,nameSearch:normalizePatientName(payload.name),age:payload.age,gender:payload.gender,category:payload.category,location:payload.location,notes:payload.patientNotes,branch:payload.branch,branchId:payload.branchId};
     let appointmentId=id;
     if(id){
       const existingQuery=query(
@@ -1092,6 +1103,8 @@ function readLinkedAppointmentTransactions(aptId) {
   return getDocs(query(collection(db,'transactions'),where('linkedAptId','==',aptId),...(user.role==='admin'?[]:[where('branch','==',user.branch)])));
 }
 async function syncAppointmentTransactions(aptId,payload){
+  const branchId=await resolveRegisteredBranchId(payload.branch);
+  if(payload.branchId && payload.branchId!==branchId)throw Error('Billing branch ID conflicts with registered branch.');
   const snapshot=await readLinkedAppointmentTransactions(aptId);
   let sale=null,receipt=null,receiptData=null,saleCount=0,receiptCount=0;
   snapshot.forEach(transactionDoc=>{
@@ -1115,8 +1128,8 @@ async function syncAppointmentTransactions(aptId,payload){
   const fee=Number(payload.fee||0),advance=Number(payload.advance||0);
   if(![fee,advance].every(v=>Number.isFinite(v)&&v>=0))throw Error('Invalid appointment billing amount.');
   const plans=[
-    {id:sale,slot:'autoSaleTransactionId',amount:fee,data:{date:payload.date,type:'Sales',mobile:payload.mobile,name:payload.name,mode,ref:'Auto-Bill',invoiceNo,cashIn:0,cashOut:fee,notes:fee>0?'Consultation / Therapy Billed':'Appointment bill voided',linkedAptId:aptId,branch:payload.branch}},
-    {id:receipt,slot:'autoReceiptTransactionId',amount:advance,data:{date:receiptData&&Number(receiptData.cashIn||0)===advance&&receiptData.date?receiptData.date:todayISO(),type:'Receipt',mobile:payload.mobile,name:payload.name,mode,ref:payload.paymentReference||'Auto-Advance',cashIn:advance,cashOut:0,notes:advance>0?(payload.paymentRemarks||'Appointment receipt received today'):'Appointment receipt voided',linkedAptId:aptId,branch:payload.branch}}
+    {id:sale,slot:'autoSaleTransactionId',amount:fee,data:{date:payload.date,type:'Sales',mobile:payload.mobile,name:payload.name,mode,ref:'Auto-Bill',invoiceNo,cashIn:0,cashOut:fee,notes:fee>0?'Consultation / Therapy Billed':'Appointment bill voided',linkedAptId:aptId,branch:payload.branch,branchId}},
+    {id:receipt,slot:'autoReceiptTransactionId',amount:advance,data:{date:receiptData&&Number(receiptData.cashIn||0)===advance&&receiptData.date?receiptData.date:todayISO(),type:'Receipt',mobile:payload.mobile,name:payload.name,mode,ref:payload.paymentReference||'Auto-Advance',cashIn:advance,cashOut:0,notes:advance>0?(payload.paymentRemarks||'Appointment receipt received today'):'Appointment receipt voided',linkedAptId:aptId,branch:payload.branch,branchId}}
   ].filter(p=>p.id||p.amount>0);
   for(const p of plans){
     p.data.dateKey=normalizeDateKey(p.data.date);
@@ -1395,15 +1408,16 @@ window.importAppointmentsCSV=async file=>{
         if(!r.name||!r.branch||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(r.time)||!r.therapist)throw Error('Required value missing or invalid date/time (time must be 9:00 AM–9:00 PM)');
         if(r.date<todayISO())throw Error('Previous-day bookings are not allowed.');
         if(!window.currentUser||window.currentUser.role!=='admin'){if(r.branch!==window.currentUser.branch)throw Error('Branch mismatch')}
+        const branchId=await resolveRegisteredBranchId(r.branch);
         const fee=parseFloat(r.fee)||0,adv=parseFloat(r.advance)||0,prev=parseFloat(r.prevDues)||0;
-        const payload={mobile,name:r.name,age:r.age,gender:r.gender,category:r.category||'Normal',location:r.location,patientNotes:r.patientNotes,branch:r.branch,date:r.date,time:r.time,previousDate:r.previousDate,previousTime:r.previousTime,duration:r.duration,sessionsPerDay:r.sessionsPerDay,therapist:r.therapist,status:r.status||'Pending',statusKey:String(r.status||'Pending').trim().toLowerCase(),fee,advance:adv,balance:fee+prev-adv,prevDues:prev,notes:r.notes,paymentMode:r.paymentMode||'Cash',paymentReference:r.paymentReference,paymentRemarks:r.paymentRemarks,createdAt:new Date(),updatedAt:new Date()};
+        const payload={mobile,name:r.name,age:r.age,gender:r.gender,category:r.category||'Normal',location:r.location,patientNotes:r.patientNotes,branch:r.branch,branchId,date:r.date,time:r.time,previousDate:r.previousDate,previousTime:r.previousTime,duration:r.duration,sessionsPerDay:r.sessionsPerDay,therapist:r.therapist,status:r.status||'Pending',statusKey:String(r.status||'Pending').trim().toLowerCase(),fee,advance:adv,balance:fee+prev-adv,prevDues:prev,notes:r.notes,paymentMode:r.paymentMode||'Cash',paymentReference:r.paymentReference,paymentRemarks:r.paymentRemarks,createdAt:new Date(),updatedAt:new Date()};
         const patientQuery=query(collection(db,'patients'),where('mobile','==',mobile),where('branch','==',r.branch),limit(1));
         const patientSnapshot=await getDocs(patientQuery);
         const existingPatientId=patientSnapshot.docs[0]?.id;
         const patientId=existingPatientId||(
           await reserveNextDocumentIds(db,'patients','PAT',1,window.currentUser?.role==='admin')
         )[0];
-        const patientData={id:patientId,patientId,mobile,name:r.name,nameSearch:normalizePatientName(r.name),age:r.age,gender:r.gender,category:payload.category,location:r.location,notes:r.patientNotes,branch:r.branch};
+        const patientData={id:patientId,patientId,mobile,name:r.name,nameSearch:normalizePatientName(r.name),age:r.age,gender:r.gender,category:payload.category,location:r.location,notes:r.patientNotes,branch:r.branch,branchId};
         if(patientSnapshot.empty){
           await setDoc(doc(db,'patients',patientId),{...patientData,createdAt:new Date()},{merge:true});
         }else{
