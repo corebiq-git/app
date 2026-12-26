@@ -1307,3 +1307,6 @@ input.clean-input:focus {
 #invoice-container .invoice-header-accent{box-sizing:border-box;background:#21864e!important;height:5px!important;min-height:5px;flex-basis:5px!important;border:0;border-bottom:2px solid #254f79;}
 #invoice-container .invoice-branch-footer::before{background:#254f79!important;height:1px!important;}
 #invoice-container .invoice-branches{color:#254f79;white-space:normal;overflow-wrap:anywhere;}
+
+/* Separate the two letterhead rules with a minimal white gap. */
+#invoice-container .invoice-header-accent{height:6px!important;min-height:6px;flex-basis:6px!important;background:linear-gradient(to bottom,#21864e 0 2px,#fff 2px 4px,#254f79 4px 6px)!important;border:0!important;}
