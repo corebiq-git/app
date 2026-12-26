@@ -1199,6 +1199,23 @@ function initializeSystemAudit() {
                     record('Saved transaction integrity',invalid?'FAIL':'PASS',snap.size+' records; '+invalid+' invalid amounts; '+both+' records with both inflow and outflow (review if unexpected). Not a bank reconciliation.');
                 }
             } catch(e) { record('Saved transaction integrity','FAIL',String(e.code||'read-error')); }
+            try {
+                const [appointments,transactions]=await Promise.all(['appointments','transactions'].map(name=>getDocs(query(collection(db,name),limit(1001)))));
+                if(appointments.size>1000||transactions.size>1000||appointments.empty) record('Appointment billing reconciliation','NOT TESTED','Empty appointment collection or audit limit exceeded');
+                else {
+                    const paise=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&Number.isSafeInteger(Math.round(v*100))&&Math.abs(v*100-Math.round(v*100))<0.000001?Math.round(v*100):null;
+                    const linked=new Map();
+                    for(const d of transactions.docs){const v=d.data();if(!v.linkedAptId||v.linkedPayrollId)continue;const rows=linked.get(v.linkedAptId)||[];rows.push(v);linked.set(v.linkedAptId,rows);}
+                    let checked=0,issues=0;
+                    for(const d of appointments.docs){
+                        const v=d.data();if(['cancelled','canceled'].includes(String(v.status||'').toLowerCase()))continue;
+                        checked++;const fee=paise(v.fee??v.totalFee),advance=paise(v.advance??0),rows=linked.get(d.id)||[];
+                        const sales=rows.filter(x=>x.type==='Sales'), receipts=rows.filter(x=>x.type==='Receipt'), amounts=receipts.map(x=>paise(x.cashIn));
+                        if(fee===null||advance===null||rows.some(x=>x.branch!==v.branch)||sales.length>1||(fee>0&&sales.length!==1)||sales.some(x=>paise(x.cashOut)!==fee)||receipts.length>1||amounts.some(x=>x===null)||amounts.reduce((a,b)=>a+b,0)!==advance||advance>fee)issues++;
+                    }
+                    record('Appointment billing reconciliation',!checked?'NOT TESTED':issues?'FAIL':'PASS',checked+' non-cancelled appointments checked; '+issues+' inconsistent with current dashboard billing rules. No data changed.');
+                }
+            } catch(e){record('Appointment billing reconciliation','FAIL',String(e.code||'read-error'));}
             // Isolated arithmetic fixtures: no Firestore writes and no real balances.
             const vouchers = [{type:'Sales',amount:150000},{type:'Receipt',cash:100000},{type:'Payment',cash:-30000},{type:'Expense',bank:-20000}];
             const cash = vouchers.reduce((n,v)=>n+(v.cash||0),0);
