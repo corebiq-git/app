@@ -646,9 +646,17 @@ function mountRecordList(view, settings, controls, primary = false) {
                 ? controls.filterOptions
                 : [...new Set(allRows.filter(row => row.cells.length > 1).map(filterValue))]
                     .filter(Boolean).sort((a, b) => a.localeCompare(b));
+            const branchLocked = controls.filterLabel === 'Branch' && window.currentUser?.role === 'user';
+            if (branchLocked) {
+                const branch = window.currentUser.branch || '';
+                filter.replaceChildren(new Option(branch || 'Branch not assigned', branch));
+                filter.disabled = true;
+            } else {
+            filter.disabled = false;
             filter.replaceChildren(new Option('All ' + (controls.filterLabel === 'Category' ? 'categories' : controls.filterLabel === 'Branch' ? 'branches' : controls.filterLabel.toLowerCase() + 's'), ''),
                 ...values.map(value => new Option(value, value)));
             filter.value = values.includes(selected) ? selected : '';
+            }
         }
         const term = search?.value.trim().toLowerCase() || '';
         const rows = candidates.filter(row =>
