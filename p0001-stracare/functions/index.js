@@ -5,6 +5,7 @@ const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { logger } = require('firebase-functions');
 const { GoogleAuth } = require('google-auth-library');
 const crypto = require('node:crypto');
+const { catalogFromBranches, classifyRecord } = require('./scripts/branch-audit.cjs');
 
 const firebaseApp = initializeApp();
 
@@ -954,6 +955,111 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
     transaction.create(bookingRef, { name, mobile, branch, date, time, notes: requestNotes, status: 'pending', createdAt });
   });
   return { id: bookingRef.id, status: 'pending' };
+});
+
+// Authenticated administrator-only preview/repair. No branch is guessed:
+// a correction requires one unique normalized registered name and a
+// consistent stored branch ID (when one exists).
+const CARE_BRANCH_COLLECTIONS = Object.freeze([
+  'users', 'staff', 'therapists', 'daily_attendance', 'leave_requests',
+  'patients', 'appointments', 'booking_requests', 'transactions',
+  'payroll', 'payroll_keys', 'ledgers', 'estimates', 'tasks'
+]);
+async function inspectBranchConsistency(db) {
+  const branchDocs = await db.collection('branches').select('name').get();
+  const branches = branchDocs.docs.map(doc => ({ id: doc.id, name: doc.get('name') }));
+  if (branches.some(item => typeof item.name !== 'string' || !item.name.trim())) {
+    throw new HttpsError('failed-precondition', 'Branch master contains invalid names. Resolve those manually.');
+  }
+  const catalog = catalogFromBranches(branches);
+  const duplicateNames = [...catalog.names.entries()]
+    .filter(([, matches]) => matches.length > 1).map(([,matches]) => matches.map(item => item.id));
+  const collections = {};
+  const mismatches = new Map();
+  const candidates = [];
+  const PAGE_SIZE = 200;
+  const MAX_DOCS = 2000;
+  for (const name of CARE_BRANCH_COLLECTIONS) {
+    const counts = { scanned: 0, exact: 0, missing: 0, 'safe-candidate': 0, unknown: 0, ambiguous: 0, 'id-conflict': 0, truncated: false };
+    let last = null;
+    while (counts.scanned < MAX_DOCS) {
+      let q = db.collection(name).select('branch','branchId','role')
+        .orderBy(FieldPath.documentId()).limit(Math.min(PAGE_SIZE,MAX_DOCS-counts.scanned));
+      if (last) q = q.startAfter(last);
+      const page = await q.get();
+      if (page.empty) break;
+      for (const item of page.docs) {
+        const value = item.data();
+        if (name === 'users' && value.role !== 'user') continue;
+        const result = classifyRecord(value, catalog);
+        counts[result.status]++;
+        if (result.status === 'safe-candidate') {
+          candidates.push({ref: item.ref, updateTime: item.updateTime, to: result.to});
+        }
+        if (!['exact','missing'].includes(result.status)) {
+          const key = JSON.stringify({collection:name,status:result.status,from:result.from||'',to:result.to||'',expectedId:result.expectedId||'',storedId:result.storedId||''});
+          mismatches.set(key,(mismatches.get(key)||0)+1);
+        }
+      }
+      counts.scanned += page.size;
+      last = page.docs[page.docs.length-1];
+      if (page.size < PAGE_SIZE) break;
+    }
+    if (counts.scanned >= MAX_DOCS) {
+      const next = await db.collection(name).orderBy(FieldPath.documentId()).startAfter(last).limit(1).get();
+      counts.truncated = !next.empty;
+    }
+    collections[name]=counts;
+  }
+  const details = [...mismatches.entries()].map(([key,count])=>({...JSON.parse(key),count}))
+    .sort((a,b)=>b.count-a.count||a.collection.localeCompare(b.collection));
+  const digest = crypto.createHash('sha256');
+  for (const item of candidates.sort((a,b)=>a.ref.path.localeCompare(b.ref.path))) {
+    digest.update(JSON.stringify([item.ref.path,item.to,item.updateTime.seconds,item.updateTime.nanoseconds])+'\n');
+  }
+  // A scan token is bound to the exact candidate snapshots, not client input.
+  const previewToken = digest.digest('hex');
+  return { branches, collections, details, candidates, previewToken, duplicateNames };
+}
+
+exports.auditCareBranchConsistency = onCall({region:'us-central1', invoker:'public', timeoutSeconds:180, memory:'512MiB'}, async request => {
+  const {db}=await requireAdmin(request);
+  const mode=request.data?.mode === 'apply' ? 'apply' : 'audit';
+  const scanned=await inspectBranchConsistency(db);
+  const scannedCount=Object.values(scanned.collections).reduce((sum,c)=>sum+c.scanned,0);
+  const safeCount=scanned.candidates.length;
+  const result = {
+    branches:scanned.branches,
+    collections:scanned.collections,
+    mismatches:scanned.details,
+    duplicateNames:scanned.duplicateNames,
+    scannedCount,
+    safeCount,
+    previewToken:scanned.previewToken
+  };
+  if (mode !== 'apply') return {...result,mode:'audit'};
+  if (!request.data || typeof request.data.previewToken !== 'string'
+      || request.data.previewToken !== scanned.previewToken) {
+    throw new HttpsError('failed-precondition', 'Records changed since the preview. Scan again before repairing.');
+  }
+  if (scanned.duplicateNames.length || Object.values(scanned.collections).some(c=>c.truncated)) {
+    throw new HttpsError('failed-precondition','Audit contains duplicate branches or incomplete collections. Automatic repairs are blocked.');
+  }
+  if (safeCount > 1000) {
+    throw new HttpsError('failed-precondition','More than 1,000 records require correction. Review this migration before applying.');
+  }
+  let updated=0;
+  for (let i=0;i<scanned.candidates.length;i+=200) {
+    const batch=db.batch();
+    const group=scanned.candidates.slice(i,i+200);
+    for (const item of group) {
+      batch.update(item.ref,{branch:item.to},{lastUpdateTime:item.updateTime});
+    }
+    await batch.commit();
+    updated+=group.length;
+  }
+  logger.info('Administrator-approved verified branch label repair',{updated,collections:Object.keys(scanned.collections)});
+  return {...result,mode:'apply',updated};
 });
 
 // Preserve the exact registered branch spelling for legacy profiles only when

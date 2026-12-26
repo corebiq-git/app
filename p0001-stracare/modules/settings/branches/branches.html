@@ -112,6 +112,33 @@
         </div>
     </div>
 
+
+    <section class="table-container" id="branchConsistencyPanel" hidden aria-labelledby="branchAuditHeading">
+      <div class="table-header" style="gap:12px;flex-wrap:wrap">
+        <div>
+          <h4 id="branchAuditHeading">Branch Data Consistency</h4>
+          <p style="margin:4px 0 0;color:var(--text-muted)">Audit clinic records for branch spelling and spacing differences.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-outline" id="auditBranchNamesBtn">Scan Records</button>
+          <button type="button" class="btn-primary" id="repairBranchNamesBtn" disabled>Repair Verified Differences</button>
+        </div>
+      </div>
+      <div style="padding:16px">
+        <p id="branchAuditStatus" role="status" aria-live="polite">Scan records before applying any correction.</p>
+        <div id="branchAuditSummary" style="margin-top:8px"></div>
+        <div class="table-responsive" style="margin-top:12px">
+          <table class="saas-table" aria-label="Branch spelling issues" id="branchAuditResultTable" hidden>
+            <thead><tr><th>Collection</th><th>Finding</th><th>Current value</th><th>Registered value</th><th>Records</th></tr></thead>
+            <tbody id="branchAuditResults"></tbody>
+          </table>
+        </div>
+        <p style="color:var(--text-muted);font-size:12px;margin-top:12px">
+          Repairs update only unambiguous spelling/spacing differences. Unknown branches, conflicting IDs and incomplete scans are not automatically repaired.
+        </p>
+      </div>
+    </section>
+
     <script type="module" src="./branches.js"></script>
 </div>
 

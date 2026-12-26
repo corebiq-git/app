@@ -1,12 +1,6 @@
-name: Stra Care branch spelling audit (read only)
+name: Stra Care branch spelling audit (requires Firestore read IAM)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'p0001-stracare/functions/scripts/branch-audit.cjs'
-      - 'p0001-stracare/functions/scripts/branch-audit.test.cjs'
-      - '.github/workflows/stracare-branch-consistency.yml'
   workflow_dispatch:
 
 permissions:

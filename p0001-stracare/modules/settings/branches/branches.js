@@ -6,6 +6,7 @@ import { db, app, auth } from "../../../js/firebase-config.js";
 import { readBranches } from '../../../js/firebase-reads.js';
 import { resolveCareAccess } from '../../../js/care-access.js';
         const createLicensedBranch = httpsCallable(getFunctions(app,'us-central1'),'createLicensedBranch');
+        const auditCareBranchConsistency = httpsCallable(getFunctions(app,'us-central1'),'auditCareBranchConsistency',{timeout:190000});
         window.branchDataCache = {};
 
         // --- 0. CHECK SECURITY (RBAC) ---
@@ -14,6 +15,76 @@ import { resolveCareAccess } from '../../../js/care-access.js';
             if (editBtn) editBtn.hidden = window.currentUser?.role !== 'admin';
             const addBtn = document.getElementById('addBranchBtn');
             if (addBtn) addBtn.hidden = window.currentUser?.role !== 'admin';
+        }
+
+        // The audit requires a signed-in administrator, enforced again by the
+        // callable's trusted Firebase profile checks.
+        const branchAuditPanel=document.getElementById('branchConsistencyPanel');
+        const auditButton=document.getElementById('auditBranchNamesBtn');
+        const repairButton=document.getElementById('repairBranchNamesBtn');
+        const auditStatus=document.getElementById('branchAuditStatus');
+        const auditSummary=document.getElementById('branchAuditSummary');
+        const auditTable=document.getElementById('branchAuditResultTable');
+        const auditRows=document.getElementById('branchAuditResults');
+        let auditPreview=null;
+        branchAuditPanel.hidden=window.currentUser?.role!=='admin';
+        function renderBranchAudit(report) {
+            auditRows.replaceChildren();
+            const counts=Object.values(report.collections||{});
+            const total=(name)=>counts.reduce((sum,c)=>sum+Number(c[name]||0),0);
+            auditSummary.textContent =
+              'Scanned: '+report.scannedCount+' · Exact matches: '+total('exact')+
+              ' · Safe corrections: '+report.safeCount+
+              ' · Unknown: '+total('unknown')+
+              ' · ID conflicts: '+total('id-conflict')+
+              ' · Ambiguous: '+total('ambiguous')+
+              ' · Incomplete collections: '+counts.filter(c=>c.truncated).length;
+            for (const finding of report.mismatches||[]) {
+                const tr=document.createElement('tr');
+                const cells=[finding.collection,finding.status,
+                    JSON.stringify(finding.from||''),JSON.stringify(finding.to||''),String(finding.count)];
+                for (const content of cells) {
+                    const cell=document.createElement('td');
+                    cell.textContent=content;
+                    tr.appendChild(cell);
+                }
+                auditRows.appendChild(tr);
+            }
+            auditTable.hidden=!(report.mismatches||[]).length;
+            repairButton.disabled=!report.safeCount||!!(report.duplicateNames||[]).length||
+              counts.some(c=>c.truncated)||report.safeCount>1000;
+        }
+        if (window.currentUser?.role==='admin') {
+            auditButton.addEventListener('click',async()=>{
+                auditButton.disabled=true;repairButton.disabled=true;auditPreview=null;
+                auditStatus.textContent='Scanning live clinic records (read only)…';
+                try {
+                    const response=await auditCareBranchConsistency({mode:'audit'});
+                    auditPreview=response.data;
+                    renderBranchAudit(auditPreview);
+                    auditStatus.textContent='Scan complete. Review the findings below before applying any safe corrections.';
+                } catch(error) {
+                    auditStatus.textContent='Audit failed: '+(error.message||'Unable to inspect clinic records.');
+                } finally {auditButton.disabled=false;}
+            });
+            repairButton.addEventListener('click',async()=>{
+                if (!auditPreview?.safeCount||repairButton.disabled) return;
+                if (!window.confirm('Update '+auditPreview.safeCount+' records with verified spelling/spacing differences? This will not move records to another branch.')) return;
+                auditButton.disabled=true;repairButton.disabled=true;
+                auditStatus.textContent='Repairing verified differences…';
+                try {
+                    const response=await auditCareBranchConsistency({mode:'apply',previewToken:auditPreview.previewToken});
+                    const updated=response.data.updated||0;
+                    auditPreview=null;
+                    auditStatus.textContent='Repaired '+updated+' records. Run another scan to verify results.';
+                    auditSummary.textContent='';
+                    auditRows.replaceChildren();auditTable.hidden=true;
+                    window.dispatchEvent(new Event('care:directory-changed'));
+                } catch(error) {
+                    auditPreview=null;
+                    auditStatus.textContent='Repair stopped: '+(error.message||'Scan again before retrying.');
+                } finally {auditButton.disabled=false;}
+            });
         }
 
         // --- 1. UI TOGGLES ---
