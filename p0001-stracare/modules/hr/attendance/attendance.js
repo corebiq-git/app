@@ -179,6 +179,46 @@ import { auth, db } from "../../../js/firebase-config.js";
             })[character]);
         }
 
+        // Explicit role dropdown and branch-aware employee directory.
+        const employeeType = document.createElement('select');
+        employeeType.id = 'attEmployeeType';
+        employeeType.className = 'form-input';
+        employeeType.setAttribute('aria-label', 'Employee type');
+        employeeType.innerHTML = '<option value="">All staff / therapists</option><option value="Staff">Staff</option><option value="Therapist">Therapist</option>';
+        const typeLabel = document.createElement('label');
+        typeLabel.className = 'form-label';
+        typeLabel.htmlFor = employeeType.id;
+        typeLabel.textContent = 'Employee Type';
+        const employeeSelect = document.getElementById('attEmployee');
+        employeeSelect.parentElement.prepend(typeLabel, employeeType);
+        employeeType.style.marginBottom = '8px';
+        function renderAttendanceEmployees(preferredId = '', preferredType = '') {
+            const branch = document.getElementById('attBranch').value;
+            const type = employeeType.value;
+            const search = employeeSelect.parentElement.querySelector('.attendance-employee-search');
+            if (search) search.value = '';
+            const employees = allEmployees.filter(emp =>
+                (!type || emp.type === type) &&
+                (!branch || normalizeAttendanceBranch(emp.branch) === normalizeAttendanceBranch(branch)));
+            employeeSelect.replaceChildren(new Option(employees.length ? 'Select Employee' : 'No matching staff or therapists', ''));
+            for (const role of ['Staff', 'Therapist']) {
+                const group = document.createElement('optgroup');
+                group.label = role;
+                for (const emp of employees.filter(item => item.type === role)) {
+                    const option = new Option(emp.name, emp.id);
+                    Object.assign(option.dataset, {name: emp.name, type: emp.type, branch: emp.branch || ''});
+                    group.append(option);
+                    if (emp.id === preferredId && (!preferredType || emp.type === preferredType)) option.selected = true;
+                }
+                if (group.children.length) employeeSelect.append(group);
+            }
+            if (preferredId) {
+                const match = [...employeeSelect.options].find(o => o.value === preferredId && (!preferredType || o.dataset.type === preferredType));
+                if (match) match.selected = true;
+            }
+        }
+        employeeType.addEventListener('change', () => renderAttendanceEmployees());
+        document.getElementById('attBranch').addEventListener('change', () => renderAttendanceEmployees());
         // Search filters the native select without changing saved employee identifiers.
         for (const id of ['attEmployee','leaveEmployee']) {
             const select = document.getElementById(id);
@@ -267,7 +307,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     empHtml += `<option value="${escapeAttendanceText(emp.id)}" data-name="${escapeAttendanceText(emp.name)}" data-type="${escapeAttendanceText(emp.type)}" data-branch="${escapeAttendanceText(emp.branch || "")}">${escapeAttendanceText(emp.name)} (${emp.type})</option>`;
                 });
                 
-                document.getElementById('attEmployee').innerHTML = empHtml;
+                renderAttendanceEmployees();
                 document.getElementById('leaveEmployee').innerHTML = empHtml;
 
             } catch(e) {
@@ -287,7 +327,8 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         window.openBulkAttendance = async function() {
             if (!canAccessAttendance) return alert('Your account does not have an assigned branch for attendance access.');
-            if (!allEmployees.length) return alert('The staff and therapist directory is not loaded yet. Please try again.');
+            try { await window.loadDropdowns(); } catch (error) { return alert('Unable to load employee directory: ' + error.message); }
+            if (!allEmployees.length) return alert('No staff or therapists found in your accessible directory.');
             const dateInput = document.getElementById('bulkAttendanceDate');
             dateInput.value = todayString;
             document.getElementById('bulkAttendanceBranch').value = isAdmin ? '' : currentUserBranch;
@@ -1070,8 +1111,9 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.getElementById('attDocId').value = docId;
             document.getElementById('attDate').value = normalizeDateKey(data.date) || data.date;
             const employee = findAttendanceEmployee(data.empId, data.empType, data.branch, data.empName);
-            document.getElementById('attEmployee').value = employee?.id || data.empId;
             document.getElementById('attBranch').value = data.branch;
+            employeeType.value = data.empType || '';
+            renderAttendanceEmployees(employee?.id || data.empId, data.empType);
             document.getElementById('attStatus').value = data.status;
             document.getElementById('attNotes').value = data.notes || '';
 
@@ -1097,6 +1139,8 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         window.resetAttForm = function() {
             document.getElementById('attendance-form').reset();
+            employeeType.value = '';
+            renderAttendanceEmployees();
             document.getElementById('attDocId').value = '';
             document.getElementById('attDate').value = window.getLocalDateString(new Date());
             document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: var(--font-lg);">how_to_reg</span> Save Attendance';
