@@ -12,10 +12,10 @@
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
 <link rel="stylesheet" href="css/corebiq.css">
-<link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/index.css?v=20261226-refresh2">
 <link rel="stylesheet" href="css/module-page.css">
 <link rel="stylesheet" href="css/care-dialogs.css?v=20261226-minimal1">
-<link rel="stylesheet" href="css/care-loader.css?v=20261226-recovery">
+<link rel="stylesheet" href="css/care-loader.css?v=20261226-ecg2">
 <script>
 (function(){
   var seen=false;
@@ -41,17 +41,16 @@ html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}
 #care-startup .care-startup-footer img{display:block;width:min(40vw,150px);height:auto}
 #care-startup .care-startup-footer{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));inset-inline:0;display:flex;justify-content:center}
 #care-startup .care-startup-retry{position:relative;z-index:2;text-align:center;color:#172b40}
+#care-startup .care-refresh-app-icon{width:48px;height:48px;object-fit:contain;border-radius:4px;animation:care-refresh-pulse 1s ease-in-out infinite alternate}
+@keyframes care-refresh-pulse{from{opacity:.5;transform:translateY(-3px)}to{opacity:1;transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){#care-startup .care-refresh-app-icon{animation:none}}
 </style>
 </head>
 
 <body>
 <div id="care-startup" class="care-startup">
     <div class="care-loading care-startup-brand" role="status" aria-label="Loading STRA CARE Workspace"><div class="care-ecg-brand"><img src="assets/sidebar-brand.webp" alt="STRA CARE — Rebuild Your Health"><span>Physiotherapy</span><strong>Workspace</strong></div><div class="care-ecg-container" aria-hidden="true"><svg class="care-ecg" viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg"><path class="care-ecg-track" d="M 0 75 L 70 75 L 86 58 L 102 75 L 128 75 L 144 94 L 164 20 L 184 122 L 204 75 L 232 75 L 252 54 L 272 75 L 340 75 L 420 75"/><path class="care-ecg-line" d="M 0 75 L 70 75 L 86 58 L 102 75 L 128 75 L 144 94 L 164 20 L 184 122 L 204 75 L 232 75 L 252 54 L 272 75 L 340 75 L 420 75"/><circle class="care-ecg-halo" r="9" cx="0" cy="75"/><circle class="care-ecg-dot" r="4.2" cx="0" cy="75"/></svg></div></div>
-    <div class="care-loading care-startup-refresh-loader" role="status" aria-label="Refreshing CARE ADMIN">
-        <img class="care-loading-icon" src="assets/trefoil-loader.svg" alt="">
-        <span class="care-loading-sweep" aria-hidden="true"></span>
-        <span class="care-loading-label">Refreshing</span>
-    </div>
+    <div class="care-loading care-startup-refresh-loader" role="status" aria-label="Refreshing CARE ADMIN"><img class="care-refresh-app-icon" src="assets/app-icon.png" alt=""></div>
     <div class="care-startup-retry" role="status" hidden>
         <p>CARE ADMIN is taking longer than expected to open.</p>
         <a href="./index.html">Try again</a>
@@ -174,7 +173,7 @@ html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}
 <link rel="stylesheet" href="components/form-view.css">
 <script src="js/care-dialogs.js"></script>
 <script src="js/care-loader.js"></script>
-<script type="module" src="js/index.js"></script>
+<script type="module" src="js/index.js?v=20261226-refresh2"></script>
 
 </body>
 </html>
