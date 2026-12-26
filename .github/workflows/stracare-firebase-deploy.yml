@@ -1,0 +1,31 @@
+name: Stra Care Firebase deployment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stracare-firebase-deploy.yml']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: stracare-firebase-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: p0001-stracare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+      - run: npm ci --prefix functions
+      - run: node --check functions/index.js
+      - run: npx --yes firebase-tools@14 deploy --only functions:loadCareDemoData,functions:getCareAccess --project cmp0001-stracare --non-interactive
