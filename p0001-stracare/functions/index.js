@@ -961,7 +961,7 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
 // This never changes a user's branch entitlement or touches clinic records.
 async function reconcileVerifiedBranchName(db, key, uid, profile) {
   if (profile?.role !== 'user' || typeof profile.branchId !== 'string' || typeof profile.branch !== 'string') return profile;
-  const match = profile.branchId.trim().match(/^(?:BRN|BRA|B)[-_ ]*0*(\\d+)$/i);
+  const match = profile.branchId.trim().match(/^(?:BRN|BRA|B)[-_ ]*0*(\d+)$/i);
   if (!match) return profile;
   const number = Number(match[1]);
   if (!Number.isSafeInteger(number) || number < 1 || number > 9999) return profile;
