@@ -1,0 +1,48 @@
+name: Stra Care branch spelling audit (read only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'p0001-stracare/functions/scripts/branch-audit.cjs'
+      - 'p0001-stracare/functions/scripts/branch-audit.test.cjs'
+      - '.github/workflows/stracare-branch-consistency.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  audit:
+    name: Check live branch-name consistency without changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: p0001-stracare/functions/package-lock.json
+      - name: Install pinned Firebase Admin dependencies
+        run: npm ci --prefix p0001-stracare/functions
+      - name: Test exact-match and ambiguous-branch detection
+        run: node --test p0001-stracare/functions/scripts/branch-audit.test.cjs
+      - name: Authenticate to the existing deployment identity
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+      - name: Scan actual named Firestore database (read only)
+        env:
+          GOOGLE_CLOUD_PROJECT: cmp0001-stracare
+          BRANCH_AUDIT_REPORT: branch-consistency-report.json
+        run: node p0001-stracare/functions/scripts/branch-audit.cjs
+      - name: Attach report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stracare-branch-spelling-audit
+          path: branch-consistency-report.json
+          retention-days: 7
