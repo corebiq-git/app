@@ -1,4 +1,4 @@
-import { readBranches } from '../../../js/firebase-reads.js';
+import { readBranches, resolveRegisteredBranchId } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
@@ -191,6 +191,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                 return alert("Please fill all required fields!");
             }
 
+            let branchId;
+            try { branchId = await resolveRegisteredBranchId(branch); }
+            catch (error) { return alert(error.message); }
+
             saveBtn.innerHTML = 'Saving...';
             saveBtn.disabled = true;
 
@@ -199,6 +203,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 name: name,
                 role: role,
                 branch: branch,
+                branchId,
                 mobile: contact,
                 contact: contact,
                 updatedAt: new Date()

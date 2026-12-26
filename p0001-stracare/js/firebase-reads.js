@@ -99,3 +99,14 @@ export function readEmployees(kind, isAdmin, branch) {
         ? query(collection(db, kind), where('branch', '==', scopedBranch))
         : isAdmin ? collection(db, kind) : query(collection(db, kind), where('branch', '==', scopedBranch))));
 }
+
+// Resolve IDs from the registered Firestore branch master, never a display order.
+export async function resolveRegisteredBranchId(name) {
+    if (typeof name !== 'string' || !name.trim()) throw new Error('Select a registered clinic branch.');
+    const snapshot = await readBranches();
+    const matches = snapshot.docs.filter(branchDoc => branchDoc.data().name === name);
+    if (matches.length !== 1 || !/^BRN-\d{4,}$/.test(matches[0].id)) {
+        throw new Error('The branch ID could not be verified. Contact an administrator before saving.');
+    }
+    return matches[0].id;
+}

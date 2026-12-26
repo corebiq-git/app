@@ -1,4 +1,4 @@
-import { readEmployees, readBranches, sharedRead } from '../../../js/firebase-reads.js';
+import { readEmployees, readBranches, sharedRead, resolveRegisteredBranchId } from '../../../js/firebase-reads.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { chunkValues, legacyDateValues, normalizeDateKey, formatDisplayDate } from "../../../js/date-utils.js";
@@ -408,6 +408,9 @@ import { auth, db } from "../../../js/firebase-config.js";
             if(date>todayString)return alert('Future attendance cannot be posted.');
             if(!canAccessAttendance||(!isAdmin&&branch!==currentUserBranch))return alert('Branch access denied.');
             if (!statuses.length) return alert('No staff or therapists are available for this branch.');
+            let branchId;
+            try { branchId = await resolveRegisteredBranchId(branch); }
+            catch (error) { return alert(error.message); }
             const missing = statuses.filter(select => !select.value);
             if (missing.length) {
                 const firstMissing = missing[0].closest('tr')?.cells[0]?.textContent || 'an employee';
@@ -456,6 +459,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                             empName: employee.name,
                             empType: employee.type,
                             branch,
+                            branchId,
                             status: select.value,
                             notes: existing?.notes || '',
                             createdAt: existing?.createdAt || new Date(),
@@ -1055,13 +1059,16 @@ import { auth, db } from "../../../js/firebase-config.js";
             if(!['Present','Leave','Half-Day'].includes(status))return alert('Invalid attendance status.');
             const empName = selectedEmployee.getAttribute('data-name');
             const empType = selectedEmployee.getAttribute('data-type');
+            let branchId;
+            try { branchId = await resolveRegisteredBranchId(branch); }
+            catch (error) { return alert(error.message); }
 
             saveBtn.innerHTML = 'Saving...';
             saveBtn.disabled = true;
 
             const payload = {
                 ...(docId ? { id: docId } : {}),
-                date: date, empId: empId, empName: empName, empType: empType, branch: branch, status: status, notes: notes, updatedAt: new Date()
+                date: date, empId: empId, empName: empName, empType: empType, branch: branch, branchId, status: status, notes: notes, updatedAt: new Date()
             };
 
             try {

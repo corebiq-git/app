@@ -1,4 +1,4 @@
-import { readBranches } from '../../../js/firebase-reads.js';
+import { readBranches, resolveRegisteredBranchId } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 // 1. Import from your central config instead of re-initializing Firebase
         import { auth, db } from '../../../js/firebase-config.js'; 
@@ -221,6 +221,10 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                 return alert("Please fill all required fields!");
             }
 
+            let branchId;
+            try { branchId = await resolveRegisteredBranchId(branch); }
+            catch (error) { return alert(error.message); }
+
             saveBtn.innerHTML = 'Saving...';
             saveBtn.disabled = true;
 
@@ -229,6 +233,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                 name: name,
                 specialisation: spec,
                 branch: branch,
+                branchId,
                 contact: contact,
                 mobile: contact,
                 updatedAt: new Date()
