@@ -1683,7 +1683,7 @@ window.hardRefreshApp = async function(){
  if(!confirmed)return;
  careRefreshPending = true;
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
- try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}if('caches' in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>/^corebiq-v\d+$/.test(k)).map(k=>caches.delete(k)));}}catch(error){console.warn('App cache refresh:',error);}
+ try{const reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;if(reg)await reg.update();if('caches' in window){const scope=reg?.scope||new URL('./',location.href).href;const prefix='stracare:'+scope+':';const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith(prefix)).map(k=>caches.delete(k)));}}catch(error){console.warn('App cache refresh:',error);}
  const url=new URL(location.href);url.searchParams.set('_refresh',Date.now().toString());history.replaceState(history.state,'',url.href);location.reload();
 };
 
