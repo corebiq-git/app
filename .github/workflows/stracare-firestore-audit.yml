@@ -41,3 +41,40 @@ jobs:
         run: node --check p0001-stracare/modules/settings/branches/branches.js
       - name: Run Firestore rules audit against fictional data
         run: npm test --prefix p0001-stracare/firebase
+
+  deploy-rules:
+    name: Deploy tested Firestore rules
+    needs: firestore-rules
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: stracare-production-rules
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify this is still the current main revision
+        id: revision
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.revision.outputs.current == 'true'
+        with:
+          node-version: '22'
+      - uses: google-github-actions/auth@v2
+        if: steps.revision.outputs.current == 'true'
+        with:
+          workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+      - name: Deploy rules only to configured named database
+        if: steps.revision.outputs.current == 'true'
+        working-directory: p0001-stracare
+        run: npx --yes firebase-tools@14 deploy --only firestore:rules --project cmp0001-stracare --non-interactive
