@@ -1,0 +1,62 @@
+name: Stra Care Branch ID migration preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stracare-branch-id-preflight.yml'
+      - 'p0001-stracare/functions/branch-id-audit.cjs'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: stracare-branch-id-preflight
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Read-only production branch consistency audit
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: p0001-stracare/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'p0001-stracare/functions/package-lock.json'
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+      - name: Install exact Firestore Admin SDK dependency versions
+        run: npm ci
+      - name: Validate read-only migration audit
+        run: node --check branch-id-audit.cjs
+      - name: Audit assigned branch IDs without writing data
+        run: |
+          set -o pipefail
+          node branch-id-audit.cjs | tee "$RUNNER_TEMP/branch-audit.jsonl"
+      - name: Publish aggregate audit counts
+        if: success()
+        env:
+          AUDIT_PATH: ${{ runner.temp }}/branch-audit.jsonl
+        run: |
+          node <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const fs=require('node:fs');
+          const rows=fs.readFileSync(process.env.AUDIT_PATH,'utf8').trim().split('\n').map(JSON.parse);
+          console.log('## Branch-ID migration preflight (read-only)');
+          console.log('No Firestore records were changed by this job. The report contains aggregate counts, not document identifiers.');
+          console.log('| Collection | Exact | Missing ID | Legacy ID | Label mismatch | Conflicts | Unresolved |');
+          console.log('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+          for(const r of rows.filter(x=>x.collection))console.log(`| ${r.collection} | ${r.exact} | ${r.missingId} | ${r.legacyId} | ${r.nameMismatch} | ${r.conflict} | ${r.unresolved} |`);
+          const branches=rows[0]?.branches||[];
+          console.log(`\nRegistered branches: ${branches.length}. Duplicate normalized branch names: ${rows[0]?.duplicateNormalizedNames?.length||0}.`);
+          NODE
