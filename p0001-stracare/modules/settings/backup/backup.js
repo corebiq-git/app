@@ -1184,6 +1184,21 @@ function initializeSystemAudit() {
                     record(name,'PASS',snap.empty?'Readable; no records returned':'Readable; sample record exists');
                 } catch(e) { record(name,'FAIL',String(e.code || 'read-error')); }
             }
+            // Read-only, bounded integrity scan; never infer reconciliation from an empty collection.
+            try {
+                const snap = await getDocs(query(collection(db,'transactions'),limit(1001)));
+                if (snap.size > 1000) record('Saved transaction integrity','NOT TESTED','More than 1000 records; paginated audit required');
+                else if (snap.empty) record('Saved transaction integrity','NOT TESTED','No saved transactions to validate');
+                else {
+                    let invalid=0, both=0;
+                    for(const item of snap.docs) {
+                        const v=item.data(), a=v.cashIn??0, b=v.cashOut??0;
+                        if(typeof a!=='number'||typeof b!=='number'||!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0) invalid++;
+                        else if(a>0&&b>0) both++;
+                    }
+                    record('Saved transaction integrity',invalid?'FAIL':'PASS',snap.size+' records; '+invalid+' invalid amounts; '+both+' records with both inflow and outflow (review if unexpected). Not a bank reconciliation.');
+                }
+            } catch(e) { record('Saved transaction integrity','FAIL',String(e.code||'read-error')); }
             // Isolated arithmetic fixtures: no Firestore writes and no real balances.
             const vouchers = [{type:'Sales',amount:150000},{type:'Receipt',cash:100000},{type:'Payment',cash:-30000},{type:'Expense',bank:-20000}];
             const cash = vouchers.reduce((n,v)=>n+(v.cash||0),0);
