@@ -186,7 +186,7 @@ service cloud.firestore {
         && request.resource.data.netPaise is int && request.resource.data.netPaise >= 0);
       allow update: if (modulePermission('view-payroll','edit')
         && resource.data.status == 'Draft' && request.resource.data.status == 'Draft'
-        && isUserBranch(resource.data.branch) && request.resource.data.branch == resource.data.branch
+        && (isAdmin() || isUserBranch(resource.data.branch)) && request.resource.data.branch == resource.data.branch
         && request.resource.data.id == payrollId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'attendance','dailyWagePaise','attendanceUnits','basicPaise','allowancePaise',
@@ -228,8 +228,7 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.type == 'Receipt'
         && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.branch == resource.data.branch
         && getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.reversalTransactionId)).data.mode == resource.data.paymentMode);
-      allow delete: if isAdmin() || (modulePermission('view-payroll','delete')
-        && resource.data.status == 'Draft' && isUserBranch(resource.data.branch));
+      allow delete: if resource.data.status == 'Draft' && (isAdmin() || (modulePermission('view-payroll','delete') && isUserBranch(resource.data.branch)));
     }
     match /payroll_keys/{keyId} {
       allow get, list: if isAdmin() || (resource == null && isBranchUser())
@@ -240,9 +239,9 @@ service cloud.firestore {
         && request.resource.data.payrollId is string
         && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.payrollId)).data.branch == request.resource.data.branch
         && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.payrollId)).data.status == 'Draft');
-      allow delete: if isAdmin() || (modulePermission('view-payroll','delete')
-        && isUserBranch(resource.data.get('branch', get(/databases/$(database)/documents/payroll/$(resource.data.payrollId)).data.branch))
-        && get(/databases/$(database)/documents/payroll/$(resource.data.payrollId)).data.status == 'Draft');
+      allow delete: if get(/databases/$(database)/documents/payroll/$(resource.data.payrollId)).data.status == 'Draft'
+        && (isAdmin() || (modulePermission('view-payroll','delete')
+        && isUserBranch(resource.data.get('branch', get(/databases/$(database)/documents/payroll/$(resource.data.payrollId)).data.branch))));
       allow update: if false;
     }
     match /ledger_masters/{masterId} {
