@@ -31,6 +31,8 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+      - name: Run app shell, auth, asset and syntax regression tests
+        run: node --test p0001-stracare/tests/ui-integrity.test.cjs
       - name: Install test dependencies
         run: npm ci --prefix p0001-stracare/firebase
       - name: Install Firebase Emulator CLI
