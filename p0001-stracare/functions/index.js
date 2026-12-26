@@ -1190,6 +1190,8 @@ exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, asyn
       ['appointments',id('APT'),{name,mobile,age:30,gender:'Female',category:'Normal',date,time:'09:00',duration:'30',sessionsPerDay:'1',therapist,status:'Pending',statusKey:'pending',fee:0,advance:0,balance:0,prevDues:0,notes:'[DEMO] No actual appointment',paymentMode:'Cash'}],
       ['daily_attendance',id('ATT'),{date,empId:id('STA'),empName:employee,empType:'staff',status:'Present',notes:'[DEMO]'}],
       ['estimates',id('EST'),{name,mobile,date,description:'[DEMO] Sample estimate',fee:0,advance:0,balance:0}],
+      ['leave_requests',id('LEV'),{leaveId:id('LEV'),date,empId:id('STA'),empName:employee,empType:'staff',reason:'[DEMO] Fictional leave request',status:'Pending'}],
+      ['daily_attendance',id('ATT-THE'),{date,empId:id('THE'),empName:therapist,empType:'therapists',status:'Present',notes:'[DEMO]'}],
       ['ledgers',id('LDG'),{ledgerNo:id('LDG'),name:'[DEMO] Ledger',group:'Current Assets',opType:'Debit',opAmt:0,otherInfo:'Fictional'}]
     ];
     const refs = rows.map(([col,key])=>db.collection(col).doc(key));
