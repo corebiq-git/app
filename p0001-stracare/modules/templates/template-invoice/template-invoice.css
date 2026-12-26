@@ -1294,3 +1294,16 @@ input.clean-input:focus {
     #invoice-container.care-a4-scaled-page .invoice-branch-footer {margin: auto 0 0 !important;padding: 3mm 4mm 2mm !important;}
     #invoice-container.care-a4-scaled-page .invoice-seal-area {padding: 0 8mm 5mm !important;gap: 2mm !important;}
 }
+
+/* Premium invoice finish: screen, print and exported A4. */
+.invoice-template-hero{background:#fff;color:#183b60;border:1px solid #dce5e9;box-shadow:0 3px 12px #183b600a;}
+.invoice-template-hero .invoice-hero-path{color:#64748b;}
+.invoice-template-hero .invoice-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border-top:1px solid #e2e8f0;}
+.invoice-template-hero .invoice-toolbar>button{display:flex!important;width:100%;min-width:0;min-height:44px;color:#254f79!important;}
+.invoice-template-hero .invoice-toolbar>button:hover{background:#edf5fa!important;}
+.invoice-template-hero .invoice-toolbar>button>span:not(.material-symbols-outlined){display:none!important;}
+.invoice-template-hero #send-invoice-whatsapp-btn{color:#128c4b!important;}
+#invoice-container .invoice-letterhead,#invoice-container .invoice-branch-footer{background:#fff!important;background-image:none!important;}
+#invoice-container .invoice-header-accent{box-sizing:border-box;background:#21864e!important;height:5px!important;min-height:5px;flex-basis:5px!important;border:0;border-bottom:2px solid #254f79;}
+#invoice-container .invoice-branch-footer::before{background:#254f79!important;height:1px!important;}
+#invoice-container .invoice-branches{color:#254f79;white-space:normal;overflow-wrap:anywhere;}
