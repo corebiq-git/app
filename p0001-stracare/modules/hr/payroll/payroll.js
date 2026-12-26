@@ -208,6 +208,11 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     try{
       if(!await (window.careConfirm??window.confirm.bind(window))('Confirm salary '+id+' has already been paid via '+mode+'?'))return;
       if(auth.currentUser?.uid!==uid)throw Error('Account changed.');
+      const preview=await getDoc(doc(db,'payroll',id));
+      if(!preview.exists()||typeof preview.data().branch!=='string')throw Error('Payroll branch is unavailable.');
+      const expectedBranch=preview.data().branch;
+      const verifiedBranchId=await resolveRegisteredBranchId(expectedBranch);
+      if(preview.data().branchId&&preview.data().branchId!==verifiedBranchId)throw Error('Payroll branch ID conflicts with registered branch.');
       const [transactionId]=await reserveNextDocumentIds(db,'transactions','TRA',1,true);
       const payrollRef=doc(db,'payroll',id),paymentRef=doc(db,'transactions',transactionId);
       const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -215,8 +220,9 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         const [snapshot,existing]=await Promise.all([transaction.get(payrollRef),transaction.get(paymentRef)]);
         if(!snapshot.exists()||snapshot.data().status!=='Approved'||existing.exists())throw Error('Payroll is not approved, already paid, or transaction ID exists.');
         const data=snapshot.data();
+        if(data.branch!==expectedBranch||(data.branchId&&data.branchId!==verifiedBranchId))throw Error('Payroll branch changed; reload before paying.');
         if(!Number.isSafeInteger(data.netPaise)||data.netPaise<=0||!data.branch||!data.masterId)throw Error('Invalid salary amount, branch or master link.');
-        transaction.set(paymentRef,{id:transactionId,txnId:transactionId,type:'Payment',date,dateKey:date,branch:data.branch,name:data.name,mobile:'',mobileKey:'',mode,ref:referenceText.trim(),cashIn:0,cashOut:data.netPaise/100,notes:'Salary '+data.month+' · '+id,linkedPayrollId:id,masterId:data.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+        transaction.set(paymentRef,{id:transactionId,txnId:transactionId,type:'Payment',date,dateKey:date,branch:data.branch,branchId:verifiedBranchId,name:data.name,mobile:'',mobileKey:'',mode,ref:referenceText.trim(),cashIn:0,cashOut:data.netPaise/100,notes:'Salary '+data.month+' · '+id,linkedPayrollId:id,masterId:data.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
         transaction.update(payrollRef,{status:'Paid',paymentTransactionId:transactionId,paymentMode:mode,paymentReference:referenceText.trim(),paidAt:serverTimestamp(),paidBy:uid});
       });
       window.dispatchEvent(new Event('care:transactions-changed'));
@@ -251,6 +257,11 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     button.disabled=true;
     try{
       if(auth.currentUser?.uid!==uid)throw Error('Account changed.');
+      const preview=await getDoc(doc(db,'payroll',id));
+      if(!preview.exists()||typeof preview.data().branch!=='string')throw Error('Payroll branch is unavailable.');
+      const expectedBranch=preview.data().branch;
+      const verifiedBranchId=await resolveRegisteredBranchId(expectedBranch);
+      if(preview.data().branchId&&preview.data().branchId!==verifiedBranchId)throw Error('Payroll branch ID conflicts with registered branch.');
       const [transactionId]=await reserveNextDocumentIds(db,'transactions','TRA',1,true);
       const payrollRef=doc(db,'payroll',id),receiptRef=doc(db,'transactions',transactionId);
       const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -258,9 +269,10 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         const [snapshot,existing]=await Promise.all([transaction.get(payrollRef),transaction.get(receiptRef)]);
         if(!snapshot.exists()||snapshot.data().status!=='Paid'||existing.exists())throw Error('Payroll is not eligible for reversal.');
         const data=snapshot.data();
+        if(data.branch!==expectedBranch||(data.branchId&&data.branchId!==verifiedBranchId))throw Error('Payroll branch changed; reload before recovery.');
         const original=await transaction.get(doc(db,'transactions',data.paymentTransactionId));
         if(!original.exists()||original.data().linkedPayrollId!==id||original.data().cashOut!==data.netPaise/100||original.data().mode!==data.paymentMode||original.data().branch!==data.branch||original.data().type!=='Payment'||!Number.isSafeInteger(data.netPaise)||data.netPaise<=0)throw Error('Original payment does not reconcile.');
-        transaction.set(receiptRef,{id:transactionId,txnId:transactionId,type:'Receipt',date,dateKey:date,branch:data.branch,name:data.name,mobile:'',mobileKey:'',mode:data.paymentMode,ref:referenceText,cashIn:data.netPaise/100,cashOut:0,notes:'Salary recovery '+id,linkedPayrollId:id,reversesTransactionId:data.paymentTransactionId,masterId:data.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+        transaction.set(receiptRef,{id:transactionId,txnId:transactionId,type:'Receipt',date,dateKey:date,branch:data.branch,branchId:verifiedBranchId,name:data.name,mobile:'',mobileKey:'',mode:data.paymentMode,ref:referenceText,cashIn:data.netPaise/100,cashOut:0,notes:'Salary recovery '+id,linkedPayrollId:id,reversesTransactionId:data.paymentTransactionId,masterId:data.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
         transaction.update(payrollRef,{status:'Reversed',reversalTransactionId:transactionId,reversedAt:serverTimestamp(),reversedBy:uid,reversalReason:reason,reversalReference:referenceText});
       });
       window.dispatchEvent(new Event('care:transactions-changed'));
