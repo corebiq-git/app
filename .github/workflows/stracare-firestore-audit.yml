@@ -37,6 +37,8 @@ jobs:
         run: npm install --global firebase-tools@14
       - name: Verify Cloud Function syntax
         run: node --check p0001-stracare/functions/index.js
+      - name: Test verified branch ID mapping and conflict protection
+        run: node --test p0001-stracare/functions/scripts/branch-audit.test.cjs
       - name: Verify Branches client syntax
         run: node --check p0001-stracare/modules/settings/branches/branches.js
       - name: Verify Attendance and Appointments client syntax

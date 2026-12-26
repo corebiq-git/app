@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { canonicalId, catalogFromBranches, classifyRecord } = require('./branch-audit.cjs');
+const { canonicalId, catalogFromBranches, classifyRecord, verifiedBranchUpdate } = require('./branch-audit.cjs');
 const catalog = catalogFromBranches([
   {id:'BRN-0001', name:'AZHIYUR '},
   {id:'BRN-0002', name:'CHOKLI'},
@@ -30,4 +30,22 @@ test('duplicate normalized branch names are ambiguous', () => {
     {id:'BRN-0001', name:'A '}, {id:'BRN-0002', name:'a'}
   ]);
   assert.equal(classifyRecord({branch:' A'},duplicate).status, 'ambiguous');
+});
+
+test('exact registered name receives canonical ID without renaming', () => {
+  assert.deepEqual(verifiedBranchUpdate({branch:'AZHIYUR '},catalog),{updates:{branchId:'BRN-0001'},targetId:'BRN-0001'});
+  assert.deepEqual(verifiedBranchUpdate({branch:'AZHIYUR ',branchId:'B1'},catalog),{updates:{branchId:'BRN-0001'},targetId:'BRN-0001'});
+  assert.equal(verifiedBranchUpdate({branch:'AZHIYUR ',branchId:'BRN-0001'},catalog),null);
+});
+test('unique normalized name receives corrected name plus canonical ID', () => {
+  assert.deepEqual(verifiedBranchUpdate({branch:'az hiyur'},catalog),null);
+  assert.deepEqual(verifiedBranchUpdate({branch:'az hiyur',branchId:'BRN-0001'},catalog),null);
+  assert.deepEqual(verifiedBranchUpdate({branch:'AZHIYUR'},catalog),{updates:{branch:'AZHIYUR ',branchId:'BRN-0001'},targetId:'BRN-0001'});
+});
+test('conflicts, missing names, unknown names and invalid branch master IDs are excluded', () => {
+  assert.equal(verifiedBranchUpdate({branch:'CHOKLI',branchId:'BRN-0001'},catalog),null);
+  assert.equal(verifiedBranchUpdate({branch:''},catalog),null);
+  assert.equal(verifiedBranchUpdate({branch:'UNKNOWN'},catalog),null);
+  const bad=catalogFromBranches([{id:'random',name:'CHOKLI'}]);
+  assert.equal(verifiedBranchUpdate({branch:'CHOKLI'},bad),null);
 });
