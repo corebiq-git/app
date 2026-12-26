@@ -160,7 +160,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         const put = (id, text) => { document.getElementById(id).textContent = text; };
         const branchCounts = new Map(branchChoices.map(branch => [branch.id, 0]));
         for (const user of usersByEmail.values()) {
-            const branchId = user.branchId || branchIdByName.get(user.branch);
+            const branchId = branchIdByName.get(user.branch) || (user.branchId ? branchDisplayId({}, user.branchId) : '');
             if (user.role === 'user' && branchId && branchCounts.has(branchId)) branchCounts.set(branchId, branchCounts.get(branchId) + 1);
         }
         const breakdown = [...branchCounts].map(([branchId, count]) => `${branchId}: ${format.format(count)}`).join(' · ') || 'No branches registered';
@@ -229,7 +229,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
                     <tr data-record-id="${escapeHtml(data.userId || email)}" style="border-bottom: 1px solid var(--border);">
                         <td data-label="Email" style="padding: 12px; font-weight: bold;">${escapeHtml(data.phone || email)}</td>
                         <td data-label="Role" style="padding: 12px;"><span style="padding: 4px 8px; border-radius: 6px; font-size: var(--font-size-11px); text-transform: uppercase; font-weight: bold; ${badgeStyle}">${escapeHtml(data.role || 'user')}</span></td>
-                        <td data-label="Branch ID" style="padding: 12px; font-weight: 600;">${escapeHtml(data.role === 'admin' ? 'All Branches' : data.branchId || branchIdByName.get(data.branch) || data.branch || '-')}</td>
+                        <td data-label="Branch ID" style="padding: 12px; font-weight: 600;">${escapeHtml(data.role === 'admin' ? 'All Branches' : branchIdByName.get(data.branch) || (data.branchId ? branchDisplayId({}, data.branchId) : data.branch || '-'))}</td>
                         <td data-label="Actions" class="users-actions-cell" style="padding: 12px; text-align: right;">
                             ${isSelf ? '<span style="color: var(--text-muted);">Signed-in account</span>' : `
                                 <div class="users-actions">
@@ -264,7 +264,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         passwordInput.required = false;
         passwordInput.placeholder = 'Leave blank to keep current password';
         roleInput.value = user.role || 'user';
-        branchInput.value = user.branch || branchNameById.get(user.branchId) || '';
+        branchInput.value = branchNames.includes(user.branch) ? user.branch : (user.branchId ? branchNameById.get(branchDisplayId({}, user.branchId)) : '') || '';
         setModulePermissions(user.modulePermissions, false);
         document.getElementById('userFormTitle').textContent = `Edit ${email}`;
         saveButton.textContent = 'Save Changes';
