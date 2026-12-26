@@ -12,7 +12,7 @@
     /* Invoice Specific Branding Tokens */
     --invoice-brand-blue: #164683;
     --invoice-brand-green: #159B78;
-    --invoice-seal-color: #007B5E;
+    --invoice-seal-color: #254F79;
     --invoice-border-light: #DCE5F0;
     --invoice-bg-light: #F8FAFD;
     --invoice-text-main: #1F2937;
@@ -579,7 +579,7 @@
     min-height: 0;
     aspect-ratio: 63.5 / 25.4;
     box-sizing: border-box;
-    color: #C62828;
+    color: #08765C;
     font-family:var(--font-family);
     font-size: var(--font-size-clamp-11px-2p27vw-18px);
     font-weight: 800;
@@ -1233,7 +1233,7 @@ input.clean-input:focus {
 #invoice-container .invoice-seal-slot{flex-direction:column;align-items:flex-start;gap:2mm;break-inside:avoid}#invoice-container .invoice-seal-slot-right{align-items:flex-end}#invoice-container .seal-box-signature img{display:block;width:25.4mm;max-width:100%;height:25.4mm;object-fit:contain} @media print{#invoice-container .seal-box-signature{break-inside:avoid}}
 
 /* Shared invoice export refinements */
-#invoice-container .seal-box-payment {color:#C62828 !important;border-color:#C62828 !important;}
+#invoice-container .seal-box-payment {color:#08765C !important;border-color:#08765C !important;}
 #invoice-container .seal-box-signature img {height:22mm;width:42mm;max-width:100%;object-fit:contain;image-rendering:auto;}
 #invoice-container #bank-details-container .bank-detail-row {line-height:1.45;}
 #invoice-container #invoice-no {overflow-wrap:anywhere;}
