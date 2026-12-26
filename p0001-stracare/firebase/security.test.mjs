@@ -143,6 +143,7 @@ test('branches: direct creation/deletion blocked; admin edit succeeds, staff edi
  await assertFails(setDoc(doc(a,'branches','UNLICENSED-NEW'),{name:'C',address:'No'}));
  await assertFails(deleteDoc(doc(a,'branches','QA-BRN-1')));
  await assertFails(updateDoc(doc(b,'branches','QA-BRN-1'),{address:'Changed'}));
+ await assertFails(updateDoc(doc(a,'branches','QA-BRN-1'),{name:'Renamed'}));
  await assertSucceeds(updateDoc(doc(a,'branches','QA-BRN-1'),{address:'QA-only, updated'}));
 });
 

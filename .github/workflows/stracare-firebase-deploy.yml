@@ -44,4 +44,4 @@ jobs:
           fs.writeFileSync(path, core);
           NODE
       - run: node --check functions/index.js
-      - run: npx --yes firebase-tools@14 deploy --only functions:loadCareDemoData,functions:getCareAccess,functions:createPublicBooking --project cmp0001-stracare --non-interactive
+      - run: npx --yes firebase-tools@14 deploy --only functions:loadCareDemoData,functions:getCareAccess,functions:getPublicBranches,functions:createPublicBooking --project cmp0001-stracare --non-interactive

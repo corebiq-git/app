@@ -70,12 +70,12 @@ async function loadBranches() {
     try {
         const { data } = await getPublicBranches();
         const branches = Array.isArray(data.branches) ? [...new Set(data.branches
-            .map(name => String(name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)) : [];
+            .map(name => String(name || '')).filter(name => name.trim()))].sort((a, b) => a.localeCompare(b)) : [];
         branchSelect.innerHTML = '<option value="">Select a branch</option>';
         branches.forEach(name => {
             const option = document.createElement('option');
             option.value = name;
-            option.textContent = name;
+            option.textContent = name.trim();
             branchSelect.appendChild(option);
         });
         if (branches.length) {

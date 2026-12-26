@@ -903,7 +903,7 @@ function validBookingDate(value) {
 exports.getPublicBranches = onCall({ region: 'us-central1', invoker: 'public', cors: ['https://app.corebiq.com'] }, async () => {
   const snapshot = await careFirestore().collection('branches').select('name').orderBy('name').limit(100).get();
   return {
-    branches: [...new Set(snapshot.docs.map(doc => String(doc.get('name') || '').trim()).filter(Boolean))]
+    branches: [...new Set(snapshot.docs.map(doc => String(doc.get('name') || '')).filter(name => name.trim()))]
   };
 });
 
@@ -911,15 +911,15 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
   const data = request.data || {};
   const name = typeof data.name === 'string' ? data.name.trim() : '';
   const mobile = typeof data.mobile === 'string' ? data.mobile.trim() : '';
-  const branch = typeof data.branch === 'string' ? data.branch.trim() : '';
+  const branch = typeof data.branch === 'string' ? data.branch : '';
   const date = typeof data.date === 'string' ? data.date.trim() : '';
   const time = typeof data.time === 'string' ? data.time.trim() : '';
   const notes = typeof data.notes === 'string' ? data.notes.trim() : '';
   const homeCareAddress = typeof data.homeCareAddress === 'string' ? data.homeCareAddress.trim() : '';
-  const isHomeCare = branch === 'Home Care';
+  const isHomeCare = branch.trim() === 'Home Care';
   const requestNotes = [notes, homeCareAddress ? `Home visit address: ${homeCareAddress}` : ''].filter(Boolean).join('\n\n');
   const { date: today, time: currentTime } = indiaDateAndTime();
-  if (name.length < 2 || name.length > 100 || !/^[0-9]{10}$/.test(mobile) || !branch || branch.length > 100 ||
+  if (name.length < 2 || name.length > 100 || !/^[0-9]{10}$/.test(mobile) || !branch.trim() || branch.length > 100 ||
       !validBookingDate(date) || date < today || (date === today && time <= currentTime) ||
       !/^(09:[3-5][0-9]|1[0-7]:[0-5][0-9]|18:00)$/.test(time) ||
       (isHomeCare && (homeCareAddress.length < 5 || homeCareAddress.length > 300)) ||

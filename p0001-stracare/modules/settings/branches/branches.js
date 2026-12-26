@@ -242,6 +242,13 @@ import { resolveCareAccess } from '../../../js/care-access.js';
                 return alert("Branch Name and Address are required!");
             }
 
+            if (!creating) {
+                const persisted = window.branchDataCache[docId];
+                if (!persisted || name !== persisted.name) {
+                    return alert('Branch names are locked because changing one would disconnect existing records. Contact the administrator to perform a verified branch migration.');
+                }
+            }
+
             if (!document.getElementById('branch-details-form').reportValidity()) return;
 
             saveBtn.innerText = "Saving...";
