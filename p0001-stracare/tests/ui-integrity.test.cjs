@@ -85,3 +85,32 @@ test('client-side JavaScript parses throughout all app modules',()=>{
   catch(e){assert.fail(path.relative(ROOT,p)+': '+String(e.stderr||e.message).slice(0,1200));}
  }
 });
+
+
+test('appointment billing linkage preserves atomic writes and avoids duplicate ledger reads',()=>{
+ const appointments=read('modules/crm/appointments/appointments.js');
+ const transactions=read('modules/accounts/transaction/transaction.js');
+ const ledger=read('js/ledger-master-service.js');
+ const reads=read('js/firebase-reads.js');
+ assert.ok(appointments.includes("linkedAptId:aptId"),'automatic billing must retain appointment references');
+ assert.ok(appointments.includes("autoSaleTransactionId")&&appointments.includes("autoReceiptTransactionId"),
+   'appointment billing slots must retain stable document IDs');
+ assert.ok(appointments.includes("await runTransaction(db,async tx=>"),'linked billing requires atomic Firestore writes');
+ assert.ok(appointments.includes("if(saleCount>1||receiptCount>1)"),'duplicate linked transaction detection missing');
+ assert.ok(transactions.includes("if (stored.linkedPayrollId || stored.linkedAptId)"),
+   'direct transaction editing must reject linked accounting entries');
+ assert.ok(ledger.includes("export async function ensureLedgerMaster"),'patient ledger verification missing');
+ assert.ok(appointments.includes("const appointmentMasterId = window.currentUser?.role==='admin'"),
+   'do not repeat patient ledger reads after a verified masterId');
+ assert.ok(!appointments.includes("tryLedgerMaster('patients',savedPatientId,pdata.name)"),
+   'patient ledger link is read twice in appointment save');
+ assert.ok(appointments.includes("const result=await syncAppointmentTransactions(aptId,payload);"),
+   'linked transaction sync must finish before invalidation');
+ assert.ok(!appointments.includes("finally{window.dispatchEvent(new Event('care:transactions-changed'))}"),
+   'failed billing must not broadcast a successful write');
+ assert.ok(transactions.includes("adminBranchesSnapshot ??= await readBranches(true)"),
+   'transaction filters must reuse a branch directory snapshot');
+ assert.ok(reads.includes('const DIRECTORY_TTL = 30000'),'missing short-lived branch directory caching');
+ assert.ok(!/\bonSnapshot\s*\(/.test(appointments)&&!/\bonSnapshot\s*\(/.test(transactions),
+   'unexpected continuous Firestore listeners in appointment/transaction modules');
+});
