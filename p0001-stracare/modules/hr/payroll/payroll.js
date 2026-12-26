@@ -1,6 +1,6 @@
 import {auth,db} from '../../../js/firebase-config.js';
 import {collection,getDocs,getDoc,query,where,doc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
-import {sharedRead,readEmployees} from '../../../js/firebase-reads.js';
+import {sharedRead,readEmployees,resolveRegisteredBranchId} from '../../../js/firebase-reads.js';
 import {normalizeDateKey} from '../../../js/date-utils.js';
 import {reserveNextDocumentIds} from '../../../js/document-ids.js';
 import {ensureLedgerMaster} from '../../../js/ledger-master-service.js';
@@ -502,6 +502,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     button.disabled=true;status.textContent='Saving draft…';
     try{
       const sourceId=person.id.slice(person.type.length+1);
+      const branchId=await resolveRegisteredBranchId(person.branch);
       const masterId=isAdmin?await ensureLedgerMaster(person.type,sourceId,person.name):'';
       const [id]=editingPayrollId?[editingPayrollId]:await reserveNextDocumentIds(db,'payroll','PAY',1,isAdmin);
       const payrollRef=doc(db,'payroll',id),keyRef=doc(db,'payroll_keys',encodeURIComponent(person.id+':'+month));
@@ -509,19 +510,19 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
       await runTransaction(db,async transaction=>{
         const existing=await transaction.get(payrollRef);
         if(editingPayrollId){
-          if(!existing.exists()||existing.data().status!=='Draft'||(!isAdmin&&existing.data().branch!==userBranch))throw Error('This draft is no longer editable.');
+          if(!existing.exists()||existing.data().status!=='Draft'||existing.data().sourceId!==sourceId||existing.data().sourceCollection!==person.type||existing.data().branch!==person.branch||(!isAdmin&&existing.data().branch!==userBranch)||(existing.data().branchId&&existing.data().branchId!==branchId))throw Error('This draft has a different staff or branch identity; reconcile it before editing.');
           transaction.update(payrollRef,{attendance,dailyWagePaise:calculation.dailyWagePaise,attendanceUnits:calculation.payableUnits,basicPaise:calculation.basicPaise,allowancePaise:calculation.allowancePaise,deductionPaise:calculation.deductionPaise,netPaise:calculation.netPaise,updatedAt:serverTimestamp()});
           return;
         }
         const lock=await transaction.get(keyRef);
         if(existing.exists()||lock.exists())throw Error('Payroll draft already exists for this employee and month.');
         transaction.set(payrollRef,{
-          id,sourceCollection:person.type,sourceId,name:person.name,branch:person.branch,month,masterId,attendance,
+          id,sourceCollection:person.type,sourceId,name:person.name,branch:person.branch,branchId,month,masterId,attendance,
           dailyWagePaise:calculation.dailyWagePaise,attendanceUnits:calculation.payableUnits,
           basicPaise:calculation.basicPaise,allowancePaise:calculation.allowancePaise,deductionPaise:calculation.deductionPaise,
           netPaise:calculation.netPaise,status:'Draft',createdAt:serverTimestamp(),createdBy:uid
         });
-        transaction.set(keyRef,{payrollId:id,branch:person.branch});
+        transaction.set(keyRef,{payrollId:id,branch:person.branch,branchId});
       });
       status.textContent='Saved '+id;
       await loadPayroll();
