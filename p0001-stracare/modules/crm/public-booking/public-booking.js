@@ -4,8 +4,8 @@ import { app } from '../../../js/firebase-config.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
 
 const functions = getFunctions(app, 'us-central1');
-const getPublicBranches = httpsCallable(functions, 'getPublicBranches');
-const createPublicBooking = httpsCallable(functions, 'createPublicBooking');
+const getPublicBranches = httpsCallable(functions, 'getPublicBranches', { timeout: 15000 });
+const createPublicBooking = httpsCallable(functions, 'createPublicBooking', { timeout: 25000 });
 
 const form = document.getElementById('publicBookingForm');
 const branchSelect = document.getElementById('bookingBranch');
@@ -149,6 +149,7 @@ form.addEventListener('submit', async event => {
             homeCareAddress
         });
         const requestId = typeof result?.data?.id === 'string' ? result.data.id : '';
+        if (!requestId) throw new Error('Booking confirmation was missing its reference ID.');
         form.reset();
         updateHomeCareAddressField();
         updateBookingDateLimits();
@@ -164,7 +165,7 @@ form.addEventListener('submit', async event => {
                 ? 'That branch or requested time is no longer available. Choose another date, time, or branch.'
                 : code === 'invalid-argument'
                     ? 'Please choose a future time and check the name, mobile number, branch, and message.'
-                    : 'We could not send your request. Please check your connection and try again.';
+                    : 'Booking confirmation was not received. Please contact the clinic to check whether the request arrived before submitting again.';
         showNotice(errorMessage, true);
     } finally {
         submitButton.disabled = false;
