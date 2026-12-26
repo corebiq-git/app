@@ -324,6 +324,9 @@ window.transactionDateFilterChanged=()=>{
                 const isBranchUser = currentUser.role !== 'admin';
                 const constraints = [];
                 let branch = '';
+                // Reuse the same branch directory snapshot for validating the selected
+                // filter and rendering its options; never query it twice in one load.
+                let adminBranchesSnapshot = null;
                 if (isBranchUser) {
                     branch = String(currentUser.branch || '').trim();
                     if (!branch || branch === 'Unknown') throw new Error('Your account has no assigned branch.');
@@ -331,8 +334,8 @@ window.transactionDateFilterChanged=()=>{
                 } else {
                     const selectedBranch = document.getElementById('filterTxnBranch').value;
                     if (selectedBranch) {
-                        const branchSnapshot = await readBranches(true);
-                        branch = branchSnapshot.docs.map(item => String(item.data().name || '').trim())
+                        adminBranchesSnapshot = await readBranches(true);
+                        branch = adminBranchesSnapshot.docs.map(item => String(item.data().name || '').trim())
                             .find(name => name.toLowerCase() === selectedBranch.toLowerCase()) || '';
                         if (!branch) throw new Error('Selected branch is no longer available. Refresh the branch list.');
                         constraints.push(where('branch', '==', branch));
@@ -367,8 +370,8 @@ window.transactionDateFilterChanged=()=>{
                     data: transactionDoc.data()
                 }));
                 if (!loadMore && currentUser.role === 'admin') {
-                    const branchSnapshot = await readBranches(true);
-                    const branchNames = branchSnapshot.docs.map(item => String(item.data().name || '').trim()).filter(Boolean);
+                    adminBranchesSnapshot ??= await readBranches(true);
+                    const branchNames = adminBranchesSnapshot.docs.map(item => String(item.data().name || '').trim()).filter(Boolean);
                     branchFilter.innerHTML = '<option value="">All Branches</option>';
                     branchNames.forEach(name => {
                         const option = document.createElement('option'); option.value = name; option.textContent = name;
