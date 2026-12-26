@@ -24,19 +24,16 @@ The review covers GitHub source, CI configuration, previously shared screenshots
 | Accounting | Read-only financial checks exist | Actual bank statement and historical accounting reconciliation not confirmed |
 | Print / invoice | Print and PDF tools exist in modules | Not independently verified on Android and desktop |
 | Android | Patient app APK differs from CARE ADMIN | Native CARE ADMIN APK and device install not verified |
-| Razorpay | UI invokes manageRazorpayPayments | Core deployment strips this optional function because secrets are not configured; treat as unavailable unless separately deployed |
-| Navigation | Six module mappings point to missing files | Open items below; must be implemented or hidden before unconditional release |
+| Razorpay | UI invoked manageRazorpayPayments while core deployment strips this optional function | Hidden from navigation and blocked until the payment backend and secrets are intentionally configured and tested |
+| Navigation | Six mappings previously pointed to absent files | Resolved at source: four informational destinations added, BIQ AI hidden until implemented, calculator uses its existing special handler; regression CI now rejects any missing registered route |
 | Deployment | CI successful on baseline commit; additional checks installed | Require successful results for the final SHA |
 
-### Six missing registered module pages
-- view-corebiq-ai — modules/tools/corebiq-ai/corebiq-ai.html
-- view-updates — modules/app-info/updates/updates.html
-- view-licenceinfo — modules/app-info/licenceinfo/licenceinfo.html
-- view-aboutapp — modules/app-info/aboutapp/aboutapp.html
-- view-privacy — modules/app-info/privacy/privacy.html
-- view-calc — modules/tools/calc/calc.html (calculator has special handling, but its route entry is missing)
-
-These are existing missing routes; the new regression test reports them as known warnings while failing on any additional broken route.
+### Module destination remediation
+- Added functioning, accessible About, Updates, Licence & Access, and Data Privacy Information pages. Licence expiry is explicitly **not** asserted, and the privacy screen is **not** represented as an approved legal policy.
+- Disabled unfinished BIQ AI and unconfigured Razorpay navigation, with a safe direct-navigation fallback.
+- Retained the existing working calculator popup without a nonexistent HTML route.
+- Strengthened the UI regression test to **fail** on any missing mapped module.
+- Outstanding: implement and test BIQ AI before re-enabling it; approve and publish an official clinic privacy policy; intentionally configure Razorpay if needed.
 
 ## Changes committed during this audit
 - 804bc5a — version and pre-cache shared UI standards in the service worker
@@ -61,8 +58,8 @@ The existing Firebase emulator permission tests still run. Neither suite is a su
 - [ ] Payroll draft, approval, payment, reversal and finance voucher reconciliation pass with controlled test records.
 - [ ] Actual cash/bank totals match transaction and bank-statement records.
 - [ ] Invoice, receipt, report and attendance PDF/print are verified.
-- [ ] All six missing module destinations are implemented or intentionally hidden.
-- [ ] Razorpay is intentionally configured/deployed or unavailable UI is hidden.
+- [x] Broken module destinations implemented or hidden; legal policy approval and BIQ AI implementation remain separate outstanding work.
+- [x] Unconfigured Razorpay UI hidden; gateway remains unavailable until explicitly configured and verified.
 - [ ] CARE ADMIN APK, if intended, is built and installed separately from the patient app.
 - [ ] Authentication provider policy is reviewed before disabling any method used by existing staff.
 
@@ -70,3 +67,7 @@ The existing Firebase emulator permission tests still run. Neither suite is a su
 **Conditional / follow-up required.** Automated baseline is healthy, and code-level corrections have been made. Production data validation, missing modules, optional payments, native app and full end-to-end test coverage remain outstanding.
 
 **Safety:** This audit did not intentionally insert, alter or delete patient, staff, attendance, payroll, transaction or bank records.
+
+
+## Follow-up GitHub implementation
+GitHub remediation additionally added four information pages (About, Updates, Licence, Privacy), removed the stale calculator HTML mapping, hid BIQ AI/Razorpay while unavailable, protected direct navigation from those modules, strengthened mapped-route CI checks and bumped the service-worker cache. **No actual clinic records or Firebase Authentication provider settings were changed.**
