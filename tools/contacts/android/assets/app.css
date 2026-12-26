@@ -1,0 +1,54 @@
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .dark body {
+      background-color: #09090a;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'Roboto Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4-Color Google Rainbow Gradient Border for Black Hero Card */
+    .rainbow-border-wrap {
+      background: linear-gradient(135deg, #ea4335 0%, #fbbc04 33%, #34a853 66%, #4285f4 100%);
+      padding: 2px;
+      border-radius: 26px;
+    }
+
+    /* 4-Color Google Avatar Ring */
+    .avatar-google-ring {
+      background: conic-gradient(from 45deg, #4285f4 0deg 90deg, #34a853 90deg 180deg, #fbbc04 180deg 270deg, #ea4335 270deg 360deg);
+      padding: 2px;
+      border-radius: 9999px;
+    }
+
+    /* Hide Scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+
+/* Shared COREBIQ light theme tokens */
+:root{--corebiq-surface:#f0f4f9;--corebiq-card:#fff;--corebiq-text:#1f1f1f;--corebiq-muted:#444746;--corebiq-border:#dce0e5;--corebiq-primary:#1a73e8;--corebiq-hero:#000;--corebiq-font:'Inter',sans-serif;--corebiq-display:'Outfit',sans-serif;--corebiq-mono:'Roboto Mono',monospace;}
+

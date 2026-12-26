@@ -1,0 +1,6 @@
+*.p12
+*.idsig
+*.dex
+classes/
+*.zip
+*.apk

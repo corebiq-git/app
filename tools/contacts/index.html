@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/css/app.css"><title>CM Contact Pro</title>
+<style>
+body{background:var(--corebiq-surface);color:var(--corebiq-text);max-width:650px;margin:auto;padding:0 14px 100px}
+header{position:sticky;top:0;background:var(--corebiq-surface);padding:22px 0 12px;z-index:1}
+.flex,article,label{display:flex;align-items:center;gap:8px}
+h1{font-size:23px;letter-spacing:-.9px;margin:0;flex:1}em{font-style:normal;color:#bf1545;font-weight:400}
+button,input{font:inherit;border:none;color:inherit}button{cursor:pointer;background:transparent;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;min-width:44px;border-radius:30px;font-weight:600;font-size:14px}button:active{opacity:.55}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+label,input{background:white;border-radius:18px;padding:0 14px}input{width:100%;min-width:0;height:52px}label{margin:14px 0;color:#596577}label input{padding:0;color:#111}
+.black{background:black;color:white;padding:0 20px}
+#add{position:fixed;right:max(20px,calc(50% - 305px));bottom:22px;box-shadow:0 6px 18px #0002}
+#add button{border-radius:24px;height:54px}
+#list{background:white;border-radius:22px;overflow:hidden}
+article{padding:16px 4px 16px 13px;gap:3px;border-bottom:1px solid #eef1f6}article:last-child{border:none}
+.avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:600;margin-right:6px}
+.info{flex:1;min-width:0;display:block;text-align:left;padding:0;border-radius:0;font-size:16px;overflow-wrap:anywhere}
+small{display:block;color:#566174;font:12px var(--corebiq-mono);margin-top:5px}
+.call{color:#1766d0;background:#ecf4ff}.wa{color:#087e48;background:#e6f8ee}.call,.wa{min-height:44px}
+#empty{text-align:center;padding:52px 16px;color:#606978;font-size:14px;line-height:1.55}#empty svg{width:48px;height:48px;color:#3677db}h2{color:#16191f;letter-spacing:-.6px;margin:12px 0 6px;overflow-wrap:anywhere}#empty button{margin:22px auto 0}
+dialog{border:0;border-radius:26px 26px 0 0;width:100%;max-width:520px;padding:20px 22px 30px;margin:auto auto 0;color:inherit}dialog::backdrop{background:#14203966}
+dialog input{background:#f1f4f9;margin:6px 0 15px}dialog button{width:100%}dialog p{font-size:14px;color:#566174}#error{color:#b21a35}form{font-size:14px}
+@media(max-width:365px){.avatar{display:none}body{padding-inline:8px}}
+#pick{display:flex;align-items:center;gap:6px;background:black;color:white;text-decoration:none;padding:11px 15px;border-radius:24px;font-size:14px}#empty a{display:inline-flex;align-items:center;height:46px;border-radius:24px;text-decoration:none;margin:18px auto 0}</style>
+<header><div class="flex"><h1>CM Contact <em>Pro</em></h1><a id="pick" href="./CM-Contact-Pro.apk" download>APK</a></div>
+<label id="search"><input id="query" placeholder="Search name or number" type="search" oninput="render()"></label>
+<div class="flex"><button id="all" onclick="filter(false)"></button><button id="fav" onclick="filter(true)">Favourites</button></div></header>
+<main id="list"></main><div id="add" class="rainbow-border-wrap"><button class="black" onclick="edit(-1)">Add contact</button></div>
+<dialog id="sheet"></dialog>
+<script>
+const Device={
+ read(){try{return localStorage.getItem('cm.contacts.v1')||'[]'}catch{return '[]'}},
+ save(value){try{localStorage.setItem('cm.contacts.v1',value);return true}catch{return false}},
+ async act(action,n){
+ if(action==='call')location.href='tel:'+n;
+ if(action==='wa')window.open('https://wa.me/'+n.slice(1),'_blank','noopener');
+ if(action==='copy'){try{await navigator.clipboard.writeText(n);$('#copy').textContent='Copied'}catch{prompt('Copy number',n)}}
+ }
+};
+
+const $=s=>document.querySelector(s),sheet=$('#sheet'),q=$('#query'),list=$('#list');
+const paths={pick:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',plus:'M4 12h16M12 4v16',person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-6 8-6t8 6',call:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q5 18 3 7Q2 3 4 3Z',wa:'M3 21l1.4-5A9 9 0 1 1 8 20ZM9 8q-2 2 2 6t5 1l-2-1M9 8l1 2',more:'M12 5v.1M12 12v.1M12 19v.1'};
+function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="'+(k==='more'?3.5:1.8)+'" d="'+paths[k]+'"/></svg>'}
+for(let [s,k] of [['#pick','pick'],['#search','search'],['#add button','plus']])$(s).insertAdjacentHTML('afterbegin',icon(k))
+let data=JSON.parse(Device.read()),fav=false;
+function filter(f){fav=f;render()}
+function render(){
+$('#all').textContent='All · '+data.length;$('#all').className=fav?'':'black';$('#fav').className=fav?'black':'';
+list.replaceChildren();let t=q.value.trim().toLowerCase();
+data.map((c,i)=>({...c,i})).filter(c=>(!fav||c.star)&&(c.name.toLowerCase().includes(t)||c.num.includes(t.replace(/[ ()-]/g,'')))).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({name,num,i,star})=>{
+let r=document.createElement('article');r.innerHTML='<span class="avatar"></span><button class="info"><b></b><small></small></button>';
+let a=r.firstChild,h=name.charCodeAt(0)*41%360;a.textContent=Array.from(name)[0].toUpperCase();a.style.background='hsl('+h+' 75% 93%)';a.style.color='hsl('+h+' 52% 32%)';
+r.querySelector('b').textContent=(star?'★ ':'')+name;r.querySelector('small').textContent=num;r.querySelector('button').onclick=()=>menu(i);
+for(let [k,title] of [['call','Call'],['wa','WhatsApp'],['more','More']]){
+let b=document.createElement('button');b.className=k;b.setAttribute('aria-label',title+' '+name);b.innerHTML=icon(k);b.onclick=()=>k==='more'?menu(i):Device.act(k,num);r.append(b)}
+list.append(r)})
+if(!list.children.length)list.innerHTML='<div id="empty">'+icon('person')+(t?'<h2>No matches</h2>Try another name or number.':fav?'<h2>No favourites yet</h2>Choose More on a contact to add a favourite.':'<h2>Your contacts</h2>Contacts stay in this browser.<br>Install the Android app to import from your phone.<br><a class="black" href="./CM-Contact-Pro.apk" download>Download Android APK · 1.0</a>')+'</div>'
+}
+function openSheet(html){sheet.innerHTML=html+'<p id="error"></p><button onclick="sheet.close()">Cancel</button>';if(!sheet.open)sheet.showModal()}
+function commit(next){if(!Device.save(JSON.stringify(next))){$('#error').textContent='Save failed. Check device storage.';return false}data=next;sheet.close();render();return true}
+function menu(i){
+let c=data[i];openSheet('<h2></h2><p></p><button id="star"></button><button id="modify">Edit contact</button><button id="copy">Copy number</button><button style="color:#b21a35" id="remove">Delete contact</button>');
+$('dialog h2').textContent=c.name;$('dialog p').textContent=c.num;
+$('#star').textContent=c.star?'Remove from favourites':'Add to favourites';$('#star').onclick=()=>commit(data.map(x=>x===c?{...c,star:!c.star}:x));
+$('#modify').onclick=()=>edit(i,c.name,c.num);$('#copy').onclick=()=>{Device.act('copy',c.num);sheet.close()};
+$('#remove').onclick=()=>{openSheet('<h2>Delete contact?</h2><p></p><button class="black" id="confirm">Delete</button>');$('dialog p').textContent='Remove '+c.name+' from CM Contact Pro only?';$('#confirm').onclick=()=>commit(data.filter(x=>x!==c))}
+}
+function edit(i,name='',num=''){
+openSheet('<h2>'+(i<0?'New contact':'Edit contact')+'</h2><form>Name<input id="who" required maxlength="120" placeholder="Full name">Number<input id="num" type="tel" required placeholder="+91 98765 43210"><p>10-digit local numbers use +91. For other countries include + and the country code.</p><button class="black">Save contact</button></form>');
+$('#who').value=name;$('#num').value=num;$('form').onsubmit=e=>{e.preventDefault();let name=$('#who').value.trim(),num=$('#num').value.replace(/[\s().-]/g,'').replace(/^00/,'+');
+if(/^0?\d{10}$/.test(num))num='+91'+num.slice(-10);else if(/^91\d{10}$/.test(num))num='+'+num;
+if(!name||!/^\+[1-9]\d{6,14}$/.test(num))return $('#error').textContent='Enter a name and valid number with country code.';
+if(data.some((x,j)=>j!==i&&x.num===num))return $('#error').textContent='This number is already saved.';
+let next=data.slice();next[i<0?next.length:i]={name,num,star:i>=0&&data[i].star};if(commit(next)){q.value='';filter(i>=0&&fav)}}
+}
+function back(){if(sheet.open)sheet.close();else if(q.value){q.value='';render()}else if(fav)filter(false);else return false;return true}
+render()
+</script></html>
