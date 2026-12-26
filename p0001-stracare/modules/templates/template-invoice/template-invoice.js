@@ -176,6 +176,12 @@
             const tbody = document.getElementById('table-body');
             const rows = tbody.querySelectorAll('tr');
             let subtotal = 0;
+            const amountColor = (element, value, status = '') => {
+                const color = status === 'due' || (!status && value < 0) ? '#C62828'
+                    : status === 'credit' ? '#08765C' : '';
+                if (color) element.style.setProperty('color', color, 'important');
+                else element.style.removeProperty('color');
+            };
 
             rows.forEach(row => {
                 const qtyInput = row.querySelector('.qty-input');
@@ -188,6 +194,7 @@
                     const amount = qty * rate;
                     
                     amountCell.textContent = formatCurrency(amount);
+                    amountColor(amountCell, amount);
                     subtotal += amount;
                 }
             });
@@ -211,6 +218,12 @@
                 : 'Total Amount';
             document.getElementById('total-amount').textContent =
                 `₹ ${formatCurrency(isAppointmentInvoice && balanceDue < 0 ? Math.abs(balanceDue) : balanceDue)}`;
+            amountColor(document.getElementById('subtotal-amount'), subtotal);
+            amountColor(document.getElementById('previous-dues-amount'), previousDues, previousDues > 0 ? 'due' : previousDues < 0 ? 'credit' : '');
+            amountColor(document.getElementById('advance-paid-amount'), advance);
+            amountColor(document.getElementById('total-amount'), balanceDue,
+                isAppointmentInvoice ? balanceDue > 0 ? 'due' : balanceDue < 0 ? 'credit' : '' : '');
+
         };
 
         // Add line item
