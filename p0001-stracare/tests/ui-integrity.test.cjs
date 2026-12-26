@@ -42,13 +42,18 @@ test('offline files exist and app refresh clears the matching scoped cache',()=>
  assert.ok(refs.includes('./css/care-ui-standards.css'));
  assert.ok(read('js/index.js').includes("prefix='stracare:'+scope+':'"));
 });
-test('core module routes resolve; existing unfinished routes are reported',()=>{
+test('every registered module exists and unavailable services stay hidden',()=>{
  const routes=[...read('js/app-metadata.js').matchAll(/'(view-[^']+)':\s*'([^']+)'/g)];
  assert.ok(routes.length>=25);
- const optional=new Set(['view-corebiq-ai','view-updates','view-licenceinfo','view-aboutapp','view-privacy','view-calc']);
- const missing=routes.filter(m=>!exists(m[2]));
- for(const m of missing)assert.ok(optional.has(m[1]),'Broken module route: '+m[1]+' -> '+m[2]);
- if(missing.length)console.warn('UNFINISHED module routes: '+missing.map(m=>m[1]).join(', '));
+ for(const route of routes)assert.ok(exists(route[2]),'Missing module: '+route[1]+' -> '+route[2]);
+ const nav=read('components/sidebar.html');
+ const code=read('js/index.js');
+ for(const blocked of ['view-corebiq-ai','view-razorpay']){
+   assert.ok(!nav.includes('data-target="'+blocked+'"'),'Unconfigured integration still in sidebar: '+blocked);
+   assert.ok(!routes.some(m=>m[1]===blocked),'Unconfigured integration mapped: '+blocked);
+   assert.ok(code.includes("'"+blocked+"'"),'Unconfigured navigation not guarded: '+blocked);
+ }
+ assert.ok(code.includes("if (targetId === 'view-calc')"),'Calculator special route must remain functional');
 });
 test('authentication and shared design tokens remain present',()=>{
  const html=read('login.html'),js=read('js/sign-in.js');
