@@ -447,3 +447,19 @@
  #attModal .care-form-actions{position:sticky;bottom:0;z-index:2;background:var(--surface,var(--care-white));display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm,8px)!important;margin-top:var(--space-md,12px)!important;padding:var(--space-md,12px) 0 max(8px,env(safe-area-inset-bottom));}
  #attModal .care-form-actions>button{width:100%!important;min-width:0!important;min-height:var(--button-height,44px);justify-content:center;white-space:normal;font-size:var(--font-button)!important;padding:8px!important}
 }
+
+#attendance-module { --success:#007A59; --warning:#A16207; }
+#attendance-module .summary-dashboard { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;gap:8px; }
+#attendance-module .summary-card { min-width:0; padding:12px 6px; text-align:center; }
+#attendance-module .summary-card.half strong { color:#1261A6; }
+#attendance-module .summary-card span { overflow-wrap:anywhere; }
+#attendance-module button:focus-visible,#attendance-module select:focus-visible { outline:2px solid #1261A6;outline-offset:2px; }
+@media(max-width:600px){
+ #attendance-module .summary-dashboard {grid-template-columns:repeat(2,minmax(0,1fr));}
+ #attendance-module .section-title {margin-bottom:12px;}
+ #attendance-module .section-title>div {width:100%;gap:8px!important;}
+ #attendance-module .section-title button {flex:1;justify-content:center;min-height:44px;padding:10px;}
+ #attendance-module .table-header {padding:12px;}
+ #attendance-module .modal-overlay {padding:8px;}
+ #attendance-module .modal-body {padding:14px;}
+}
