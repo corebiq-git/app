@@ -10,6 +10,7 @@ before(async()=>{
  const db=ctx.firestore();
  for(const [id,data] of Object.entries({
   'admin@example.test':{authUid:'admin',role:'admin'},
+  'attendance-only@example.test':{authUid:'attendance-only',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true}}},
   'qa-auditor@example.test':{authUid:'qa-auditor',role:'user',branch:'A',modulePermissions:Object.fromEntries([
    'view-patients','view-appointments','view-public-booking','view-staff','view-therapist','view-attendance','view-payroll','view-transaction','view-my-tasks','view-ledgers'
   ].map(module=>[module,{view:true}]))},
@@ -103,6 +104,27 @@ test('transaction appointment link cannot be reassigned',async()=>{
 });
 
 const auditor=()=>env.authenticatedContext('qa-auditor',{email:'qa-auditor@example.test'}).firestore();
+
+const attendanceOnly=()=>env.authenticatedContext('attendance-only',{email:'attendance-only@example.test'}).firestore();
+test('attendance-only users can read their own branch staff and therapist directories',async()=>{
+  const db=attendanceOnly();
+  await assertSucceeds(getDoc(doc(db,'staff','QA-STA-1')));
+  await assertSucceeds(getDoc(doc(db,'therapists','QA-THE-1')));
+  await assertSucceeds(getDocs(query(collection(db,'staff'),where('branch','==','A'))));
+  await assertSucceeds(getDocs(query(collection(db,'therapists'),where('branch','==','A'))));
+});
+test('attendance-only users cannot read other branches or modify employee records',async()=>{
+  const db=attendanceOnly();
+  await assertFails(getDocs(collection(db,'staff')));
+  await assertFails(getDocs(collection(db,'therapists')));
+  await assertFails(getDocs(query(collection(db,'staff'),where('branch','==','B'))));
+  await assertFails(getDocs(query(collection(db,'therapists'),where('branch','==','B'))));
+  await assertFails(getDoc(doc(db,'staff','QA-OTHER-BRANCH')));
+  await assertFails(getDoc(doc(db,'therapists','QA-OTHER-BRANCH')));
+  await assertFails(updateDoc(doc(db,'staff','QA-STA-1'),{name:'Changed'}));
+  await assertFails(updateDoc(doc(db,'therapists','QA-THE-1'),{name:'Changed'}));
+});
+
 const isolatedCollections=['patients','appointments','booking_requests','staff','therapists','daily_attendance','leave_requests','payroll','transactions'];
 
 test('branches: administrator lists saved records, branch staff only their own branch',async()=>{
