@@ -1,7 +1,7 @@
-import { db } from '../../../js/firebase-config.js';
-import { readBranches } from '../../../js/firebase-reads.js';
+import { auth, db } from '../../../js/firebase-config.js';
+
 import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
-import { branchDisplayId } from '../../../js/branch-identifiers.js';
+
         import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
         mountA4PagePreview(document.getElementById('invoice-container'));
@@ -26,19 +26,21 @@ import { branchDisplayId } from '../../../js/branch-identifiers.js';
         loadCompanyProfile();
 
         const loadInvoiceBranches = async () => {
-            try {
-                const branches = await readBranches();
-                const names = branches.docs
-                    .filter(branch => branchDisplayId(branch.data(), branch.id) !== 'B6')
-                    .map(branch => branch.data().name)
-                    .filter(name => typeof name === 'string' && name.trim())
-                    .map(name => name.trim())
-                    .sort((a, b) => a.localeCompare(b));
-                document.getElementById('invoice-branches').textContent = names.join(' | ');
-            } catch (error) {
-                console.error('Invoice branch names could not be loaded:', error);
-                document.getElementById('invoice-branches').textContent = 'Branch names unavailable.';
-                window.showToast('Branch names could not be loaded.', true);
+            const target = document.getElementById('invoice-branches');
+            const ids = Array.from({length:5}, (_,i) => 'BRN-' + String(i+1).padStart(4,'0'));
+            const results = await Promise.allSettled(ids.map(id => getDoc(doc(db,'branches',id))));
+            const names = results.flatMap(result => {
+                if (result.status !== 'fulfilled' || !result.value.exists()) return [];
+                const name = result.value.data().name;
+                return typeof name === 'string' && name.trim() ? [name.trim()] : [];
+            });
+            target.textContent = [...new Set(names)].join(' | ');
+            if (results.some(r => r.status === 'rejected')) {
+                console.warn('Some invoice branch names are not readable for this account.');
             }
+            if (!names.length) window.showToast('Branch names could not be loaded.', true);
         };
-        loadInvoiceBranches();
+        auth.onAuthStateChanged(user => {
+            if (user) loadInvoiceBranches();
+            else document.getElementById('invoice-branches').textContent = '';
+        });
