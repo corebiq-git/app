@@ -300,7 +300,7 @@ window.loadBranchesForApt=async()=>{
 window.loadTherapistsForApt=async(selectedBranch='')=>{
   const loadVersion=++appointmentTherapistLoadVersion;
   const therapistInput=document.getElementById('aptTherapist');if(!therapistInput)return;
-  const profile=window.currentUser,admin=!profile||profile.role==='admin',branch=String(selectedBranch||(!admin?profile?.branch:'')||'').trim();
+  const profile=window.currentUser,admin=!profile||profile.role==='admin',branch=String(selectedBranch||(!admin?profile?.branch:'')||'');
   appointmentTherapistNames=new Set();
   appointmentTherapistList=[];
   if(!branch){renderAppointmentTherapistOptions();return;}
@@ -625,7 +625,7 @@ window.loadAppointments=async(loadMore=false)=>{
   try{
     if(!window.currentUser)throw new Error('Your account profile is not available. Please sign out and sign in again.');
     const branch=window.currentUser.role!=='admin'
-      ?String(window.currentUser.branch||'').trim()
+      ?String(window.currentUser.branch||'')
       :document.getElementById('filterBranch').value;
     if(window.currentUser.role!=='admin'&&(!branch||branch==='Unknown')){
       throw new Error('Your account has no assigned branch. Ask an administrator to set your branch in Users.');

@@ -157,8 +157,8 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         // Ensure Admin UI checks
         const isAdmin = window.currentUser?.role === 'admin';
-        const currentUserBranch = String(window.currentUser?.branch || '').trim();
-        const canAccessAttendance = isAdmin || Boolean(window.currentUser && currentUserBranch && currentUserBranch !== 'Unknown');
+        const currentUserBranch = typeof window.currentUser?.branch === 'string' ? window.currentUser.branch : '';
+        const canAccessAttendance = isAdmin || Boolean(window.currentUser && currentUserBranch.trim() && currentUserBranch !== 'Unknown');
         if (!isAdmin) {
             const style = document.createElement('style');
             style.innerHTML = `.admin-only-col { display: none !important; }`;
