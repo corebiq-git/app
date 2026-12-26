@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v141-final-ui-audit`;
+const CACHE = `${CACHE_PREFIX}v142-module-routes-hardened`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/header.html", "./js/index.js", "./manifest.webmanifest",
@@ -23,6 +23,8 @@ const CORE = [
     "./js/corebiq-locale.js", "./js/app-metadata.js",
     "./js/patient-search.mjs", "./js/firebase-reads.js",
     "./js/icons.js", "./js/care-form-dates.js", "./js/date-utils.js", "./js/document-ids.js", "./js/appointment-queries.js",
+    "./modules/app-info/aboutapp/aboutapp.html", "./modules/app-info/updates/updates.html",
+    "./modules/app-info/licenceinfo/licenceinfo.html", "./modules/app-info/privacy/privacy.html",
     "./modules/crm/appointments/appointments.html", "./modules/crm/appointments/appointments.css", "./modules/crm/appointments/appointments.js",
     "./modules/templates/template-invoice/template-invoice.html",
     "./modules/templates/template-invoice/template-invoice.css",
