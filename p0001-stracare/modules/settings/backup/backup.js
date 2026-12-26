@@ -1192,11 +1192,11 @@ function initializeSystemAudit() {
                 else {
                     let invalid=0, both=0;
                     for(const item of snap.docs) {
-                        const v=item.data(), a=v.cashIn??0, b=v.cashOut??0;
+                        const v=item.data(), a=v.cashIn, b=v.cashOut;
                         if(typeof a!=='number'||typeof b!=='number'||!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0) invalid++;
                         else if(a>0&&b>0) both++;
                     }
-                    record('Saved transaction integrity',invalid?'FAIL':'PASS',snap.size+' records; '+invalid+' invalid amounts; '+both+' records with both inflow and outflow (review if unexpected). Not a bank reconciliation.');
+                    record('Saved transaction integrity',invalid||both?'FAIL':'PASS',snap.size+' records; '+invalid+' invalid amounts; '+both+' records with both inflow and outflow (review if unexpected). Not a bank reconciliation.');
                 }
             } catch(e) { record('Saved transaction integrity','FAIL',String(e.code||'read-error')); }
             try {
@@ -1207,13 +1207,15 @@ function initializeSystemAudit() {
                     const linked=new Map();
                     for(const d of transactions.docs){const v=d.data();if(!v.linkedAptId||v.linkedPayrollId)continue;const rows=linked.get(v.linkedAptId)||[];rows.push(v);linked.set(v.linkedAptId,rows);}
                     let checked=0,issues=0;
+                    const appointmentIds=new Set(appointments.docs.map(d=>d.id));
+                    const orphanLinks=[...linked.keys()].filter(id=>!appointmentIds.has(id)).length;
                     for(const d of appointments.docs){
                         const v=d.data();if(['cancelled','canceled'].includes(String(v.status||'').toLowerCase()))continue;
                         checked++;const fee=paise(v.fee??v.totalFee),advance=paise(v.advance??0),rows=linked.get(d.id)||[];
                         const sales=rows.filter(x=>x.type==='Sales'), receipts=rows.filter(x=>x.type==='Receipt'), amounts=receipts.map(x=>paise(x.cashIn));
                         if(fee===null||advance===null||rows.some(x=>x.branch!==v.branch)||sales.length>1||(fee>0&&sales.length!==1)||sales.some(x=>paise(x.cashOut)!==fee)||receipts.length>1||amounts.some(x=>x===null)||amounts.reduce((a,b)=>a+b,0)!==advance||advance>fee)issues++;
                     }
-                    record('Appointment billing reconciliation',!checked?'NOT TESTED':issues?'FAIL':'PASS',checked+' non-cancelled appointments checked; '+issues+' inconsistent with current dashboard billing rules. No data changed.');
+                    record('Appointment billing reconciliation',issues||orphanLinks?'FAIL':!checked?'NOT TESTED':'PASS',checked+' non-cancelled appointments checked; '+orphanLinks+' missing appointment links; '+issues+' inconsistent with current dashboard billing rules. No data changed.');
                 }
             } catch(e){record('Appointment billing reconciliation','FAIL',String(e.code||'read-error'));}
             // Isolated arithmetic fixtures: no Firestore writes and no real balances.
