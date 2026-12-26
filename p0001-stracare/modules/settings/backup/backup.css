@@ -54,3 +54,6 @@
 #export-module button[hidden]{display:none!important}
 #export-module button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:767px){#export-module .card{padding:16px;margin-bottom:14px}#export-module .input-group{gap:12px;margin-bottom:16px}#export-module .backup-actions{gap:8px}#export-module .info-box{padding:12px;margin-bottom:16px}}
+
+#systemAuditCard button{border-radius:4px}
+.audit-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.audit-count{padding:12px 6px;border:1px solid #dce5eb;border-radius:4px;text-align:center;font-weight:600}.audit-count[data-status="PASS"],.audit-status[data-status="PASS"]{color:#007A59}.audit-count[data-status="FAIL"],.audit-status[data-status="FAIL"]{color:#b91c1c}.audit-count[data-status="NOT TESTED"],.audit-status[data-status="NOT TESTED"]{color:#64748b}#systemAuditOutput progress{width:100%;accent-color:#008A65}.audit-result{border-bottom:1px solid #dce5eb;padding:12px 0;overflow-wrap:anywhere}.audit-result summary{cursor:pointer}.audit-result p{margin:8px 0}.audit-status{font-weight:700;font-size:.85em;margin-right:8px}
