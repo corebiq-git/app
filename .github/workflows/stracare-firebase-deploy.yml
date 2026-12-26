@@ -28,4 +28,20 @@ jobs:
           service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
       - run: npm ci --prefix functions
       - run: node --check functions/index.js
+      - name: Isolate core deployment from optional payment secrets
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = 'functions/index.js';
+          const source = fs.readFileSync(path, 'utf8');
+          const start = source.indexOf("const { defineSecret } = require('firebase-functions/params');");
+          const end = source.indexOf('/** Explicit administrator-only demo load.', start);
+          if (start < 0 || end <= start) throw new Error('Payment section boundaries changed; review deployment.');
+          const payment = source.slice(start, end);
+          if (!payment.includes('exports.manageRazorpayPayments =') || (payment.match(/exports\./g) || []).length !== 1) throw new Error('Unexpected payment section exports');
+          const core = source.slice(0, start) + source.slice(end);
+          if (/RAZORPAY_KEY_|defineSecret\(/.test(core) || !core.includes('exports.loadCareDemoData =') || !core.includes('exports.getCareAccess =')) throw new Error('Unexpected core deployment source');
+          fs.writeFileSync(path, core);
+          NODE
+      - run: node --check functions/index.js
       - run: npx --yes firebase-tools@14 deploy --only functions:loadCareDemoData,functions:getCareAccess --project cmp0001-stracare --non-interactive
