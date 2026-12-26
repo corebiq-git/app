@@ -1053,8 +1053,12 @@ window.saveAppointment=async()=>{
       ?await ensureLedgerMaster('patients',savedPatientId,pdata.name)
       :await lookupPatientLedgerMaster(savedPatientId);
     await window.syncTransactions(appointmentId,{...payload,patientId:savedPatientId,masterId});
-    const masterLinks = await Promise.all([tryLedgerMaster('patients',savedPatientId,pdata.name),tryLedgerMaster('appointments',appointmentId,pdata.name)]);
-    if(window.currentUser?.role==='admin' && masterLinks.some(link=>!link)) alert('Appointment saved; Ledger Master linking pending.');
+    // The patient Ledger Master was verified above (masterId). Avoid repeating
+    // the same Firestore link + master reads when creating the appointment link.
+    const appointmentMasterId = window.currentUser?.role==='admin'
+      ? await tryLedgerMaster('appointments',appointmentId,pdata.name)
+      : null;
+    if(window.currentUser?.role==='admin' && !appointmentMasterId) alert('Appointment saved; Ledger Master linking pending.');
     alert(id?'Appointment updated successfully!':'New appointment saved successfully!');
     window.closeAppointmentForm();window.resetAptForm();document.getElementById('filterDateFrom').value=payload.date;document.getElementById('filterDateTo').value=payload.date;invalidateAppointmentsRequestCache();await window.loadAppointments();
   }catch(e){
@@ -1072,8 +1076,11 @@ const pendingAppointmentSyncs=new Map();
 window.syncTransactions=(aptId,payload)=>{
   const previous=pendingAppointmentSyncs.get(aptId)||Promise.resolve();
   const pending=previous.catch(()=>{}).then(async()=>{
-    try{return await syncAppointmentTransactions(aptId,payload)}
-    finally{window.dispatchEvent(new Event('care:transactions-changed'))}
+    const result=await syncAppointmentTransactions(aptId,payload);
+    // Only invalidate transaction views after the atomic billing operation commits.
+    // A failed validation/read must not masquerade as a changed transaction.
+    window.dispatchEvent(new Event('care:transactions-changed'));
+    return result;
   });
   pendingAppointmentSyncs.set(aptId,pending);
   const release=()=>{if(pendingAppointmentSyncs.get(aptId)===pending)pendingAppointmentSyncs.delete(aptId)};
