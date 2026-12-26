@@ -1182,8 +1182,8 @@
     z-index: -1;
     inset: 12% 4% 12% auto;
     width: min(34%, 180px);
-    background: url("../../assets/app-icon.png") center / contain no-repeat;
-    opacity: .09;
+    background: url("../../assets/logo-client-display.png") center / contain no-repeat;
+    opacity: .10;
     pointer-events: none;
 }
 #view-dashboard .care-hero-greeting { color: #e0e5e2; font-size: clamp(14px, 2.4vw, 19px); margin: 0 0 8px; }

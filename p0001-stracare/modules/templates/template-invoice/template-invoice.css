@@ -1376,3 +1376,8 @@ input.clean-input:focus {
 #invoice-container .invoice-branches-label {color:#a6d478!important;}
 #invoice-container .invoice-branches {color:#fff!important;}
 @media print {#invoice-container .invoice-letterhead,#invoice-container .invoice-branch-footer,#invoice-container #invoice-table th {print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+
+/* Match the transparent original Stra Care emblem used in the hero watermark. */
+#invoice-container .invoice-logo{
+  flex:0 0 21mm;width:21mm;height:21mm;aspect-ratio:1;object-fit:contain;object-position:center;
+}
