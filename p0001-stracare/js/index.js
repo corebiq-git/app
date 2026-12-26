@@ -1,4 +1,4 @@
-import { mountPullToRefresh } from './pull-to-refresh.mjs';
+import { mountPullToRefresh } from './pull-to-refresh.mjs?v=20261226-icon2';
 import { applyLucideIcons } from './icons.js';
 import { mountCareDates } from './care-form-dates.js';
 import { careProfileKey, resolveCareAccess } from './care-access.js';
