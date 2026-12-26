@@ -32,6 +32,8 @@ window.getLocalDateString = function(date = new Date()) {
 ------------------------------------------------------- */
 document.title = `${APP_METADATA.name} | Clinic Management Dashboard`;
 window.cmAppFileMap = APP_METADATA.moduleRoutes;
+// Unconfigured integrations are hidden until their backend and privacy review are complete.
+const unavailableCareViews = new Set(['view-corebiq-ai', 'view-razorpay']);
 
 /* -------------------------------------------------------
    ERROR BANNER
@@ -149,7 +151,7 @@ onAuthStateChanged(auth, async (user) => {
         // Missing ID counters are initialized on demand by authorized administrators.
         const homeView = window.currentUser.role === 'developer' ? 'view-developer' : 'view-dashboard';
         const savedView = history.state?.corebiqCareUid === user.uid ? history.state.corebiqCareView : null;
-        const initialView = savedView && savedView !== 'view-invoice' && savedView !== 'view-calc' &&
+        const initialView = savedView && !unavailableCareViews.has(savedView) && savedView !== 'view-invoice' && savedView !== 'view-calc' &&
             document.getElementById(savedView)?.classList.contains('view-section') &&
             window.canCarePerformAction(savedView, 'view') &&
             !(savedView === 'view-developer' && !['admin','developer'].includes(window.currentUser.role)) &&
@@ -176,6 +178,7 @@ onAuthStateChanged(auth, async (user) => {
 const developerViews = new Set(['view-developer', 'view-privacy', 'view-licenceinfo']);
 
 window.canCarePerformAction = function(moduleId, action) {
+    if (unavailableCareViews.has(moduleId)) return false;
     const user = window.currentUser;
     if (!user) return false;
     if (user.role === 'admin') return true;
@@ -1304,6 +1307,11 @@ window.addEventListener('popstate', async event => {
 });
 
 window.switchView = async function(targetId, navElement) {
+    if (unavailableCareViews.has(targetId)) {
+        window.careNotice?.('This feature is not configured yet.', 'warning');
+        targetId = window.currentUser?.role === 'developer' ? 'view-developer' : 'view-dashboard';
+        navElement = null;
+    }
     closeMobileListPopup();
     window.closeAppointmentActions?.();
     window.closeTopNavMenus();
