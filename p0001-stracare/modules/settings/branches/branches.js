@@ -12,6 +12,8 @@ import { resolveCareAccess } from '../../../js/care-access.js';
         {
             const editBtn = document.getElementById('editBranchBtnForm');
             if (editBtn) editBtn.hidden = window.currentUser?.role !== 'admin';
+            const addBtn = document.getElementById('addBranchBtn');
+            if (addBtn) addBtn.hidden = window.currentUser?.role !== 'admin';
         }
 
         // --- 1. UI TOGGLES ---
