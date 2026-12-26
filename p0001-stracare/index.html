@@ -16,12 +16,32 @@
 <link rel="stylesheet" href="css/module-page.css">
 <link rel="stylesheet" href="css/care-dialogs.css">
 <link rel="stylesheet" href="css/care-loader.css">
+<script>
+(function(){
+  var seen=false;
+  try { seen=sessionStorage.getItem("care-startup-seen")==="1"; } catch(e) {}
+  var nav=performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  if(seen || (nav && nav.type==="reload")) document.documentElement.classList.add("care-refresh-startup");
+})();
+</script>
+<style>
+.care-refresh-startup .care-startup-brand,.care-refresh-startup .care-startup-footer{display:none!important}
+.care-startup-refresh-loader{display:none!important}
+.care-refresh-startup .care-startup-refresh-loader:not([hidden]){display:flex!important}
+.care-refresh-startup .care-startup-refresh-loader .care-loading-icon{width:46px;height:46px;animation:none}
+.care-refresh-startup .care-startup-refresh-loader .care-loading-label{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+</style>
 </head>
 
 <body>
 <div id="care-startup" class="care-startup">
-    <div class="care-loading" role="status" aria-label="Loading CARE ADMIN">
+    <div class="care-loading care-startup-brand" role="status" aria-label="Loading CARE ADMIN">
         <img class="care-loading-icon" src="assets/sidebar-brand.webp" alt="STRA CARE — Rebuild Your Health">
+    </div>
+    <div class="care-loading care-startup-refresh-loader" role="status" aria-label="Refreshing CARE ADMIN">
+        <img class="care-loading-icon" src="assets/trefoil-loader.svg" alt="">
+        <span class="care-loading-sweep" aria-hidden="true"></span>
+        <span class="care-loading-label">Refreshing</span>
     </div>
     <div class="care-startup-retry" role="status" hidden>
         <p>CARE ADMIN is taking longer than expected to open.</p>
