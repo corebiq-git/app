@@ -37,9 +37,10 @@
         <div class="backup-actions">
             <button type="button" class="btn-primary" id="runSystemAudit">Run System Audit</button>
             <button type="button" class="btn-primary" id="exportSystemAudit" disabled>Export Audit Report</button>
+            <button type="button" class="btn-primary" id="printSystemAudit" disabled>Print / Save PDF</button>
             <button type="button" class="btn-primary" id="clearSystemAudit">Clear Audit Results</button>
         </div>
-        <pre id="systemAuditOutput" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <div id="systemAuditOutput" aria-live="polite"></div>
     </div>
 
     <!-- 1. CSV EXPORT SECTION -->
