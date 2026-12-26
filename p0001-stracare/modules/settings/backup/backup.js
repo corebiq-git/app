@@ -1,6 +1,7 @@
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
 import { normalizeDateKey } from '../../../js/date-utils.js';
 import { normalizePatientName } from '../../../js/patient-search.mjs';
-import { auth, db } from '../../../js/firebase-config.js'; 
+import { auth, db, app } from '../../../js/firebase-config.js'; 
         import { advanceDocumentIdCounter, DOCUMENT_ID_CONFIG } from '../../../js/document-ids.js';
         import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { collection, query, where, getDocs, getDoc, doc, documentId, orderBy, limit, startAfter, runTransaction, Timestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
@@ -38,6 +39,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 document.getElementById('admin-backup-card').style.display = 'block';
                 document.getElementById('admin-import-card').style.display = 'block';
                 document.getElementById('admin-module-import-card').style.display = 'block';
+                initializeDemoLoader();
             }
         });
 
@@ -1090,3 +1092,36 @@ import { auth, db } from '../../../js/firebase-config.js';
                 fileInput.disabled = false;
             }
         };
+
+async function initializeDemoLoader() {
+    const card = document.getElementById('admin-demo-card');
+    const select = document.getElementById('demoBranch');
+    const button = document.getElementById('loadDemoBtn');
+    const status = document.getElementById('demoStatus');
+    if (!card || !select || !button || !status || window.currentUser?.role !== 'admin') return;
+    card.style.display = 'block';
+    button.disabled = true;
+    try {
+        const snapshot = await getDocs(collection(db,'branches'));
+        select.replaceChildren(new Option('Select branch',''));
+        snapshot.forEach(item => {
+            if (item.data().name) select.add(new Option(item.data().name,item.id));
+        });
+        button.disabled = false;
+    } catch (error) {
+        status.textContent = 'Cannot load branches: ' + error.message;
+        return;
+    }
+    button.onclick = async () => {
+        if (!select.value) {status.textContent = 'Select a test branch first.';return;}
+        if (!confirm('Create fictional records in the selected branch? They will appear in normal app lists. Use only a test branch. Existing records will not be overwritten.')) return;
+        button.disabled = true;
+        status.textContent = 'Loading demo data…';
+        try {
+            const result = await httpsCallable(getFunctions(app,'us-central1'),'loadCareDemoData')({branchId:select.value,confirm:true});
+            status.textContent = result.data.created + ' demo records created; ' + result.data.skipped + ' already present. Refresh the relevant modules.';
+        } catch(error) {
+            status.textContent = 'Demo load failed: ' + error.message + ' (Check Firebase function deployment and administrator permissions.)';
+        } finally {button.disabled = false;}
+    };
+}
