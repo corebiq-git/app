@@ -1162,3 +1162,43 @@ exports.manageRazorpayPayments = onCall({
     items: (action === 'list' ? (data.payment_links || data.items || []) : [data]).map(summarize)
   };
 });
+
+
+/** Explicit administrator-only demo load. Existing branch; no licence capacity bypass. */
+exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, async request => {
+  const {db} = await requireAdmin(request);
+  if (request.data?.confirm !== true) throw new HttpsError('invalid-argument','Confirm demo records first.');
+  const branchId = String(request.data?.branchId || '');
+  if (!branchId || branchId.includes('/')) throw new HttpsError('invalid-argument','Select an existing branch.');
+  const branchRef = db.collection('branches').doc(branchId);
+  const suffix = crypto.createHash('sha256').update(branchId).digest('hex').slice(0,16);
+  const id = prefix => prefix + '-DEMO-' + suffix;
+  const date = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const mobile = '0000000000';
+  const name = '[DEMO] Fictional Patient';
+  const therapist = '[DEMO] Therapist';
+  const employee = '[DEMO] Staff';
+  return db.runTransaction(async tx => {
+    const branchDoc = await tx.get(branchRef);
+    const branch = branchDoc.data()?.name;
+    if (!branchDoc.exists || typeof branch !== 'string' || !branch.trim()) throw new HttpsError('failed-precondition','Registered branch not found.');
+    const common = {branch,isDemo:true,demoBatch:suffix,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()};
+    const rows = [
+      ['patients',id('PAT'),{patientId:id('PAT'),name,nameSearch:name.toLowerCase(),mobile,age:30,gender:'Female',category:'Normal',location:'Demo',notes:'Fictional test record'}],
+      ['therapists',id('THE'),{therapistId:id('THE'),name:therapist,mobile,contact:mobile,specialisation:'Physiotherapy',status:'Active'}],
+      ['staff',id('STA'),{empId:id('STA'),name:employee,mobile,contact:mobile,role:'Reception',status:'Active'}],
+      ['appointments',id('APT'),{name,mobile,age:30,gender:'Female',category:'Normal',date,time:'09:00',duration:'30',sessionsPerDay:'1',therapist,status:'Pending',statusKey:'pending',fee:0,advance:0,balance:0,prevDues:0,notes:'[DEMO] No actual appointment',paymentMode:'Cash'}],
+      ['daily_attendance',id('ATT'),{date,empId:id('STA'),empName:employee,empType:'staff',status:'Present',notes:'[DEMO]'}],
+      ['estimates',id('EST'),{name,mobile,date,description:'[DEMO] Sample estimate',fee:0,advance:0,balance:0}],
+      ['ledgers',id('LDG'),{ledgerNo:id('LDG'),name:'[DEMO] Ledger',group:'Current Assets',opType:'Debit',opAmt:0,otherInfo:'Fictional'}]
+    ];
+    const refs = rows.map(([col,key])=>db.collection(col).doc(key));
+    const existing = await tx.getAll(...refs);
+    let created=0, skipped=0;
+    rows.forEach(([col,key,data],i)=>{
+      if(existing[i].exists){skipped++;return;}
+      tx.create(refs[i],{...common,id:key,...data});created++;
+    });
+    return {created,skipped,branch};
+  });
+});
