@@ -999,6 +999,7 @@ exports.getCareAccess = onCall({ region: 'us-central1', invoker: 'public' }, asy
       profile: {
         role: profile.role || 'user',
         branch: profile.branch || '',
+        branchId: typeof profile.branchId === 'string' ? profile.branchId : '',
         name: typeof profile.name === 'string' ? profile.name : '',
         fullName: typeof profile.fullName === 'string' ? profile.fullName : '',
         modulePermissions: profile.modulePermissions && typeof profile.modulePermissions === 'object' ? profile.modulePermissions : null
