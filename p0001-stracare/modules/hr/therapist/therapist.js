@@ -9,7 +9,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
         window.therapistDataCache = {};
 
         // --- AUTHENTICATION GATEKEEPER ---
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 window.therapistDataCache = {};
                 const root = document.getElementById('therapist-module');
@@ -19,6 +19,16 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
             const root = document.getElementById('therapist-module');
             if (root) root.hidden = false;
 
+            // Wait for the application profile before selecting the Firestore scope.
+            for (let i = 0; i < 100 && !window.currentUser; i++) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                if (auth.currentUser?.uid !== user.uid) return;
+            }
+            if (!window.currentUser) {
+                const body = document.getElementById('therapistTableBody');
+                if (body) body.textContent = 'User profile not loaded. Please sign in again.';
+                return;
+            }
             // User IS logged in. Proceed with bootstrapping the module.
             window.loadBranchesForDropdown();
             window.loadTherapists();
@@ -30,19 +40,21 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
             const requestUid = auth.currentUser?.uid;
             const requestVersion = ++loadBranchesForDropdownVersion;
             const isCurrent = () => !!requestUid && auth.currentUser?.uid === requestUid && requestVersion === loadBranchesForDropdownVersion;
-            if (!requestUid) return;
+            if (!requestUid || !window.currentUser) return;
             const select = document.getElementById('therapistBranch');
             
             // SECURITY: If standard user, lock the dropdown to their branch only
             if (window.currentUser && window.currentUser.role !== 'admin') {
                 const userBranch = window.currentUser.branch;
                 select.innerHTML = `<option value="${userBranch}">${userBranch}</option>`;
+                select.disabled = true;
                 select.style.pointerEvents = 'none';
                 select.style.background = 'var(--grey-med)';
                 return; 
             }
 
             try {
+                select.disabled = false;
                 const snap = await readBranches();
                 if (!isCurrent()) return;
                 let branchList = [];
@@ -74,7 +86,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
             const requestUid = auth.currentUser?.uid;
             const requestVersion = ++loadTherapistsVersion;
             const isCurrent = () => !!requestUid && auth.currentUser?.uid === requestUid && requestVersion === loadTherapistsVersion;
-            if (!requestUid) return;
+            if (!requestUid || !window.currentUser) return;
             const tableBody = document.getElementById('therapistTableBody');
             tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading therapists...</td></tr>';
 
@@ -94,7 +106,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                 window.therapistDataCache = {};
                 
                 if (querySnapshot.empty) {
-                    tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--text-muted);">No therapists added yet.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--text-muted);">No therapists found for your assigned branch. Ask your administrator to verify the exact branch name.</td></tr>';
                     return;
                 }
 
@@ -175,9 +187,9 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
             if(await (window.careConfirm ?? window.confirm.bind(window))("Are you sure you want to remove this therapist?")) {
                 try {
                     await deleteDoc(doc(db, "therapists", docId));
+                    window.dispatchEvent(new Event('care:directory-changed'));
                     window.loadTherapists();
                 } catch(e) {
-                if (!isCurrent()) return;
                     alert("Error deleting record.");
                 }
             }
@@ -241,6 +253,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 
                 window.clearTherapistForm();
                 document.getElementById('therapist-dialog')?.close();
+                window.dispatchEvent(new Event('care:directory-changed'));
                 window.loadTherapists(); 
 
             } catch (error) {
