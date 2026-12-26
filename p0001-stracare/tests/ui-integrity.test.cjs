@@ -114,3 +114,17 @@ test('appointment billing linkage preserves atomic writes and avoids duplicate l
  assert.ok(!/\bonSnapshot\s*\(/.test(appointments)&&!/\bonSnapshot\s*\(/.test(transactions),
    'unexpected continuous Firestore listeners in appointment/transaction modules');
 });
+
+test('CSV appointment import reports billing failures without false success',()=>{
+ const appointments=read('modules/crm/appointments/appointments.js');
+ const section=appointments.slice(appointments.indexOf('window.importAppointmentsCSV=async file=>'),appointments.indexOf('window.exportAppointmentsCSV='));
+ assert.ok(section.includes('const linkedPayload={...payload,patientId,masterId}'),
+   'CSV imported billing must retain verified patient and ledger master IDs');
+ assert.ok(section.includes('ensureLedgerMaster(')&&section.includes('lookupPatientLedgerMaster('),
+   'CSV billing must verify a patient ledger before posting linked transactions');
+ assert.ok(section.includes('billingPending.push('),'billing failures must be reported');
+ assert.ok(section.includes('Fully imported: '),'partially billed rows must not count as fully imported');
+ assert.ok(section.includes('if(importedIds.length)'),'saved appointments must update the import result even if billing is pending');
+ assert.ok(!section.includes('try{await window.syncTransactions(appointmentId,payload)}catch(tx){console.error(tx)}'),
+   'silent CSV billing failures are prohibited');
+});
