@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v140-glass-ecg-transparent-brand`;
+const CACHE = `${CACHE_PREFIX}v141-final-ui-audit`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/header.html", "./js/index.js", "./manifest.webmanifest",
@@ -12,7 +12,7 @@ const CORE = [
     "./assets/card-bg5.webp", "./assets/header-brand.png",
     "./assets/sidebar-brand.webp", "./assets/poweredby.png", "./assets/corebiq-footer-blue.webp", "./components/sidebar.html",
     "./assets/name.png", "./css/index.css", "./css/corebiq.css",
-    "./css/care-theme.css", "./css/week-calendar.css",
+    "./css/care-theme.css", "./css/care-ui-standards.css", "./css/week-calendar.css",
     "./css/sign-in.css", "./css/care-loader.css",
     "./js/care-loader.js", "./assets/trefoil-loader.svg",
     "./assets/biq-ai-logo.svg", "./js/sign-in.js",
