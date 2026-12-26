@@ -41,11 +41,11 @@ function normalizeEmail(value) {
 
 function validateUserFields(data) {
   const role = data.role;
-  const branch = role === 'admin' ? 'ALL' : role === 'developer' ? 'DEVELOPER' : typeof data.branch === 'string' ? data.branch.trim() : '';
+  const branch = role === 'admin' ? 'ALL' : role === 'developer' ? 'DEVELOPER' : typeof data.branch === 'string' ? data.branch : '';
   if (!['admin', 'developer', 'user'].includes(role)) {
     throw new HttpsError('invalid-argument', 'Select a supported role.');
   }
-  if (!branch) {
+  if (!branch.trim()) {
     throw new HttpsError('invalid-argument', 'A branch assignment is required for standard users.');
   }
   return { role, branch };
@@ -956,10 +956,35 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
   return { id: bookingRef.id, status: 'pending' };
 });
 
+// Preserve the exact registered branch spelling for legacy profiles only when
+// their existing branch ID and visible name BOTH identify the same branch.
+// This never changes a user's branch entitlement or touches clinic records.
+async function reconcileVerifiedBranchName(db, key, uid, profile) {
+  if (profile?.role !== 'user' || typeof profile.branchId !== 'string' || typeof profile.branch !== 'string') return profile;
+  const match = profile.branchId.trim().match(/^(?:BRN|BRA|B)[-_ ]*0*(\\d+)$/i);
+  if (!match) return profile;
+  const number = Number(match[1]);
+  if (!Number.isSafeInteger(number) || number < 1 || number > 9999) return profile;
+  const canonicalId = 'BRN-' + String(number).padStart(4, '0');
+  const registered = await db.doc('branches/' + canonicalId).get();
+  const exactName = registered.exists ? registered.data()?.name : null;
+  if (typeof exactName !== 'string' || !exactName.trim() || profile.branch.trim() !== exactName.trim() || profile.branch === exactName) return profile;
+  const ref = db.doc('users/' + key);
+  return db.runTransaction(async tx => {
+    const current = await tx.get(ref);
+    if (!current.exists) return profile;
+    const data = current.data();
+    if (data.authUid !== uid || data.role !== 'user' || data.branchId !== profile.branchId || data.branch !== profile.branch) return data;
+    tx.update(ref, { branch: exactName });
+    return { ...data, branch: exactName };
+  });
+}
+
 exports.getCareAccess = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
   await ensureSuperAdminProfile(request);
   const { db, key, profile: loadedProfile } = await careProfile(request);
-  const profile = await migrateUserModulePermissions(db, key, request.auth.uid, loadedProfile);
+  const permissionProfile = await migrateUserModulePermissions(db, key, request.auth.uid, loadedProfile);
+  const profile = await reconcileVerifiedBranchName(db, key, request.auth.uid, permissionProfile);
   if (profile) {
     if (!isSuperAdminIdentity(request.auth)) {
       try { await assertLicenceActive(db); }

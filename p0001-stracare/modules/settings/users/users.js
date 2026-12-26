@@ -113,9 +113,9 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             branchChoices = snapshot.docs
                 .map((branchDoc, index) => {
                     const data = branchDoc.data();
-                    return { name: typeof data.name === 'string' ? data.name.trim() : '', id: branchDisplayId(data, branchDoc.id, index) };
+                    return { name: typeof data.name === 'string' ? data.name : '', id: branchDisplayId(data, branchDoc.id, index) };
                 })
-                .filter(branch => branch.name && branch.name !== 'ALL')
+                .filter(branch => branch.name.trim() && branch.name !== 'ALL')
                 .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)) || a.name.localeCompare(b.name));
             branchNames = branchChoices.map(branch => branch.name);
             branchIdByName = new Map(branchChoices.map(branch => [branch.name, branch.id]));
@@ -123,7 +123,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             branchInput.replaceChildren(
                 new Option(branchNames.length ? 'Select branch ID' : 'No branches registered', ''),
                 new Option('All Branches', 'ALL'),
-                ...branchChoices.map(branch => new Option(branch.id, branch.name))
+                ...branchChoices.map(branch => new Option(`${branch.id} · ${branch.name.trim()}`, branch.name))
             );
             window.toggleBranchInput();
             void renderLicenceSummary();
@@ -278,7 +278,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         const email = phoneOnly ? editingEmail : emailInput.value.trim().toLowerCase();
         const password = passwordInput.value;
         const role = roleInput.value;
-        const branch = role === 'admin' ? 'ALL' : role === 'developer' ? 'DEVELOPER' : branchInput.value.trim();
+        const branch = role === 'admin' ? 'ALL' : role === 'developer' ? 'DEVELOPER' : branchInput.value;
         const branchId = role === 'user' ? branchIdByName.get(branch) || '' : '';
 
         if (!phoneOnly && (!email || !emailInput.checkValidity())) {
@@ -296,7 +296,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             passwordInput.focus();
             return;
         }
-        if (!['admin','user'].includes(role) || !branch || (role==='user' && (!branchNames.includes(branch) || branch==='ALL'))) {
+        if (!['admin','user'].includes(role) || !branch.trim() || (role==='user' && (!branchNames.includes(branch) || branch==='ALL'))) {
             showMessage('Branch assignment cannot be empty.', true);
             branchInput.focus();
             return;

@@ -12,19 +12,21 @@ import { auth, db } from "../../../js/firebase-config.js";
             const requestUid = auth.currentUser?.uid;
             const requestVersion = ++loadBranchesForStaffVersion;
             const isCurrent = () => !!requestUid && auth.currentUser?.uid === requestUid && requestVersion === loadBranchesForStaffVersion;
-            if (!requestUid) return;
+            if (!requestUid || !window.currentUser) return;
             const select = document.getElementById('staffBranch');
             
             // SECURITY: If standard user, lock the dropdown to their branch only
             if (window.currentUser && window.currentUser.role !== 'admin') {
                 const userBranch = window.currentUser.branch;
-                select.innerHTML = `<option value="${userBranch}">${userBranch}</option>`;
+                select.replaceChildren(new Option(userBranch.trim(), userBranch));
+                select.disabled = true;
                 select.style.pointerEvents = 'none';
                 select.style.background = 'var(--grey-med)';
                 return; 
             }
 
             try {
+                select.disabled = false;
                 const snap = await readBranches();
                 if (!isCurrent()) return;
                 let branchList = [];
@@ -46,7 +48,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             } catch(e) {
                 if (!isCurrent()) return;
                 console.error("Error loading branches", e);
-                select.innerHTML = '<option value="">Select Branch</option><option value="Mahe">Mahe</option><option value="Chokli">Chokli</option><option value="Panoor">Panoor</option><option value="Koothuparamba">Koothuparamba</option><option value="Nadapuram">Nadapuram</option><option value="Home Care">Home Care</option>';
+                select.replaceChildren(new Option('Unable to load registered branches', ''));
             }
         };
 
@@ -58,7 +60,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             const requestUid = auth.currentUser?.uid;
             const requestVersion = ++loadStaffVersion;
             const isCurrent = () => !!requestUid && auth.currentUser?.uid === requestUid && requestVersion === loadStaffVersion;
-            if (!requestUid) return;
+            if (!requestUid || !window.currentUser) return;
             const tableBody = document.getElementById('staffTableBody');
             tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading staff...</td></tr>';
 

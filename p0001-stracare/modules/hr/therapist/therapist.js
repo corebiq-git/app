@@ -46,7 +46,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
             // SECURITY: If standard user, lock the dropdown to their branch only
             if (window.currentUser && window.currentUser.role !== 'admin') {
                 const userBranch = window.currentUser.branch;
-                select.innerHTML = `<option value="${userBranch}">${userBranch}</option>`;
+                select.replaceChildren(new Option(userBranch.trim(), userBranch));
                 select.disabled = true;
                 select.style.pointerEvents = 'none';
                 select.style.background = 'var(--grey-med)';
