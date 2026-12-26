@@ -114,3 +114,18 @@
 @keyframes care-ecg-tip{0%{offset-distance:0%;opacity:1}80%{offset-distance:100%;opacity:1}100%{offset-distance:100%;opacity:0}}
 @keyframes care-heart{0%,100%{transform:scale(1)}14%{transform:scale(1.04)}28%{transform:scale(1)}42%{transform:scale(1.025)}70%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.care-ecg-brand img,.care-ecg-line,.care-ecg-dot{animation:none}.care-ecg-line{stroke-dashoffset:0}.care-ecg-dot{display:none}}
+
+/* Reference ECG glass loader with JS-driven tip and halo. */
+.care-ecg-container{display:flex;align-items:center;justify-content:center;width:100%;max-width:440px;padding:28px 32px;background:rgba(255,255,255,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.45);border-radius:24px;box-shadow:0 8px 32px rgba(15,23,42,.08)}
+.care-ecg{display:block;width:100%;height:auto;overflow:visible}
+.care-ecg-track,.care-ecg-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.care-ecg-track{stroke:#e2e8f0;stroke-width:3}
+.care-ecg-line{stroke:#0d9488;stroke-width:3.5;stroke-dasharray:none;stroke-dashoffset:0;animation:none!important;filter:drop-shadow(0 0 6px rgba(13,148,136,.45))}
+.care-ecg-dot{fill:#0d9488;animation:none!important;offset-path:none!important;filter:drop-shadow(0 0 8px rgba(13,148,136,.85))}
+.care-ecg-halo{fill:rgba(13,148,136,.22)}
+.care-startup-brand>.care-ecg-container{width:min(100%,440px)}
+.care-loading[data-variant="module"] .care-ecg-container{max-width:240px;padding:14px 18px;border-radius:16px}
+.care-loading[data-variant="inline"] .care-ecg-container{max-width:110px;padding:4px 8px;border:0;box-shadow:none;background:transparent;backdrop-filter:none}
+.care-startup-footer a{display:block;width:min(40vw,150px);pointer-events:auto}
+.care-startup-footer img{width:100%;height:auto;display:block}
+@media(prefers-reduced-motion:reduce){.care-ecg-line{stroke-dashoffset:0!important;opacity:1!important}.care-ecg-dot,.care-ecg-halo{display:none!important}.care-ecg-brand img{animation:none!important}}
