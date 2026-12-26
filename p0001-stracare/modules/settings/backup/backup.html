@@ -31,6 +31,17 @@
         <p id="demoStatus" role="status" aria-live="polite"></p>
     </div>
 
+    <div class="card" id="systemAuditCard" style="display:none">
+        <h3>System Audit</h3>
+        <p>Check administrator read access and isolated financial arithmetic. No clinic records or balances are changed. Integration tests are reported separately as not tested.</p>
+        <div class="backup-actions">
+            <button type="button" class="btn-primary" id="runSystemAudit">Run System Audit</button>
+            <button type="button" class="btn-primary" id="exportSystemAudit" disabled>Export Audit Report</button>
+            <button type="button" class="btn-primary" id="clearSystemAudit">Clear Audit Results</button>
+        </div>
+        <pre id="systemAuditOutput" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+    </div>
+
     <!-- 1. CSV EXPORT SECTION -->
     <div class="card">
         <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Module Export (CSV/Excel)</h3>
