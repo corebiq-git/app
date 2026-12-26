@@ -146,7 +146,14 @@ onAuthStateChanged(auth, async (user) => {
         const app = document.getElementById('app-container');
         if (app) app.style.visibility = 'visible';
         // Missing ID counters are initialized on demand by authorized administrators.
-        const initialView = window.currentUser.role === 'developer' ? 'view-developer' : 'view-dashboard';
+        const homeView = window.currentUser.role === 'developer' ? 'view-developer' : 'view-dashboard';
+        const savedView = history.state?.corebiqCareUid === user.uid ? history.state.corebiqCareView : null;
+        const initialView = savedView && savedView !== 'view-invoice' && savedView !== 'view-calc' &&
+            document.getElementById(savedView)?.classList.contains('view-section') &&
+            window.canCarePerformAction(savedView, 'view') &&
+            !(savedView === 'view-developer' && !['admin','developer'].includes(window.currentUser.role)) &&
+            !(savedView === 'view-razorpay' && window.currentUser.role !== 'admin')
+            ? savedView : homeView;
         const initialViewLoad = window.switchView(initialView);
         window.finishCareStartup?.();
         await initialViewLoad;
@@ -1259,9 +1266,9 @@ function ensureCareHistory() {
     if (careHistoryInitialized || typeof history.pushState !== 'function') return;
     careHistoryInitialized = true;
     const home = careHomeView();
-    if (history.state?.corebiqGuard && history.state.corebiqCareView === home) return;
-    history.replaceState({ ...(history.state || {}), corebiqCareView: home, corebiqCareRoot: true }, '', location.href);
-    history.pushState({ corebiqCareView: home, corebiqGuard: true }, '', location.href);
+    if (history.state?.corebiqCareUid === auth.currentUser?.uid && history.state?.corebiqCareView && !history.state.corebiqCareRoot) return;
+    history.replaceState({ ...(history.state || {}), corebiqCareView: home, corebiqCareUid: auth.currentUser?.uid, corebiqCareRoot: true }, '', location.href);
+    history.pushState({ corebiqCareView: home, corebiqCareUid: auth.currentUser?.uid, corebiqGuard: true }, '', location.href);
 }
 window.addEventListener('popstate', async event => {
     closeMobileListPopup();
@@ -1270,7 +1277,7 @@ window.addEventListener('popstate', async event => {
     const home = careHomeView();
     const target = event.state?.corebiqCareView || home;
     if (event.state?.corebiqCareRoot || !event.state?.corebiqCareView) {
-        history.pushState({ corebiqCareView: home, corebiqGuard: true }, '', location.href);
+        history.pushState({ corebiqCareView: home, corebiqCareUid: auth.currentUser?.uid, corebiqGuard: true }, '', location.href);
         if (careExitPrompt) return;
         careRestoringHistory = true;
         try {
@@ -1321,7 +1328,9 @@ window.switchView = async function(targetId, navElement) {
     if (window.currentUser) {
         ensureCareHistory();
         if (!careRestoringHistory && previouslyActiveView && previouslyActiveView !== targetId && history.state?.corebiqCareView !== targetId) {
-            history.pushState({ corebiqCareView: targetId }, '', location.href);
+            history.pushState({ corebiqCareView: targetId, corebiqCareUid: auth.currentUser?.uid }, '', location.href);
+        } else if (history.state?.corebiqCareView !== targetId) {
+            history.replaceState({ ...(history.state || {}), corebiqCareView: targetId, corebiqCareUid: auth.currentUser?.uid }, '', location.href);
         }
     }
 
@@ -1658,14 +1667,23 @@ document.addEventListener('DOMContentLoaded', () => {
         1000
     );
 });
+let careRefreshPending = false;
 window.hardRefreshApp = async function(){
  const button=document.getElementById('hard-refresh-button');
- if(!button||button.disabled)return;
+ if(careRefreshPending||button?.disabled)return;
  if(!navigator.onLine){alert('Connect to the internet before refreshing.');return;}
- if(!confirm('Refresh app files? Unsaved form changes may be lost.'))return;
- button.disabled=true;button.setAttribute('aria-busy','true');
+ careRefreshPending = true;
+ let confirmed;
+ try {
+   try { navigator.vibrate?.([35,45,35]); } catch {}
+   const message = 'Refresh app files? You will return to the current module. Unsaved form changes may be lost.';
+   confirmed = await (window.careConfirm ? window.careConfirm(message,{title:'Refresh application?',action:'Refresh'}) : Promise.resolve(window.confirm(message)));
+ } finally { careRefreshPending = false; }
+ if(!confirmed)return;
+ careRefreshPending = true;
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}if('caches' in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>/^corebiq-v\d+$/.test(k)).map(k=>caches.delete(k)));}}catch(error){console.warn('App cache refresh:',error);}
- const url=new URL(location.href);url.searchParams.set('_refresh',Date.now().toString());location.replace(url.href);
+ const url=new URL(location.href);url.searchParams.set('_refresh',Date.now().toString());history.replaceState(history.state,'',url.href);location.reload();
 };
 
 mountPullToRefresh(
