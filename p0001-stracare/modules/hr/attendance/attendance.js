@@ -355,10 +355,13 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         window.submitBulkAttendance = async function() {
             const button = document.getElementById('submitBulkAttendanceBtn');
+            if(button.disabled)return;
             const date = document.getElementById('bulkAttendanceDate').value;
             const branch = document.getElementById('bulkAttendanceBranch').value;
             const statuses = [...document.querySelectorAll('#bulkAttendanceBody .bulk-attendance-status')];
             if (!date || !branch) return alert('Select an attendance date and branch.');
+            if(date>todayString)return alert('Future attendance cannot be posted.');
+            if(!canAccessAttendance||(!isAdmin&&branch!==currentUserBranch))return alert('Branch access denied.');
             if (!statuses.length) return alert('No staff or therapists are available for this branch.');
             const missing = statuses.filter(select => !select.value);
             if (missing.length) {
@@ -793,7 +796,8 @@ import { auth, db } from "../../../js/firebase-config.js";
                 let cols = table.rows[i].querySelectorAll("td, th");
                 for (let j = 0; j < cols.length; j++) {
                     let text = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, " ").trim();
-                    rowData.push('"' + text + '"');
+                    if (/^[=+@-]/.test(text)) text = "'" + text;
+                    rowData.push('"' + text.replace(/"/g,'""') + '"');
                 }
                 csvData.push(rowData.join(","));
             }
@@ -937,13 +941,14 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         window.calculateTotals = function() {
             const trs = document.getElementById("attTableBody").getElementsByTagName("tr");
-            let total = 0, present = 0, leave = 0;
+            let total = 0, present = 0, leave = 0, half = 0;
 
             for (let i = 0; i < trs.length; i++) {
                 if (trs[i].style.display !== "none" && trs[i].cells.length > 1) {
                     total++;
                     const status = trs[i].getAttribute("data-status");
-                    if (status === 'present' || status === 'half-day') present++;
+                    if (status === 'present') present++;
+                    if (status === 'half-day') half++;
                     if (status === 'leave') leave++;
                 }
             }
@@ -951,6 +956,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.getElementById('countTotal').innerText = total;
             document.getElementById('countPresent').innerText = present;
             document.getElementById('countLeave').innerText = leave;
+            document.getElementById('countHalf').innerText = half;
         }
 
         window.handleAttPeriodChange = function() {
@@ -999,6 +1005,9 @@ import { auth, db } from "../../../js/firebase-config.js";
                 return alert("Date, Employee, Branch, and Status are required!");
             }
 
+            if(date>todayString)return alert('Future attendance cannot be posted.');
+            if(selectedEmployee?.getAttribute('data-branch')!==branch)return alert('Select the employee’s assigned branch.');
+            if(!['Present','Leave','Half-Day'].includes(status))return alert('Invalid attendance status.');
             const empName = selectedEmployee.getAttribute('data-name');
             const empType = selectedEmployee.getAttribute('data-type');
 
@@ -1011,6 +1020,9 @@ import { auth, db } from "../../../js/firebase-config.js";
             };
 
             try {
+                const records=await getAttendanceMonth(date.slice(0,7));
+                const duplicate=records.find(r=>r.id!==docId&&normalizeDateKey(r.data.date)===date&&normalizeAttendanceBranch(r.data.branch)===normalizeAttendanceBranch(branch)&&attendanceEmployeeKey(r.data)===`${empType}:${empId}`);
+                if(duplicate){alert('Attendance already exists for this employee and date. Edit the existing record or use Bulk Post Attendance.');return;}
                 if(docId) {
                     await updateDoc(doc(db, "daily_attendance", docId), payload);
                 } else {
