@@ -1,6 +1,11 @@
 export function mountPullToRefresh(scroller, indicator, refresh) {
     if (!scroller || !indicator) return;
 
+    const icon = document.createElement('img');
+    icon.src = new URL('../assets/app-icon.png', import.meta.url).href;
+    icon.alt = '';
+    icon.width = icon.height = 30;
+    indicator.replaceChildren(icon);
     const threshold = 76;
     let start = null;
     let ready = false;
@@ -45,7 +50,9 @@ export function mountPullToRefresh(scroller, indicator, refresh) {
         if (event.cancelable) event.preventDefault();
         ready = y >= threshold;
         const label = ready ? 'Release to refresh' : 'Pull down to refresh';
-        if (indicator.textContent !== label) indicator.textContent = label;
+        indicator.setAttribute('aria-label', label);
+        indicator.style.setProperty('--pull-distance', Math.min(y / 3, 32) + 'px');
+        indicator.classList.toggle('is-ready', ready);
         indicator.hidden = false;
     }, { passive: false });
 
