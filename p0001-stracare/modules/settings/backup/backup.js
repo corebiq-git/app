@@ -1218,6 +1218,18 @@ function initializeSystemAudit() {
                     record('Appointment billing reconciliation',issues||orphanLinks?'FAIL':!checked?'NOT TESTED':'PASS',checked+' non-cancelled appointments checked; '+orphanLinks+' missing appointment links; '+issues+' inconsistent with current dashboard billing rules. No data changed.');
                 }
             } catch(e){record('Appointment billing reconciliation','FAIL',String(e.code||'read-error'));}
+            try {
+                const snap=await getDocs(query(collection(db,'payroll'),limit(1001)));
+                if(snap.empty||snap.size>1000) record('Saved payroll integrity','NOT TESTED','No payroll records or audit limit exceeded');
+                else {
+                    let invalid=0;
+                    for(const d of snap.docs){
+                        const v=d.data();
+                        if(!Number.isSafeInteger(v.netPaise)||v.netPaise<0||!['Draft','Approved','Paid','Reversed','Cancelled'].includes(v.status)||(['Approved','Paid'].includes(v.status)&&(!v.approvedAt||!v.approvedBy))||(v.status==='Paid'&&(!v.paidAt||!v.paidBy||!v.paymentTransactionId)))invalid++;
+                    }
+                    record('Saved payroll integrity',invalid?'FAIL':'PASS',snap.size+' records; '+invalid+' missing or invalid salary/status/audit fields. Payment linkage not verified.');
+                }
+            } catch(e){record('Saved payroll integrity','FAIL',String(e.code||'read-error'));}
             // Isolated arithmetic fixtures: no Firestore writes and no real balances.
             const vouchers = [{type:'Sales',amount:150000},{type:'Receipt',cash:100000},{type:'Payment',cash:-30000},{type:'Expense',bank:-20000}];
             const cash = vouchers.reduce((n,v)=>n+(v.cash||0),0);
