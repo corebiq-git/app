@@ -54,7 +54,7 @@
     display: grid;
     place-content: center;
     padding: 24px;
-    background: var(--care-canvas-soft);
+    background: #FFFFFF;
 }
 .care-startup .care-loading-icon {
     width: clamp(128px, 29vw, 172px);
@@ -85,7 +85,7 @@
     .care-loading-sweep::after { width: 100%; animation: none; opacity: .45; }
 }
 
-.care-startup{background:var(--care-white)}
+.care-startup{background:#FFFFFF;overflow:hidden;isolation:isolate}
 .care-startup .care-loading-icon{width:min(76vw,320px);height:auto;object-fit:contain;animation:care-brand-enter .55s ease-out both}
 .care-startup .care-loading-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .care-startup .care-loading-sweep{width:84px;margin-top:8px}
@@ -93,11 +93,6 @@
 @keyframes care-brand-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.care-startup .care-loading-icon{animation:none}}
 
-/* Opposing diagonal brand glows, confined to startup. */
-.care-startup{background:var(--care-white);overflow:hidden;isolation:isolate}
-.care-startup::before,.care-startup::after{content:"";position:absolute;inset:-45%;pointer-events:none;z-index:-1}
-.care-startup::before{background:radial-gradient(ellipse at center,rgba(52,120,212,.22),rgba(52,120,212,.08) 30%,transparent 62%);animation:care-blue-diagonal 12s ease-in-out infinite alternate}
-.care-startup::after{background:radial-gradient(ellipse at center,rgba(21,155,120,.20),rgba(21,155,120,.07) 30%,transparent 62%);animation:care-green-diagonal 12s ease-in-out infinite alternate}
-@keyframes care-blue-diagonal{from{transform:translate(-25%,-25%)}to{transform:translate(25%,25%)}}
-@keyframes care-green-diagonal{from{transform:translate(25%,25%)}to{transform:translate(-25%,-25%)}}
-@media(prefers-reduced-motion:reduce){.care-startup::before,.care-startup::after{animation:none}.care-startup::before{transform:translate(-25%,-25%)}.care-startup::after{transform:translate(25%,25%)}}
+
+/* Keep startup pure white in every theme. */
+.care-startup::before,.care-startup::after{content:none;display:none}
