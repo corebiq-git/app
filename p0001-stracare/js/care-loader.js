@@ -23,11 +23,12 @@
     const startup = document.getElementById('care-startup');
     if (!startup) return;
     const timeout = window.setTimeout(() => {
-        startup.querySelector('.care-loading').hidden = true;
+        startup.querySelectorAll('.care-loading').forEach(loader => { loader.hidden = true; });
         startup.querySelector('.care-startup-retry').hidden = false;
     }, 15000);
     window.finishCareStartup = () => {
         window.clearTimeout(timeout);
+        try { sessionStorage.setItem('care-startup-seen', '1'); } catch(e) {}
         startup.remove();
     };
 })();
