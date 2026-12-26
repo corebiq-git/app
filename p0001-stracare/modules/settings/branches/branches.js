@@ -179,7 +179,7 @@ import { resolveCareAccess } from '../../../js/care-access.js';
                 });
             } catch (error) {
                 console.error("Firebase Read Error:", error);
-                const code = String(error?.code || '').replace(/^firestore\\//, '');
+                const code = String(error?.code || '').replace('firestore/', '');
                 const detail = code === 'permission-denied'
                     ? window.currentUser?.role === 'admin'
                         ? 'Firestore denied the administrator read. Verify the deployed named-database rules, users profile UID and active licence timestamp.'
