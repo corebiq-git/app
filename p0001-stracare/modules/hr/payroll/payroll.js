@@ -542,7 +542,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   });
 
   loadPayroll();
-  Promise.allSettled(['staff','therapists'].map(type=>readEmployees(type,isAdmin,userBranch))).then(results=>{
+  Promise.allSettled(['staff','therapists'].map(type=>readEmployees(type,isAdmin,isAdmin?'':userBranch))).then(results=>{
     if(!root.isConnected||!['admin','user'].includes(window.currentUser?.role))return;
     directoryStatus=results.some(result=>result.status==='rejected')?'Unable to load the Staff/Therapist directory.':'No Staff or Therapist records found.';
     results.forEach((result,index)=>{
