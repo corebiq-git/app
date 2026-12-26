@@ -1196,6 +1196,24 @@ exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, asyn
     ];
     const refs = rows.map(([col,key])=>db.collection(col).doc(key));
     const existing = await tx.getAll(...refs);
+    if (request.data?.action === 'remove') {
+      // Conservative cleanup: refuse if any other record in the branch (or shared
+      // financial collections) references a demo identifier, name or mobile.
+      const owned = existing.filter(d => d.exists && d.data().isDemo === true && d.data().demoBatch === suffix && d.data().branch === branch);
+      const keys = new Set(owned.map(d => d.ref.path));
+      const tokens = new Set(owned.map(d => d.id));
+      for (const d of owned) for (const field of ['name','empName','mobile']) {
+        const v = d.data()[field]; if (typeof v === 'string' && v) tokens.add(v);
+      }
+      const contains = v => typeof v === 'string' ? [...tokens].some(t => v.includes(t)) : Array.isArray(v) ? v.some(contains) : v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype ? Object.values(v).some(contains) : false;
+      for (const col of ['patients','appointments','staff','therapists','daily_attendance','leave_requests','estimates','transactions','payroll','payroll_keys','ledger_masters','ledger_master_links','ledgers','booking_requests','tasks']) {
+        const snap = await tx.get(db.collection(col).limit(1001));
+        if (snap.size > 1000) throw new HttpsError('failed-precondition','Cleanup requires manual review: collection exceeds safe scan limit.');
+        if (snap.docs.some(d => !keys.has(d.ref.path) && contains(d.data()))) throw new HttpsError('failed-precondition','Related records found in '+col+'. Review them before removing demo data.');
+      }
+      for (const d of owned) tx.delete(d.ref);
+      return {removed:owned.length,branch};
+    }
     let created=0, skipped=0;
     rows.forEach(([col,key,data],i)=>{
       if(existing[i].exists){skipped++;return;}
