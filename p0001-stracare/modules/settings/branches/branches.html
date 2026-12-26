@@ -117,11 +117,11 @@
       <div class="table-header" style="gap:12px;flex-wrap:wrap">
         <div>
           <h4 id="branchAuditHeading">Branch Data Consistency</h4>
-          <p style="margin:4px 0 0;color:var(--text-muted)">Audit clinic records for branch spelling and spacing differences.</p>
+          <p style="margin:4px 0 0;color:var(--text-muted)">Audit branch IDs and registered names across clinic records.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn-outline" id="auditBranchNamesBtn">Scan Records</button>
-          <button type="button" class="btn-primary" id="repairBranchNamesBtn" disabled>Repair Verified Differences</button>
+          <button type="button" class="btn-primary" id="repairBranchNamesBtn" disabled>Backfill Verified Branch IDs</button>
         </div>
       </div>
       <div style="padding:16px">
@@ -134,7 +134,7 @@
           </table>
         </div>
         <p style="color:var(--text-muted);font-size:12px;margin-top:12px">
-          Repairs update only unambiguous spelling/spacing differences. Unknown branches, conflicting IDs and incomplete scans are not automatically repaired.
+          Repairs fill permanent BRN-0001-style IDs and correct uniquely verified branch name spacing. Unknown branches, conflicting IDs and incomplete scans are not automatically repaired. Existing permissions continue to use legacy branch names until the ID-based rollout is verified.
         </p>
       </div>
     </section>

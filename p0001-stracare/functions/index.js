@@ -5,7 +5,7 @@ const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { logger } = require('firebase-functions');
 const { GoogleAuth } = require('google-auth-library');
 const crypto = require('node:crypto');
-const { catalogFromBranches, classifyRecord } = require('./scripts/branch-audit.cjs');
+const { catalogFromBranches, classifyRecord, verifiedBranchUpdate } = require('./scripts/branch-audit.cjs');
 
 const firebaseApp = initializeApp();
 
@@ -980,7 +980,7 @@ async function inspectBranchConsistency(db) {
   const PAGE_SIZE = 200;
   const MAX_DOCS = 2000;
   for (const name of CARE_BRANCH_COLLECTIONS) {
-    const counts = { scanned: 0, exact: 0, missing: 0, 'safe-candidate': 0, unknown: 0, ambiguous: 0, 'id-conflict': 0, truncated: false };
+    const counts = { scanned: 0, exact: 0, missing: 0, 'safe-candidate': 0, unknown: 0, ambiguous: 0, 'id-conflict': 0, safeIdUpdates: 0, safeNameUpdates: 0, truncated: false };
     let last = null;
     while (counts.scanned < MAX_DOCS) {
       let q = db.collection(name).select('branch','branchId','role')
@@ -993,8 +993,11 @@ async function inspectBranchConsistency(db) {
         if (name === 'users' && value.role !== 'user') continue;
         const result = classifyRecord(value, catalog);
         counts[result.status]++;
-        if (result.status === 'safe-candidate') {
-          candidates.push({ref: item.ref, updateTime: item.updateTime, to: result.to});
+        const verified = verifiedBranchUpdate(value, catalog);
+        if (verified) {
+          if (verified.updates.branchId) counts.safeIdUpdates++;
+          if (verified.updates.branch) counts.safeNameUpdates++;
+          candidates.push({ref: item.ref, updateTime: item.updateTime, updates: verified.updates});
         }
         if (!['exact','missing'].includes(result.status)) {
           const key = JSON.stringify({collection:name,status:result.status,from:result.from||'',to:result.to||'',expectedId:result.expectedId||'',storedId:result.storedId||''});
@@ -1015,7 +1018,7 @@ async function inspectBranchConsistency(db) {
     .sort((a,b)=>b.count-a.count||a.collection.localeCompare(b.collection));
   const digest = crypto.createHash('sha256');
   for (const item of candidates.sort((a,b)=>a.ref.path.localeCompare(b.ref.path))) {
-    digest.update(JSON.stringify([item.ref.path,item.to,item.updateTime.seconds,item.updateTime.nanoseconds])+'\n');
+    digest.update(JSON.stringify([item.ref.path,item.updates,item.updateTime.seconds,item.updateTime.nanoseconds])+'\n');
   }
   // A scan token is bound to the exact candidate snapshots, not client input.
   const previewToken = digest.digest('hex');
@@ -1035,6 +1038,8 @@ exports.auditCareBranchConsistency = onCall({region:'us-central1', invoker:'publ
     duplicateNames:scanned.duplicateNames,
     scannedCount,
     safeCount,
+    safeIdCount:Object.values(scanned.collections).reduce((sum,c)=>sum+c.safeIdUpdates,0),
+    safeNameCount:Object.values(scanned.collections).reduce((sum,c)=>sum+c.safeNameUpdates,0),
     previewToken:scanned.previewToken
   };
   if (mode !== 'apply') return {...result,mode:'audit'};
@@ -1053,12 +1058,12 @@ exports.auditCareBranchConsistency = onCall({region:'us-central1', invoker:'publ
     const batch=db.batch();
     const group=scanned.candidates.slice(i,i+200);
     for (const item of group) {
-      batch.update(item.ref,{branch:item.to},{lastUpdateTime:item.updateTime});
+      batch.update(item.ref,item.updates,{lastUpdateTime:item.updateTime});
     }
     await batch.commit();
     updated+=group.length;
   }
-  logger.info('Administrator-approved verified branch label repair',{updated,collections:Object.keys(scanned.collections)});
+  logger.info('Administrator-approved verified branch name and ID repair',{updated,collections:Object.keys(scanned.collections)});
   return {...result,mode:'apply',updated};
 });
 

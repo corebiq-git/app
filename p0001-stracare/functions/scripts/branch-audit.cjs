@@ -38,6 +38,23 @@ function catalogFromBranches(branches) {
   }
   return { exact, names };
 }
+function verifiedBranchUpdate(record, catalog) {
+  const classification = classifyRecord(record, catalog);
+  if (!['exact','safe-candidate'].includes(classification.status)) return null;
+  const sameName = catalog.exact.get(record.branch) || [];
+  const eligible = sameName.length ? sameName : (catalog.names.get(normalized(record.branch)) || []);
+  if (eligible.length !== 1) return null;
+  const master = eligible[0];
+  const targetId = canonicalId(master.id);
+  // Never guess an invalid master document ID or override a conflicting assignment.
+  if (!targetId || targetId !== master.id) return null;
+  if (record.branchId && canonicalId(record.branchId) !== targetId) return null;
+  const updates = {};
+  if (record.branch !== master.name) updates.branch = master.name;
+  if (record.branchId !== targetId) updates.branchId = targetId;
+  return Object.keys(updates).length ? {updates, targetId} : null;
+}
+
 function classifyRecord(record, catalog) {
   const raw = record.branch;
   if (typeof raw !== 'string' || !raw.trim()) return { status: 'missing' };
@@ -122,4 +139,4 @@ if (require.main === module) main().catch(error => {
   console.error('Branch audit failed:', error.message);
   process.exitCode = 1;
 });
-module.exports = { canonicalId, normalized, catalogFromBranches, classifyRecord };
+module.exports = { canonicalId, normalized, catalogFromBranches, classifyRecord, verifiedBranchUpdate };

@@ -34,7 +34,9 @@ import { resolveCareAccess } from '../../../js/care-access.js';
             const total=(name)=>counts.reduce((sum,c)=>sum+Number(c[name]||0),0);
             auditSummary.textContent =
               'Scanned: '+report.scannedCount+' · Exact matches: '+total('exact')+
-              ' · Safe corrections: '+report.safeCount+
+              ' · Safe records: '+report.safeCount+
+              ' · Branch IDs to backfill: '+Number(report.safeIdCount||0)+
+              ' · Names to correct: '+Number(report.safeNameCount||0)+
               ' · Unknown: '+total('unknown')+
               ' · ID conflicts: '+total('id-conflict')+
               ' · Ambiguous: '+total('ambiguous')+
@@ -69,7 +71,7 @@ import { resolveCareAccess } from '../../../js/care-access.js';
             });
             repairButton.addEventListener('click',async()=>{
                 if (!auditPreview?.safeCount||repairButton.disabled) return;
-                if (!window.confirm('Update '+auditPreview.safeCount+' records with verified spelling/spacing differences? This will not move records to another branch.')) return;
+                if (!window.confirm('Update '+auditPreview.safeCount+' verified records? This fills permanent branch IDs and corrects unambiguous name spacing only. Conflicting IDs and unknown branches are excluded.')) return;
                 auditButton.disabled=true;repairButton.disabled=true;
                 auditStatus.textContent='Repairing verified differences…';
                 try {

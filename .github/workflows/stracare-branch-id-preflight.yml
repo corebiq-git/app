@@ -2,11 +2,6 @@ name: Stra Care Branch ID migration preflight
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/stracare-branch-id-preflight.yml'
-      - 'p0001-stracare/functions/branch-id-audit.cjs'
 
 permissions:
   contents: read
