@@ -1339,3 +1339,40 @@ input.clean-input:focus {
 @media print {
     #invoice-container {justify-content: flex-start !important;}
 }
+
+/* Reference-inspired navy and green invoice, shared by preview and export. */
+#invoice-container {--invoice-seal-color:#102e63;--invoice-paper-panel:#f5f7f9;}
+#invoice-container > .flex-grow {padding:5mm 10mm 0!important;}
+#invoice-container .invoice-letterhead {background:#f5f7f9!important;padding:7mm 10mm!important;}
+#invoice-container .invoice-header-accent {background:#689b43!important;height:1mm!important;min-height:1mm;flex-basis:1mm!important;}
+#invoice-container .invoice-heading-row {display:grid;grid-template-columns:1.45fr 1fr;gap:5mm;align-items:center;margin-bottom:5mm;}
+#invoice-container .invoice-heading-row .patient-report-title {text-align:left!important;text-transform:uppercase;color:#102e63;font-size:18pt!important;line-height:1.15;margin:0!important;}
+#invoice-container #invoice-meta {margin:0!important;padding:3mm!important;background:var(--invoice-paper-panel);border:1px solid #dce2e8;}
+#invoice-container .invoice-content-grid {display:flex!important;flex-direction:column;gap:5mm!important;}
+#invoice-container .patient-panel {display:grid;grid-template-columns:1fr 1fr;gap:4mm;width:100%;align-items:stretch;}
+#invoice-container .patient-report-section {background:var(--invoice-paper-panel);padding:4mm!important;margin:0!important;}
+#invoice-container .patient-report-label,#invoice-container #appointment-details > div > div:first-child,#invoice-container #bank-details-container h3 {color:#527d32!important;font-weight:700;}
+#invoice-container #appointment-details {grid-template-columns:1fr!important;background:var(--invoice-paper-panel);border:1px solid #dce2e8;border-radius:4px;padding:3mm!important;gap:0!important;margin:0!important;}
+#invoice-container #appointment-details > div {border:0;border-bottom:1px solid #dce2e8;border-radius:0;background:transparent;padding:2mm!important;}
+#invoice-container #appointment-details > div:last-child {border-bottom:0;}
+#invoice-container .invoice-panel {width:100%;}
+#invoice-container #invoice-table {border-radius:5px;overflow:hidden;}
+#invoice-container #invoice-table thead th {background:#102e63!important;color:#fff!important;padding:3mm 2mm!important;}
+#invoice-container #invoice-table tbody td {padding:3mm 2mm!important;}
+#invoice-container .invoice-financial-grid {display:grid;grid-template-columns:1.1fr 1fr;gap:4mm;align-items:stretch;}
+#invoice-container .invoice-financial-grid > section,#invoice-container #bank-details-container {width:100%;max-width:none!important;margin:0!important;background:var(--invoice-paper-panel);padding:4mm!important;border:1px solid #dce2e8;border-radius:5px;}
+#invoice-container #bank-details-container {flex-direction:row-reverse;justify-content:flex-end;}
+#invoice-container #upi-qr-container {width:26mm;height:26mm;}
+#invoice-container .fee-summary-title {color:#102e63;font-weight:800;text-transform:uppercase;}
+#invoice-container .invoice-financial-grid > section > div:last-child {background:#102e63;margin:2mm -4mm -4mm;padding:3mm 4mm;border-radius:0 0 4px 4px;}
+#invoice-container #total-label {color:#fff!important;}
+#invoice-container #total-amount:not([style*="important"]) {color:#fff!important;}
+#invoice-container .invoice-signature-grid {display:flex;justify-content:flex-end;margin-top:5mm!important;}
+#invoice-container .invoice-signature-grid > div:first-child {display:none;}
+#invoice-container .invoice-seal-area {padding:2mm 10mm 5mm!important;}
+#invoice-container .seal-box-doctor,#invoice-container .seal-box-payment {border:3px double currentColor;border-radius:3px;padding:2mm 3mm;}
+#invoice-container .invoice-branch-footer {background:#102e63!important;border-top:1mm solid #689b43;padding:4mm 8mm!important;}
+#invoice-container .invoice-branch-footer::before {display:none;}
+#invoice-container .invoice-branches-label {color:#a6d478!important;}
+#invoice-container .invoice-branches {color:#fff!important;}
+@media print {#invoice-container .invoice-letterhead,#invoice-container .invoice-branch-footer,#invoice-container #invoice-table th {print-color-adjust:exact;-webkit-print-color-adjust:exact;}}

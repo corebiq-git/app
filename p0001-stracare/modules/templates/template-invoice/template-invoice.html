@@ -98,7 +98,12 @@
 
         <!-- Main Content Area -->
         <div class="flex-grow flex flex-col justify-between">
-            <h1 class="patient-report-title">Patient Report cum Invoice / Receipt</h1>
+            <div class="invoice-heading-row"><h1 class="patient-report-title">Patient Report cum Invoice / Receipt</h1>                    <div id="invoice-meta" class="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
+                        <span>Invoice No:</span>
+                        <span id="invoice-no" contenteditable="true" data-placeholder="Invoice number" aria-label="Invoice number"></span>
+                        <span>Date:</span>
+                        <span id="invoice-date" contenteditable="true" data-placeholder="Invoice date" aria-label="Invoice date"></span>
+                    </div></div>
             <div class="invoice-content-grid">
                 <div class="patient-panel">
                 <section class="patient-report-section mb-4 rounded-xl border border-gray-100 bg-white p-3">
@@ -158,12 +163,7 @@
                 </div>
 
                 <div class="invoice-panel">
-                    <div id="invoice-meta" class="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
-                        <span>Invoice No:</span>
-                        <span id="invoice-no" contenteditable="true" data-placeholder="Invoice number" aria-label="Invoice number"></span>
-                        <span>Date:</span>
-                        <span id="invoice-date" contenteditable="true" data-placeholder="Invoice date" aria-label="Invoice date"></span>
-                    </div>
+
                 <!-- Table Section -->
                 <section class="invoice-items-section mb-4 overflow-x-auto">
                     <table class="w-full text-left border-collapse" id="invoice-table">
@@ -204,34 +204,7 @@
                     </button>
                 </section>
 
-                <section class="w-full max-w-sm ml-auto bg-white p-3 rounded-xl border border-gray-200 mb-4">
-                    <div class="fee-summary-title">Fee and Charges</div>
-                    <div class="flex justify-between items-center mb-1 text-[12px]">
-                        <span id="fee-label" class="text-gray-600 font-medium">Fee</span>
-                        <span id="subtotal-amount" class="text-gray-800 font-semibold">₹ 0.00</span>
-                    </div>
-                    <div id="advance-paid-row" class="hidden flex justify-between items-center mb-1.5 text-[12px]">
-                        <span class="text-gray-600 font-medium">Advance Received</span>
-                        <span id="advance-paid-amount" class="text-gray-800 font-semibold"></span>
-                    </div>
-                    <div id="previous-dues-row" class="hidden flex justify-between items-center mb-1 text-[12px]">
-                        <span class="text-gray-600 font-medium">Past Due</span>
-                        <span id="previous-dues-amount" class="text-gray-800 font-semibold"></span>
-                    </div>
-                    <div class="h-px bg-blue-200/80 w-full mb-1.5"></div>
-                    <div class="flex justify-between items-center">
-                        <span id="total-label" class="text-xs font-bold text-gray-900" style="color: var(--md-sys-color-primary);">Pending Due</span>
-                        <span id="total-amount" class="text-base font-bold text-gray-900" style="color: var(--md-sys-color-primary);">₹ 0.00</span>
-                    </div>
-                </section>
-                </div>
-            </div>
-
-            <!-- Footer Summary & Bank Details Section -->
-            <section class="invoice-signature-grid grid grid-cols-12 gap-4 items-end mt-2">
-                <!-- Left Column: Bank Details & UPI -->
-                <div class="col-span-12 sm:col-span-7 flex flex-col gap-2">
-                    <div id="bank-details-container" class="p-2.5 bg-transparent rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                <div class="invoice-financial-grid">                    <div id="bank-details-container" class="p-2.5 bg-transparent rounded-xl border border-gray-200 flex items-center justify-between gap-2">
                         <div class="bank-details-copy flex-1 text-[11px] space-y-0.5">
                             <h3 class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1">Bank Details</h3>
                             <div id="account-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-name" class="font-bold text-gray-800" data-no-translate></span></div>
@@ -250,7 +223,34 @@
                             <img id="upi-qr" alt="UPI QR Code" class="w-full h-full object-contain" hidden>
                             <span class="text-[7px] text-gray-400 uppercase tracking-wider font-bold">Scan to Pay</span>
                         </div>
+                    </div><section class="w-full max-w-sm ml-auto bg-white p-3 rounded-xl border border-gray-200 mb-4">
+                    <div class="fee-summary-title">Fee and Charges</div>
+                    <div class="flex justify-between items-center mb-1 text-[12px]">
+                        <span id="fee-label" class="text-gray-600 font-medium">Fee</span>
+                        <span id="subtotal-amount" class="text-gray-800 font-semibold">₹ 0.00</span>
                     </div>
+                    <div id="advance-paid-row" class="hidden flex justify-between items-center mb-1.5 text-[12px]">
+                        <span class="text-gray-600 font-medium">Advance Received</span>
+                        <span id="advance-paid-amount" class="text-gray-800 font-semibold"></span>
+                    </div>
+                    <div id="previous-dues-row" class="hidden flex justify-between items-center mb-1 text-[12px]">
+                        <span class="text-gray-600 font-medium">Past Due</span>
+                        <span id="previous-dues-amount" class="text-gray-800 font-semibold"></span>
+                    </div>
+                    <div class="h-px bg-blue-200/80 w-full mb-1.5"></div>
+                    <div class="flex justify-between items-center">
+                        <span id="total-label" class="text-xs font-bold text-gray-900" style="color: var(--md-sys-color-primary);">Pending Due</span>
+                        <span id="total-amount" class="text-base font-bold text-gray-900" style="color: var(--md-sys-color-primary);">₹ 0.00</span>
+                    </div>
+                </section></div>
+                </div>
+            </div>
+
+            <!-- Footer Summary & Bank Details Section -->
+            <section class="invoice-signature-grid grid grid-cols-12 gap-4 items-end mt-2">
+                <!-- Left Column: Bank Details & UPI -->
+                <div class="col-span-12 sm:col-span-7 flex flex-col gap-2">
+
 
                 </div>
 
