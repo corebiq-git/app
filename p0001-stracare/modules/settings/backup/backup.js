@@ -1100,6 +1100,18 @@ async function initializeDemoLoader() {
     const status = document.getElementById('demoStatus');
     if (!card || !select || !button || !status || window.currentUser?.role !== 'admin') return;
     card.style.display = 'block';
+    const remove = document.getElementById('removeDemoBtn');
+    if (remove) remove.onclick = async () => {
+        if (!select.value || button.disabled || remove.disabled) return;
+        if (!confirm('Remove only original demo records for this branch? Back up first. Related records may block removal.')) return;
+        remove.disabled = button.disabled = true;
+        status.textContent = 'Checking demo dependencies…';
+        try {
+            const result = await httpsCallable(getFunctions(app,'us-central1'),'loadCareDemoData')({branchId:select.value,confirm:true,action:'remove'});
+            status.textContent = result.data.removed + ' demo records removed. Refresh relevant modules.';
+        } catch(error) { status.textContent = 'Removal blocked: ' + error.message; }
+        finally { remove.disabled = button.disabled = false; }
+    };
     button.disabled = true;
     try {
         const snapshot = await getDocs(collection(db,'branches'));
