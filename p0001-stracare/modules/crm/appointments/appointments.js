@@ -1398,7 +1398,7 @@ function normalizeCsvDate(value){
 }
 window.importAppointmentsCSV=async file=>{
   if(!file)return;try{const rows=parseCSV(await file.text());if(rows.length<2)throw Error('CSV contains no appointment rows.');const hm={};rows[0].forEach((h,i)=>hm[norm(h)]=i);const req=['id','mobile','name','branch','date','time','therapist'];const miss=req.filter(k=>hm[norm(k)]===undefined);if(miss.length)throw Error('Missing required columns: '+miss.join(', '));
-    let ok=0,fail=[],importedIds=[];
+    let ok=0,fail=[],importedIds=[],billingPending=[];
     const importRows=rows.slice(1).map((row,index)=>({row,rowNumber:index+2})).sort((a,b)=>{
       const serial=item=>Number(String(item.row[hm[norm('id')]]||'').trim().match(/^APT-(\d{4,})$/)?.[1]||Number.MAX_SAFE_INTEGER);
       return serial(a)-serial(b);
@@ -1430,14 +1430,26 @@ window.importAppointmentsCSV=async file=>{
         }else{
           await updateDoc(doc(db,'patients',patientId),patientData);
         }
-        const appointmentId=await createAppointmentIfMissing(payload,{id:r.id,allowCancelledIdReuse:false});
-        try{await window.syncTransactions(appointmentId,payload)}catch(tx){console.error(tx)}
+        // Verify the patient ledger before posting any automatic sale or receipt.
+        // Never silently mark a row as fully imported when its billing failed.
+        const {ensureLedgerMaster,lookupPatientLedgerMaster}=await import('../../../js/ledger-master-service.js');
+        const masterId=window.currentUser?.role==='admin'
+          ?await ensureLedgerMaster('patients',patientId,r.name)
+          :await lookupPatientLedgerMaster(patientId);
+        const linkedPayload={...payload,patientId,masterId};
+        const appointmentId=await createAppointmentIfMissing(linkedPayload,{id:r.id,allowCancelledIdReuse:false});
         importedIds.push(appointmentId);
-        ok++;
+        try{
+          await window.syncTransactions(appointmentId,linkedPayload);
+          ok++;
+        }catch(tx){
+          console.error('CSV appointment saved but billing requires reconciliation:',appointmentId,tx);
+          billingPending.push('Row '+rowNumber+' ('+appointmentId+'): appointment saved, billing not confirmed. '+String(tx.message||'Verify linked transactions before retrying.'));
+        }
       }catch(e){fail.push(`Row ${rowNumber}: ${e.message}`)}
     }
-    alert(`CSV import complete.\n\nImported: ${ok}\nFailed: ${fail.length}${fail.length?'\n\n'+fail.slice(0,15).join('\n'):''}`);
-    if(ok){
+    alert(`CSV import complete.\n\nFully imported: ${ok}\nBilling pending: ${billingPending.length}\nFailed before appointment save: ${fail.length}${billingPending.length?'\n\nBilling reconciliation required (do not re-import these IDs):\n'+billingPending.slice(0,10).join('\n'):''}${fail.length?'\n\n'+fail.slice(0,15).join('\n'):''}`);
+    if(importedIds.length){
       await advanceDocumentIdCounter(db,'appointments','APT',importedIds,window.currentUser?.role==='admin');
       invalidateAppointmentsRequestCache();
       await window.setFilterToday()
