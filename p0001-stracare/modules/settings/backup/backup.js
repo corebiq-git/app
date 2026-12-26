@@ -40,6 +40,7 @@ import { auth, db, app } from '../../../js/firebase-config.js';
                 document.getElementById('admin-import-card').style.display = 'block';
                 document.getElementById('admin-module-import-card').style.display = 'block';
                 initializeDemoLoader();
+                initializeSystemAudit();
             }
         });
 
@@ -1135,5 +1136,51 @@ async function initializeDemoLoader() {
         } catch(error) {
             status.textContent = 'Demo load failed: ' + error.message + ' (Check Firebase function deployment and administrator permissions.)';
         } finally {button.disabled = false;}
+    };
+}
+
+function initializeSystemAudit() {
+    const card = document.getElementById('systemAuditCard');
+    if (!card || window.currentUser?.role !== 'admin') return;
+    card.style.display = 'block';
+    const run = document.getElementById('runSystemAudit');
+    const output = document.getElementById('systemAuditOutput');
+    const exportBtn = document.getElementById('exportSystemAudit');
+    let report = [];
+    run.onclick = async () => {
+        run.disabled = true; exportBtn.disabled = true; report = [];
+        output.textContent = 'Running read-only checks…';
+        const record = (check,status,detail) => report.push({check,status,detail});
+        try {
+            for (const name of ['branches','patients','appointments','staff','therapists','daily_attendance','leave_requests','estimates','booking_requests','transactions','ledgers','ledger_categories','ledger_masters','payroll']) {
+                try {
+                    const snap = await getDocs(query(collection(db,name),limit(1)));
+                    record(name,'PASS',snap.empty?'Readable; no records returned':'Readable; sample record exists');
+                } catch(e) { record(name,'FAIL',String(e.code || 'read-error')); }
+            }
+            // Isolated arithmetic fixtures: no Firestore writes and no real balances.
+            const vouchers = [{type:'Sales',amount:150000},{type:'Receipt',cash:100000},{type:'Payment',cash:-30000},{type:'Expense',bank:-20000}];
+            const cash = vouchers.reduce((n,v)=>n+(v.cash||0),0);
+            const bank = 100000+vouchers.reduce((n,v)=>n+(v.bank||0),0);
+            const receivable = vouchers[0].amount-vouchers[1].cash;
+            const net = 1500000+100000-50000;
+            for (const [name,actual,expected] of [['Cash fixture',cash,70000],['Bank fixture',bank,80000],['Receivable fixture',receivable,50000],['Payroll fixture',net,1550000]]) {
+                record(name,actual===expected?'PASS':'FAIL','Isolated arithmetic only; paise: '+actual+' / '+expected);
+            }
+            for (const name of ['Branch staff isolation','Actual accounting reconciliation','Payroll approval and payment','Dashboard totals','Print layouts','Android app']) record(name,'NOT TESTED','Requires dedicated integration or live acceptance test');
+        } finally {
+            output.textContent = report.map(r=>r.status+' | '+r.check+' | '+r.detail).join('\n');
+            run.disabled = false; exportBtn.disabled = !report.length;
+        }
+    };
+    exportBtn.onclick = () => {
+        const blob = new Blob([convertToCSV(report)],{type:'text/csv;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href=url; a.download='stracare-system-audit.csv'; a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
+    document.getElementById('clearSystemAudit').onclick = () => {
+        if (run.disabled) return;
+        report=[]; output.textContent=''; exportBtn.disabled=true;
     };
 }
