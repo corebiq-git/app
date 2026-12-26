@@ -1,0 +1,198 @@
+{
+  "notice": "FICTIONAL EXAMPLES ONLY. Load exclusively into Firebase emulator with security rules disabled. Do NOT import into production; no live patient, staff, payment, user, or clinic records are created by this file.",
+  "project": "demo-stracare",
+  "sampleDate": "2026-12-26",
+  "collections": {
+    "branches": {
+      "QA-BRN-1": {
+        "name": "A",
+        "address": "QA-only, fictional address",
+        "contact": "0000000000",
+        "email": "qa-branch@example.test",
+        "mapLink": ""
+      }
+    },
+    "patients": {
+      "QA-PAT-1": {
+        "patientId": "QA-PAT-1",
+        "branch": "A",
+        "name": "QA Fictional Patient",
+        "mobile": "0000000000",
+        "age": 30
+      }
+    },
+    "appointments": {
+      "QA-APT-1": {
+        "id": "QA-APT-1",
+        "branch": "A",
+        "name": "QA Fictional Patient",
+        "date": "2026-12-26",
+        "time": "09:00",
+        "status": "Scheduled",
+        "fee": 500
+      }
+    },
+    "booking_requests": {
+      "QA-BKR-1": {
+        "branch": "A",
+        "name": "QA Booking Request",
+        "mobile": "0000000000",
+        "date": "2026-12-26",
+        "time": "10:00",
+        "status": "pending"
+      }
+    },
+    "staff": {
+      "QA-STA-1": {
+        "empId": "QA-STA-1",
+        "branch": "A",
+        "name": "QA Staff Member",
+        "role": "Reception"
+      }
+    },
+    "therapists": {
+      "QA-THE-1": {
+        "therapistId": "QA-THE-1",
+        "branch": "A",
+        "name": "QA Therapist",
+        "specialisation": "Physiotherapy"
+      }
+    },
+    "daily_attendance": {
+      "QA-ATT-1": {
+        "id": "QA-ATT-1",
+        "branch": "A",
+        "date": "2026-12-26",
+        "empId": "QA-STA-1",
+        "status": "Present"
+      }
+    },
+    "leave_requests": {
+      "QA-LEV-1": {
+        "leaveId": "QA-LEV-1",
+        "branch": "A",
+        "empId": "QA-STA-1",
+        "reason": "QA test",
+        "status": "Pending"
+      }
+    },
+    "payroll": {
+      "QA-PAY-1": {
+        "id": "QA-PAY-1",
+        "branch": "A",
+        "sourceCollection": "staff",
+        "sourceId": "QA-STA-1",
+        "name": "QA Staff Member",
+        "month": "2026-12",
+        "status": "Draft",
+        "netPaise": 100000
+      }
+    },
+    "payroll_keys": {
+      "QA-PAYKEY-1": {
+        "branch": "A",
+        "payrollId": "QA-PAY-1"
+      }
+    },
+    "transactions": {
+      "QA-TRA-SALE": {
+        "branch": "A",
+        "type": "Sales",
+        "date": "2026-12-26",
+        "mode": "Cash",
+        "cashIn": 0,
+        "cashOut": 500
+      },
+      "QA-TRA-RECEIPT": {
+        "branch": "A",
+        "type": "Receipt",
+        "date": "2026-12-26",
+        "mode": "Cash",
+        "cashIn": 500,
+        "cashOut": 0
+      },
+      "QA-TRA-PAYMENT": {
+        "branch": "A",
+        "type": "Payment",
+        "date": "2026-12-26",
+        "mode": "Bank/UPI",
+        "cashIn": 0,
+        "cashOut": 200
+      },
+      "QA-TRA-EXPENSE": {
+        "branch": "A",
+        "type": "Expense",
+        "date": "2026-12-26",
+        "mode": "Cash",
+        "cashIn": 0,
+        "cashOut": 50
+      }
+    },
+    "ledgers": {
+      "QA-LDG-1": {
+        "name": "QA Cash Ledger",
+        "group": "Current Assets",
+        "opAmt": 0,
+        "opType": "Debit"
+      }
+    },
+    "ledger_categories": {
+      "QA-LCT-1": {
+        "name": "QA Expenses",
+        "type": "Expense"
+      }
+    },
+    "ledger_masters": {
+      "QA-LDM-1": {
+        "sourceCollection": "patients",
+        "sourceId": "QA-PAT-1",
+        "name": "QA Fictional Patient"
+      }
+    },
+    "ledger_master_links": {
+      "QA-LINK-1": {
+        "sourceCollection": "patients",
+        "sourceId": "QA-PAT-1",
+        "masterId": "QA-LDM-1"
+      }
+    },
+    "estimates": {
+      "QA-EST-1": {
+        "branch": "A",
+        "name": "QA Estimate",
+        "fee": 600,
+        "advance": 100,
+        "balance": 500
+      }
+    },
+    "tasks": {
+      "QA-TASK-1": {
+        "ownerUid": "qa-auditor",
+        "title": "QA follow-up",
+        "status": "Pending"
+      }
+    },
+    "users": {
+      "qa-sample@example.test": {
+        "authUid": "qa-sample",
+        "role": "user",
+        "branch": "A",
+        "modulePermissions": {}
+      }
+    },
+    "settings": {
+      "company_profile": {
+        "name": "QA Example Clinic",
+        "address": "Fictional address, for testing only"
+      }
+    }
+  },
+  "derivedViews": {
+    "Dashboard": "derived from appointments, patients and transactions",
+    "Contacts": "derived from patients, staff and therapists",
+    "Cash Ledger": "derived from Cash transactions",
+    "Bank Ledger": "derived from Bank/UPI transactions",
+    "Invoices/Reports/Print": "generated from saved records and templates",
+    "My Task": "browser localStorage; not a Firestore collection in current UI"
+  }
+}
