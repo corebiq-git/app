@@ -520,12 +520,15 @@ import { auth, db } from "../../../js/firebase-config.js";
             if(selectEmp.selectedOptions[0]?.dataset.branch !== branch) return alert('Select the employee’s registered branch.');
             const empName = selectEmp.options[selectEmp.selectedIndex].getAttribute('data-name');
             const empType = selectEmp.options[selectEmp.selectedIndex].getAttribute('data-type');
+            let branchId;
+            try { branchId = await resolveRegisteredBranchId(branch); }
+            catch (error) { return alert(error.message); }
 
             btn.innerText = 'Submitting...';
             btn.disabled = true;
 
             const payload = {
-                date: date, empId: empId, empName: empName, empType: empType, branch: branch, reason: reason,
+                date: date, empId: empId, empName: empName, empType: empType, branch: branch, branchId, reason: reason,
                 status: 'Pending', createdAt: serverTimestamp()
             };
 

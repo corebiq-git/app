@@ -11,6 +11,7 @@ before(async()=>{
  for(const [id,data] of Object.entries({
   'admin@example.test':{authUid:'admin',role:'admin'},
   'attendance-only@example.test':{authUid:'attendance-only',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true}}},
+  'leave-writer@example.test':{authUid:'leave-writer',role:'user',branch:'A',modulePermissions:{'view-attendance':{add:true,view:true}}},
   'qa-auditor@example.test':{authUid:'qa-auditor',role:'user',branch:'A',modulePermissions:Object.fromEntries([
    'view-patients','view-appointments','view-public-booking','view-staff','view-therapist','view-attendance','view-payroll','view-transaction','view-my-tasks','view-ledgers'
   ].map(module=>[module,{view:true}]))},
@@ -24,6 +25,8 @@ before(async()=>{
   for(const [id,data] of Object.entries(records)) await setDoc(doc(db,collectionName,id),data);
  }
  await setDoc(doc(db,'branches','QA-BRN-2'),{name:'B',address:'Other QA branch'});
+ await setDoc(doc(db,'branches','BRN-0001'),{name:'A',address:'QA branch A'});
+ await setDoc(doc(db,'branches','BRN-0002'),{name:'B',address:'QA branch B'});
  await setDoc(doc(db,'patients','p1'),{branch:'A',name:'Synthetic Patient',mobile:'1234567890'});
  await setDoc(doc(db,'patients','p2'),{branch:'B'});
  await setDoc(doc(db,'transactions','t1'),{branch:'A',type:'Sales',cashOut:100});
@@ -248,4 +251,16 @@ test('administrator can edit draft payroll but cannot delete finalized payroll',
  batch.delete(doc(db,'payroll_keys','QA-PROTECT-Draft'));
  batch.delete(doc(db,'payroll','QA-PROTECT-Draft'));
  await assertSucceeds(batch.commit());
+});
+
+test('branch-scoped leave requests may include a verified permanent branch ID',async()=>{
+ const db=env.authenticatedContext('leave-writer',{email:'leave-writer@example.test'}).firestore();
+ const create=(id,branchId,branch='A')=>setDoc(doc(db,'leave_requests',id),{
+   leaveId:id,date:'2026-12-26',empId:'QA-STA-1',empName:'QA Staff Member',
+   empType:'staff',branch,branchId,reason:'Test leave request',status:'Pending',createdAt:serverTimestamp()
+ });
+ await assertSucceeds(create('LEV-9001','BRN-0001'));
+ await assertFails(create('LEV-9002','BRN-0002'));
+ await assertFails(create('LEV-9003','BRN-9999'));
+ await assertFails(create('LEV-9004','BRN-0001','B'));
 });

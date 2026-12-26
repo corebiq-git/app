@@ -285,7 +285,7 @@ service cloud.firestore {
         || (modulePermission('view-attendance','view') && ((resource == null && isBranchUser()) || isUserBranch(resource.data.branch)));
       allow list: if isAdmin() || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
       allow create: if isAdmin() || (modulePermission('view-attendance','add')
-        && request.resource.data.keys().hasOnly(['leaveId', 'date', 'empId', 'empName', 'empType', 'branch', 'reason', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['leaveId', 'date', 'empId', 'empName', 'empType', 'branch', 'branchId', 'reason', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['leaveId', 'date', 'empId', 'empName', 'empType', 'branch', 'reason', 'status', 'createdAt'])
         && request.resource.data.leaveId == requestId
         && requestId.matches('^LEV-[0-9]{4,}$')
@@ -301,6 +301,178 @@ service cloud.firestore {
         && request.resource.data.branch is string
         && request.resource.data.branch.size() <= 100
         && isUserBranch(request.resource.data.branch)
+        && (!request.resource.data.keys().hasAny(['branchId'])
+          || (request.resource.data.branchId is string
+            && request.resource.data.branchId.matches('^BRN-[0-9]{4,}
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.createdAt == request.time);
+      allow update, delete: if isAdmin();
+    }
+
+    match /staff/{document=**} {
+      allow read, write, delete: if isAdmin();
+      allow get: if resource == null && modulePermission('view-staff','add');
+      allow read: if (modulePermission('view-staff','view') || modulePermission('view-attendance','view'))
+        && isUserBranch(resource.data.branch);
+      allow create: if modulePermission('view-staff','add') && isUserBranch(request.resource.data.branch);
+      allow update: if modulePermission('view-staff','edit') && isUserBranch(resource.data.branch)
+        && isUserBranch(request.resource.data.branch);
+      allow delete: if modulePermission('view-staff','delete') && isUserBranch(resource.data.branch);
+    }
+
+    match /appointments/{document=**} {
+      allow get: if isAdmin()
+        || (resource == null && isBranchUser())
+        || (appointmentPermission('view') && isUserBranch(resource.data.branch));
+      allow list: if isAdmin() || (appointmentPermission('view') && isUserBranch(resource.data.branch));
+      allow create: if isAdmin() || (appointmentPermission('add') && isUserBranch(request.resource.data.branch));
+      allow update: if isAdmin()
+        || (appointmentPermission('edit')
+          && isUserBranch(resource.data.branch)
+          && isUserBranch(request.resource.data.branch));
+      allow delete: if isAdmin() || (appointmentPermission('delete') && isUserBranch(resource.data.branch));
+    }
+
+    match /patients/{document=**} {
+      allow read, write, delete: if isAdmin();
+      allow get: if resource == null && modulePermission('view-patients','add');
+      allow read: if modulePermission('view-patients','view') && isUserBranch(resource.data.branch);
+      allow create: if modulePermission('view-patients','add') && isUserBranch(request.resource.data.branch);
+      allow update: if modulePermission('view-patients','edit') && isUserBranch(resource.data.branch)
+        && isUserBranch(request.resource.data.branch);
+      allow delete: if modulePermission('view-patients','delete') && isUserBranch(resource.data.branch);
+    }
+
+    match /patient_link_audits/{transactionId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['patientId','reviewedBy','reviewedAt'])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && get(/databases/$(database)/documents/transactions/$(transactionId)).data.get('patientId','') in ['',null]
+        && getAfter(/databases/$(database)/documents/transactions/$(transactionId)).data.patientId == request.resource.data.patientId
+        && getAfter(/databases/$(database)/documents/transactions/$(transactionId)).data.patientLinkReviewedAt == request.time
+        && getAfter(/databases/$(database)/documents/transactions/$(transactionId)).data.patientLinkReviewedBy == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /migration_status/{migrationId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && migrationId == 'transaction_date_key_v2'
+        && request.resource.data.keys().hasOnly([
+          'status','cursor','scanned','invalid','conflicts','errors',
+          'startedAt','completedAt','updatedAt'
+        ])
+        && request.resource.data.status in ['running','complete','needs_review']
+        && request.resource.data.cursor is string
+        && request.resource.data.scanned is int
+        && request.resource.data.invalid is int
+        && request.resource.data.conflicts is int
+        && request.resource.data.errors is int;
+      allow delete: if false;
+    }
+
+    match /transactions/{transactionId} {
+      function dateFieldsValid(data) {
+        return !exists(/databases/$(database)/documents/migration_status/transaction_date_key_v2)
+          || !(get(/databases/$(database)/documents/migration_status/transaction_date_key_v2).data.get('status', '') in ['running', 'complete'])
+          || (data.date is string
+            && data.dateKey is string
+            && data.mobileKey is string
+            && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && data.dateKey == data.date
+            && data.mobileKey.matches('^[0-9]*$')
+            && data.type in ['Sales', 'Receipt', 'Payment', 'Expense']
+            && (!(data.type in ['Receipt', 'Payment', 'Expense']) || data.mode in ['Cash', 'Bank/UPI']));
+      }
+      function validAmounts(data) {
+        return data.get('cashIn', 0) is number
+          && data.get('cashOut', 0) is number
+          && data.get('cashIn', 0) >= 0
+          && data.get('cashOut', 0) >= 0
+          && data.get('cashIn', 0) <= 90071992547409
+          && data.get('cashOut', 0) <= 90071992547409;
+      }
+      allow get: if isAdmin() || (resource == null && isBranchUser()) || (transactionPermission('view') && isUserBranch(resource.data.branch));
+      allow list: if isAdmin() || (transactionPermission('view') && isUserBranch(resource.data.branch));
+      allow create: if validAmounts(request.resource.data) && dateFieldsValid(request.resource.data) && (isAdmin() || (transactionPermission('add') && isUserBranch(request.resource.data.branch)))
+        && !('linkedPayrollId' in request.resource.data);
+      allow create: if validAmounts(request.resource.data) && dateFieldsValid(request.resource.data) && isAdmin() && 'linkedPayrollId' in request.resource.data
+        && get(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Approved'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Paid'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.paymentTransactionId == transactionId
+        && request.resource.data.cashIn == 0
+        && request.resource.data.masterId == getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.masterId;
+      allow create: if validAmounts(request.resource.data) && dateFieldsValid(request.resource.data) && isAdmin() && 'linkedPayrollId' in request.resource.data
+        && get(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Paid'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Reversed'
+        && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.reversalTransactionId == transactionId
+        && request.resource.data.masterId == getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.masterId;
+      allow update: if dateFieldsValid(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cashIn','cashOut']) || validAmounts(request.resource.data))
+        && !('linkedPayrollId' in resource.data)
+        && !('linkedPayrollId' in request.resource.data)
+        && request.resource.data.get('linkedAptId', '') == resource.data.get('linkedAptId', '')
+        && request.resource.data.get('masterId', '') == resource.data.get('masterId', '')
+        && (isAdmin() || (transactionPermission('edit') && isUserBranch(resource.data.branch) && isUserBranch(request.resource.data.branch)))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['patientLinkReviewedAt','patientLinkReviewedBy','patientId'])
+          || (isAdmin()
+            && resource.data.get('patientId','') in ['',null]
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['patientId','patientLinkReviewedAt','patientLinkReviewedBy'])
+            && request.resource.data.patientLinkReviewedAt == request.time
+            && request.resource.data.patientLinkReviewedBy == request.auth.uid
+            && !exists(/databases/$(database)/documents/patient_link_audits/$(transactionId))
+            && getAfter(/databases/$(database)/documents/patient_link_audits/$(transactionId)).data.patientId == request.resource.data.patientId
+            && get(/databases/$(database)/documents/patients/$(request.resource.data.patientId)).data.branch == resource.data.branch));
+      // The explicit administrator migration is the only path allowed to update legacy payroll rows.
+      // Restrict it to audited normalization fields so payroll links and amounts cannot be altered.
+      allow update: if isAdmin()
+        && get(/databases/$(database)/documents/migration_status/transaction_date_key_v2).data.get('status', '') == 'running'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['date','dateKey','mobileKey','type','mode'])
+        && request.resource.data.date is string
+        && request.resource.data.dateKey is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.dateKey == request.resource.data.date
+        && request.resource.data.mobileKey is string;
+      allow delete: if (isAdmin() || (transactionPermission('delete') && isUserBranch(resource.data.branch)))
+        && !('linkedPayrollId' in resource.data);
+    }
+
+    match /therapists/{document=**} {
+      allow read, write, delete: if isAdmin();
+      allow get: if resource == null && modulePermission('view-therapist','add');
+      allow read: if (modulePermission('view-therapist','view') || modulePermission('view-attendance','view'))
+        && isUserBranch(resource.data.branch);
+      allow create: if modulePermission('view-therapist','add') && isUserBranch(request.resource.data.branch);
+      allow update: if modulePermission('view-therapist','edit') && isUserBranch(resource.data.branch)
+        && isUserBranch(request.resource.data.branch);
+      allow delete: if modulePermission('view-therapist','delete') && isUserBranch(resource.data.branch);
+    }
+
+    match /daily_attendance/{document=**} {
+      allow get: if isAdmin() || (resource == null && modulePermission('view-attendance','add'))
+        || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
+      allow list: if isAdmin() || (modulePermission('view-attendance','view') && isUserBranch(resource.data.branch));
+      allow create: if isAdmin()
+        || (request.resource.data.branch is string
+          && modulePermission('view-attendance','add')
+          && isUserBranch(request.resource.data.branch));
+      allow update: if isAdmin()
+        || (modulePermission('view-attendance','edit')
+          && isUserBranch(resource.data.branch)
+          && request.resource.data.branch == resource.data.branch
+          && isUserBranch(request.resource.data.branch));
+      allow delete: if isAdmin() || (modulePermission('view-attendance','delete') && isUserBranch(resource.data.branch));
+    }
+  }
+}
+)
+            && exists(/databases/$(database)/documents/branches/$(request.resource.data.branchId))
+            && get(/databases/$(database)/documents/branches/$(request.resource.data.branchId)).data.name == request.resource.data.branch))
         && request.resource.data.reason is string
         && request.resource.data.reason.size() > 0
         && request.resource.data.reason.size() <= 500
