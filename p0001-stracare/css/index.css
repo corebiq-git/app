@@ -385,3 +385,9 @@ body{
 #app-container #header-container { position: relative; z-index: 30; background: #FFFFFF; box-shadow: 0 4px 12px rgba(16,59,102,.10), 0 1px 3px rgba(16,59,102,.06); }
 #app-container #bottomnav-container .bottom-nav { background: #FFFFFF; box-shadow: 0 -4px 12px rgba(16,59,102,.10), 0 -1px 3px rgba(16,59,102,.06) !important; }
 @media print { #app-container #header-container, #app-container #bottomnav-container .bottom-nav { box-shadow: none !important; } }
+
+@media(pointer:coarse){
+.care-pull-refresh:not([hidden]){width:46px;height:46px;padding:7px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid #e1e8ef;transform:translateY(var(--pull-distance,0px));transition:transform .12s ease,box-shadow .15s ease}
+.care-pull-refresh img{display:block;width:30px;height:30px;object-fit:contain}
+.care-pull-refresh.is-ready{box-shadow:0 2px 12px #1261a633;border-color:#1261a6}
+}
