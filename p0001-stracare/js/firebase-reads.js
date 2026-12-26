@@ -79,8 +79,8 @@ export function sharedRead(key, loader) {
 }
 export function readBranches(ordered = false) {
     const user = window.currentUser;
-    const branch = String(user?.branch || '').trim();
-    if (user?.role !== 'admin' && (user?.role !== 'user' || !branch)) {
+    const branch = (typeof user?.branch === 'string' ? user.branch : '');
+    if (user?.role !== 'admin' && (user?.role !== 'user' || !branch.trim())) {
         return Promise.reject(new Error('An active administrator or branch profile is required to read branches.'));
     }
     const constraints = user.role === 'admin' ? [] : [where('name', '==', branch)];
@@ -91,7 +91,10 @@ export function readBranches(ordered = false) {
 
 export function readEmployees(kind, isAdmin, branch) {
     if (!['staff', 'therapists'].includes(kind)) throw new Error('Invalid employee collection');
-    const scopedBranch = String(branch || '').trim();
+    const scopedBranch = typeof branch === 'string' ? branch : '';
+    const profile = window.currentUser;
+    if (!profile || !['admin', 'user'].includes(profile.role)) return Promise.reject(new Error('Employee directory requires an active profile.'));
+    if (profile.role === 'user' && (!profile.branch?.trim() || scopedBranch !== profile.branch)) return Promise.reject(new Error('Employee directory branch does not match assigned branch.'));
     return directoryRead([kind, isAdmin, scopedBranch], () => getDocs(scopedBranch
         ? query(collection(db, kind), where('branch', '==', scopedBranch))
         : isAdmin ? collection(db, kind) : query(collection(db, kind), where('branch', '==', scopedBranch))));
