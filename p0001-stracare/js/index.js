@@ -136,6 +136,7 @@ onAuthStateChanged(auth, async (user) => {
             name: userData.name || userData.fullName || user.displayName || identity,
             role: userData.role || "user",
             branch: userData.branch || "Unknown",
+            branchId: userData.branchId || "",
             modulePermissions: userData.modulePermissions || null,
             isSuperAdmin: access.isSuperAdmin === true,
             googlePhotoURL: user.providerData.find(provider => provider.providerId === 'google.com')?.photoURL || ''
