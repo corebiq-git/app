@@ -1,4 +1,5 @@
 @import url("./care-theme.css");
+@import url("./care-ui-standards.css");
 @import url("./week-calendar.css");
 
 *{box-sizing:border-box}
