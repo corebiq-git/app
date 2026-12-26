@@ -206,3 +206,23 @@ test('payroll: approval cannot silently alter net salary',async()=>{
  await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'payroll',id),{id,branch:'A',status:'Draft',netPaise:1550000,masterId:''}));
  await assertFails(updateDoc(doc(admin(),'payroll',id),{status:'Approved',approvedAt:serverTimestamp(),approvedBy:'admin',masterId:'QA-MASTER',netPaise:1}));
 });
+
+test('administrator can edit draft payroll but cannot delete finalized payroll',async()=>{
+ const db=admin();
+ await env.withSecurityRulesDisabled(async ctx=>{
+  for(const status of ['Draft','Approved','Paid','Reversed','Cancelled']){
+   const id='QA-PROTECT-'+status;
+   await setDoc(doc(ctx.firestore(),'payroll',id),{id,branch:'A',status,netPaise:10000,dailyWagePaise:10000});
+   await setDoc(doc(ctx.firestore(),'payroll_keys',id),{payrollId:id,branch:'A'});
+  }
+ });
+ await assertSucceeds(updateDoc(doc(db,'payroll','QA-PROTECT-Draft'),{dailyWagePaise:12000,netPaise:12000,updatedAt:serverTimestamp()}));
+ for(const status of ['Approved','Paid','Reversed','Cancelled']){
+  await assertFails(deleteDoc(doc(db,'payroll','QA-PROTECT-'+status)));
+  await assertFails(deleteDoc(doc(db,'payroll_keys','QA-PROTECT-'+status)));
+ }
+ const batch=writeBatch(db);
+ batch.delete(doc(db,'payroll_keys','QA-PROTECT-Draft'));
+ batch.delete(doc(db,'payroll','QA-PROTECT-Draft'));
+ await assertSucceeds(batch.commit());
+});
