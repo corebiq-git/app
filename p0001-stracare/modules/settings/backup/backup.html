@@ -19,6 +19,17 @@
         Export & Backup Data
     </div>
 
+    <div class="card" id="admin-demo-card" style="display:none">
+        <h3>Load Demo Data</h3>
+        <p>Load fictional sample records into an existing branch. These records appear in normal app tables. Use a test branch only; samples can affect reports and appointment lists.</p>
+        <label class="form-label" for="demoBranch">Test branch</label>
+        <select id="demoBranch" class="form-input"><option value="">Select branch</option></select>
+        <div class="backup-actions" style="margin-top:12px">
+            <button type="button" class="btn-primary" id="loadDemoBtn">Load Demo Data</button>
+        </div>
+        <p id="demoStatus" role="status" aria-live="polite"></p>
+    </div>
+
     <!-- 1. CSV EXPORT SECTION -->
     <div class="card">
         <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Module Export (CSV/Excel)</h3>
