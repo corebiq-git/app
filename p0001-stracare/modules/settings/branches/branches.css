@@ -123,3 +123,9 @@
 
 #branches-module .form-card[hidden],#editBranchBtnForm[hidden]{display:none!important}
 #branches-module .form-input{box-sizing:border-box;min-width:0;max-width:100%}
+
+/* Visible administrator action; keep buttons at the 4px standard. */
+#branches-module #addBranchBtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#branches-module #addBranchBtn .material-symbols-rounded{font-size:18px}
+#branches-module #addBranchBtn[hidden]{display:none!important}
+@media(max-width:700px){#branches-module .branches-heading{flex-wrap:wrap}#branches-module #addBranchBtn{margin-left:0;width:100%;justify-content:center}}

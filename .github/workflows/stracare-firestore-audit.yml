@@ -1,0 +1,43 @@
+name: Stra Care Firestore permissions audit
+
+on:
+  pull_request:
+    paths:
+      - 'p0001-stracare/**'
+      - '.github/workflows/stracare-firestore-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'p0001-stracare/**'
+      - '.github/workflows/stracare-firestore-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firestore-rules:
+    name: Emulator security and sample-data tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'p0001-stracare/firebase/package-lock.json'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install test dependencies
+        run: npm ci --prefix p0001-stracare/firebase
+      - name: Install Firebase Emulator CLI
+        run: npm install --global firebase-tools@14
+      - name: Verify Cloud Function syntax
+        run: node --check p0001-stracare/functions/index.js
+      - name: Verify Branches client syntax
+        run: node --check p0001-stracare/modules/settings/branches/branches.js
+      - name: Run Firestore rules audit against fictional data
+        run: npm test --prefix p0001-stracare/firebase
