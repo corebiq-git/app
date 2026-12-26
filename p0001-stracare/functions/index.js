@@ -417,8 +417,8 @@ exports.createManagedUser = onCall({ region: 'us-central1', invoker: 'public' },
   if (role === 'user') {
     const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
     if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before creating this user.');
-    branchId = branchDisplayId(branchSnapshot.docs[0].data(), branchSnapshot.docs[0].id);
-    if (!branchId) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
+    branchId = branchSnapshot.docs[0].id;
+    if (!/^BRN-\d{4,}$/.test(branchId)) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
   }
   if ((await db.doc(`users/${email}`).get()).exists) {
     throw new HttpsError('already-exists', 'A Care user profile already exists for this email.');
@@ -475,8 +475,8 @@ exports.updateManagedUser = onCall({ region: 'us-central1', invoker: 'public' },
   if (role === 'user') {
     const branchSnapshot = await db.collection('branches').where('name','==',branch).limit(1).get();
     if (branchSnapshot.empty) throw new HttpsError('failed-precondition','Select a registered clinic branch before saving this user.');
-    branchId = branchDisplayId(branchSnapshot.docs[0].data(), branchSnapshot.docs[0].id);
-    if (!branchId) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
+    branchId = branchSnapshot.docs[0].id;
+    if (!/^BRN-\d{4,}$/.test(branchId)) throw new HttpsError('failed-precondition','The selected branch is missing a valid branch ID.');
   }
   const password = request.data?.password;
   if (password !== undefined && password !== '' && (typeof password !== 'string' || password.length < 6)) {
@@ -931,6 +931,8 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
   const db = careFirestore();
   const branchSnapshot = await db.collection('branches').where('name', '==', branch).limit(1).get();
   if (branchSnapshot.empty) throw new HttpsError('failed-precondition', 'That clinic branch is unavailable.');
+  const branchId = branchSnapshot.docs[0].id;
+  if (!/^BRN-\d{4,}$/.test(branchId)) throw new HttpsError('failed-precondition', 'The selected branch is missing a permanent ID.');
 
   const rawIp = request.rawRequest?.ip || request.rawRequest?.socket?.remoteAddress || '';
   const ip = rawIp.replace(/^::ffff:/i, '').trim();
@@ -952,7 +954,7 @@ exports.createPublicBooking = onCall({ region: 'us-central1', invoker: 'public',
     }
     transaction.set(ipRef, { count: ipCount + 1, expiresAt });
     transaction.set(mobileRef, { count: mobileCount + 1, expiresAt });
-    transaction.create(bookingRef, { name, mobile, branch, date, time, notes: requestNotes, status: 'pending', createdAt });
+    transaction.create(bookingRef, { name, mobile, branch, branchId, date, time, notes: requestNotes, status: 'pending', createdAt });
   });
   return { id: bookingRef.id, status: 'pending' };
 });
@@ -1205,8 +1207,8 @@ exports.reviewCareAccess = onCall({ region: 'us-central1', invoker: 'public' }, 
       if (!validIdentity) throw new HttpsError('failed-precondition', 'The verified sign-in identity changed. Contact the applicant.');
       const branchSnapshot = await transaction.get(branchRef);
       if (branchSnapshot.data()?.name !== branch) throw new HttpsError('failed-precondition', 'The clinic branch changed. Refresh the list.');
-      const branchId = branchDisplayId(branchSnapshot.data(), branchSnapshot.id);
-      if (!branchId) throw new HttpsError('failed-precondition', 'The clinic branch is missing a valid branch ID.');
+      const branchId = branchSnapshot.id;
+      if (!/^BRN-\d{4,}$/.test(branchId)) throw new HttpsError('failed-precondition', 'The clinic branch is missing a valid branch ID.');
       const profileRef = db.doc(`users/${data.email || `phone_${id}`}`);
       if ((await transaction.get(profileRef)).exists) {
         throw new HttpsError('already-exists', 'A Care profile already exists. An admin must resolve the conflict.');
