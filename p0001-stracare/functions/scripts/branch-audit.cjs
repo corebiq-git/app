@@ -1,8 +1,7 @@
 'use strict';
 // Read-only audit of actual Stra Care branch labels. Never updates Firestore.
 const fs = require('node:fs');
-const { initializeApp, applicationDefault } = require('firebase-admin/app');
-const { getFirestore, FieldPath } = require('firebase-admin/firestore');
+// Load Firebase Admin only in the live audit entrypoint; pure mapping tests need no credentials.
 
 const COLLECTIONS = Object.freeze([
   'users', 'staff', 'therapists', 'daily_attendance', 'leave_requests',
@@ -80,6 +79,8 @@ function classifyRecord(record, catalog) {
 }
 
 async function main() {
+  const { initializeApp, applicationDefault } = require('firebase-admin/app');
+  const { getFirestore, FieldPath } = require('firebase-admin/firestore');
   if (process.argv.slice(2).length) throw new Error('This script is read-only; arguments are not supported.');
   const projectId = process.env.GOOGLE_CLOUD_PROJECT || 'cmp0001-stracare';
   if (projectId !== 'cmp0001-stracare') throw new Error('Unexpected project ID.');
