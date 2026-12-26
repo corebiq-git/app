@@ -1,0 +1,62 @@
+/* CARE ADMIN UI foundation — one source of shared design tokens.
+   Scoped classes are opt-in to avoid changing finance and print layouts. */
+:root {
+  --care-ui-primary:#1261A6;
+  --care-ui-primary-hover:#103B66;
+  --care-ui-primary-soft:#DCECF9;
+  --care-ui-success:#007A59;
+  --care-ui-success-soft:#E0F4EC;
+  --care-ui-danger:#B42332;
+  --care-ui-warning:#9A680D;
+  --care-ui-white:#FFFFFF;
+  --care-ui-canvas:#FFFFFF;
+  --care-ui-field:#F8FAFC;
+  --care-ui-ink:#172B40;
+  --care-ui-muted:#64748B;
+  --care-ui-border:#DBE3EC;
+  --care-ui-focus:#1261A6;
+  --care-ui-radius:4px;
+  --care-ui-font:var(--font-family,"Inter",system-ui,sans-serif);
+  --care-ui-shadow:0 12px 36px rgba(10,37,82,.06),0 1px 3px rgba(10,37,82,.04);
+  --care-ui-transition:180ms ease;
+}
+.care-ui-card {
+  background:var(--care-ui-white);
+  border:1px solid var(--care-ui-border);
+  border-radius:var(--care-ui-radius);
+  box-shadow:var(--care-ui-shadow);
+}
+.care-ui-control {
+  width:100%; min-height:46px; padding:10px 14px;
+  border:1px solid var(--care-ui-border);
+  border-radius:var(--care-ui-radius);
+  background:var(--care-ui-field);
+  color:var(--care-ui-ink);
+  font:inherit;
+  transition:border-color var(--care-ui-transition),box-shadow var(--care-ui-transition);
+}
+.care-ui-control:focus-visible {
+  outline:2px solid var(--care-ui-focus);
+  outline-offset:2px;
+}
+.care-ui-button {
+  display:inline-flex;justify-content:center;align-items:center;gap:8px;
+  min-height:44px; padding:10px 16px;
+  border:1px solid transparent;border-radius:var(--care-ui-radius);
+  background:var(--care-ui-primary);color:#fff;
+  font:600 14px/1.4 var(--care-ui-font);
+  cursor:pointer;
+  transition:background-color var(--care-ui-transition),transform var(--care-ui-transition);
+}
+.care-ui-button:hover:not(:disabled){background:var(--care-ui-primary-hover)}
+.care-ui-button:active:not(:disabled){transform:scale(.99)}
+.care-ui-button:disabled{opacity:.65;cursor:not-allowed}
+.care-ui-button:focus-visible{outline:2px solid var(--care-ui-focus);outline-offset:3px}
+.care-ui-button--outline{background:#fff;color:var(--care-ui-primary);border-color:var(--care-ui-border)}
+.care-ui-button--outline:hover:not(:disabled){background:var(--care-ui-primary-soft)}
+@media(prefers-reduced-motion:reduce){
+ .care-ui-control,.care-ui-button{transition:none!important}
+}
+@media print{
+ .care-ui-card{box-shadow:none!important}
+}
