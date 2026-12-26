@@ -232,10 +232,29 @@ function licenceExpiry(validUntil) {
   return expiry;
 }
 async function assertLicenceActive(db) {
-  const snapshot = await db.doc('settings/licence').get();
+  const ref = db.doc('settings/licence');
+  const snapshot = await ref.get();
   const expiry = licenceExpiry(snapshot.data()?.validUntil || '');
   if (expiry && Date.now() > expiry.getTime()) {
     throw new HttpsError('permission-denied','This Care licence has expired. Contact the Super Admin to renew it.');
+  }
+
+  // Legacy licence documents may have a validUntil string but no validUntilAt
+  // timestamp. The callable used to approve login accepts that record, while
+  // Firestore rules require the timestamp and deny all clinic reads. Repair
+  // only the *active* legacy record with the server SDK, never in the browser.
+  if (expiry && snapshot.data()?.validUntilAt?.toMillis?.() !== expiry.getTime()) {
+    await db.runTransaction(async tx => {
+      const current = await tx.get(ref);
+      if (!current.exists || current.data()?.validUntil !== snapshot.data()?.validUntil) return;
+      const currentExpiry = licenceExpiry(current.data()?.validUntil || '');
+      if (!currentExpiry || Date.now() > currentExpiry.getTime()) {
+        throw new HttpsError('permission-denied','This Care licence has expired. Contact the Super Admin to renew it.');
+      }
+      if (current.data()?.validUntilAt?.toMillis?.() !== currentExpiry.getTime()) {
+        tx.update(ref, { validUntilAt: Timestamp.fromDate(currentExpiry) });
+      }
+    });
   }
 }
 function normalizeModulePermissions(value, role) {
