@@ -165,7 +165,18 @@
       #invoice-container:not(.care-a4-scaled-page):not(.pdf-export-mode) .invoice-signature-grid{grid-template-columns:minmax(0,1fr)!important}
     }
 
-    </style>
+    
+    /* Match the letterhead's full-width green / clear / blue header rule. */
+    #invoice-container .invoice-header-accent,
+    #invoice-container.care-a4-scaled-page .invoice-header-accent,
+    #invoice-container.pdf-export-mode .invoice-header-accent{
+      display:block;width:100%!important;height:10px!important;min-height:10px!important;
+      flex:0 0 10px!important;margin:0!important;
+      background:linear-gradient(to bottom,#61913C 0 3px,transparent 3px 7px,#164683 7px 10px)!important;
+      border:0!important;box-sizing:border-box;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact
+    }
+</style>
 </head>
 <body class="py-0 sm:py-6 px-0 sm:px-4">
 
