@@ -151,4 +151,11 @@ test('attendance branch saves use day-scoped queries and permission-specific fee
    'branch attendance creation must require explicit permission');
  assert.ok(rules.includes("modulePermission('view-attendance','edit')"),
    'branch attendance updates must require explicit permission');
+ const html=read('modules/hr/attendance/attendance.html');
+ assert.match(html, /id="repairAttendanceCounterBtn"[^>]*hidden/,
+   'attendance ID repair must be hidden by default');
+ assert.ok(source.includes("if (!isAdmin || window.currentUser?.role !== 'admin')"),
+   'only an administrator may initialize attendance IDs');
+ assert.ok(source.includes("initializeMissingDocumentIdCounter(db, 'daily_attendance')"),
+   'admin repair must initialize only the attendance ID counter');
 });
