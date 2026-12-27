@@ -382,12 +382,18 @@ body{
 }
 
 /* White navigation surfaces with subtle directional elevation. */
-#app-container #header-container { position: relative; z-index: 30; background: #FFFFFF; box-shadow: 0 4px 12px rgba(16,59,102,.10), 0 1px 3px rgba(16,59,102,.06); }
-#app-container #bottomnav-container .bottom-nav { background: #FFFFFF; box-shadow: 0 -4px 12px rgba(16,59,102,.10), 0 -1px 3px rgba(16,59,102,.06) !important; }
+#app-container #header-container { position: relative; z-index: 30; background: var(--care-white); box-shadow: 0 4px 12px rgba(16,59,102,.10), 0 1px 3px rgba(16,59,102,.06); }
+#app-container #bottomnav-container .bottom-nav { background: var(--care-white); box-shadow: 0 -4px 12px rgba(16,59,102,.10), 0 -1px 3px rgba(16,59,102,.06) !important; }
 @media print { #app-container #header-container, #app-container #bottomnav-container .bottom-nav { box-shadow: none !important; } }
 
 @media(pointer:coarse){
 .care-pull-refresh:not([hidden]){width:min(90%,310px);padding:4px 10px;display:grid;place-items:center;border-radius:16px;background:#fff;border:1px solid #e1e8ef;box-shadow:0 4px 16px rgba(15,23,42,.08)}
 .care-pull-refresh .care-loading{max-width:100%}
-.care-pull-refresh.is-ready{border-color:#0d9488}
+.care-pull-refresh.is-ready{border-color:var(--care-success)}
+}
+
+/* Keep focused controls clear of the mobile navigation without changing shell sizing. */
+@media screen and (pointer:coarse) {
+  #main-content { scroll-padding-block: 16px 80px; }
+  #main-content :is(input,select,textarea):focus { scroll-margin-block: 16px 80px; }
 }

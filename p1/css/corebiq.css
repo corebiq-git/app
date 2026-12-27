@@ -1,6 +1,7 @@
 @import url("./care-theme.css");
 @import url("./care-ui-standards.css");
 @import url("./week-calendar.css");
+@import url("./care-responsive.css");
 
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:var(--font-family);color:var(--text);background:var(--surface-soft)}

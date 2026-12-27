@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v177-css-module-tokens`;
+const CACHE = `${CACHE_PREFIX}v178-css-responsive`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/logo-reveal.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
@@ -13,7 +13,7 @@ const CORE = [
     "./assets/sidebar-brand.webp", "./assets/poweredby.png", "./assets/corebiq-footer-blue.webp", "./components/sidebar.html",
     "./assets/name.png", "./css/index.css", "./css/corebiq.css", "./css/corebiq.css?v=20261227-css-audit1",
     "./modules/hr/payroll/payroll.css", "./modules/settings/users/users.css",
-    "./css/care-theme.css", "./css/care-ui-standards.css", "./css/week-calendar.css",
+    "./css/care-theme.css", "./css/care-ui-standards.css", "./css/care-responsive.css", "./css/week-calendar.css",
     "./css/sign-in.css", "./css/care-loader.css", "./css/app-lock.css",
     "./js/care-loader.js",
     "./assets/biq-ai-logo.svg", "./js/sign-in.js",
