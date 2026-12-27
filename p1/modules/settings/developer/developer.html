@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="./developer.css" data-module-style>
+<link rel="stylesheet" href="./developer.css?v=20261228-ui1" data-module-style>
 <div class="module-container developer-workspace" id="developer-module">
     <p id="developer-status" role="status">Checking workspace access…</p>
     <div class="developer-grid care-workspace-grid" id="developer-sections" hidden>
@@ -10,10 +10,10 @@
                 <div><dt>Validity till</dt><dd id="developer-valid-until"></dd></div>
             </dl>
         </section>
-        <section class="developer-card" id="developer-provisioning" hidden>
+        <section class="developer-card developer-wide" id="developer-provisioning" hidden>
             <h2>Workspace Provisioning</h2>
             <p>Super Admin controls licence validity and account limits. Current Admins can create, edit, and remove user accounts within these limits.</p>
-            <dl>
+            <dl class="developer-kpis">
                 <div><dt>Administrators</dt><dd id="developer-admin-count">0</dd></div>
                 <div><dt>Users</dt><dd id="developer-user-count">0</dd></div>
                 <div><dt>Licensed accounts</dt><dd id="developer-licensed-user-count">0</dd></div>
@@ -40,7 +40,7 @@
                         <input type="password" name="adminPassword" minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
                     </label>
                 </div>
-                <button type="submit" class="developer-action">Save provision limits</button>
+                <div class="care-form-actions developer-form-actions"><button type="submit" data-care-button="save" class="developer-action developer-primary">Save provision limits</button></div>
                 <p id="developer-provisioning-status" role="status"></p>
             </form>
         </section>
@@ -85,19 +85,19 @@
             <a id="developer-billing-console" href="https://console.cloud.google.com/billing" target="_blank" rel="noopener noreferrer">Open Cloud Billing</a>
         </section>
         <section class="developer-card developer-wide" id="developer-refresh-panel" hidden>
-            <button type="button" class="developer-action" id="developer-refresh">Refresh cloud metrics</button>
+            <button type="button" class="developer-action developer-outline" id="developer-refresh">Refresh cloud metrics</button>
         </section>
         <section class="developer-card developer-wide" aria-labelledby="developer-approval-title">
             <h2 id="developer-approval-title">Account Approval Requests</h2>
             <p>Approve a verified account as a standard user and assign a clinic branch.</p>
-            <button type="button" class="developer-action" id="developer-approval-refresh">Refresh requests</button>
+            <button type="button" class="developer-action developer-outline" id="developer-approval-refresh">Refresh requests</button>
             <p id="developer-approval-status" role="status"></p>
             <div id="developer-approval-list"></div>
         </section>
         <section class="developer-card developer-wide" id="developer-admin-panel" hidden>
             <h2>Admin Visibility</h2>
             <form class="care-entry-form" id="developer-settings-form">
-                <fieldset>
+                <fieldset class="developer-visibility">
                     <legend>Sections visible to Admin accounts in this workspace</legend>
                     <label><input type="checkbox" name="subscription"> Plan &amp; Subscription</label>
                     <label><input type="checkbox" name="info"> App Info</label>
@@ -109,9 +109,9 @@
                 <label class="developer-notice-field">Workspace notice
                     <textarea name="notice" maxlength="500" rows="3"></textarea>
                 </label>
-                <button type="submit" class="developer-action">Save settings</button>
+                <div class="care-form-actions developer-form-actions"><button type="submit" data-care-button="save" class="developer-action developer-primary">Save settings</button></div>
             </form>
         </section>
     </div>
-    <script type="module" src="./developer.js"></script>
+    <script type="module" src="./developer.js?v=20261228-ui1"></script>
 </div>

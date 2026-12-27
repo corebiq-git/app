@@ -218,11 +218,11 @@ function renderApproval(item, branches) {
     branches.forEach(option => branch.add(new Option(option, option)));
     const approve = document.createElement('button');
     approve.type = 'button';
-    approve.className = 'developer-action';
+    approve.className = 'developer-action developer-primary';
     approve.textContent = 'Approve';
     const reject = document.createElement('button');
     reject.type = 'button';
-    reject.className = 'developer-action';
+    reject.className = 'developer-action developer-danger';
     reject.textContent = 'Decline';
     approve.disabled = true;
     branch.addEventListener('change', () => { approve.disabled = !branch.value; });
@@ -290,6 +290,12 @@ function mountDateMigration() {
     status.setAttribute('role','status');
     const button = label => { const b = document.createElement('button'); b.type='button'; b.className='developer-action'; b.textContent=label; return b; };
     const dry = button('Start dry run'), next = button('Next batch'), apply = button('Start migration');
+    dry.classList.add('developer-outline');
+    apply.classList.add('developer-primary');
+    const actions = document.createElement('div');
+    actions.className = 'developer-migration-actions';
+    actions.append(dry,next,apply);
+    status.className = 'developer-migration-report';
     next.disabled = apply.disabled = true;
     let cursor = null, mode = false, busy = false, audited = false;
     let totals;
@@ -312,7 +318,7 @@ function mountDateMigration() {
     dry.onclick=()=>{if(busy)return;mode=false;audited=false;reset();void step();};
     next.onclick=()=>void step();
     apply.onclick=()=>{if(busy||!audited)return;if(!window.confirm('Confirm backup is complete and apply missing date keys?'))return;mode=true;reset();void step();};
-    panel.append(heading,info,dry,next,apply,status);
+    panel.append(heading,info,actions,status);
     byId('sections').append(panel);
 }
 
