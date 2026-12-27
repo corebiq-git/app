@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v144-clinic-user-fixes`;
+const CACHE = `${CACHE_PREFIX}v145-app-lock`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/header.html", "./js/index.js", "./manifest.webmanifest",
@@ -13,10 +13,10 @@ const CORE = [
     "./assets/sidebar-brand.webp", "./assets/poweredby.png", "./assets/corebiq-footer-blue.webp", "./components/sidebar.html",
     "./assets/name.png", "./css/index.css", "./css/corebiq.css",
     "./css/care-theme.css", "./css/care-ui-standards.css", "./css/week-calendar.css",
-    "./css/sign-in.css", "./css/care-loader.css",
+    "./css/sign-in.css", "./css/care-loader.css", "./css/app-lock.css",
     "./js/care-loader.js", "./assets/trefoil-loader.svg",
     "./assets/biq-ai-logo.svg", "./js/sign-in.js",
-    "./js/care-access.js", "./js/indian-phone.mjs",
+    "./js/care-access.js", "./js/app-lock.js", "./js/indian-phone.mjs",
     "./css/ledger-shared.css", "./css/module-page.css", "./css/care-dialogs.css",
     "./js/care-dialogs.js", "./js/module-page.mjs",
     "./components/form-view.css", "./js/firebase-config.js",
