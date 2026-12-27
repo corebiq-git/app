@@ -190,7 +190,6 @@
         #transaction-module .txn-modal .btn-outline{border-radius:4px}
         #transaction-module .btn-verify{background:var(--care-navy);color:var(--care-white)}
         #transaction-module .btn-verify:hover{background:#071630}
-        #transaction-module .txn-close-btn{4px}
         #transaction-module .patient-report-card{border-color:var(--care-outline);border-radius:4px}
         #transaction-module .patient-report-head h3{font-weight:var(--weight-semibold)}
         #transaction-module .report-metric{border-color:var(--care-outline);border-radius:4px;background:#F7F9FC}

@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v146-app-lock-idle`;
+const CACHE = `${CACHE_PREFIX}v147-ui-audit`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/header.html", "./js/index.js", "./manifest.webmanifest",
@@ -30,7 +30,12 @@ const CORE = [
     "./modules/templates/template-invoice/template-invoice.html",
     "./modules/templates/template-invoice/template-invoice.css",
     "./modules/templates/template-invoice/template-invoice.js",
-    "./modules/templates/template-invoice/template-invoice-2.js"
+    "./modules/templates/template-invoice/template-invoice-2.js",
+    "./assets/image-welcome.png", "./assets/sign-shyn.png", "./assets/app-icon.png",
+    "./manifest.webmanifest?v=1.002", "./css/index.css?v=20261226-refresh2",
+    "./css/care-dialogs.css?v=20261226-minimal1", "./css/care-loader.css?v=20261226-ecg2",
+    "./css/app-lock.css?v=20261227-1", "./css/sign-in.css?v=20261226-standard2",
+    "./js/index.js?v=20261227-lock1"
 ];
 
 self.addEventListener("install", event => {

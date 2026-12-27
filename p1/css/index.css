@@ -122,7 +122,7 @@ body{
 .sales-trend-total-value{color:var(--primary);font-size:var(--font-xl);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums}
 .sales-trend-caption{margin:-3px 0 12px;color:var(--text-muted);font-size:var(--font-xs)}
 .sales-trend-chart{height:190px;width:100%;position:relative}
-.dot{width:8px;height:8px;4px}
+.dot{width:8px;height:8px;border-radius:4px}
 .calendar-week-card{margin-bottom:24px}
 .cal-header-row{
     display:flex;

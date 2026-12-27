@@ -147,7 +147,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 .module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(button,a)[id*="add" i],
 .module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(button,a)[onclick*="save" i],
 .module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(button,a)[onclick*="add" i],
-.module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(.new-btn,.txn-add-btn,#task-new-button,.patient-action-button.primary),
+.module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(.btn-primary:not([aria-current]),.new-btn,.txn-add-btn,#task-new-button,.patient-action-button.primary),
 .module-container:is(#attendance-module) .btn-primary[onclick*="openAttModal" i]{
   border-color:var(--primary)!important;
   background:var(--primary)!important;
@@ -159,7 +159,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 .module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(button,a)[id*="add" i]:hover,
 .module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(button,a)[onclick*="save" i]:hover,
 .module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(button,a)[onclick*="add" i]:hover,
-.module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(.new-btn,.txn-add-btn,#task-new-button,.patient-action-button.primary):hover,
+.module-container:is(#about-module,#appointment-module,#calendar-module,#company-module,#cash-ledger-module,#contacts-module,#branches-module,#estimate-module,#licence-module,#ledger-module,#bank-ledger-module,#letterhead-module,#transaction-module,#receipt-module,#export-module,#upi-qr-module,#patient-module,#attendance-module,#my-task-module,#privacy-module,#updates-module,#seal-module,#staff-module,#therapist-module) :is(.btn-primary:not([aria-current]),.new-btn,.txn-add-btn,#task-new-button,.patient-action-button.primary):hover,
 .module-container:is(#attendance-module) .btn-primary[onclick*="openAttModal" i]:hover{
   border-color:var(--primary-hover)!important;
   background:var(--primary-hover)!important;
@@ -199,7 +199,8 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 
 .module-container :is(.form-card,.form-panel,.form-section,.company-form-section,.task-panel) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(:disabled),select:not(:disabled),textarea:not(:disabled)){
   background:var(--care-white)!important;
-  border:1px solid var(--outline)!important;
+  border-width:1px!important;
+  border-style:solid!important;
 }
 
 .module-container :is(.table-container,.table-wrapper,.table-wrap,.report-table-wrap,.dash-table-wrapper,.ledger-panel) table{
@@ -297,4 +298,11 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
   .receipt-wrap, .a4-wrapper, .invoice-actions-card, .studio-toolbar
 ) {
   background: var(--care-panel-surface) !important;
+}
+
+/* Bound icon-font ligatures even when the remote font is unavailable. */
+@media screen {
+  .module-container :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons) {
+    display:inline-block; inline-size:1em; flex-shrink:0; overflow:hidden; white-space:nowrap;
+  }
 }
