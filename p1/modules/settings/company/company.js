@@ -162,8 +162,26 @@ import '../../../js/corebiq-locale.js';
             // If the user is NOT an admin, hide the edit button so they cannot modify the profile
             const editBtn = document.getElementById('editCompanyBtn');
             if(editBtn) editBtn.hidden = window.currentUser?.role !== 'admin';
+            renderCompanyProfile();
         };
 
+        function renderCompanyProfile(){
+            const target=document.getElementById('companyProfileDetails');
+            target.replaceChildren();
+            document.querySelectorAll('#company-overview-form .company-form-section').forEach(section=>{
+                const group=document.createElement('section');group.className='company-profile-group';
+                const heading=document.createElement('h3');heading.textContent=section.querySelector('h2').lastChild.textContent.trim();group.append(heading);
+                const grid=document.createElement('dl');
+                section.querySelectorAll('label[for]').forEach(label=>{
+                    const field=document.getElementById(label.htmlFor);if(!field)return;
+                    const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+                    dt.textContent=label.textContent.trim();dd.textContent=(field.value&&(field.tagName==='SELECT'?field.selectedOptions[0]?.textContent:field.value))||'Not provided';
+                    row.append(dt,dd);grid.append(row);
+                });group.append(grid);target.append(group);
+            });
+        }
+        const companyDialog=document.querySelector('#company-module .company-profile-dialog');
+        companyDialog.addEventListener('cancel',event=>{event.preventDefault();window.cancelCompanyEdit();});
         window.loadCompanyData();
 
         // --- 2. TOGGLE EDIT MODE ---
@@ -194,8 +212,8 @@ import '../../../js/corebiq-locale.js';
             editButton.hidden = isEditing;
             root.classList.toggle('company-editing', isEditing);
             root.querySelector('.company-edit-header').hidden = !isEditing;
-            if (isEditing) root.querySelector('.company-form-body').scrollTop = 0;
-            else window.companyOriginalValues = null;
+            if (isEditing) { if(!companyDialog.open) companyDialog.showModal(); root.querySelector('.company-form-body').scrollTop = 0; }
+            else { if(companyDialog.open) companyDialog.close(); window.companyOriginalValues = null; renderCompanyProfile(); }
         };
 
         window.cancelCompanyEdit = function() {

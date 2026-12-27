@@ -14,27 +14,8 @@
     
     
 
-    <header class="company-page-header">
-        <div class="company-page-icon">
-            <span class="material-symbols-rounded" aria-hidden="true">business</span>
-        </div>
-        <div class="company-page-heading">
-            <h1>Company Overview</h1>
-            <p>Manage your organization's details, contact information, and bank account.</p>
-        </div>
-    </header>
-
-    <div class="company-toolbar">
-        <p class="company-toolbar-copy">Review your saved company profile and make updates when needed.</p>
-        <div class="company-toolbar-actions">
-            <button type="button" class="company-button company-button-primary" id="editCompanyBtn" hidden onclick="window.toggleEditMode(true)">
-                <span class="material-symbols-rounded" aria-hidden="true">edit</span>
-                Edit details
-            </button>
-        </div>
-    </div>
-
-    <div class="form-card">
+    <section class="company-profile-card"><header class="company-profile-head"><h2>Company details</h2><button type="button" id="editCompanyBtn" class="company-profile-edit" hidden aria-label="Edit company details" onclick="window.toggleEditMode(true)"><span class="material-symbols-rounded">edit</span></button></header><div id="companyProfileDetails" aria-live="polite">Loading company details…</div></section>
+<dialog class="form-card company-profile-dialog" aria-labelledby="company-edit-title">
         <form id="company-overview-form">
             <header class="company-edit-header" hidden>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8 7h.01M16 7h.01M8 12h.01M16 12h.01"/></svg>
@@ -251,7 +232,7 @@
                 </button>
             </footer>
         </form>
-    </div>
+    </dialog>
 
     <script type="module" src="./company.js"></script>
 </div>
