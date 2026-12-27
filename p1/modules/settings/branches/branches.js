@@ -131,18 +131,37 @@ import { resolveCareAccess } from '../../../js/care-access.js';
 
         // --- 2. LIVE SEARCH ---
         window.searchBranches = function() {
-            const input = document.getElementById("branchSearchInput").value.toLowerCase();
-            const trs = document.getElementById("branchTableBody").getElementsByTagName("tr");
-            
-            for (let i = 0; i < trs.length; i++) {
-                if (trs[i].cells.length === 1) continue; 
-                const text = trs[i].innerText.toLowerCase();
-                trs[i].style.display = text.indexOf(input) > -1 ? "" : "none";
+            const term = document.getElementById('branchSearchInput').value.trim().toLowerCase();
+            const body = document.getElementById('branchTableBody');
+            const rows = [...body.rows].filter(row => row.cells.length > 1);
+            const direction = document.getElementById('branchSortSelect').value === 'nameDesc' ? -1 : 1;
+            const sorted = rows.slice().sort((a,b) => direction * (a.dataset.branchName || '').localeCompare(b.dataset.branchName || ''));
+            if (sorted.some((row,i) => row !== rows[i])) sorted.forEach(row => body.append(row));
+            let count = 0;
+            for (const row of sorted) {
+                const match = row.textContent.toLowerCase().includes(term);
+                row.style.display = match ? '' : 'none';
+                if (match) count++;
             }
+            document.getElementById('branchSearchEmpty').hidden = !rows.length || count > 0;
+        };
+
+        function updateBranchKpis(records) {
+            document.getElementById('branchTotalCount').textContent = records.length;
+            document.getElementById('branchMappedCount').textContent = records.filter(record => {
+                try { return ['http:', 'https:'].includes(new URL(record.mapLink).protocol); }
+                catch { return false; }
+            }).length;
         }
+        let branchLoading = false;
 
         // --- 3. LOAD BRANCHES ---
         window.loadBranches = async function() {
+            if (branchLoading) return;
+            branchLoading = true;
+            const refresh = document.getElementById('refreshBranchBtn');
+            if (refresh) refresh.disabled = true;
+            document.getElementById('branchSearchEmpty').hidden = true;
             const tableBody = document.getElementById('branchTableBody');
             tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading branches...</td></tr>';
 
@@ -170,6 +189,7 @@ import { resolveCareAccess } from '../../../js/care-access.js';
                 window.branchDataCache = {};
                 
                 if (querySnapshot.empty) {
+                    updateBranchKpis([]);
                     tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: var(--text-muted);">No branches registered yet.</td></tr>';
                     return;
                 }
@@ -193,6 +213,7 @@ import { resolveCareAccess } from '../../../js/care-access.js';
                     const displayBranchId = branchDisplayId(data, data.docId, index);
                     const tr = document.createElement('tr');
                     tr.dataset.recordId = data.docId;
+                    tr.dataset.branchName = data.name || '';
                     const cell = (label, text) => {
                         const td = document.createElement('td');
                         td.dataset.label = label;
@@ -252,7 +273,11 @@ import { resolveCareAccess } from '../../../js/care-access.js';
                         cell('Email', data.email || '--'), mapCell, actionCell);
                     tableBody.appendChild(tr);
                 });
+                updateBranchKpis(branchesList);
+                window.searchBranches();
             } catch (error) {
+                document.getElementById('branchTotalCount').textContent = '—';
+                document.getElementById('branchMappedCount').textContent = '—';
                 console.error("Firebase Read Error:", error);
                 const code = String(error?.code || '').replace('firestore/', '');
                 const detail = code === 'permission-denied'
@@ -269,6 +294,9 @@ import { resolveCareAccess } from '../../../js/care-access.js';
                 td.textContent = 'Unable to load saved branches. ' + detail;
                 tr.append(td);
                 tableBody.replaceChildren(tr);
+            } finally {
+                branchLoading = false;
+                if (refresh) refresh.disabled = false;
             }
         }
 

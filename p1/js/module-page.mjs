@@ -3,7 +3,7 @@ export const pageSize = 10;
 // Existing module actions, or the first editable field of an inline create form.
 const addTargets = {
     'view-company': '#editCompanyBtn',
-    'view-branches': '#editBranchBtnForm',
+    'view-branches': '#addBranchBtn',
     'view-qr': '.qr-add',
     'view-appointments': '.new-btn',
     'view-patients': '.patient-add-button',
@@ -341,7 +341,7 @@ export function mountModuleCard(view, title, home) {
         });
         actions.append(add);
     }
-    const refresh = view.id === 'view-patients' && view.querySelector('.patient-refresh-button');
+    const refresh = view.id === 'view-patients' ? view.querySelector('.patient-refresh-button') : view.id === 'view-branches' ? view.querySelector('#refreshBranchBtn') : null;
     if (refresh) {
         refresh.classList.add('care-module-secondary');
         actions.prepend(refresh);
@@ -368,7 +368,7 @@ const mobileToolConfigs = {
     'view-bank-ledger': {container:'.ledger-panel .filters',search:'#bankLedgerSearch',filters:['#bankLedgerType','#bankLedgerBranch'],extra:['#bankLedgerFrom','#bankLedgerTo'],actions:['button[onclick*="clearLedgerFilters"]','.head-actions button[onclick*="window.print()"]']},
     'view-staff': {container:'.care-list-tools',search:'#staffSearchInput',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
     'view-therapist': {container:'.care-list-tools',search:'#therapistSearchInput',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
-    'view-branches': {container:'.care-list-tools',search:'#branchSearchInput',filters:['.care-list-tools select']},
+    'view-branches': {container:'.branch-list-tools',search:'#branchSearchInput',extra:['#branchSortSelect']},
     'view-users': {container:'.care-list-tools',search:'.care-list-tools input',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
     'view-ledgers': {container:'.care-list-tools',search:'#searchLedger',filters:['#filterLedgerGroup'],extra:['#ledgerSortSelect','#ledgerActionsMenu']},
     'view-qr': {container:'.qr-list-toolbar',search:'#qrSavedSearch',filters:['#qrSavedFilter']},
@@ -635,6 +635,7 @@ function mountRecordList(view, settings, controls, primary = false) {
         const groups = [...activeRoot.querySelectorAll('.therapist-report-group,.apt-mobile-group')];
         const isRecord = row => row.tagName !== 'TR' || row.cells.length > 1;
         const explicitSort = primary && (
+            (view.id === 'view-branches' && view.querySelector('#branchSortSelect')) ||
             (view.id === 'view-patients' && table?.querySelector('[aria-sort="ascending"], [aria-sort="descending"]')) ||
             (view.id === 'view-appointments' && view.querySelector('#aptSortSelect')?.value !== 'dateDesc') ||
             (view.id === 'view-transaction' && view.querySelector('#sortTxnBy')?.value !== 'newest')
