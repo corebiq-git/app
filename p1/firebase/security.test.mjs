@@ -373,3 +373,23 @@ test('legacy voucher link requires atomic matching source and rejects duplicate 
  dup.set(doc(db,'accounting_voucher_links','TRA-9911'),{voucherId:'VCH-9912'});
  await assertFails(dup.commit());
 });
+
+test('branch accounting defaults are admin-only and verify real ledger groups',async()=>{
+ const db=admin();
+ await env.withSecurityRulesDisabled(async ctx=>{
+  const seed=ctx.firestore();
+  await setDoc(doc(seed,'ledgers','LDR-9921'),{name:'QA Cash',group:'Assets',subgroup:'Cash in Hand'});
+  await setDoc(doc(seed,'ledgers','LDR-9922'),{name:'QA Income',group:'Income',subgroup:'Sales'});
+  await setDoc(doc(seed,'ledgers','LDR-9923'),{name:'QA Bank',group:'Assets',subgroup:'Bank Account'});
+ });
+ const data={branch:'A',incomeId:'LDR-9922',cashId:'LDR-9921',bankId:'LDR-9923',updatedBy:'admin',updatedAt:serverTimestamp()};
+ const ref=doc(db,'accounting_branch_mappings','BRN-0001');
+ await assertFails(setDoc(ref,{...data,branch:'B'}));
+ await assertFails(setDoc(ref,{...data,cashId:'LDR-9922'}));
+ await assertFails(setDoc(ref,{...data,bankId:'LDR-9921'}));
+ await assertFails(setDoc(doc(branch(),'accounting_branch_mappings','BRN-0001'),{...data,updatedBy:'branch'}));
+ await assertSucceeds(setDoc(ref,data));
+ await assertSucceeds(getDoc(ref));
+ await assertFails(getDoc(doc(branch(),'accounting_branch_mappings','BRN-0001')));
+ await assertFails(deleteDoc(ref));
+});

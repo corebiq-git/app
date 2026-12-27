@@ -70,8 +70,8 @@ test('authentication and shared design tokens remain present',()=>{
  const core=read('css/corebiq.css'),ui=read('css/care-ui-standards.css'),auth=read('css/sign-in.css');
  assert.ok(core.includes('care-ui-standards.css'));
  for(const k of ['--care-ui-primary','--care-ui-success','--care-ui-radius','--care-ui-border'])assert.ok(ui.includes(k));
- for(const c of ['.auth-input','.auth-submit','.remember-option','.password-toggle','.welcome-brand','.welcome-powered'])assert.ok(auth.includes(c));
- assert.ok(html.includes('class="welcome-brand"')&&html.includes('class="welcome-powered"'),'Missing welcome branding');
+ for(const c of ['.auth-input','.auth-submit','.remember-option','.password-toggle','.welcome-brand','.sign-in-footer'])assert.ok(auth.includes(c));
+ assert.ok(html.includes('class="welcome-brand"')&&html.includes('class="sign-in-footer"')&&html.includes('alt="Powered by CM"'),'Missing welcome branding');
  assert.ok(auth.length<15000,'Duplicated auth CSS has returned');
 });
 test('public bookings have bounded submission and stable database configuration',()=>{

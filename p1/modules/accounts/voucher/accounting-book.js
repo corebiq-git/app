@@ -1,6 +1,6 @@
 
 import {auth,db} from '../../../js/firebase-config.js';
-import {collection,doc,query,orderBy,documentId,limit,startAfter,getDocsFromServer,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import {collection,doc,query,orderBy,documentId,limit,startAfter,getDocsFromServer,getDocFromServer,setDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import {reserveNextDocumentIds} from '../../../js/document-ids.js';
 import {moneyPaise,makeReport,proposePatientPosting} from '../../../js/accounting-engine.mjs';
 
@@ -16,7 +16,7 @@ function init(){
  const reportStatus=s=>{$('report-status').textContent=s};
  const uid=auth.currentUser?.uid;
  const check=()=>{if(!uid||auth.currentUser?.uid!==uid||window.currentUser?.role!=='admin')throw Error('Administrator session changed. Reopen module.');};
- let accounts=[], source=null, lastRows=null, reportName='', busy=false, batchPreview=[];
+ let accounts=[], source=null, lastRows=null, reportName='', busy=false, batchPreview=[], branchIds=new Map();
  const typeMap={Sales:'Sales',Receipt:'Receipt',Payment:'Payment',Expense:'Payment'};
  root.hidden=false;
  $('date').value=$('to').value=today();$('from').value=today().slice(0,8)+'01';
@@ -47,6 +47,8 @@ function init(){
    for(const a of masters)if(['patients','staff','therapists'].includes(a.sourceCollection))mapped.push({id:a.id,label:a.id+' · '+(a.name||a.sourceId),name:a.name||a.sourceId,group:a.sourceCollection==='patients'?'Assets':'Liability',subgroup:a.sourceCollection==='patients'?'Sundry Debtors':'Sundry Creditors',opening:0,sourceCollection:a.sourceCollection,sourceId:a.sourceId});
    accounts=mapped.sort((a,b)=>a.name.localeCompare(b.name));
    for(const id of ['debit','credit','account'])fill($(id),accounts,'Select ledger');
+   branchIds=new Map();
+   for(const branch of branches){if(!branch.name)continue;branchIds.set(branch.name,branchIds.has(branch.name)?null:branch.id);}
    const branchOptions=[...new Set(branches.map(b=>b.name).filter(Boolean))].sort().map(name=>({id:name,label:name}));
    fill($('branch'),branchOptions,'Select branch');
    fill($('batch-branch'),branchOptions,'Select branch');
@@ -122,6 +124,40 @@ function init(){
  }
  for(const id of ['batch-branch','batch-income','batch-cash','batch-bank','from','to'])$(id).addEventListener('change',()=>clearBatch('Settings changed. Generate a new preview.'));
  const batchMapping=()=>({branch:$('batch-branch').value,income:$('batch-income').value,cash:$('batch-cash').value,bank:$('batch-bank').value});
+
+ function mappingBranchId(){
+   const name=$('batch-branch').value,id=branchIds.get(name);
+   if(!name||!id)throw Error('Select a registered branch with a unique name.');
+   return id;
+ }
+ $('mapping-load').onclick=async()=>{
+   if(busy)return;busy=true;$('mapping-load').disabled=true;clearBatch('Reading saved mapping…');
+   try{
+     check();const id=mappingBranchId(),name=$('batch-branch').value;
+     const snap=await getDocFromServer(doc(db,'accounting_branch_mappings',id));check();
+     if($('batch-branch').value!==name)throw Error('Branch selection changed.');
+     if(!snap.exists())throw Error('No saved mapping for this branch.');
+     const data=snap.data();
+     if(data.branch!==name)throw Error('Branch name changed. Verify and save a new mapping.');
+     for(const key of ['income','cash','bank']){
+       const select=$('batch-'+key),value=data[key+'Id']||'';
+       select.value=Array.from(select.options).some(o=>o.value===value)?value:'';
+     }
+     const missing=['income','cash','bank'].filter(k=>data[k+'Id']&&!$('batch-'+k).value);
+     clearBatch(missing.length?'Saved mapping loaded, but '+missing.join(', ')+' requires review.':'Saved mapping loaded. Preview entries before posting.');
+   }catch(e){clearBatch(e.message);}finally{busy=false;$('mapping-load').disabled=false;}
+ };
+ $('mapping-save').onclick=async()=>{
+   if(busy)return;busy=true;$('mapping-save').disabled=true;clearBatch('');
+   try{
+     check();const id=mappingBranchId(),m=batchMapping();
+     if(!(m.income||m.cash||m.bank))throw Error('Select at least one accounting ledger.');
+     if(new Set([m.income,m.cash,m.bank].filter(Boolean)).size!==[m.income,m.cash,m.bank].filter(Boolean).length)throw Error('Choose distinct accounting ledgers.');
+     if(!window.confirm('Save these ledger mappings for '+m.branch+'? This does not post any transactions.'))return;
+     await setDoc(doc(db,'accounting_branch_mappings',id),{branch:m.branch,incomeId:m.income,cashId:m.cash,bankId:m.bank,updatedBy:uid,updatedAt:serverTimestamp()});check();
+     clearBatch('Branch mapping saved. Preview and confirm the entries before posting.');
+   }catch(e){clearBatch(e.message);}finally{busy=false;$('mapping-save').disabled=false;}
+ };
  const samePosting=(a,b)=>a&&b&&['sourceId','date','type','branch','debitId','creditId','amountPaise','narration'].every(k=>a[k]===b[k]);
  $('batch-preview').onclick=async()=>{
    if(busy)return;busy=true;$('batch-preview').disabled=true;clearBatch('Reading unposted patient transactions…');

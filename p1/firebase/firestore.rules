@@ -547,6 +547,45 @@ service cloud.firestore {
         && (request.resource.data.sourceId == '' || validSource(request.resource.data));
       allow update, delete: if false;
     }
+
+    // Explicitly approved ledger defaults only; saving a mapping never posts money.
+    match /accounting_branch_mappings/{branchId} {
+      function validMappingLedger(id, group, subgroups) {
+        let ledger = get(/databases/$(database)/documents/ledgers/$(id)).data;
+        return id is string && id.size() <= 200 && id.matches('^[^/]+
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['voucherId'])
+        && request.resource.data.voucherId is string
+        && request.resource.data.voucherId.matches('^VCH-[0-9]{4,}$')
+        && !exists(/databases/$(database)/documents/accounting_vouchers/$(request.resource.data.voucherId))
+        && getAfter(/databases/$(database)/documents/accounting_vouchers/$(request.resource.data.voucherId)).data.sourceId == sourceId;
+      allow update, delete: if false;
+    }
+
+  }
+})
+          && ledger.group == group
+          && (subgroups.size() == 0 || ledger.get('subgroup', ledger.get('category','')) in subgroups);
+      }
+      function optionalMappingLedger(id, group, subgroups) {
+        return id is string && (id == '' || validMappingLedger(id, group, subgroups));
+      }
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['branch','incomeId','cashId','bankId','updatedBy','updatedAt'])
+        && request.resource.data.keys().hasAll(['branch','incomeId','cashId','bankId','updatedBy','updatedAt'])
+        && request.resource.data.branch is string
+        && get(/databases/$(database)/documents/branches/$(branchId)).data.name == request.resource.data.branch
+        && (request.resource.data.incomeId != '' || request.resource.data.cashId != '' || request.resource.data.bankId != '')
+        && optionalMappingLedger(request.resource.data.incomeId,'Income',[])
+        && optionalMappingLedger(request.resource.data.cashId,'Assets',['Cash in Hand','Cash-in-Hand'])
+        && optionalMappingLedger(request.resource.data.bankId,'Assets',['Bank Account','Bank Accounts'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /accounting_voucher_links/{sourceId} {
       allow read: if isAdmin();
       allow create: if isAdmin()
