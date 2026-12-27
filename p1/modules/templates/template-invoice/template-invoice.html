@@ -74,6 +74,97 @@
     @media screen and (max-width:520px){
       #invoice-container:not(.care-a4-scaled-page):not(.pdf-export-mode) .invoice-content-grid{grid-template-columns:minmax(0,1fr)!important}
     }
+    
+    /* Reference-matched patient and invoice cards. Values remain editable and dynamic. */
+    #invoice-container .invoice-content-grid,
+    #invoice-container.care-a4-scaled-page .invoice-content-grid,
+    #invoice-container.pdf-export-mode .invoice-content-grid{
+      grid-template-columns:minmax(0,45fr) minmax(0,55fr)!important;
+      gap:4mm!important;align-items:stretch
+    }
+    #invoice-container .patient-panel,
+    #invoice-container .invoice-panel{
+      background:#f5f7fa;border:1px solid #e0e5eb;border-radius:7px;
+      padding:3mm!important;gap:3mm;min-width:0
+    }
+    #invoice-container .patient-report-section{
+      background:transparent;border:0;padding:0!important;box-shadow:none;flex:1
+    }
+    #invoice-container .patient-report-section>.grid{
+      gap:2.5mm;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch
+    }
+    #invoice-container .patient-report-field{
+      background:#fff;border:1px solid #e5e9ee;border-radius:5px;
+      padding:2.5mm!important;min-width:0
+    }
+    #invoice-container .patient-report-label{
+      color:#647180!important;font-size:7.5pt;line-height:1.35;
+      letter-spacing:.35px;margin-bottom:1.5mm;font-weight:700
+    }
+    #invoice-container .patient-report-value{
+      display:block;width:100%;min-width:0;color:#27313c;
+      font-size:9pt;line-height:1.45;overflow-wrap:anywhere
+    }
+    #invoice-container .patient-report-detail{min-height:27mm;font-weight:400}
+    #invoice-container .patient-report-field:last-child{gap:1.5mm 3mm;align-items:center}
+    #invoice-container #client-phone-row,#invoice-container #client-email-row{font-size:8pt}
+    #invoice-container #invoice-meta{
+      background:#eaf2fc;border:1px solid #d6e2ef;border-radius:6px;
+      gap:2mm;padding:3mm!important;font-size:9pt
+    }
+    #invoice-container #invoice-meta>span:nth-child(odd){color:#526477;font-weight:650}
+    #invoice-container #invoice-meta>span:nth-child(even){
+      padding:1mm 1.8mm;margin:0;background:#fff;border-radius:4px;
+      color:#1c2e45;font-weight:750
+    }
+    #invoice-container #invoice-table{
+      border:0;border-radius:0;background:transparent;border-collapse:collapse;overflow:visible
+    }
+    #invoice-container #invoice-table thead,
+    #invoice-container #invoice-table thead th{
+      background:transparent!important;color:#687584!important
+    }
+    #invoice-container #invoice-table thead th{
+      border-bottom:1px solid #d9e0e8;padding:2.5mm 1mm!important;
+      font-size:7pt;font-weight:750;letter-spacing:.25px
+    }
+    #invoice-container #invoice-table tbody tr,
+    #invoice-container #invoice-table tbody tr:nth-child(even){background:transparent}
+    #invoice-container #invoice-table tbody td{
+      border-bottom:1px solid #e2e7ed;color:#27313c
+    }
+    #invoice-container #invoice-table tbody tr:last-child td{border-bottom:0}
+    #invoice-container #invoice-table td:first-child input:first-child{font-weight:650}
+    #invoice-container .invoice-financial-grid>section{
+      background:#fff;border:1px solid #e1e6ec;border-radius:7px;padding:3mm!important
+    }
+    #invoice-container .fee-summary-title{
+      color:#233247;font-size:10pt;font-weight:800;margin:0 0 2.5mm
+    }
+    #invoice-container .invoice-financial-grid>section>div:last-child{
+      background:transparent;margin:0;padding:1mm 0 0;border-radius:0
+    }
+    #invoice-container #total-label{color:#233247!important;font-size:9pt}
+    #invoice-container #total-amount:not([style*="important"]){color:#172c47!important;font-size:12pt}
+    #invoice-container .invoice-financial-grid>section>.h-px{background:#e2e7ee}
+    #invoice-container .invoice-signature-grid{
+      display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4mm!important
+    }
+    #invoice-container .invoice-signature-grid>div:first-child{
+      display:flex;grid-column:auto;min-width:0
+    }
+    #invoice-container .invoice-signature-grid>div:last-child{grid-column:auto;min-width:0}
+    #invoice-container #bank-details-container{
+      flex-direction:row;align-items:center;justify-content:space-between;
+      background:#f5f7fa;padding:2.5mm!important
+    }
+    #invoice-container #bank-details-container .bank-details-copy{flex:1 1 0;width:auto}
+    #invoice-container #upi-qr-container{width:23mm;height:23mm;align-self:center}
+    @media screen and (max-width:520px){
+      #invoice-container:not(.care-a4-scaled-page):not(.pdf-export-mode) .invoice-content-grid,
+      #invoice-container:not(.care-a4-scaled-page):not(.pdf-export-mode) .invoice-signature-grid{grid-template-columns:minmax(0,1fr)!important}
+    }
+
     </style>
 </head>
 <body class="py-0 sm:py-6 px-0 sm:px-4">
@@ -154,7 +245,6 @@
             <div class="invoice-heading-row"><h1 class="patient-report-title">Patient Report cum Invoice / Receipt</h1>                    </div>
             <div class="invoice-content-grid">
                 <div class="patient-panel">
-                <h2 class="invoice-column-title">Patient Details</h2>
                 <section class="patient-report-section mb-4 rounded-xl border border-gray-100 bg-white p-3">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
                         <div class="patient-report-field">
@@ -209,30 +299,10 @@
                         <div id="appointment-status" class="font-semibold text-gray-700"></div>
                     </div>
                 </section>
-                <div id="bank-details-container" class="p-2.5 bg-transparent rounded-xl border border-gray-200 flex items-center justify-between gap-2">
-                        <div class="bank-details-copy flex-1 text-[11px] space-y-0.5">
-                            <h3 class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1">Bank Details</h3>
-                            <div id="account-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-name" class="font-bold text-gray-800" data-no-translate></span></div>
-                            <div id="bank-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Bank Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="bank-name" class="font-semibold text-gray-800"></span></div>
-                            <div id="account-number-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Account No</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-number" class="font-semibold text-gray-800"></span></div>
-                            <div id="ifsc-code-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">IFSC</span><span class="bank-detail-colon text-gray-500">:</span><span id="ifsc-code" class="font-semibold text-gray-800"></span></div>
-                            <div id="upi-detail-row" class="bank-detail-row mt-1 pt-0.5 border-t border-gray-200/60">
-                                <span class="bank-detail-label text-gray-500">UPI ID</span>
-                                <span class="bank-detail-colon text-gray-500">:</span>
-                                <span id="upi-id" class="font-bold text-green-700"></span>
-                            </div>
-                        </div>
-                        
-                        <!-- Auto-generated UPI QR Code Box -->
-                        <div id="upi-qr-container" class="w-20 h-20 bg-white p-1 border border-gray-200 rounded-lg shadow-sm flex flex-col items-center justify-center flex-shrink-0">
-                            <img id="upi-qr" alt="UPI QR Code" class="w-full h-full object-contain" hidden>
-                            <span class="text-[7px] text-gray-400 uppercase tracking-wider font-bold">Scan to Pay</span>
-                        </div>
-                    </div>
+                
                 </div>
 
                 <div class="invoice-panel">
-                <h2 class="invoice-column-title">Invoice Details</h2>
                 <div id="invoice-meta" class="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
                         <span>Invoice No:</span>
                         <span id="invoice-no" contenteditable="true" data-placeholder="Invoice number" aria-label="Invoice number"></span>
@@ -307,6 +377,26 @@
             <section class="invoice-signature-grid grid grid-cols-12 gap-4 items-end mt-2">
                 <!-- Left Column: Bank Details & UPI -->
                 <div class="col-span-12 sm:col-span-7 flex flex-col gap-2">
+                    <div id="bank-details-container" class="p-2.5 bg-transparent rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                        <div class="bank-details-copy flex-1 text-[11px] space-y-0.5">
+                            <h3 class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1">Bank Details</h3>
+                            <div id="account-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-name" class="font-bold text-gray-800" data-no-translate></span></div>
+                            <div id="bank-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Bank Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="bank-name" class="font-semibold text-gray-800"></span></div>
+                            <div id="account-number-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Account No</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-number" class="font-semibold text-gray-800"></span></div>
+                            <div id="ifsc-code-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">IFSC</span><span class="bank-detail-colon text-gray-500">:</span><span id="ifsc-code" class="font-semibold text-gray-800"></span></div>
+                            <div id="upi-detail-row" class="bank-detail-row mt-1 pt-0.5 border-t border-gray-200/60">
+                                <span class="bank-detail-label text-gray-500">UPI ID</span>
+                                <span class="bank-detail-colon text-gray-500">:</span>
+                                <span id="upi-id" class="font-bold text-green-700"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Auto-generated UPI QR Code Box -->
+                        <div id="upi-qr-container" class="w-20 h-20 bg-white p-1 border border-gray-200 rounded-lg shadow-sm flex flex-col items-center justify-center flex-shrink-0">
+                            <img id="upi-qr" alt="UPI QR Code" class="w-full h-full object-contain" hidden>
+                            <span class="text-[7px] text-gray-400 uppercase tracking-wider font-bold">Scan to Pay</span>
+                        </div>
+                    </div>
 
 
                 </div>
