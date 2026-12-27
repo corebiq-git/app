@@ -26,6 +26,8 @@ export async function getDocsPaged(collectionRef, constraints = [], orderFields 
 }
 
 // Coalesce concurrent identical reads only; never cache completed snapshots.
+const auditMetrics={requests:0,coalesced:0,completed:0,failed:0,totalDurationMs:0};
+export function readAuditMetrics(){return {...auditMetrics};}
 const pending = new Map();
 const directoryCache = new Map();
 const DIRECTORY_TTL = 30000;
@@ -36,6 +38,7 @@ function invalidateDirectory() {
 }
 auth.onAuthStateChanged(() => {
     pending.clear();
+    Object.keys(auditMetrics).forEach(k=>auditMetrics[k]=0);
     invalidateDirectory();
 });
 window.addEventListener('care:directory-changed', () => {
@@ -70,11 +73,13 @@ export function sharedRead(key, loader) {
     const profile = window.currentUser;
     if (!uid || !profile) return Promise.resolve().then(loader);
     const scoped = JSON.stringify([uid, profile.role, profile.branch, key]);
-    if (pending.has(scoped)) return pending.get(scoped);
+    if (pending.has(scoped)) {auditMetrics.coalesced++;return pending.get(scoped);}
+    auditMetrics.requests++;
+    const started=performance.now();
     const request = Promise.resolve().then(loader);
     pending.set(scoped, request);
     const release = () => { if (pending.get(scoped) === request) pending.delete(scoped); };
-    request.then(release, release);
+    request.then(()=>{auditMetrics.completed++;auditMetrics.totalDurationMs+=Math.round(performance.now()-started);release();},()=>{auditMetrics.failed++;release();});
     return request;
 }
 export function readBranches(ordered = false) {

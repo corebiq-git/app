@@ -7,6 +7,14 @@ const sources=files.filter(f=>/\.(css|html|js|mjs|cjs)$/.test(f));
 const contents=new Map(sources.map(f=>[f,fs.readFileSync(f,'utf8')]));
 const findings=[];const add=(category,f,line,message)=>findings.push({category,file:path.relative(root,f),line,message});
 for(const [f,s] of contents){
+ if(f.endsWith('.css')){
+  const seen=new Set();
+  for(const m of s.matchAll(/(?:^|})\s*([^{}@]+)\{/g)){
+   const selector=m[1].trim().replace(/\s+/g,' ');
+   if(seen.has(selector))add('CSS',f,s.slice(0,m.index).split('\n').length,'Repeated selector candidate: '+selector.slice(0,180));
+   seen.add(selector);
+  }
+ }
  const lines=s.split('\n');
  lines.forEach((l,i)=>{
   if(f.endsWith('.css')&&/!important/.test(l))add('CSS',f,i+1,'Review important declaration');

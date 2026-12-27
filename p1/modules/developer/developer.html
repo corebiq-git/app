@@ -5,7 +5,7 @@
         <section class="developer-card developer-wide" id="developer-system-audit" hidden>
 <h2>System Audit</h2><p>Read-only diagnostics. Repository scans run in GitHub Actions; collection counts may incur Firestore charges.</p>
 <div class="developer-migration-actions"><button class="developer-action" id="developer-audit-run" type="button">Run live audit</button><button class="developer-action" id="developer-audit-export" type="button" disabled>Export JSON</button><a class="developer-action" href="https://github.com/corebiq-git/app/actions" target="_blank" rel="noopener noreferrer">Repository audits &amp; tests</a></div>
-<p id="developer-audit-status" role="status"></p><div id="developer-audit-results"></div><h3>Audit history (this session)</h3><div id="developer-audit-history"></div>
+<p id="developer-audit-status" role="status"></p><div id="developer-audit-results"></div><h3>Runtime query monitoring</h3><p>Shared read helper only; not total billed reads.</p><div id="developer-audit-runtime"></div><h3>Repository report</h3><p>Import the system-audit.json artifact from GitHub Actions. Findings are not automatically verified by this browser.</p><input type="file" id="developer-audit-import" accept=".json,application/json"><div id="developer-audit-repository"></div><button class="developer-action" id="developer-audit-csv" type="button">Export CSV</button><button class="developer-action" id="developer-audit-print" type="button">Print audit</button><h3>Audit history (this browser)</h3><div id="developer-audit-history"></div>
 </section>
         <section data-section="subscription" class="developer-card" hidden>
             <h2>Plan &amp; Subscription</h2>

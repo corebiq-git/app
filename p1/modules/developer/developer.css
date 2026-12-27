@@ -58,3 +58,5 @@
 @media(max-width:340px) {
  #developer-module .developer-visibility {grid-template-columns:minmax(0,1fr)}
 }
+
+@media print { #developer-module .developer-card:not(#developer-system-audit), #developer-system-audit button, #developer-system-audit input, #developer-system-audit a {display:none;} #developer-system-audit {box-shadow:none;} }

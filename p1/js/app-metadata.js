@@ -21,7 +21,7 @@ export const APP_METADATA = Object.freeze({
         'view-attendance': 'modules/hr/attendance/attendance.html',
         'view-payroll': 'modules/hr/payroll/payroll.html',
         'view-users': 'modules/settings/users/users.html',
-        'view-developer': 'modules/settings/developer/developer.html',
+        'view-developer': 'modules/developer/developer.html',
         'view-usage': 'modules/settings/usage/usage.html',
         'view-company': 'modules/settings/company/company.html',
         'view-letterhead': 'modules/templates/template-letterhead/template-letterhead.html',

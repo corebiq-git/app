@@ -1,3 +1,5 @@
+import { getAuth } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
+import { readAuditMetrics } from '../../js/firebase-reads.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
 
 const root = document.getElementById('developer-module');
@@ -306,7 +308,7 @@ function mountDateMigration() {
         busy=true; dry.disabled=next.disabled=apply.disabled=true;
         status.textContent='Checking batch…';
         try {
-            const { migrateTransactionDates } = await import('../../../js/transaction-date-migration.js');
+            const { migrateTransactionDates } = await import('../../js/transaction-date-migration.js');
             const report = await migrateTransactionDates({apply:mode,after:cursor});
             cursor=report.nextCursor;
             for(const key of Object.keys(totals)) totals[key]+=Array.isArray(report[key])?report[key].length:report[key];
@@ -333,8 +335,12 @@ try {
         : error.message || 'Unable to open the Developer Workspace.');
 }
 
-const auditHistory = [];
+let auditHistory = [];
 let latestAudit = null;
+let repositoryReport = null;
+const historyKey = () => 'care-audit-history-v1:' + (getAuth().currentUser?.uid || '');
+function restoreHistory(){try{auditHistory=JSON.parse(localStorage.getItem(historyKey())||'[]');if(!Array.isArray(auditHistory))auditHistory=[];}catch{auditHistory=[];}renderPairs('audit-history',auditHistory.map(x=>[String(x.at),String(x.available)+'/'+String(x.total)+' counts available']));}
+if(workspace?.role==='developer')restoreHistory();
 const auditRun = byId('audit-run');
 auditRun.addEventListener('click', async () => {
  if(workspace?.role !== 'developer' || auditRun.disabled) return;
@@ -347,6 +353,8 @@ auditRun.addEventListener('click', async () => {
   latestAudit={...data,performance:{resourceEntries:resources.length,observedTransferBytes:resources.reduce((n,r)=>n+(r.transferSize||0),0),navigationDurationMs:nav?.duration??null}};
   auditHistory.unshift({at:data.at,available:data.counts.filter(x=>x.count!==null).length,total:data.counts.length});
   if(auditHistory.length>20)auditHistory.pop();
+  try{localStorage.setItem(historyKey(),JSON.stringify(auditHistory));}catch{}
+  renderRuntime();
   const pairs=[['Database',data.database],...data.counts.map(x=>[x.collection,x.count===null?'Unavailable':number.format(x.count)]),['Observed resource entries',resources.length],['Observed transfer bytes (not total billing)',latestAudit.performance.observedTransferBytes],['Navigation duration (ms)',latestAudit.performance.navigationDurationMs??'Unavailable']];
   renderPairs('audit-results',pairs);
   renderPairs('audit-history',auditHistory.map(x=>[date.format(new Date(x.at)),x.available+'/'+x.total+' counts available']));
@@ -356,6 +364,27 @@ auditRun.addEventListener('click', async () => {
 });
 byId('audit-export').addEventListener('click',()=>{
  if(workspace?.role!=='developer'||!latestAudit)return;
- const url=URL.createObjectURL(new Blob([JSON.stringify(latestAudit,null,2)],{type:'application/json'}));
+ const url=URL.createObjectURL(new Blob([JSON.stringify({live:latestAudit,repository:repositoryReport,runtime:readAuditMetrics()},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='care-system-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+
+function renderRuntime(){const m=readAuditMetrics();renderPairs('audit-runtime',Object.entries(m).map(([k,v])=>[k,String(v)]));}
+if(workspace?.role==='developer')renderRuntime();
+byId('audit-import').addEventListener('change',async e=>{
+ if(workspace?.role!=='developer')return;
+ try{
+ const f=e.target.files[0];if(!f||f.size>5000000)throw Error();
+ const r=JSON.parse(await f.text());
+ if(!Array.isArray(r.findings)||r.findings.length>50000)throw Error();
+ repositoryReport={at:String(r.at||''),commit:String(r.commit||''),findings:r.findings.map(x=>({category:String(x.category||''),file:String(x.file||''),line:Number(x.line)||null,message:String(x.message||'')}))};
+ const counts={};for(const x of repositoryReport.findings)counts[x.category]=(counts[x.category]||0)+1;
+ renderPairs('audit-repository',[['Commit',repositoryReport.commit],['Scanned at',repositoryReport.at],...Object.entries(counts),...repositoryReport.findings.slice(0,100).map(x=>[x.file+':'+(x.line||''),x.message])]);
+ }catch{put('audit-status','Invalid or oversized repository report.');}
+});
+byId('audit-csv').onclick=()=>{
+ if(workspace?.role!=='developer')return;
+ const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r\n]/,"'$&").replaceAll('"','""')+'"';
+ const rows=[['Category','File or collection','Line','Result'],...(repositoryReport?.findings||[]).map(x=>[x.category,x.file,x.line,x.message]),...(latestAudit?.counts||[]).map(x=>['Collection',x.collection,'',x.count??'Unavailable'])];
+ const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='care-audit.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+byId('audit-print').onclick=()=>{if(workspace?.role==='developer')window.print();};
