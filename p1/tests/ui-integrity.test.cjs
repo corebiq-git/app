@@ -230,3 +230,28 @@ test('receipt styles are isolated and touch zoom is enabled',()=>{
  assert.ok(!/^\s*(?:body|:root|\*)\s*\{/m.test(css));
  assert.ok(read('css/corebiq.css').includes('touch-action: pan-x pan-y pinch-zoom'));
 });
+
+test('first-open logo reveal is independent of onboarding and never loops on refresh',()=>{
+ const vm=require('node:vm');
+ const index=read('index.html');
+ const page=read('components/logo-reveal.html');
+ const gate=index.match(/<script>\s*\(function\(\)\{[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
+ function run(url,initial={},blocked=false){
+   const map=new Map(Object.entries(initial)), redirects=[];
+   const storage={getItem:key=>{if(blocked)throw Error('storage disabled');return map.get(key)||null},setItem:(key,value)=>{if(blocked)throw Error('storage disabled');map.set(key,value)}};
+   vm.runInNewContext(gate,{URL,location:{href:url,replace:value=>redirects.push(value)},localStorage:storage,sessionStorage:storage});
+   return {redirects,map};
+ }
+ const app='https://app.corebiq.com/p1/index.html';
+ assert.deepEqual(run(app).redirects,['./components/logo-reveal.html']);
+ assert.deepEqual(run(app,{'care-welcome-v1':'1'}).redirects,['./components/logo-reveal.html']);
+ assert.deepEqual(run(app,{'care-logo-reveal-v1':'1'}).redirects,['./components/splash-screen.html']);
+ assert.deepEqual(run(app,{'care-logo-reveal-v1':'1','care-welcome-v1':'1'}).redirects,[]);
+ assert.deepEqual(run(app+'?logo=done').redirects,['./components/splash-screen.html']);
+ assert.deepEqual(run(app,{},true).redirects,[]);
+ assert.ok(exists('assets/logo-video.mp4'));
+ assert.ok(page.includes('autoplay muted playsinline')&&page.includes('addEventListener(\'ended\',finish)'));
+ assert.ok(page.includes('addEventListener(\'error\',finish)')&&page.includes('setTimeout(finish,10000)'));
+ assert.ok(read('sw.js').includes('./components/logo-reveal.html'));
+ assert.ok(read('sw.js').includes("url.pathname.endsWith('/assets/logo-video.mp4')"));
+});

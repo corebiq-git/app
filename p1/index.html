@@ -19,16 +19,28 @@
 <link rel="stylesheet" href="css/app-lock.css?v=20261227-1">
 <script>
 (function(){
-  var url=new URL(location.href),key='care-welcome-v1';
-  try{
-    if(url.searchParams.get('welcome')==='done'){
-      try{localStorage.setItem(key,'1')}catch(e){}
-      try{sessionStorage.setItem(key,'1')}catch(e){}
-      return;
-    }
-    var seen=localStorage.getItem(key)==='1'||sessionStorage.getItem(key)==='1';
-    if(!seen) location.replace('./components/splash-screen.html');
-  }catch(e){/* Storage unavailable: keep the regular login flow usable. */}
+  var url=new URL(location.href),key='care-welcome-v1',revealKey='care-logo-reveal-v1';
+  // Separate markers: existing users get the new reveal once without repeating onboarding.
+  function remember(name){
+    try{localStorage.setItem(name,'1')}catch(e){}
+    try{sessionStorage.setItem(name,'1')}catch(e){}
+  }
+  function seen(name){
+    var readable=false,found=false;
+    try{found=localStorage.getItem(name)==='1';readable=true}catch(e){}
+    try{found=sessionStorage.getItem(name)==='1'||found;readable=true}catch(e){}
+    // Do not redirect indefinitely if both storage mechanisms are unavailable.
+    return found||!readable;
+  }
+  if(url.searchParams.get('welcome')==='done')remember(key);
+  if(url.searchParams.get('logo')==='done')remember(revealKey);
+  else if(!seen(revealKey)){
+    location.replace('./components/logo-reveal.html');
+    return;
+  }
+  if(url.searchParams.get('welcome')!=='done'&&!seen(key)){
+    location.replace('./components/splash-screen.html');
+  }
 })();
 </script>
 <style>html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}</style>

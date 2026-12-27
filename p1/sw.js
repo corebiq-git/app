@@ -1,9 +1,9 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v149-css-audit`;
+const CACHE = `${CACHE_PREFIX}v150-logo-reveal`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
-    "./components/splash-screen.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
+    "./components/splash-screen.html", "./components/logo-reveal.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
     "./assets/app-icon.png?v=1.002", "./assets/header-square-logo.svg", "./assets/logo-client.png",
     "./assets/logo-client-display.png", "./assets/document-logo.webp",
     "./assets/name-client-display.png", "./assets/logo.png",
@@ -61,6 +61,10 @@ self.addEventListener("fetch", event => {
     if (request.method !== "GET") return;
     const url = new URL(request.url);
     if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+
+    // Leave the reveal MP4 to the browser/network: native byte-range playback
+    // must not receive a cached full response or cache a partial (206) response.
+    if (url.pathname.endsWith('/assets/logo-video.mp4')) return;
 
     // HTML, JavaScript, CSS and JSON are network-first, preventing stale
     // deployments and mismatched bundles. Cache serves offline fallback only.
