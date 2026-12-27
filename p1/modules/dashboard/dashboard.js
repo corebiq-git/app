@@ -1100,10 +1100,10 @@ window.fetchDashboardData = async function() {
             received+=paid;due+=fee-paid;
         }
         const formatDashboardMoney=amount=>window.formatCorebiqCurrency?window.formatCorebiqCurrency(amount/100):'₹'+(amount/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-        document.getElementById('dashboardFeeRevenue').textContent=invalid||issues||!receiptsAvailable?'—':formatDashboardMoney(revenue);
-        for(const [id,value] of [['dashboardFeeReceived',received],['dashboardFeeDue',due]])document.getElementById(id).textContent=invalid||issues||!receiptsAvailable?'—':formatDashboardMoney(value);
+        document.getElementById('dashboardFeeRevenue').textContent=invalid===billableAppointments.length&&invalid>0?'—':formatDashboardMoney(revenue);
+        for(const [id,value] of [['dashboardFeeReceived',received],['dashboardFeeDue',due]])document.getElementById(id).textContent=!receiptsAvailable||(billableAppointments.length>0&&invalid+issues===billableAppointments.length)?'—':formatDashboardMoney(value);
         const warning=document.getElementById('dashboardFeeWarning');
-        if(warning){warning.hidden=false;warning.textContent=!receiptsAvailable?'Linked receipts unavailable. Check permissions and indexes.':invalid||issues?(invalid+issues)+' appointment(s) require fee or receipt reconciliation. Revenue, received and due withheld.':'Received and due reflect linked receipts for appointments on this date, including receipts recorded on other dates.';}
+        if(warning){warning.hidden=false;warning.textContent=!receiptsAvailable?'Revenue shows valid appointment fees only; linked receipts unavailable. Received and due unavailable.':invalid||issues?(invalid+issues)+' appointment(s) require reconciliation. Revenue includes valid fees; received and due include only '+(billableAppointments.length-invalid-issues)+' reconciled appointment(s). Partial totals, not final accounts.':'Received and due reflect linked receipts for appointments on this date, including receipts recorded on other dates.';}
         const activity = [
             ...appointments.map(x=>({title:'Appointment · '+(x.status||'Pending'), branch:x.branch, time:x.updatedAt||x.createdAt, target:'view-appointments', icon:'calendar-check'})),
             ...[...attendanceByEmployee.values()].map(x=>({title:'Attendance · '+(x.status||'Recorded'), branch:x.branch, time:x.updatedAt||x.createdAt, target:'view-attendance', icon:'user-check'})),
