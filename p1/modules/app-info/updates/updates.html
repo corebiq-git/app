@@ -11,8 +11,21 @@
 .care-info .care-info-link:focus-visible{outline:2px solid var(--info-blue);outline-offset:3px}
 @media(max-width:600px){.care-info{padding:8px 0 24px}.care-info article{padding:15px}}
 @media print{.care-info article{box-shadow:none}.care-info .care-info-link{display:none}}
-</style></head>
-<body><section class="module-container care-info" aria-labelledby="care-info-heading"><h1 id="care-info-heading">App Updates</h1><p class="intro">The latest changes are published through the connected GitHub repository.</p><article><h2>Current deployment</h2><p>The exact revision on your device depends on the last completed GitHub Pages deployment and its service-worker refresh.</p></article>
-<article><h2>Update process</h2><p>Use the app refresh action to fetch the newest application files. Unsaved form entries may be lost on refresh.</p></article>
-<article><h2>Release checks</h2><p>Security-rule tests and GitHub Pages builds are checked independently. A successful build does not replace real workflow testing.</p></article><a class="care-info-link" href="https://github.com/corebiq-git/app/commits/main/p0001-stracare" target="_blank" rel="noopener noreferrer">View latest commits</a></section></body>
-</html>
+
+.care-info .update-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.care-info .update-toolbar h1{margin:0}
+.care-info .update-card{display:flex;gap:12px;align-items:flex-start}
+.care-info .update-symbol{flex:0 0 36px;height:36px;display:grid;place-items:center;background:#edf4fc;color:#1261a6;border-radius:8px}
+.care-info .update-content{min-width:0;flex:1}
+.care-info .update-date{font-size:12px;color:#64748b;margin-bottom:5px}
+.care-info .update-content p{white-space:pre-wrap;overflow-wrap:anywhere;color:#172b40}
+.care-info dialog{width:min(420px,calc(100% - 32px));padding:0;border:1px solid #dbe3ec;border-radius:8px;max-height:90dvh;overflow:auto}
+.care-info dialog::backdrop{background:#172b4055}
+.care-info dialog form{display:flex;flex-direction:column}
+.care-info dialog header,.care-info .update-fields{padding:16px}
+.care-info .update-fields{display:grid;gap:8px}
+.care-info input,.care-info textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #dbe3ec;border-radius:4px;font:inherit}
+.care-info .care-form-actions{position:sticky;bottom:0;background:white;padding:12px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #dbe3ec}
+.care-info button{min-height:44px;cursor:pointer}
+.care-info [hidden]{display:none!important}
+</style></head><body><section class="module-container care-info" id="care-app-updates"><div class="update-toolbar"><h1>App Updates</h1><button class="care-info-link" id="add-app-update" type="button" hidden>+ Add Update</button></div><p class="intro">Latest announcements and improvements.</p><p id="app-update-status" role="status">Loading updates…</p><div id="app-update-list"></div><dialog id="app-update-dialog" aria-labelledby="app-update-title"><form id="app-update-form"><header><strong id="app-update-title">Add Update</strong></header><div class="update-fields"><label for="app-update-date">Date</label><input id="app-update-date" type="date" required><label for="app-update-text">Updates</label><textarea id="app-update-text" rows="5" maxlength="3000" required></textarea><p id="app-update-error" role="alert"></p></div><div class="care-form-actions"><button type="button" class="btn btn-outline" id="cancel-app-update">Cancel</button><button type="submit" class="btn btn-primary" id="save-app-update">Publish</button></div></form></dialog><script type="module" src="./updates.js"></script></section></body></html>
