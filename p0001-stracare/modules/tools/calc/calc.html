@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff"><title>CARE ADMIN Calculator</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;background:#fff;color:#172B40;font-family:Inter,Arial,sans-serif}body{display:flex;flex-direction:column;padding:12px;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.09em;color:#64748b}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:1px solid #dbe3ec;border-radius:4px;background:#f8fafc;color:#172b40;min-width:0;min-height:48px}
+button:active{background:#dcecf9}button:focus-visible{outline:2px solid #1261a6;outline-offset:2px}
+.display{flex:1;min-height:96px;border:1px solid #dbe3ec;border-radius:4px;padding:12px 14px;display:flex;justify-content:flex-end;align-items:flex-end;flex-direction:column;overflow:hidden;background:#fff}
+#expression{width:100%;font:400 13px/1.5 'Roboto Mono',monospace;color:#64748b;word-break:break-all;text-align:right;min-height:21px}
+#result{width:100%;font:500 clamp(28px,9vw,44px)/1.35 'Roboto Mono',monospace;word-break:break-all;text-align:right;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(48px,1fr);gap:7px;flex:3}
+.key-operator{color:#1261a6;background:#edf5fc}.key-clear{color:#b42332;background:#fff5f6}.key-equals{background:#1261a6;color:#fff;border-color:#1261a6}.key-equals:active{background:#103b66}
+@media(max-height:430px){body{gap:5px;padding:6px}.display{min-height:65px;padding:5px 10px}.keys{grid-auto-rows:minmax(32px,1fr);gap:4px}button{min-height:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><span>CARE ADMIN · CALCULATOR</span><span>STANDARD</span></header>
+<section class="display" aria-label="Calculation"><div id="expression" aria-live="polite"></div><output id="result" aria-live="polite">0</output></section>
+<div class="keys" role="group" aria-label="Calculator keys">
+<button class="key-clear" data-key="C">AC</button><button data-key="⌫" aria-label="Backspace">⌫</button><button data-key="%">%</button><button class="key-operator" data-key="÷">÷</button>
+<button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button class="key-operator" data-key="×">×</button>
+<button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="key-operator" data-key="−">−</button>
+<button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="key-operator" data-key="+">+</button>
+<button data-key="±">±</button><button data-key="0">0</button><button data-key=".">.</button><button class="key-equals" data-key="=">=</button>
+</div>
+<script>
+(()=>{'use strict';
+let current='0',stored=null,operator=null,reset=false,lastExpression='';
+const out=document.getElementById('result'),expr=document.getElementById('expression');
+const show=()=>{out.textContent=current;expr.textContent=stored===null?lastExpression:format(stored)+' '+operator;};
+const format=n=>Number.isFinite(n)?String(Number(n.toPrecision(12))):'Error';
+const calculate=()=>{if(stored===null||!operator)return;const b=Number(current);let n;switch(operator){case '+':n=stored+b;break;case '−':n=stored-b;break;case '×':n=stored*b;break;case '÷':n=b===0?NaN:stored/b;break;}lastExpression=format(stored)+' '+operator+' '+current+' =';current=format(n);stored=null;operator=null;reset=true;};
+const handle=key=>{if(key==='C'){current='0';stored=null;operator=null;reset=false;lastExpression='';show();return}
+if(key==='⌫'){if(reset){current='0';reset=false}else current=current.length>1?current.slice(0,-1):'0';show();return}
+if(key==='%'){current=format(Number(current)/100);show();return}
+if(key==='±'){current=format(-Number(current));show();return}
+if(key==='='){calculate();show();return}
+if(['+','−','×','÷'].includes(key)){if(current==='Error')return;if(stored!==null&&!reset)calculate();stored=Number(current);operator=key;reset=true;lastExpression='';show();return}
+if(current==='Error'){current='0';reset=false}
+if(key==='.') {if(reset){current='0';reset=false}if(!current.includes('.'))current+='.';show();return}
+if(/^\d$/.test(key)){if(reset||current==='0'){current=key;reset=false}else if(current.replace(/[-.]/g,'').length<15)current+=key;lastExpression='';show();}
+};
+document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>handle(b.dataset.key)));
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const map={'/':'÷','*':'×','-':'−','Enter':'=','Backspace':'⌫','Escape':'C'};const key=map[e.key]||e.key;if(/[0-9]/.test(key)&&key.length!==1)return;if('0123456789.+−×÷=%'.includes(key)||key==='⌫'){e.preventDefault();handle(key);}});
+show();
+})();
+</script></body></html>
