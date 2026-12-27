@@ -33,6 +33,7 @@
     #payroll-module .payroll-status[data-status="Paid"]{background:#e5f5ec;color:#08765c}
     #payroll-module .payroll-status[data-status="Approved"]{background:#eaf1ff;color:#244a8f}
     #payroll-module .payroll-record-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+    #payroll-module .payroll-person > small{display:block;color:#64748b;margin-top:8px;font-size:var(--font-xs);line-height:1.5}
     #payroll-module .payroll-amount{font-weight:700;color:#1e293b}
     #payroll-module .payroll-record-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
     #payroll-module .payroll-record-actions button{font-size:var(--font-xs);padding:8px 10px}
@@ -100,7 +101,7 @@
         <button type="button" aria-label="Close payroll form" id="payroll-close">×</button>
       </header>
       <div class="care-dialog-fields">
-        <p>Choose a staff member or therapist. Salary is calculated from monthly attendance and daily wages.</p>
+        <p>Choose a staff member or therapist. Salary is calculated from completed monthly attendance: present = 1 day, half-day = 0.5 day. Leave and unrecorded days are not payable under this daily-wage calculation.</p>
         <label for="payroll-person-search">Staff / Therapist</label>
         <div class="payroll-combobox">
           <input type="search" id="payroll-person-search" role="combobox" aria-autocomplete="list" aria-controls="payroll-person-options" aria-expanded="false" placeholder="Search by name or branch..." autocomplete="off">
@@ -112,7 +113,7 @@
         </div>
         <div id="payroll-attendance" role="status">Select a person to view monthly attendance.</div>
         <div class="payroll-calculation" aria-live="polite">
-          <div><small>Total attendance days</small><strong id="payroll-attendance-count">—</strong></div>
+          <div><small>Payable attendance days</small><strong id="payroll-attendance-count">—</strong></div>
           <div><small>Daily wages (₹)</small><strong id="payroll-daily-display">₹0.00</strong></div>
           <div><small>Calculated wages (₹)</small><strong id="payroll-calculated">₹0.00</strong></div>
         </div>
@@ -128,7 +129,7 @@
       </div>
       <footer class="care-form-actions">
         <button type="button" id="payroll-cancel">Cancel</button>
-        <button type="button" id="payroll-save">Save draft</button>
+        <button type="button" id="payroll-save" disabled>Save draft</button>
       </footer>
     </dialog>
 
