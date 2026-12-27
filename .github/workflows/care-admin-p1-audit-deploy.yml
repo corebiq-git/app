@@ -32,6 +32,18 @@ jobs:
         with:
           workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
           service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+      - name: Isolate optional payment secrets in temporary CI checkout
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const p='p1/functions/index.js', s=fs.readFileSync(p,'utf8');
+          const a=s.indexOf("const { defineSecret } = require('firebase-functions/params');"), b=s.indexOf('/** Explicit administrator-only demo load.',a);
+          if(a<0||b<=a||(s.slice(a,b).match(/exports\.\w+/g)||[]).join()!=='exports.manageRazorpayPayments')throw Error('Payment boundary changed');
+          const core=s.slice(0,a)+s.slice(b);
+          if(/RAZORPAY_KEY_|defineSecret\(/.test(core)||!core.includes('exports.getDeveloperAuditHistory'))throw Error('Unexpected core source');
+          fs.writeFileSync(p,core);
+          NODE
+          node --check p1/functions/index.js
       - name: Deploy only the read-only audit callable
         working-directory: p1
         run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue --project cmp0001-stracare --non-interactive

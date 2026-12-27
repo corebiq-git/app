@@ -60,3 +60,5 @@
 }
 
 @media print { #developer-module .developer-card:not(#developer-system-audit), #developer-system-audit button, #developer-system-audit input, #developer-system-audit a {display:none;} #developer-system-audit {box-shadow:none;} }
+
+.developer-audit-issue{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--care-border);overflow-wrap:anywhere}.developer-audit-issue select{flex-shrink:0;border-radius:var(--radius-button);max-width:100%}@media(max-width:600px){.developer-audit-issue{align-items:stretch;flex-direction:column}}
