@@ -190,7 +190,9 @@ test('document exports have functioning QR and correct seal/signature assets',()
  const invoice=read('modules/templates/template-invoice/template-invoice.js');
  assert.ok(invoice.includes('qr.toDataURL')&&invoice.includes('await invoiceQrPromise'),'Invoice UPI QR must be embedded before print');
  const qr=read('modules/accounts/qr/qr.js');
- assert.ok(qr.includes('const qrSources = [')&&qr.includes('sidebar-brand.webp'),'Payment QR must tolerate a failed CDN/logo');
+ assert.ok(qr.includes('const qrSources = [')&&qr.includes('cdnjs.cloudflare.com/ajax/libs/qrious/')&&qr.includes('cdn.jsdelivr.net/npm/qrious@')&&qr.includes('unpkg.com/qrious@')&&qr.includes('for (const src of qrSources)')&&qr.includes('QR library timed out'),'Payment QR must retry independent CDN sources');
+ assert.ok(qr.includes('logo-client-display.png')&&qr.includes('name-client-display.png')&&qr.includes('catch(logoError)')&&qr.includes("ctx.fillText('STRA CARE',width/2,83)"),'Payment QR must continue with a text header when logos fail');
+ for(const logo of ['logo-client-display.png','name-client-display.png'])assert.ok(exists('assets/'+logo),'Missing QR logo asset: '+logo);
  for(const section of ['template-report','template-letterhead']){
     const dir='modules/templates/'+section+'/';
     const javascript=read(dir+section+'.js');
