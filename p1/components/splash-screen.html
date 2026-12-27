@@ -31,6 +31,41 @@ h1{font-size:clamp(27px,7.6vw,39px);font-weight:750;letter-spacing:-.055em;line-
 @media(min-width:600px){.workspace{box-shadow:0 0 65px #24477315}}
 @media(max-height:690px) and (max-width:599px){.workspace{gap:9px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}.hero{padding:7px 0 2px}.hero h1{margin-bottom:7px}.features{gap:8px}.feature{min-height:88px;padding:7px}.art img{max-height:91px}.actions{padding-top:3px}.start{min-height:46px;padding:10px 22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Keep the action inside the visible mobile viewport, including browser chrome
+   and Android/iOS safe areas. Only the cards scroll on very short screens. */
+html,body{height:100%;margin:0}
+body{overflow:hidden}
+.workspace{
+  box-sizing:border-box;
+  height:100vh;height:100svh;height:100dvh;
+  min-height:0;max-height:none;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  gap:clamp(7px,1.25dvh,12px);
+  padding:calc(12px + env(safe-area-inset-top,0px)) clamp(14px,4.4vw,25px) calc(14px + env(safe-area-inset-bottom,0px));
+}
+.hero{min-width:0;padding:clamp(3px,1.2dvh,12px) 0 4px}
+.hero h1{margin-bottom:6px;font-size:clamp(24px,7vw,37px)}
+.hero p{font-size:clamp(12px,3.5vw,16px);line-height:1.35}
+.features{
+  min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior-y:contain;scrollbar-width:none;
+  grid-template-rows:repeat(4,minmax(92px,1fr));
+  gap:clamp(7px,1.1dvh,12px);padding:2px 1px 3px;
+}
+.features::-webkit-scrollbar{display:none}
+.feature{min-height:0;padding:clamp(7px,1.9vw,12px);border-radius:clamp(15px,4.5vw,24px)}
+.art{min-height:0}
+.art img{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:100%;object-fit:contain}
+.copy h2{font-size:clamp(12px,3.6vw,18px);margin-bottom:4px;line-height:1.15}
+.copy p{font-size:clamp(11px,3.25vw,15px);line-height:1.28}
+.actions{position:relative;z-index:1;min-width:0;padding:2px 8px 0;flex-shrink:0}
+.start{min-height:48px;padding:10px 22px;font-size:clamp(15px,4.3vw,19px)}
+@media(max-height:600px){
+ .workspace{gap:6px;padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ .hero{padding:1px 0 2px}.hero h1{font-size:clamp(22px,6.4vw,32px);margin-bottom:4px}
+ .hero p{font-size:12px}.features{gap:6px}.start{min-height:44px;padding:8px 18px}
+}
 </style>
 </head>
 <body>
