@@ -107,6 +107,62 @@ import { auth, db } from "../../../js/firebase-config.js";
             return monthRequest;
         }
 
+        // Saving one day must not download an entire month or require a range index.
+        // Query the ISO date and its two supported legacy representations, scoped
+        // to the exact employee branch. The caller may still use month views for reports.
+        async function getAttendanceForDate(date, branch) {
+            const dateKey = normalizeDateKey(date);
+            if (!dateKey || dateKey !== date || !branch) throw new Error('Select a valid attendance date and registered branch.');
+            const profile = window.currentUser;
+            const uid = auth.currentUser?.uid;
+            if (!uid || !profile || (!isAdmin && (profile.branch !== branch || profile.role !== 'user'))) {
+                throw new Error('Attendance access is limited to your assigned branch.');
+            }
+            const dateFormats = [dateKey, ...legacyDateValues(dateKey, dateKey)];
+            const collectionRef = collection(db, 'daily_attendance');
+            const snapshots = await Promise.all(dateFormats.map(value =>
+                getDocs(query(collectionRef, where('branch', '==', branch), where('date', '==', value)))
+            ));
+            if (!auth.currentUser || auth.currentUser.uid !== uid || window.currentUser !== profile) {
+                throw new Error('Your sign-in session changed. Reload attendance and try again.');
+            }
+            const records = new Map();
+            snapshots.forEach(snapshot => snapshot.docs.forEach(item =>
+                records.set(item.id, { id: item.id, data: item.data() })
+            ));
+            return deduplicateAttendance([...records.values()]);
+        }
+
+        function canWriteAttendance(action) {
+            if (isAdmin) return true;
+            return window.currentUser?.role === 'user'
+                && window.currentUser?.branch === currentUserBranch
+                && window.currentUser?.modulePermissions?.['view-attendance']?.[action] === true;
+        }
+
+        function attendanceWriteAccessMessage(action) {
+            return 'Your branch account has Attendance viewing access but not '
+                + (action === 'edit' ? 'Edit' : 'Add') + ' permission. '
+                + 'Ask the administrator to enable Users → Attendance → '
+                + (action === 'edit' ? 'Edit' : 'Add') + ' for this account.';
+        }
+
+        function attendanceSaveFailure(error) {
+            const code = String(error?.code || '');
+            const message = String(error?.message || '');
+            if (/Sequential IDs.*not initialized|ID counter.*unavailable/i.test(message))
+                return 'Attendance ID counter is not initialized. An administrator must initialize the daily_attendance counter before branch users can create records.';
+            if (code === 'permission-denied' || code === 'firestore/permission-denied')
+                return 'Firestore denied attendance access. Confirm your user has Attendance Add/Edit permission, an active licence, and the correct assigned branch. Check that the published Firestore rules match the app.';
+            if (code === 'failed-precondition' || code === 'firestore/failed-precondition')
+                return 'An attendance database query requires an index or a valid rule. Ask the administrator to verify the named Firestore database indexes and rules.';
+            if (code === 'resource-exhausted' || code === 'firestore/resource-exhausted')
+                return 'Firestore quota has been reached. Check Firebase usage and retry when capacity is available.';
+            if (code === 'unavailable' || code === 'firestore/unavailable')
+                return 'Unable to connect to Firebase. Check your internet connection and retry.';
+            return 'Attendance could not be saved: ' + (message || 'Unknown database error.') + (code ? ' (' + code + ')' : '');
+        }
+
         function invalidateAttendanceMonthCache() {
             attendanceMonthCache.clear();
         }
@@ -365,7 +421,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
 
             try {
-                const monthRecords = await getAttendanceMonth(date.slice(0, 7));
+                const monthRecords = await getAttendanceForDate(date, branch);
                 if (requestVersion !== bulkAttendanceLoadVersion) return;
                 const existingByEmployee = new Map();
                 monthRecords.forEach(record => {
@@ -421,7 +477,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             button.textContent = 'Submitting...';
             let savedCount = 0;
             try {
-                const monthRecords = await getAttendanceMonth(date.slice(0, 7));
+                const monthRecords = await getAttendanceForDate(date, branch);
                 const existingByEmployee = new Map();
                 monthRecords.forEach(record => {
                     if (normalizeDateKey(record.data.date) === date && normalizeAttendanceBranch(record.data.branch) === normalizeAttendanceBranch(branch)) {
@@ -436,6 +492,9 @@ import { auth, db } from "../../../js/firebase-config.js";
                     );
                     return employee && !existingByEmployee.has(`${employee.type}:${employee.id}`);
                 }).length;
+                const editedRecordCount = statuses.length - newRecordCount;
+                if (newRecordCount && !canWriteAttendance('add')) throw new Error(attendanceWriteAccessMessage('add'));
+                if (editedRecordCount && !canWriteAttendance('edit')) throw new Error(attendanceWriteAccessMessage('edit'));
                 const newRecordIds = newRecordCount
                     ? await reserveNextDocumentIds(db, 'daily_attendance', 'ATT', newRecordCount, isAdmin)
                     : [];
@@ -486,8 +545,8 @@ import { auth, db } from "../../../js/firebase-config.js";
             } catch (error) {
                 console.error('Bulk attendance submit failed:', error);
                 alert(savedCount
-                    ? `Attendance was submitted for ${savedCount} employees before an error occurred. ${error?.message || error?.code || 'Unknown error'}`
-                    : `Failed to submit bulk attendance: ${error?.message || error?.code || 'Unknown error'}`);
+                    ? `Attendance was submitted for ${savedCount} employees before an error occurred. ${attendanceSaveFailure(error)}`
+                    : attendanceSaveFailure(error));
             } finally {
                 button.disabled = false;
                 button.textContent = 'Submit Attendance';
@@ -1062,6 +1121,13 @@ import { auth, db } from "../../../js/firebase-config.js";
             if(!['Present','Leave','Half-Day'].includes(status))return alert('Invalid attendance status.');
             const empName = selectedEmployee.getAttribute('data-name');
             const empType = selectedEmployee.getAttribute('data-type');
+            const attendanceAction = docId ? 'edit' : 'add';
+            if (!canWriteAttendance(attendanceAction)) {
+                const message = attendanceWriteAccessMessage(attendanceAction);
+                if (window.careNotice) void window.careNotice(message, 'warning');
+                else alert(message);
+                return;
+            }
             let branchId;
             try { branchId = await resolveRegisteredBranchId(branch); }
             catch (error) { return alert(error.message); }
@@ -1075,7 +1141,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             };
 
             try {
-                const records=await getAttendanceMonth(date.slice(0,7));
+                const records=await getAttendanceForDate(date,branch);
                 const duplicate=records.find(r=>r.id!==docId&&normalizeDateKey(r.data.date)===date&&normalizeAttendanceBranch(r.data.branch)===normalizeAttendanceBranch(branch)&&attendanceEmployeeKey(r.data)===`${empType}:${empId}`);
                 if(duplicate){alert('Attendance already exists for this employee and date. Edit the existing record or use Bulk Post Attendance.');return;}
                 if(docId) {
@@ -1103,7 +1169,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
             } catch (error) {
                 console.error("Firebase Save Error:", error);
-                const message = "Failed to save attendance. Check database permissions and try again.";
+                const message = attendanceSaveFailure(error);
                 if (window.careNotice) void window.careNotice(message, 'error');
                 else alert(message);
             } finally {
