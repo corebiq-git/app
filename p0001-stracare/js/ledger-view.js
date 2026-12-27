@@ -49,11 +49,11 @@ export function initializeLedgerView(kind) {
         balance: root.querySelector(`#${prefix}LedgerBalance`)
     };
 
-    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-        .toISOString()
-        .split('T')[0];
-    elements.from.value = today;
-    elements.to.value = today;
+    // Start with the latest paginated history. Date-indexed filtering requires
+    // the administrator's transaction date migration and must not blank the ledger.
+    // Exact totals still explicitly say "Review required" until migration is complete.
+    elements.from.value = '';
+    elements.to.value = '';
 
     let records = [];
     let indexedRecords = [];
@@ -200,6 +200,10 @@ export function initializeLedgerView(kind) {
             pageCursors.length = targetPage + 2;
             totals = aggregate;
             records = snapshot.docs.map(document => ({ id: document.id, data: document.data() }));
+            if (totalResult.status === 'rejected') {
+                console.warn('Exact ledger totals require a verified transaction migration:', totalResult.reason);
+                elements.balance.title = 'Historical transactions loaded; exact totals require administrator transaction date migration.';
+            }
             rebuildIndex();
             const branchSnapshot = await readBranches(true);
             const branches = branchSnapshot.docs.map(item => String(item.data().name || '').trim()).filter(Boolean);
@@ -223,6 +227,18 @@ export function initializeLedgerView(kind) {
             if (version === loadVersion) { loading = false; render(); }
         }
     }
+    const todayButton = document.createElement('button');
+    todayButton.type='button';
+    todayButton.className='ledger-btn';
+    todayButton.textContent='Today';
+    todayButton.addEventListener('click',()=>{
+        const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+        elements.from.value=date;
+        elements.to.value=date;
+        page=0;pageCursors=[null];
+        void loadLedger(auth.currentUser,true,0);
+    });
+    root.querySelector('.head-actions')?.prepend(todayButton);
     const refresh = document.createElement('button');
     refresh.type = 'button';
     refresh.className = 'ledger-btn';
