@@ -921,6 +921,17 @@ function renderAppointments(){
 }
 window.filterTable=renderAppointments;
 window.setFilterToday=()=>{const s=todayISO();selectedAppointmentDate=s;document.getElementById('filterDateFrom').value=s;document.getElementById('filterDateTo').value=s;renderAppointmentWeek();return window.loadAppointments()};
+window.showPreviousAppointments=()=>{
+  const end=new Date(todayISO()+'T12:00:00');
+  end.setDate(end.getDate()-1);
+  const start=new Date(end);
+  start.setDate(start.getDate()-29);
+  const toKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+  document.getElementById('filterDateFrom').value=toKey(start);
+  document.getElementById('filterDateTo').value=toKey(end);
+  document.getElementById('filtersBar').classList.add('show');
+  return window.loadAppointments();
+};
 window.clearFilters=()=>{document.getElementById('filterStatus').value='';document.getElementById('filterCategory').value='';document.getElementById('filterPayment').value='';if(!window.currentUser||window.currentUser.role==='admin')document.getElementById('filterBranch').value='';document.getElementById('aptSearchInput').value='';return window.setFilterToday()};
 window.showFilters=()=>{closeTools();document.getElementById('filtersBar').classList.add('show')};
 window.showPendingDues=async()=>{
@@ -984,16 +995,36 @@ window.editAppointmentData=async(d,id=null,isNew=false)=>{
       if(current&&!['cancelled','canceled'].includes(String(current.status||'').toLowerCase()))due-=independentAppointmentDue(current);
     }
     document.getElementById('aptPrevDues').value=due.toFixed(2)
-  }catch(e){console.error('Unable to load appointment dues:',e);alert('Unable to load prior appointment dues. Check the connection and retry.');return}
+  }catch(e){
+    console.warn('Appointment aggregate dues unavailable; attempting a branch-scoped ledger fallback:',e);
+    try {
+      // Aggregation indexes may not exist for older clinic records. A bounded,
+      // branch+mobile query preserves the exact balance without relaxing rules.
+      due=0;
+      await forEachQueryPage(collection(db,'appointments'),scope,[],page=>{
+        for(const item of page)if(item.id!==id)due+=independentAppointmentDue(item.data());
+      });
+      document.getElementById('aptPrevDues').value=due.toFixed(2);
+    }catch(fallbackError){
+      console.error('Unable to verify prior appointment dues:',fallbackError);
+      alert('Could not verify previous dues for this patient. The appointment cannot be safely edited until the clinic branch and Firestore permissions are available. '+(fallbackError.message||''));
+      return;
+    }
+  }
   window.calcBalance();window.toggleReschedule(document.getElementById('aptStatus'));document.getElementById('aptModal').classList.add('show');
 };
-window.editAppointment=id=>{const d=window.appointmentsDataCache[id];if(d)window.editAppointmentData(d,id,false)};
+window.editAppointment=async id=>{
+  const d=window.appointmentsDataCache[id];
+  if(!d)return alert('This appointment is not in the loaded list. Select the date and reload appointments.');
+  try{await window.editAppointmentData(d,id,false)}
+  catch(error){console.error('Appointment editor failed:',error);alert('Could not open appointment editor: '+(error.message||'Retry.'))}
+};
 window.saveAppointment=async()=>{
   const btn=document.getElementById('saveAptBtn'),id=document.getElementById('aptDocId').value,get=x=>document.getElementById(x).value.trim(),fee=parseFloat(get('aptFee'))||0,advance=parseFloat(get('aptAdvance'))||0,prev=parseFloat(get('aptPrevDues'))||0;
   if(btn.disabled)return;
   let status=get('aptStatus'),date=get('aptDate'),notes=get('aptNotes'),res=get('aptRescheduleDate');const req=['aptMobile','aptName','aptBranch','aptDate','aptTime','aptTherapist','aptCategory'];if(req.some(x=>!get(x)))return alert('Please fill all required (*) fields.');
   const today=todayISO();
-  if(date<today)return alert('Previous-day appointments are not allowed. Choose today or a future date.');
+  if(!id && date<today)return alert('New appointments must be scheduled for today or a future date. Existing appointments can be corrected.');
   const therapist=get('aptTherapist');
   if(!appointmentTherapistNames.has(therapist.toLowerCase()))return alert('Select a saved therapist from the selected branch.');
   const appointmentTime=get('aptTime');if(!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(appointmentTime))return alert('Appointment time must be between 9:00 AM and 9:00 PM.');
