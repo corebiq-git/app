@@ -64,6 +64,20 @@ service cloud.firestore {
         && getUserData().get('modulePermissions', {}).get(moduleId, {}).get(action, false) == true);
     }
 
+    // Evaluate the branch profile and licence once rather than recursively
+    // repeating the full authorization predicate for each directory permission.
+    function branchDirectoryView(docBranch, directoryModule) {
+      let profile = getUserData();
+      let permissions = profile.get('modulePermissions', {});
+      return signedIn() && profile.get('authUid', '') == request.auth.uid
+        && (isSuperAdmin() || licenceIsActive())
+        && profile.get('role', 'user') == 'user'
+        && docBranch is string && profile.get('branch', '') == docBranch
+        && (permissions.get('view-payroll', {}).get('view', false) == true
+          || permissions.get(directoryModule, {}).get('view', false) == true
+          || permissions.get('view-attendance', {}).get('view', false) == true);
+    }
+
     function transactionPermission(action) {
       return isAdmin() || (isBranchUser()
         && (getUserData().get('modulePermissions', {}).get('view-transaction', {}).get(action, false) == true
@@ -341,8 +355,7 @@ service cloud.firestore {
     match /staff/{document=**} {
       allow read, write, delete: if isAdmin();
       allow get: if resource == null && modulePermission('view-staff','add');
-      allow read: if (modulePermission('view-payroll','view') || modulePermission('view-staff','view') || modulePermission('view-attendance','view'))
-        && isUserBranch(resource.data.branch);
+      allow read: if branchDirectoryView(resource.data.branch, 'view-staff');
       allow create: if modulePermission('view-staff','add') && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data);
       allow update: if modulePermission('view-staff','edit') && isUserBranch(resource.data.branch)
         && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data);
@@ -472,8 +485,7 @@ service cloud.firestore {
     match /therapists/{document=**} {
       allow read, write, delete: if isAdmin();
       allow get: if resource == null && modulePermission('view-therapist','add');
-      allow read: if (modulePermission('view-payroll','view') || modulePermission('view-therapist','view') || modulePermission('view-attendance','view'))
-        && isUserBranch(resource.data.branch);
+      allow read: if branchDirectoryView(resource.data.branch, 'view-therapist');
       allow create: if modulePermission('view-therapist','add') && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data);
       allow update: if modulePermission('view-therapist','edit') && isUserBranch(resource.data.branch)
         && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data);
