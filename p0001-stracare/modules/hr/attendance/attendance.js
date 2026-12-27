@@ -215,6 +215,30 @@ import { auth, db } from "../../../js/firebase-config.js";
         const isAdmin = window.currentUser?.role === 'admin';
         const currentUserBranch = typeof window.currentUser?.branch === 'string' ? window.currentUser.branch : '';
         const canAccessAttendance = isAdmin || Boolean(window.currentUser && currentUserBranch.trim() && currentUserBranch !== 'Unknown');
+        const repairAttendanceButton = document.getElementById('repairAttendanceCounterBtn');
+        if (repairAttendanceButton) repairAttendanceButton.hidden = !isAdmin;
+        window.repairAttendanceCounter = async function() {
+            if (!isAdmin || window.currentUser?.role !== 'admin') {
+                return alert('Only a clinic administrator may initialize attendance IDs.');
+            }
+            if (!window.confirm('Repair the attendance ID counter only if new records cannot be created. If it is missing, this scans historical attendance once. Pause attendance imports and new submissions before continuing. Continue?')) return;
+            const button = document.getElementById('repairAttendanceCounterBtn');
+            if (button) { button.disabled = true; button.textContent = 'Checking Attendance IDs…'; }
+            try {
+                const {initializeMissingDocumentIdCounter} = await import('../../../js/document-ids.js');
+                await initializeMissingDocumentIdCounter(db, 'daily_attendance');
+                if (window.careNotice) void window.careNotice('Attendance ID counter is ready. Branch users with Attendance Add permission can retry saving.', 'success');
+                else alert('Attendance ID counter is ready.');
+            } catch (error) {
+                console.error('Unable to repair attendance ID counter:', error);
+                const message = attendanceSaveFailure(error);
+                if (window.careNotice) void window.careNotice(message, 'error');
+                else alert(message);
+            } finally {
+                if (button) { button.disabled = false; button.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">wrench</span> Repair Attendance IDs'; }
+            }
+        };
+
         if (!isAdmin) {
             const style = document.createElement('style');
             style.innerHTML = `.admin-only-col { display: none !important; }`;
