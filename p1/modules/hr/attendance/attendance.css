@@ -461,3 +461,15 @@
  #attendance-module .modal-overlay {padding:8px;}
  #attendance-module .modal-body {padding:14px;}
 }
+
+/* Bulk attendance: freeze employee name while other columns scroll. */
+@media screen {
+#bulkAttendanceModal .table-responsive{width:100%;max-width:100%;min-width:0;overflow:auto!important;padding-inline:0!important;isolation:isolate;overscroll-behavior-x:contain}
+#bulkAttendanceModal .saas-table{border-collapse:separate;border-spacing:0;min-width:500px;table-layout:fixed;width:100%}
+#bulkAttendanceModal .saas-table th:first-child,#bulkAttendanceModal .saas-table td:first-child:not([colspan]){position:sticky!important;left:0!important;z-index:3;width:150px;min-width:150px;max-width:150px;white-space:normal;overflow-wrap:anywhere;text-align:left;background:var(--surface,#fff);box-shadow:2px 0 3px rgba(0,0,0,.09)}
+#bulkAttendanceModal .saas-table th:first-child{z-index:4;background:var(--care-canvas-soft,#f5f6f8)}
+#bulkAttendanceModal .saas-table th:nth-child(2){width:110px}
+#bulkAttendanceModal .saas-table td select{width:100%;min-width:0;box-sizing:border-box}
+#bulkAttendanceModal .care-form-actions{position:sticky;bottom:0;z-index:6;background:var(--surface,#fff)}
+@media(max-width:768px){#bulkAttendanceModal .saas-table th:first-child,#bulkAttendanceModal .saas-table td:first-child:not([colspan]){width:120px;min-width:120px;max-width:120px;padding-inline:8px}}
+}
