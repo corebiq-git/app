@@ -40,3 +40,11 @@ test('Verified Super Admin can refresh and print audit; legacy developer-role-on
  assert.match(js,/if\(workspace\?\.canAudit===true\)void syncAudit\(\)/);
  assert.match(js,/if\(workspace\?\.canAudit===true\)renderRuntime\(\)/);
 });
+
+test('Non-superadmin Developer can audit without account-provisioning or approval UI',()=>{
+ const js=read('modules/developer/developer.js');
+ const html=read('modules/developer/developer.html');
+ assert.match(js,/provisioning\.hidden = data\.isSuperAdmin !== true/);
+ assert.match(js,/byId\('approval-panel'\)\.hidden = data\.isSuperAdmin !== true/);
+ assert.match(html,/id="developer-approval-panel"/);
+});

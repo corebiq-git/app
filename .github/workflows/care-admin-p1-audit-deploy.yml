@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Revalidate application regressions before deployment
+        run: node --test p1/tests/*.test.cjs p1/tests/*.test.mjs
       - run: npm ci --prefix p1/functions
       - run: node --check p1/functions/index.js
       - uses: google-github-actions/auth@v2

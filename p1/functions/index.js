@@ -1383,9 +1383,18 @@ exports.getDeveloperSystemAudit = onCall({region:'us-central1',invoker:'public'}
  const db=careFirestore();
  const names=['users','branches','patients','appointments','staff','therapists','daily_attendance','payroll','transactions','tasks','registration_requests','booking_requests','leave_requests','estimates','ledger_categories','ledger_masters','ledgers','accounting_vouchers'];
  const counts=[];
- for(const collection of names){
-  try{const result=await db.collection(collection).count().get();counts.push({collection,count:result.data().count});}
-  catch{counts.push({collection,count:null});}
+ // Aggregate counts return numbers, never documents; small batches avoid a burst of concurrent reads.
+ for(let i=0;i<names.length;i+=4){
+  const group=await Promise.all(names.slice(i,i+4).map(async collection=>{
+   try{
+    const result=await db.collection(collection).count().get();
+    return {collection,count:result.data().count};
+   }catch(error){
+    logger.warn('Developer audit collection count unavailable',{collection,code:error?.code});
+    return {collection,count:null};
+   }
+  }));
+  counts.push(...group);
  }
  return {at:new Date().toISOString(),database:'cmdb-p0001-stracare',counts};
 });

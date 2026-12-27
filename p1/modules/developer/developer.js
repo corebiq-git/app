@@ -35,6 +35,7 @@ function renderPairs(id, values) {
 function renderWorkspace(data) {
     workspace = data;
     byId('system-audit').hidden = data.canAudit !== true;
+    byId('approval-panel').hidden = data.isSuperAdmin !== true;
     root.querySelectorAll('[data-section]').forEach(section => {
         section.hidden = data.sections[section.dataset.section] !== true;
     });
@@ -55,7 +56,7 @@ function renderWorkspace(data) {
     put('version', window.COREBIQ_APP_VERSION || 'Unavailable');
     const provisioning = byId('provisioning');
     if (provisioning) {
-        provisioning.hidden = data.role !== 'developer' && data.isSuperAdmin !== true;
+        provisioning.hidden = data.isSuperAdmin !== true;
         const provisioningForm = byId('provisioning-form');
         if (data.subscription) {
             provisioningForm.elements.namedItem('maxUsers').value = data.subscription.maxUsers || 20;
