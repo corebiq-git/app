@@ -17,6 +17,7 @@
                         <path class="care-dialog-tick" pathLength="1" d="m5 12 4 4L19 6"/>
                         <path class="care-dialog-cross" pathLength="1" d="m6 6 12 12"/>
                         <path class="care-dialog-cross" pathLength="1" d="M18 6 6 18"/>
+                        <path class="care-dialog-warning" d="M12 5v8m0 5h.01"/>
                     </svg>
                 </span>
                 <header id="care-dialog-title"></header>

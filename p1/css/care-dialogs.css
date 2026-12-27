@@ -1,36 +1,34 @@
 /* Stra Care shared dialog system — restrained, accessible and mobile-first. */
 .care-dialog {
   box-sizing:border-box;
-  width:min(388px,calc(100vw - 36px));
+  width:min(320px,calc(100vw - 40px));
   max-height:min(85dvh,650px);
   margin:auto;
-  padding:26px 24px 22px;
+  padding:16px;
   overflow:auto;
   overscroll-behavior:contain;
   border:1px solid #e1e8ef;
-  border-radius:4px;
+  border-radius:12px;
   background:#fff;
   color:#172b40;
-  box-shadow:0 22px 64px rgba(10,37,82,.16),0 2px 10px rgba(10,37,82,.06);
-  text-align:center;
+  box-shadow:0 10px 30px rgba(10,37,82,.14);
+  text-align:left;
   font-family:var(--font-family,Inter,system-ui,sans-serif);
   -webkit-font-smoothing:antialiased;
 }
 .care-dialog::backdrop {
-  background:rgba(10,27,46,.35);
-  -webkit-backdrop-filter:blur(3px);
-  backdrop-filter:blur(3px);
+  background:rgba(10,27,46,.28);
 }
 .care-dialog .care-dialog-heading {
   display:flex;
-  flex-direction:column;
+  flex-direction:row;
   align-items:center;
-  gap:12px;
-  margin:0 0 10px;
+  gap:8px;
+  margin:0 0 8px;
 }
 .care-dialog header {
   margin:0;
-  font-size:clamp(17px,4.2vw,20px);
+  font-size:16px;
   line-height:1.3;
   letter-spacing:-.025em;
   font-weight:700;
@@ -38,8 +36,8 @@
 }
 .care-dialog p {
   margin:0;
-  font-size:14px;
-  line-height:1.65;
+  font-size:13px;
+  line-height:1.45;
   color:#586b7e;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
@@ -68,41 +66,42 @@
 .care-dialog .care-dialog-result {
   display:grid;
   place-items:center;
-  width:52px;
-  height:52px;
-  flex:0 0 52px;
-  border:1px solid var(--dialog-accent-border);
-  border-radius:4px;
+  width:28px;
+  height:28px;
+  flex:0 0 28px;
+  border:0;
+  border-radius:7px;
   background:var(--dialog-accent-wash);
   color:var(--dialog-accent);
 }
 .care-dialog[data-tone="info"] .care-dialog-result {display:none}
-.care-dialog-result svg {width:27px;height:27px}
+.care-dialog-result svg {width:17px;height:17px}
 .care-dialog-result path {
   stroke:currentColor;
   stroke-width:2.5;
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-.care-dialog[data-tone="success"] .care-dialog-cross,
-.care-dialog:not([data-tone="success"]) .care-dialog-tick {display:none}
+.care-dialog:not([data-tone="error"]):not([data-tone="danger"]) .care-dialog-cross,
+.care-dialog:not([data-tone="success"]) .care-dialog-tick,
+.care-dialog:not([data-tone="warning"]) .care-dialog-warning {display:none}
 .care-dialog .care-dialog-actions {
   display:flex;
   flex-wrap:nowrap;
-  justify-content:center;
-  gap:9px;
-  margin-top:23px;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:14px;
 }
 .care-dialog .care-dialog-actions button {
-  flex:1 1 0;
-  min-width:0;
-  min-height:43px;
-  padding:10px 15px;
+  flex:0 1 auto;
+  min-width:76px;
+  min-height:44px;
+  padding:7px 13px;
   border:1px solid #dce5ed;
-  border-radius:4px;
+  border-radius:6px;
   background:#fff;
   color:#354a60;
-  font:600 14px/1.4 var(--font-family,Inter,system-ui,sans-serif);
+  font:600 13px/1.4 var(--font-family,Inter,system-ui,sans-serif);
   cursor:pointer;
   transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
 }
@@ -114,12 +113,12 @@
 .care-dialog .care-dialog-actions button:hover {background:#f5f8fb}
 .care-dialog .care-dialog-actions [data-care-accept]:hover {filter:brightness(.96);background:var(--dialog-accent)}
 .care-dialog .care-dialog-actions button:active {transform:scale(.985)}
-.care-dialog .care-dialog-actions button:focus-visible {outline:2px solid #1261a6;outline-offset:3px}
+.care-dialog .care-dialog-actions button:focus-visible {outline:2px solid #1261a6;outline-offset:2px}
 .care-dialog .care-dialog-actions [data-care-cancel][hidden] {display:none!important}
-.care-dialog .care-dialog-actions [data-care-cancel][hidden]+[data-care-accept] {flex:0 1 180px}
+.care-dialog .care-dialog-actions [data-care-cancel][hidden]+[data-care-accept] {flex:0 1 auto}
 .care-dialog [hidden] {display:none!important}
 @media(max-width:480px) {
-  .care-dialog {width:calc(100vw - 32px);padding:24px 19px 20px;max-height:calc(100dvh - 64px)}
+  .care-dialog {width:min(320px,calc(100vw - 40px));padding:14px;max-height:calc(100dvh - 48px)}
 }
 @media(prefers-reduced-motion:no-preference) {
   .care-dialog[open] {animation:care-dialog-enter .24s cubic-bezier(.2,.8,.25,1) both}
@@ -129,7 +128,7 @@
   .care-dialog[open] .care-dialog-cross {stroke-dasharray:1;animation:care-result-draw .34s ease-out both}
 }
 @keyframes care-dialog-enter {from{opacity:0;transform:translateY(11px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes care-backdrop-enter {from{background:rgba(10,27,46,0);backdrop-filter:blur(0)}to{background:rgba(10,27,46,.35);backdrop-filter:blur(3px)}}
+@keyframes care-backdrop-enter {from{background:rgba(10,27,46,0)}to{background:rgba(10,27,46,.28)}}
 @keyframes care-dialog-symbol-enter {from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @keyframes care-result-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce) {
