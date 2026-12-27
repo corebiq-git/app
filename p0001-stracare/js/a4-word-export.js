@@ -159,55 +159,46 @@ export async function printA4Document(source, stylesheetUrl, { flattenControls =
     }
 }
 
-let html2pdfLoadPromise;
-let html2canvasLoadPromise;
-
-async function ensureHtml2Pdf() {
-    if (typeof window.html2pdf === 'function') return;
-    if (!html2pdfLoadPromise) {
-        html2pdfLoadPromise = new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-            script.crossOrigin = 'anonymous';
-            script.referrerPolicy = 'no-referrer';
-            script.onload = () => {
-                if (typeof window.html2pdf === 'function') resolve();
-                else reject(new Error('The PDF export library loaded but is unavailable.'));
-            };
-            script.onerror = () => reject(new Error('Could not load the PDF export library.'));
-            document.head.appendChild(script);
-        });
-    }
-    try {
-        await html2pdfLoadPromise;
-    } catch (error) {
-        html2pdfLoadPromise = undefined;
-        throw error;
-    }
+// CDN failover for clinic networks that cannot reach one script host.
+// Keep the loaded library global for other templates, and do not run duplicate downloads.
+const exportLibraryPromises=new Map();
+async function loadExportLibrary(globalName,urls,label) {
+    if(typeof window[globalName]==='function')return;
+    if(exportLibraryPromises.has(globalName))return exportLibraryPromises.get(globalName);
+    const promise=(async()=>{
+        for(const url of urls){
+            try{
+                await new Promise((resolve,reject)=>{
+                    const script=document.createElement('script');
+                    script.src=url;
+                    script.crossOrigin='anonymous';
+                    script.referrerPolicy='no-referrer';
+                    const timer=setTimeout(()=>{script.remove();reject(Error('Export script timed out'));},7000);
+                    script.onload=()=>{clearTimeout(timer);typeof window[globalName]==='function'?resolve():reject(Error('Export script API unavailable'));};
+                    script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error('Export source unavailable'));};
+                    document.head.appendChild(script);
+                });
+                if(typeof window[globalName]==='function')return;
+            }catch(error){console.warn(label+' source failed:',url,error);}
+        }
+        throw Error(label+' is unavailable. Check your connection or use Print / Save as PDF.');
+    })();
+    exportLibraryPromises.set(globalName,promise);
+    try{await promise;}catch(error){exportLibraryPromises.delete(globalName);throw error;}
 }
-
+async function ensureHtml2Pdf() {
+    return loadExportLibrary('html2pdf',[
+        'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+        'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js',
+        'https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'
+    ],'PDF export');
+}
 async function ensureHtml2Canvas() {
-    if (typeof window.html2canvas === 'function') return;
-    if (!html2canvasLoadPromise) {
-        html2canvasLoadPromise = new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-            script.crossOrigin = 'anonymous';
-            script.referrerPolicy = 'no-referrer';
-            script.onload = () => {
-                if (typeof window.html2canvas === 'function') resolve();
-                else reject(new Error('The JPEG export library loaded but is unavailable.'));
-            };
-            script.onerror = () => reject(new Error('Could not load the JPEG export library.'));
-            document.head.appendChild(script);
-        });
-    }
-    try {
-        await html2canvasLoadPromise;
-    } catch (error) {
-        html2canvasLoadPromise = undefined;
-        throw error;
-    }
+    return loadExportLibrary('html2canvas',[
+        'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+        'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+        'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
+    ],'JPEG export');
 }
 
 export async function downloadA4JpegDocument(container, fileName) {
