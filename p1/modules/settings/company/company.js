@@ -134,6 +134,9 @@ import '../../../js/corebiq-locale.js';
                     document.getElementById('compSignatoryName').value = data.authorisedSignatoryName || '';
                     document.getElementById('compSignatoryDesignation').value = data.authorisedSignatoryDesignation || '';
                     document.getElementById('compSignatoryQualification').value = data.authorisedSignatoryQualificationLicence || '';
+                    document.getElementById('compSignatoryIIName').value = data.authorisedSignatoryIIName || '';
+                    document.getElementById('compSignatoryIIDesignation').value = data.authorisedSignatoryIIDesignation || '';
+                    document.getElementById('compSignatoryIIQualification').value = data.authorisedSignatoryIIQualificationLicence || '';
 
                     if(data.bankName) document.getElementById('compBankName').value = data.bankName;
                     if(data.accName) document.getElementById('compAccName').value = data.accName;
@@ -261,6 +264,9 @@ import '../../../js/corebiq-locale.js';
                 authorisedSignatoryName: document.getElementById('compSignatoryName').value.trim(),
                 authorisedSignatoryDesignation: document.getElementById('compSignatoryDesignation').value.trim(),
                 authorisedSignatoryQualificationLicence: document.getElementById('compSignatoryQualification').value.trim(),
+                authorisedSignatoryIIName: document.getElementById('compSignatoryIIName').value.trim(),
+                authorisedSignatoryIIDesignation: document.getElementById('compSignatoryIIDesignation').value.trim(),
+                authorisedSignatoryIIQualificationLicence: document.getElementById('compSignatoryIIQualification').value.trim(),
                 bankName: document.getElementById('compBankName').value.trim(),
                 accName: document.getElementById('compAccName').value,
                 accNo: document.getElementById('compAccNo').value,
