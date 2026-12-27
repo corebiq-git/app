@@ -1,21 +1,21 @@
 /* CARE ADMIN UI foundation — one source of shared design tokens.
    Scoped classes are opt-in to avoid changing finance and print layouts. */
 :root {
-  --care-ui-primary:#1261A6;
-  --care-ui-primary-hover:#103B66;
-  --care-ui-primary-soft:#DCECF9;
-  --care-ui-success:#007A59;
-  --care-ui-success-soft:#E0F4EC;
+  --care-ui-primary:var(--brand-primary);
+  --care-ui-primary-hover:var(--brand-primary-hover);
+  --care-ui-primary-soft:var(--brand-primary-soft);
+  --care-ui-success:var(--care-success);
+  --care-ui-success-soft:var(--care-green-soft);
   --care-ui-danger:#B42332;
   --care-ui-warning:#9A680D;
-  --care-ui-white:#FFFFFF;
-  --care-ui-canvas:#FFFFFF;
+  --care-ui-white:var(--care-white);
+  --care-ui-canvas:var(--care-white);
   --care-ui-field:#F8FAFC;
   --care-ui-ink:#172B40;
   --care-ui-muted:#64748B;
   --care-ui-border:#DBE3EC;
-  --care-ui-focus:#1261A6;
-  --care-ui-radius:4px;
+  --care-ui-focus:var(--brand-primary);
+  --care-ui-radius:var(--radius-button);
   --care-ui-font:var(--font-family,"Inter",system-ui,sans-serif);
   --care-ui-shadow:0 12px 36px rgba(10,37,82,.06),0 1px 3px rgba(10,37,82,.04);
   --care-ui-transition:180ms ease;
@@ -100,6 +100,6 @@
 @media screen{#payroll-module .care-payroll-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#payroll-module .care-payroll-toolbar button{flex:1 1 90px;min-height:44px;min-width:0}#payroll-module .payroll-preview-person{border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);padding:12px;margin:8px 0}#payroll-module .payroll-preview-person:last-child{border-bottom:1px solid var(--care-ui-border)}#payroll-module .payroll-preview-stats{grid-template-columns:repeat(4,minmax(0,1fr))}#payroll-module .payroll-preview-inputs input{min-height:44px}#payroll-module .payroll-filter-row{grid-template-columns:minmax(0,1fr) minmax(110px, .55fr)}#payroll-module .payroll-filter-row input,#payroll-module .payroll-filter-row select{min-height:44px}}
 
 /* Shared full-list form popup */
-.care-list-form-dialog{box-sizing:border-box;width:min(960px,calc(100vw - 24px));max-width:100%;height:min(85dvh,900px);max-height:calc(100dvh - 24px);padding:0;margin:auto;border:1px solid var(--care-ui-border,#dce3ed);border-radius:12px;background:#fff;color:var(--care-ui-ink,#172b40);overflow:hidden;box-shadow:0 12px 40px #0003}.care-list-form-dialog[open]{display:flex;flex-direction:column}.care-list-form-dialog::backdrop{background:#10203055}.care-list-form-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--care-ui-border,#dce3ed);flex:none}.care-list-form-header h2{margin:0;font-size:18px}.care-list-form-header button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--care-ui-border,#dce3ed);border-radius:6px;background:#fff;color:#B42332;cursor:pointer}.care-list-form-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.care-list-form-body .therapist-report{margin:0;max-width:100%}@media print{.care-list-form-dialog[open]{position:static;width:100%;height:auto;max-height:none;overflow:visible;border:0;box-shadow:none}.care-list-form-header{display:none}.care-list-form-body{overflow:visible}}
+.care-list-form-dialog{box-sizing:border-box;width:min(960px,calc(100vw - 24px));max-width:100%;height:min(85dvh,900px);max-height:calc(100dvh - 24px);padding:0;margin:auto;border:1px solid var(--care-ui-border,#dce3ed);border-radius:var(--care-ui-radius);background:#fff;color:var(--care-ui-ink,#172b40);overflow:hidden;box-shadow:0 12px 40px #0003}.care-list-form-dialog[open]{display:flex;flex-direction:column}.care-list-form-dialog::backdrop{background:#10203055}.care-list-form-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--care-ui-border,#dce3ed);flex:none}.care-list-form-header h2{margin:0;font-size:18px}.care-list-form-header button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--care-ui-border,#dce3ed);border-radius:var(--care-ui-radius);background:#fff;color:#B42332;cursor:pointer}.care-list-form-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.care-list-form-body .therapist-report{margin:0;max-width:100%}@media print{.care-list-form-dialog[open]{position:static;width:100%;height:auto;max-height:none;overflow:visible;border:0;box-shadow:none}.care-list-form-header{display:none}.care-list-form-body{overflow:visible}}
 
-#view-public-booking .public-booking-panel{padding:16px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:#fff;margin:12px 0}#view-public-booking .public-booking-head,#view-public-booking .public-booking-request-top,#view-public-booking .public-booking-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}#view-public-booking .public-booking-title,#view-public-booking .public-booking-request-name{font-weight:600}#view-public-booking .public-booking-request{padding:12px 0;border-top:1px solid var(--care-ui-border);margin-top:12px;overflow-wrap:anywhere}#view-public-booking .public-booking-actions button,#view-public-booking .care-booking-refresh{min-height:44px;padding:8px 12px;border:1px solid var(--care-ui-border);border-radius:6px;background:#fff;color:var(--care-ui-ink)}#view-public-booking .public-booking-actions .primary{background:#171717;color:white}#view-public-booking .public-booking-request-meta{color:var(--care-ui-muted);font-size:14px}#view-public-booking .public-booking-empty{padding:12px 0}
+#view-public-booking .public-booking-panel{padding:16px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:#fff;margin:12px 0}#view-public-booking .public-booking-head,#view-public-booking .public-booking-request-top,#view-public-booking .public-booking-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}#view-public-booking .public-booking-title,#view-public-booking .public-booking-request-name{font-weight:600}#view-public-booking .public-booking-request{padding:12px 0;border-top:1px solid var(--care-ui-border);margin-top:12px;overflow-wrap:anywhere}#view-public-booking .public-booking-actions button,#view-public-booking .care-booking-refresh{min-height:44px;padding:8px 12px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:#fff;color:var(--care-ui-ink)}#view-public-booking .public-booking-actions .primary{background:#171717;color:white}#view-public-booking .public-booking-request-meta{color:var(--care-ui-muted);font-size:14px}#view-public-booking .public-booking-empty{padding:12px 0}
