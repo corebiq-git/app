@@ -110,22 +110,54 @@
             renderInvoiceSeals();
         };
 
-        // Auto-generating UPI QR Code
-        let qrTimeout;
-        const updateQRCode = () => {
-            clearTimeout(qrTimeout);
-            qrTimeout = setTimeout(() => {
-                const upiElement = document.getElementById('upi-id');
-                const rawUpiId = upiElement.innerText.trim();
-                if (!rawUpiId) return;
-                const companyName = document.getElementById('company-name').textContent.trim();
-                const uri = `upi://pay?pa=${encodeURIComponent(rawUpiId)}&pn=${encodeURIComponent(companyName)}&cu=INR`;
-                const encodedUri = encodeURIComponent(uri);
-                
-                const qrImage = document.getElementById('upi-qr');
-                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodedUri}&margin=0`;
-                qrImage.hidden = false;
-            }, 400);
+        // Generate the UPI QR locally, so exported invoices contain an embedded
+        // same-origin data image instead of an unreliable external QR image URL.
+        let invoiceQrPromise=Promise.resolve();
+        let invoiceQrLoad=null;
+        const loadInvoiceQr=()=>invoiceQrLoad ||= (async()=>{
+            if(window.QRious)return;
+            const sources=[
+                'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js',
+                'https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js',
+                'https://unpkg.com/qrious@4.0.2/dist/qrious.min.js'
+            ];
+            for(const src of sources){
+                try{
+                    await new Promise((resolve,reject)=>{
+                        const script=document.createElement('script');
+                        const timer=setTimeout(()=>{script.remove();reject(Error('QR library timed out'));},7000);
+                        script.onload=()=>{clearTimeout(timer);window.QRious?resolve():reject(Error('QR library API missing'));};
+                        script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error('QR source unavailable'));};
+                        script.src=src;document.head.append(script);
+                    });
+                    if(window.QRious)return;
+                }catch(error){console.warn('Invoice QR source failed:',src,error)}
+            }
+            throw Error('UPI QR generator could not load.');
+        })().catch(error=>{invoiceQrLoad=null;throw error});
+        const updateQRCode=()=>{
+            const qrImage=document.getElementById('upi-qr');
+            const upiElement=document.getElementById('upi-id');
+            if(!qrImage||!upiElement)return Promise.resolve();
+            const upiId=upiElement.textContent.trim();
+            qrImage.hidden=true;
+            qrImage.removeAttribute('src');
+            if(!upiId)return Promise.resolve();
+            const companyName=document.getElementById('company-name')?.textContent?.trim()||'STRA CARE';
+            const uri='upi://pay?pa='+encodeURIComponent(upiId)+'&pn='+encodeURIComponent(companyName)+'&cu=INR';
+            invoiceQrPromise=(async()=>{
+                await loadInvoiceQr();
+                const qr=new window.QRious({value:uri,size:180,level:'H',foreground:'#0A2552',background:'#FFFFFF'});
+                qrImage.src=qr.toDataURL('image/png');
+                qrImage.hidden=false;
+                if(!qrImage.complete)await new Promise(resolve=>{qrImage.addEventListener('load',resolve,{once:true});qrImage.addEventListener('error',resolve,{once:true})});
+            })().catch(error=>{
+                console.warn('Invoice UPI QR could not be generated:',error);
+                qrImage.hidden=true;
+                const label=document.getElementById('upi-qr-container');
+                if(label)label.title='QR unavailable. Use the printed UPI ID to pay; retry while online.';
+            });
+            return invoiceQrPromise;
         };
 
         window.applyCompanyProfile = (profile) => {
@@ -380,7 +412,8 @@
         window.addEventListener('afterprint', clearInvoiceOutputState);
 
         // Action 1: View / Print A4 PDF
-        const handlePrint = () => {
+        const handlePrint = async () => {
+            await waitForInvoiceAssets();
             calculateTotals();
             prepareInvoiceOutput();
             const element = document.getElementById('invoice-container');
@@ -410,6 +443,7 @@
         });
 
         const waitForInvoiceAssets = async () => {
+            await invoiceQrPromise;
             if (document.fonts?.ready) await document.fonts.ready;
             const images = Array.from(document.querySelectorAll('#invoice-container img'))
                 .filter(image => !image.hidden && getComputedStyle(image).display !== 'none');
@@ -447,6 +481,7 @@
             const element = document.getElementById('invoice-container');
             element.classList.add('pdf-export-mode');
             try {
+                await waitForInvoiceAssets();
                 const { downloadA4WordDocument } = await import('../../../js/a4-word-export.js');
                 await downloadA4WordDocument(element, getSafeInvoiceFileName('doc'));
                 showToast('A4 Word invoice downloaded.');
