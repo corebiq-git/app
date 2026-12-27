@@ -363,7 +363,7 @@ auditRun.addEventListener('click', async () => {
  finally {auditRun.disabled=false;}
 });
 byId('audit-export').addEventListener('click',()=>{
- if(workspace?.role!=='developer'||!latestAudit)return;
+ if(workspace?.role!=='developer'||(!latestAudit&&!repositoryReport))return;
  const url=URL.createObjectURL(new Blob([JSON.stringify({live:latestAudit,repository:repositoryReport,runtime:readAuditMetrics()},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='care-system-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
@@ -388,3 +388,32 @@ byId('audit-csv').onclick=()=>{
  const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='care-audit.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 byId('audit-print').onclick=()=>{if(workspace?.role==='developer')window.print();};
+
+let synced=null;
+let issueStates=new Map();
+function showSynced(){
+ if(!synced||workspace?.role!=='developer')return;
+ const severity=byId('audit-severity').value;
+ const list=byId('audit-issues');list.replaceChildren();
+ for(const issue of synced.findings.filter(x=>!severity||x.severity===severity)){
+ const row=document.createElement('div');row.className='developer-audit-issue';
+ const text=document.createElement('span');text.textContent=issue.severity+' · '+issue.file+':'+issue.line+' · '+issue.message;
+ const select=document.createElement('select');select.setAttribute('aria-label','Issue status');
+ for(const state of ['open','reviewed','resolved']){const o=document.createElement('option');o.value=o.textContent=state;select.append(o);}
+ select.value=issueStates.get(issue.id)||'open';
+ select.onchange=async()=>{select.disabled=true;try{await httpsCallable(functions,'setDeveloperAuditIssue')({commit:synced.commit,id:issue.id,status:select.value});issueStates.set(issue.id,select.value);}catch{select.value=issueStates.get(issue.id)||'open';put('audit-status','Issue update failed.');}finally{select.disabled=false;}};
+ row.append(text,select);list.append(row);
+ }
+}
+async function syncAudit(){
+ if(workspace?.role!=='developer'||!root.isConnected)return;
+ const uid=getAuth().currentUser?.uid;
+ try{const {data}=await httpsCallable(functions,'getDeveloperAuditHistory')();if(!root.isConnected||getAuth().currentUser?.uid!==uid)return;
+ synced=data.latest;issueStates=new Map(data.issues.map(x=>[x.id,x.status]));
+ renderPairs('audit-cloud-history',data.history.map(x=>[x.at,x.commit.slice(0,8)+' · '+x.total+' findings']));
+ if(synced){repositoryReport=synced;byId('audit-export').disabled=false;put('audit-status','Synced '+synced.findings.length+' of '+synced.total+' findings');showSynced();}
+ }catch{put('audit-status','Cloud audit synchronization unavailable; manual import remains available.');}
+}
+byId('audit-sync').onclick=syncAudit;
+byId('audit-severity').onchange=showSynced;
+if(workspace?.role==='developer')void syncAudit();

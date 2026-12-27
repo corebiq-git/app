@@ -7,6 +7,7 @@ on:
       - '.github/workflows/care-admin-system-audit.yml'
 permissions:
   contents: read
+  id-token: write
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -22,3 +23,15 @@ jobs:
           name: system-audit
           path: system-audit.json
           retention-days: 30
+      - uses: google-github-actions/auth@v2
+        if: github.ref == 'refs/heads/main'
+        id: audit-auth
+        with:
+          workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Synchronize bounded audit metadata
+        if: github.ref == 'refs/heads/main'
+        env:
+          AUDIT_ACCESS_TOKEN: ${{ steps.audit-auth.outputs.access_token }}
+        run: node p1/scripts/audit/sync-audit.cjs system-audit.json

@@ -1377,3 +1377,25 @@ exports.getDeveloperSystemAudit = onCall({region:'us-central1',invoker:'public'}
  }
  return {at:new Date().toISOString(),database:'cmdb-p0001-stracare',counts};
 });
+
+exports.getDeveloperAuditHistory = onCall({region:'us-central1',invoker:'public'},async request=>{
+ const {role}=await requireDeveloperWorkspaceRole(request);
+ if(role!=='developer')throw new HttpsError('permission-denied','Developer role required.');
+ const db=careFirestore();
+ const snap=await db.collection('developer_audit_reports').orderBy('at','desc').limit(20).get();
+ const reports=snap.docs.map(d=>d.data());
+ const latest=reports[0]||null;
+ const issues=latest?await db.collection('developer_audit_issues').where('commit','==',latest.commit).limit(300).get():null;
+ return {latest,history:reports.map(r=>({at:r.at,commit:r.commit,total:r.total})),issues:issues?issues.docs.map(d=>d.data()):[]};
+});
+exports.setDeveloperAuditIssue = onCall({region:'us-central1',invoker:'public'},async request=>{
+ const {role}=await requireDeveloperWorkspaceRole(request);
+ if(role!=='developer')throw new HttpsError('permission-denied','Developer role required.');
+ const {commit,id,status}=request.data||{};
+ if(typeof commit!=='string'||!/^[a-f0-9]{40}$/.test(commit)||typeof id!=='string'||!/^[a-f0-9]{24}$/.test(id)||!['open','reviewed','resolved'].includes(status))throw new HttpsError('invalid-argument','Invalid issue.');
+ const db=careFirestore();
+ const report=await db.collection('developer_audit_reports').doc(commit).get();
+ if(!report.exists||!report.data().findings.some(x=>x.id===id))throw new HttpsError('not-found','Issue not found.');
+ await db.collection('developer_audit_issues').doc(commit+'_'+id).set({commit,id,status,at:new Date().toISOString()});
+ return {status};
+});

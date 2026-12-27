@@ -11,7 +11,9 @@ export async function forEachQueryPage(collectionRef, constraints, orderFields, 
     let cursor = null;
     while (true) {
         const pageQuery = query(collectionRef, ...constraints, ...ordering, limit(pageSize), ...(cursor ? [startAfter(cursor)] : []));
-        const snapshot = await getDocs(pageQuery);
+        const started=performance.now(), generation=directoryGeneration;
+        let snapshot;
+        try{snapshot=await getDocs(pageQuery);if(generation===directoryGeneration){auditMetrics.pages++;auditMetrics.documentsReturned+=snapshot.size;auditMetrics.pageDurationMs+=Math.round(performance.now()-started);}}catch(e){if(generation===directoryGeneration)auditMetrics.pageFailures++;throw e;}
         if (snapshot.empty) break;
         await visitPage(snapshot.docs);
         if (snapshot.size < pageSize) break;
@@ -26,7 +28,7 @@ export async function getDocsPaged(collectionRef, constraints = [], orderFields 
 }
 
 // Coalesce concurrent identical reads only; never cache completed snapshots.
-const auditMetrics={requests:0,coalesced:0,completed:0,failed:0,totalDurationMs:0};
+const auditMetrics={requests:0,coalesced:0,completed:0,failed:0,totalDurationMs:0,pages:0,documentsReturned:0,pageDurationMs:0,pageFailures:0,cacheHits:0};
 export function readAuditMetrics(){return {...auditMetrics};}
 const pending = new Map();
 const directoryCache = new Map();
@@ -61,7 +63,7 @@ function directoryRead(key, loader) {
     const now = Date.now();
     for (const [k, entry] of directoryCache) if (entry.expires <= now) directoryCache.delete(k);
     const cached = directoryCache.get(scoped);
-    if (cached) return Promise.resolve(cached.snapshot);
+    if (cached) {auditMetrics.cacheHits++;return Promise.resolve(cached.snapshot);}
     const generation = directoryGeneration;
     return sharedRead(key, loader).then(snapshot => {
         if (generation === directoryGeneration && auth.currentUser?.uid === uid && window.currentUser === profile) directoryCache.set(scoped, { snapshot, expires: Date.now() + DIRECTORY_TTL });
@@ -75,11 +77,11 @@ export function sharedRead(key, loader) {
     const scoped = JSON.stringify([uid, profile.role, profile.branch, key]);
     if (pending.has(scoped)) {auditMetrics.coalesced++;return pending.get(scoped);}
     auditMetrics.requests++;
-    const started=performance.now();
+    const started=performance.now(), generation=directoryGeneration;
     const request = Promise.resolve().then(loader);
     pending.set(scoped, request);
     const release = () => { if (pending.get(scoped) === request) pending.delete(scoped); };
-    request.then(()=>{auditMetrics.completed++;auditMetrics.totalDurationMs+=Math.round(performance.now()-started);release();},()=>{auditMetrics.failed++;release();});
+    request.then(()=>{if(generation===directoryGeneration){auditMetrics.completed++;auditMetrics.totalDurationMs+=Math.round(performance.now()-started);}release();},()=>{if(generation===directoryGeneration)auditMetrics.failed++;release();});
     return request;
 }
 export function readBranches(ordered = false) {

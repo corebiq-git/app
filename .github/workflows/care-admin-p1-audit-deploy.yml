@@ -34,4 +34,4 @@ jobs:
           service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
       - name: Deploy only the read-only audit callable
         working-directory: p1
-        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperSystemAudit --project cmp0001-stracare --non-interactive
+        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue --project cmp0001-stracare --non-interactive
