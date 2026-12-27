@@ -6,7 +6,7 @@
             --text-muted: #4B5563;
             --border: #E4E7EC;
             --bg-light: #F4F7FC;
-            --stamp-green: #007B5E;
+            --stamp-green: #254F79;
             
             /* Modern 50/50 horizontal split for the footer line */
             --brand-split-gradient: linear-gradient(110deg, #61913C 50%, #164683 50%);
@@ -319,7 +319,7 @@
         #report-module .seal-box-payment {
             box-sizing: border-box; display: flex; width: 63.5mm; max-width: 100%; min-height: 0;
             aspect-ratio: 63.5 / 25.4; align-items: center; justify-content: center;
-            color: #C62828; font-family:var(--font-family); font-size: var(--font-size-clamp-11px-2p27vw-18px); font-weight: 800;
+            color: #007A59; font-family:var(--font-family); font-size: var(--font-size-clamp-11px-2p27vw-18px); font-weight: 800;
             letter-spacing: .05em; text-align: center; text-transform: uppercase; overflow-wrap: anywhere;
         }
         #report-module .seal-box-signature {
@@ -423,3 +423,6 @@
  #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .form-group label {white-space:nowrap}
  #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .care-a4-scaled-page .report-notes-label-row {grid-template-columns:200px 18px minmax(0,1fr);gap:8px}
 }
+
+/* Matching professional blue seals and green payment-received stamp. */
+#report-module .seal-box-payment{color:#007A59!important;border-color:#007A59!important;}
