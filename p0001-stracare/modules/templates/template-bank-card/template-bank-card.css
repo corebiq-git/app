@@ -1,6 +1,6 @@
 #bank-card-module {
-    --bank-navy: #0B1F4B;
-    --bank-blue: #4285F4;
+    --bank-navy: #0A2552;
+    --bank-blue: #1261A6;
     max-width: 1180px;
     margin: 0 auto;
     padding: 10px 0 32px;
@@ -108,11 +108,11 @@
 }
 
 #bank-card-module .bank-card-actions #bankCardDownload .material-symbols-rounded {
-    color: #4285F4;
+    color: #1261A6;
 }
 
 #bank-card-module .bank-card-actions .bank-card-whatsapp .material-symbols-rounded {
-    color: #188038;
+    color: #007A59;
 }
 
 #bank-card-module .bank-card-actions button:disabled {
