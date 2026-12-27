@@ -14,7 +14,9 @@ body.sign-in-page {
   min-height:100vh;
   min-height:100dvh;
   display:grid;
+  grid-template-rows:minmax(min-content,1fr) auto;
   place-items:center;
+  row-gap:16px;
   padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   background:#fff;
   background-image:none;
@@ -98,7 +100,6 @@ body.sign-in-page {
   font-size:clamp(15px,2vw,20px);
   line-height:1.6;
 }
-.sign-in-page .sign-in-welcome .welcome-powered {margin:0;font-size:13px;font-weight:500}
 .sign-in-page .welcome-brand:focus-visible {outline:2px solid #fff;outline-offset:4px}
 .sign-in-page .auth-card {
   position:relative;
@@ -305,15 +306,36 @@ body.sign-in-page {
   outline:2px solid var(--auth-blue);
   outline-offset:3px;
 }
+.sign-in-page .sign-in-footer {
+  width:100%;
+  align-self:end;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  margin:0;
+  padding:0;
+}
+.sign-in-page .sign-in-footer a {display:block;line-height:0}
+.sign-in-page .sign-in-footer img {
+  display:block;
+  width:150px;
+  max-width:42vw;
+  height:auto;
+  object-fit:contain;
+}
+.sign-in-page .sign-in-footer a:focus-visible {
+  outline:2px solid var(--auth-blue);
+  outline-offset:3px;
+}
 @media(max-width:700px) {
   body.sign-in-page {padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));align-items:start}
   .sign-in-page .sign-in-shell {width:min(100%,480px);min-height:0;padding:20px 16px 16px;grid-template-columns:minmax(0,1fr);gap:22px;border-radius:16px}
   .sign-in-page .sign-in-welcome {padding:0 5px}
-  .sign-in-page .welcome-copy {padding-block:16px 12px;margin:0}
+  .sign-in-page .welcome-copy {padding-block:16px 0;margin:0}
   .sign-in-page .sign-in-welcome h1 {font-size:34px}
   .sign-in-page .welcome-eyebrow {font-size:18px}
   .sign-in-page .sign-in-welcome p {font-size:15px;margin-top:6px}
-  .sign-in-page .sign-in-welcome .welcome-powered {font-size:12px}
   .sign-in-page .auth-card {padding:24px 19px}
 }
 @media(max-width:350px) {
