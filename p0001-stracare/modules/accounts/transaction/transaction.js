@@ -382,7 +382,7 @@ window.transactionDateFilterChanged=()=>{
 
                 txnList.sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0));
                 if (!txnList.length) {
-                    tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">${querySnapshot.empty ? 'No transactions recorded yet.' : 'No transactions match the selected date range.'}</td></tr>`;
+                    tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">${querySnapshot.empty ? 'No transactions for this date or branch. Choose Last 30 Days to view history.' : 'No transactions match the selected date range.'}</td></tr>`;
                     return;
                 }
 
@@ -528,6 +528,15 @@ window.transactionDateFilterChanged=()=>{
         }
 
         window.transactionBranchFilterChanged = function() {
+            return window.loadTransactions(false);
+        };
+        window.showRecentTransactions = function() {
+            const todayKey=txnTodayISO();
+            const start=new Date(todayKey+'T12:00:00');
+            start.setDate(start.getDate()-29);
+            const fromKey=[start.getFullYear(),String(start.getMonth()+1).padStart(2,'0'),String(start.getDate()).padStart(2,'0')].join('-');
+            document.getElementById('filterTxnDateFrom').value=fromKey;
+            document.getElementById('filterTxnDateTo').value=todayKey;
             return window.loadTransactions(false);
         };
 
