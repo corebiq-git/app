@@ -140,6 +140,9 @@ test('attendance branch saves use day-scoped queries and permission-specific fee
  const save=source.slice(source.indexOf('window.saveAttendance = async function()'),source.indexOf('window.editAtt = function'));
  assert.ok(save.includes('getAttendanceForDate(date,branch)'),'attendance save must not scan the whole month');
  assert.ok(!save.includes('getAttendanceMonth('),'attendance save still scans full month');
+ const dailyLog=source.slice(source.indexOf('window.loadAttendanceLog = async function()'),source.indexOf('window.filterAttTable = function'));
+ assert.ok(dailyLog.includes("period === 'today'")&&dailyLog.includes("getAttendanceForDate(todayString, isAdmin ? '' : currentUserBranch)"),
+   'today attendance view must use a day-scoped query rather than month-scoped reads');
  assert.ok(save.includes('canWriteAttendance(attendanceAction)'),'attendance save must verify Add/Edit permission');
  assert.ok(save.includes('attendanceSaveFailure(error)'),'attendance save must report specific backend failures');
  const bulk=source.slice(source.indexOf('window.submitBulkAttendance = async function()'),source.indexOf('window.submitBulkAttendance = async function()')+7800);
