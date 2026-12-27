@@ -1,3 +1,4 @@
+import { exitCareApp } from './care-exit.mjs?v=20261228-exit1';
 import { auth } from './firebase-config.js';
 import { checkRegistrationBackend, requestCareAccess, resolveCareAccess } from './care-access.js';
 import { indianMobileDigits, indianMobileE164 } from './indian-phone.mjs';
@@ -260,9 +261,13 @@ window.addEventListener('popstate', async event => {
         const confirmed = await (window.careConfirm
             ? window.careConfirm('Do you want to exit COREBIQ Care?', { title: 'Exit application?', action: 'Exit' })
             : Promise.resolve(window.confirm('Do you want to exit COREBIQ Care?')));
-        if (confirmed && history.length > 2) {
+        if (confirmed) {
             loginLeaving = true;
-            history.go(-2);
+            exitCareApp(() => {
+                // Keep Back unguarded until the user interacts with Care again.
+                const resume = () => { loginLeaving = false; armLoginBackGuard(); };
+                document.addEventListener('pointerdown', resume, { once: true });
+            });
         }
     } finally { loginExitPrompt = false; }
 });

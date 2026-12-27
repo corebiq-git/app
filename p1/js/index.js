@@ -1,3 +1,4 @@
+import { exitCareApp } from './care-exit.mjs?v=20261228-exit1';
 import { mountPullToRefresh } from './pull-to-refresh.mjs?v=20261227-ecg3';
 import { applyLucideIcons } from './icons.js';
 import { mountCareDates } from './care-form-dates.js';
@@ -1321,9 +1322,12 @@ window.addEventListener('popstate', async event => {
             const confirmed = await (window.careConfirm
                 ? window.careConfirm('Do you want to exit COREBIQ Care?', { title: 'Exit application?', action: 'Exit' })
                 : Promise.resolve(window.confirm('Do you want to exit COREBIQ Care?')));
-            if (confirmed && history.length > 2) {
+            if (confirmed) {
                 careExiting = true;
-                history.go(-2);
+                exitCareApp(() => {
+                    careExiting = false;
+                    careHistoryInitialized = false;
+                });
             }
         } finally { careExitPrompt = false; }
         return;

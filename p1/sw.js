@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v169-accounting-mappings`;
+const CACHE = `${CACHE_PREFIX}v170-exit-guard`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/logo-reveal.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
@@ -16,7 +16,7 @@ const CORE = [
     "./css/sign-in.css", "./css/care-loader.css", "./css/app-lock.css",
     "./js/care-loader.js",
     "./assets/biq-ai-logo.svg", "./js/sign-in.js",
-    "./js/care-access.js", "./js/app-lock.js", "./js/indian-phone.mjs",
+    "./js/care-access.js", "./js/care-exit.mjs", "./js/care-exit.mjs?v=20261228-exit1", "./js/sign-in.js?v=20261228-exit1", "./js/app-lock.js", "./js/indian-phone.mjs",
     "./css/ledger-shared.css", "./css/module-page.css", "./css/care-dialogs.css",
     "./js/care-dialogs.js", "./js/module-page.mjs",
     "./components/form-view.css", "./js/firebase-config.js", "./js/accounting-engine.mjs", "./modules/accounts/voucher/accounting-book.js",
@@ -35,7 +35,7 @@ const CORE = [
     "./manifest.webmanifest?v=1.002", "./css/index.css?v=20261227-email1",
     "./css/care-dialogs.css?v=20261227-compact1", "./css/care-loader.css?v=20261227-css-audit1",
     "./css/app-lock.css?v=20261227-1", "./css/sign-in.css?v=20261228-footer1",
-    "./js/index.js?v=20261227-ecg3", "./js/care-loader.js?v=20261227-ecg3", "./js/pull-to-refresh.mjs?v=20261227-ecg3"
+    "./js/index.js?v=20261228-exit1", "./js/care-loader.js?v=20261227-ecg3", "./js/pull-to-refresh.mjs?v=20261227-ecg3"
 ];
 
 self.addEventListener("install", event => {
