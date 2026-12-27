@@ -8,7 +8,6 @@ let userKey = '';
 let config = null;
 let unlocked = false;
 let modal = null;
-let lastHiddenAt = 0;
 let pinFirst = '';
 let mode = 'settings';
 let busy = false;
@@ -31,6 +30,48 @@ function base64url(value) {
 function unbase64url(value) {
     const padded = value.replaceAll('-', '+').replaceAll('_', '/') + '='.repeat((4 - value.length % 4) % 4);
     return Uint8Array.from(atob(padded), character => character.charCodeAt(0));
+}
+function ecdsaDerToRaw(signature) {
+    const der = new Uint8Array(signature);
+    // WebAuthn uses ASN.1 DER ECDSA signatures. WebCrypto requires 64-byte P1363.
+    if (der.length < 8 || der[0] !== 0x30) throw Error('Unsupported authenticator signature.');
+    let pos = 1;
+    const readLength = () => {
+        let count = der[pos++];
+        if (count < 128) return count;
+        const bytesCount = count & 0x7f;
+        if (!bytesCount || bytesCount > 2) throw Error('Invalid signature length.');
+        count = 0;
+        for (let i = 0; i < bytesCount; i++) count = (count << 8) | der[pos++];
+        return count;
+    };
+    const total = readLength(), end = pos + total;
+    if (end !== der.length) throw Error('Invalid signature.');
+    const parts = [];
+    for (let i = 0; i < 2; i++) {
+        if (der[pos++] !== 2) throw Error('Invalid signature.');
+        const size = readLength();
+        if (!size || pos + size > end) throw Error('Invalid signature.');
+        let value = der.slice(pos, pos + size);
+        pos += size;
+        while (value.length > 32 && value[0] === 0) value = value.slice(1);
+        if (value.length > 32) throw Error('Invalid signature.');
+        const padded = new Uint8Array(32);
+        padded.set(value, 32 - value.length);
+        parts.push(padded);
+    }
+    if (pos !== end) throw Error('Invalid signature.');
+    const raw = new Uint8Array(64);
+    raw.set(parts[0]);
+    raw.set(parts[1], 32);
+    return raw;
+}
+async function rpIdValid(authData) {
+    const expected = new Uint8Array(await crypto.subtle.digest('SHA-256', enc(location.hostname)));
+    if (authData.length < 37) return false;
+    let diff = 0;
+    for (let i = 0; i < 32; i++) diff |= authData[i] ^ expected[i];
+    return diff === 0;
 }
 async function pinHash(pin, salt) {
     const key = await crypto.subtle.importKey('raw', enc(pin), 'PBKDF2', false, ['deriveBits']);
@@ -265,7 +306,11 @@ async function enrollBiometric() {
     }
     // Ensure registration really involved user verification.
     const authData = new Uint8Array(credential.response.getAuthenticatorData?.() || []);
-    if (authData.length < 37 || !(authData[32] & 4)) throw Error('Device verification was not confirmed.');
+    const clientData = JSON.parse(new TextDecoder().decode(credential.response.clientDataJSON));
+    if (clientData.type !== 'webauthn.create' || clientData.origin !== location.origin ||
+        clientData.challenge !== base64url(challenge) || !await rpIdValid(authData) || !(authData[32] & 4)) {
+        throw Error('Device enrollment verification failed.');
+    }
     config.credentialId = base64url(credential.rawId);
     config.credentialKey = base64url(publicKey);
     saveConfig();
@@ -285,13 +330,13 @@ async function verifyBiometric() {
     const data = JSON.parse(new TextDecoder().decode(credential.response.clientDataJSON));
     if (data.type !== 'webauthn.get' || data.origin !== location.origin || data.challenge !== base64url(challenge)) return false;
     const authData = new Uint8Array(credential.response.authenticatorData);
-    if (authData.length < 37 || !(authData[32] & 4)) return false;
+    if (!await rpIdValid(authData) || !(authData[32] & 4)) return false;
     const clientHash = new Uint8Array(await crypto.subtle.digest('SHA-256', credential.response.clientDataJSON));
     const signed = new Uint8Array(authData.length + clientHash.length);
     signed.set(authData);
     signed.set(clientHash, authData.length);
     const key = await crypto.subtle.importKey('spki', unbase64url(config.credentialKey), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-    return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, credential.response.signature, signed);
+    return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, ecdsaDerToRaw(credential.response.signature), signed);
 }
 async function onClick(event) {
     const action = event.target.closest('[data-action]')?.dataset.action;
@@ -332,7 +377,6 @@ async function onClick(event) {
 function onBackground() {
     if (!userKey || !hasLock()) return;
     if (document.hidden) {
-        lastHiddenAt = Date.now();
         // Hide sensitive content immediately, even before the document resumes.
         showLocked();
     }
