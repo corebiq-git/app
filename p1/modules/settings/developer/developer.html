@@ -2,6 +2,11 @@
 <div class="module-container developer-workspace" id="developer-module">
     <p id="developer-status" role="status">Checking workspace access…</p>
     <div class="developer-grid care-workspace-grid" id="developer-sections" hidden>
+        <section class="developer-card developer-wide" id="developer-system-audit" hidden>
+<h2>System Audit</h2><p>Read-only diagnostics. Repository scans run in GitHub Actions; collection counts may incur Firestore charges.</p>
+<div class="developer-migration-actions"><button class="developer-action" id="developer-audit-run" type="button">Run live audit</button><button class="developer-action" id="developer-audit-export" type="button" disabled>Export JSON</button><a class="developer-action" href="https://github.com/corebiq-git/app/actions" target="_blank" rel="noopener noreferrer">Repository audits &amp; tests</a></div>
+<p id="developer-audit-status" role="status"></p><div id="developer-audit-results"></div><h3>Audit history (this session)</h3><div id="developer-audit-history"></div>
+</section>
         <section data-section="subscription" class="developer-card" hidden>
             <h2>Plan &amp; Subscription</h2>
             <dl>

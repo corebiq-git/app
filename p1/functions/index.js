@@ -1362,3 +1362,18 @@ exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, asyn
     return {created,skipped,branch};
   });
 });
+
+ 
+// Read-only, bounded collection audit. No document contents are returned.
+exports.getDeveloperSystemAudit = onCall({region:'us-central1',invoker:'public'},async request=>{
+ const {role}=await requireDeveloperWorkspaceRole(request);
+ if(role!=='developer')throw new HttpsError('permission-denied','Developer role required.');
+ const db=careFirestore();
+ const names=['users','branches','patients','appointments','staff','therapists','attendance','payroll','transactions','tasks','registration_requests','booking_requests'];
+ const counts=[];
+ for(const collection of names){
+  try{const result=await db.collection(collection).count().get();counts.push({collection,count:result.data().count});}
+  catch{counts.push({collection,count:null});}
+ }
+ return {at:new Date().toISOString(),database:'cmdb-p0001-stracare',counts};
+});

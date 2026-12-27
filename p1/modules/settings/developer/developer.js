@@ -32,6 +32,7 @@ function renderPairs(id, values) {
 
 function renderWorkspace(data) {
     workspace = data;
+    byId("system-audit").hidden = data.role !== "developer";
     root.querySelectorAll('[data-section]').forEach(section => {
         section.hidden = data.sections[section.dataset.section] !== true;
     });
@@ -331,3 +332,30 @@ try {
         ? 'Deploy the Developer Workspace functions to enable this page.'
         : error.message || 'Unable to open the Developer Workspace.');
 }
+
+const auditHistory = [];
+let latestAudit = null;
+const auditRun = byId('audit-run');
+auditRun.addEventListener('click', async () => {
+ if(workspace?.role !== 'developer' || auditRun.disabled) return;
+ auditRun.disabled=true; put('audit-status','Checking authorized aggregate counts…');
+ try {
+  const {data} = await httpsCallable(functions,'getDeveloperSystemAudit',{timeout:60000})();
+  if(workspace?.role !== 'developer' || !root.isConnected) return;
+  const resources=performance.getEntriesByType('resource');
+  const nav=performance.getEntriesByType('navigation')[0];
+  latestAudit={...data,performance:{resourceEntries:resources.length,observedTransferBytes:resources.reduce((n,r)=>n+(r.transferSize||0),0),navigationDurationMs:nav?.duration??null}};
+  auditHistory.unshift({at:data.at,available:data.counts.filter(x=>x.count!==null).length,total:data.counts.length});
+  if(auditHistory.length>20)auditHistory.pop();
+  const pairs=[['Database',data.database],...data.counts.map(x=>[x.collection,x.count===null?'Unavailable':number.format(x.count)]),['Observed resource entries',resources.length],['Observed transfer bytes (not total billing)',latestAudit.performance.observedTransferBytes],['Navigation duration (ms)',latestAudit.performance.navigationDurationMs??'Unavailable']];
+  renderPairs('audit-results',pairs);
+  renderPairs('audit-history',auditHistory.map(x=>[date.format(new Date(x.at)),x.available+'/'+x.total+' counts available']));
+  byId('audit-export').disabled=false;put('audit-status','Completed '+date.format(new Date(data.at)));
+ } catch {put('audit-status','Audit unavailable. Verify backend deployment and Developer authorization.');}
+ finally {auditRun.disabled=false;}
+});
+byId('audit-export').addEventListener('click',()=>{
+ if(workspace?.role!=='developer'||!latestAudit)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(latestAudit,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='care-system-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
