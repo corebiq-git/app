@@ -1311,6 +1311,7 @@ window.addEventListener('popstate', async event => {
 });
 
 window.switchView = async function(targetId, navElement) {
+    document.querySelector('#payroll-template-module')?.clearPayrollRecord?.();
     if (unavailableCareViews.has(targetId)) {
         window.careNotice?.('This feature is not configured yet.', 'warning');
         targetId = window.currentUser?.role === 'developer' ? 'view-developer' : 'view-dashboard';

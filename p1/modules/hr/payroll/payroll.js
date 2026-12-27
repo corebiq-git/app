@@ -324,7 +324,58 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     }catch(error){alert(error.message);}finally{button.disabled=false;}
   }
 
+
+  const reportHeaders=['Payroll ID','Employee','Designation','Branch','Month','Status','Present','Half-day','Absent','Leave','Payable days','Daily rate (INR)','Basic (INR)','Allowances (INR)','Gross (INR)','Deductions (INR)','Net (INR)'];
+  let reportRows=[];
+  const reportAllowed=()=>isAdmin&&window.currentUser?.role==='admin'&&Boolean(auth.currentUser?.uid);
+  const decimal=p=>(p/100).toFixed(2);
+  function reportValues(item){
+    const d=item.data,a=d.attendance||{};
+    return [item.id,d.name||'',d.sourceCollection==='staff'?'Staff':'Therapist',d.branch||'',d.month,d.status,a.present??'',a.half??'',a.absent??'',a.leave??'',d.attendanceUnits??a.payableUnits??'',Number.isSafeInteger(d.dailyWagePaise)?decimal(d.dailyWagePaise):'',decimal(d.basicPaise),decimal(d.allowancePaise),decimal(d.basicPaise+d.allowancePaise),decimal(d.deductionPaise),decimal(d.netPaise)];
+  }
+  function renderReports(){
+    const panel=el('payroll-reports'),list=el('payroll-report-list');
+    panel.hidden=!reportAllowed()||selectedMonth===currentKey;
+    list.replaceChildren();
+    reportRows=panel.hidden?[]:payrollRecords.filter(x=>x.data.month===selectedMonth&&['Approved','Paid'].includes(x.data.status));
+    const valid=reportRows.every(({data:d})=>[d.basicPaise,d.allowancePaise,d.deductionPaise,d.netPaise].every(Number.isSafeInteger)&&d.basicPaise+d.allowancePaise-d.deductionPaise===d.netPaise);
+    el('payroll-report-month').textContent=monthName(selectedMonth);
+    el('payroll-report-pdf').disabled=el('payroll-report-csv').disabled=!reportRows.length||!valid;
+    if(!valid){list.textContent='A payroll amount does not reconcile. Correct the record before exporting.';return;}
+    if(!reportRows.length){list.textContent='No approved or paid payrolls for this month.';return;}
+    for(const item of reportRows){
+      const row=document.createElement('div');row.className='payroll-preview-net';
+      const label=document.createElement('span');label.textContent=item.data.name+' · '+currency(item.data.netPaise);
+      const button=document.createElement('button');button.type='button';button.className='payroll-light';button.textContent='Payslip';
+      button.onclick=async()=>{try{if(!reportAllowed())return;await window.switchView('view-payroll-template');const template=document.querySelector('#view-payroll-template.active #payroll-template-module');if(!template?.loadPayrollRecord)throw Error('Payslip template unavailable.');await template.loadPayrollRecord(item.id);}catch(e){alert(e.message);}};
+      row.append(label,button);list.append(row);
+    }
+    const total=document.createElement('strong');total.textContent='Total net salary: '+currency(reportRows.reduce((sum,x)=>sum+x.data.netPaise,0));list.append(total);
+  }
+  function statementRows(){
+    const total=Array(reportHeaders.length).fill('');total[0]='TOTAL';
+    for(const i of [12,13,14,15,16])total[i]=decimal(reportRows.reduce((sum,x)=>sum+Math.round(Number(reportValues(x)[i])*100),0));
+    return [reportHeaders,...reportRows.map(reportValues),total];
+  }
+  el('payroll-report-csv').onclick=()=>{
+    if(!reportAllowed()||el('payroll-report-csv').disabled)return;
+    const cell=v=>{let s=String(v??'');if(/^[\\s]*[=+@-]/.test(s)&&!/^[-]?\\d+(?:\\.\\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+    const csv='\\uFEFF'+statementRows().map(row=>row.map(cell).join(',')).join('\\r\\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='salary-statement-'+selectedMonth+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  el('payroll-report-pdf').onclick=()=>{
+    if(!reportAllowed()||el('payroll-report-pdf').disabled)return;
+    const w=window.open('','_blank');if(!w){alert('Allow popups to print the salary statement.');return;}
+    const d=w.document;d.title='Salary statement '+selectedMonth;
+    const style=d.createElement('style');style.textContent='@page{size:A4 landscape;margin:10mm}body{font:11px Arial;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:5px;text-align:left;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}th{background:#eee}';d.head.append(style);
+    const title=d.createElement('h2');title.textContent='Monthly Salary Statement · '+monthName(selectedMonth);d.body.append(title);
+    const table=d.createElement('table');const head=table.createTHead(),body=table.createTBody();
+    statementRows().forEach((values,i)=>{const tr=(i?body:head).insertRow();values.forEach(value=>{const td=d.createElement(i?'td':'th');td.textContent=String(value??'');tr.append(td);});});d.body.append(table);
+    w.opener=null;w.focus();w.print();
+  };
+
   function renderPayrollRows(){
+    renderReports();
     const list=el('payroll-records');
     list.replaceChildren();
     if(!payrollRecords.length){
@@ -390,10 +441,9 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
           try{
             await window.switchView('view-payroll-template');
             const target=document.getElementById('view-payroll-template');
-            const input=target?.querySelector('#pt-payroll-id'),load=target?.querySelector('#pt-load');
-            if(!target?.classList.contains('active')||!input||!load)throw Error('Payslip Studio is not ready. Open it and enter '+item.id);
-            input.value=item.id;
-            load.click();
+            const template=target?.querySelector('#payroll-template-module');
+            if(!target?.classList.contains('active')||!template?.loadPayrollRecord)throw Error('Payslip template is not ready.');
+            await template.loadPayrollRecord(item.id);
           }catch(error){alert(error.message);}finally{view.disabled=false;}
         });
         actions.append(view);
@@ -562,7 +612,7 @@ function summarizePreviewAttendance(records,first,through,people,normalizeDateKe
     el('payroll-current-panel').hidden=!current;
     el('payroll-saved-panel').hidden=current;
     el('payroll-status-filter').disabled=current;
-    if(current){++payrollVersion;return loadCurrentPreview();}
+    if(current){++payrollVersion;payrollRecords=[];renderReports();return loadCurrentPreview();}
     ++previewVersion;
     el('payroll-preview-refresh').disabled=false;
     const version=++payrollVersion;

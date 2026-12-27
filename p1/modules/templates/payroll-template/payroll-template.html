@@ -9,29 +9,8 @@
 <body>
   <section id="payroll-template-module" class="module-container">
     <div class="pt-tools">
-      <h2>Payslip Studio</h2>
-      <p>Load an approved or paid payroll record. Manual drafts are not proof of payment.</p>
-      <label>Saved payroll ID <input id="pt-payroll-id" placeholder="PAY-0001" autocomplete="off"></label>
-      <button type="button" id="pt-load">Load payroll</button>
-      <div class="pt-fields">
-        <label>Organisation<input data-pt="company" type="text"></label>
-        <label>Branch<input data-pt="branch" type="text"></label>
-        <label>Employee / Therapist<input data-pt="name" type="text"></label>
-        <label>Employee ID<input data-pt="id" type="text"></label>
-        <label>Designation<input data-pt="role" type="text"></label>
-        <label>Financial Year<select id="pt-fy"></select></label>
-        <label>Select Month<select data-pt="month" id="pt-month"></select></label>
-        <label>Total attendance days<input data-pt="attendanceTotal" type="number" min="0" step="0.01"></label>
-        <label>Payable attendance days<input data-pt="payableUnits" type="number" min="0" step="0.5"></label>
-        <label>Daily wages (₹)<input data-pt="dailyWage" type="number" min="0" step="0.01"></label>
-        <label>Present days<input data-pt="present" type="number" min="0" step="0.01"></label>
-        <label>Leave days<input data-pt="leave" type="number" min="0" step="0.01"></label>
-        <label>Absent days<input data-pt="absent" type="number" min="0" step="0.01"></label>
-        <label>Half-days<input data-pt="half" type="number" min="0" step="0.01"></label>
-        <label>Calculated wages<input data-pt="basic" type="number" min="0" step="0.01"></label>
-        <label>Allowances / overtime<input data-pt="allow" type="number" min="0" step="0.01"></label>
-        <label>Deductions<input data-pt="ded" type="number" min="0" step="0.01"></label>
-      </div>
+      <h2>Payroll Template</h2>
+      <p>Read-only preview. Open an approved or paid employee payslip from HR → Payroll → Reports.</p>
       <button type="button" id="pt-print">Print / Save PDF</button>
       <button type="button" id="pt-download">Download PDF</button>
       <button type="button" id="pt-share">Send</button>
