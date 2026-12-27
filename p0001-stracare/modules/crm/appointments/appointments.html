@@ -87,6 +87,7 @@
     <span style="font-size:var(--font-xs);color:var(--muted)">to</span>
     <input type="date" id="filterDateTo" class="form-input filter-input" onchange="window.appointmentDateFilterChanged()">
     <button class="btn small" onclick="window.setFilterToday()">Today</button>
+    <button class="btn small" type="button" onclick="window.showPreviousAppointments()">Previous 30 Days</button>
     <select id="filterCategory" class="form-input filter-input" onchange="window.filterTable()"><option value="">All Categories</option><option>Normal</option><option>Regular</option><option>Both</option></select>
     <select id="filterPayment" class="form-input filter-input" onchange="window.filterTable()"><option value="">All Payments</option><option value="pending">Balance Pending</option><option value="paid">Fully Paid</option></select>
     <select id="filterBranch" class="form-input filter-input" onchange="window.loadAppointments()"><option value="">All Branches</option></select>
