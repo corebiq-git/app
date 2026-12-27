@@ -112,7 +112,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         // to the exact employee branch. The caller may still use month views for reports.
         async function getAttendanceForDate(date, branch) {
             const dateKey = normalizeDateKey(date);
-            if (!dateKey || dateKey !== date || !branch) throw new Error('Select a valid attendance date and registered branch.');
+            if (!dateKey || dateKey !== date || (!isAdmin && !branch)) throw new Error('Select a valid attendance date and registered branch.');
             const profile = window.currentUser;
             const uid = auth.currentUser?.uid;
             if (!uid || !profile || (!isAdmin && (profile.branch !== branch || profile.role !== 'user'))) {
@@ -120,8 +120,9 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
             const dateFormats = [dateKey, ...legacyDateValues(dateKey, dateKey)];
             const collectionRef = collection(db, 'daily_attendance');
+            const branchConstraint = branch ? [where('branch', '==', branch)] : [];
             const snapshots = await Promise.all(dateFormats.map(value =>
-                getDocs(query(collectionRef, where('branch', '==', branch), where('date', '==', value)))
+                getDocs(query(collectionRef, ...branchConstraint, where('date', '==', value)))
             ));
             if (!auth.currentUser || auth.currentUser.uid !== uid || window.currentUser !== profile) {
                 throw new Error('Your sign-in session changed. Reload attendance and try again.');
@@ -967,9 +968,13 @@ import { auth, db } from "../../../js/firebase-config.js";
                     window.getLocalDateString(firstOfWeek).slice(0,7),
                     window.getLocalDateString(lastOfWeek).slice(0,7)
                 ])];
-                const attList = period === 'this-week'
-                    ? (await Promise.all(weekMonths.map(getAttendanceMonth))).flat()
-                    : monthValue ? await getAttendanceMonth(monthValue) : [];
+                // Today view needs only three equality queries, not a full-month
+                // range scan. Administrators may view all clinics for the day.
+                const attList = period === 'today'
+                    ? await getAttendanceForDate(todayString, isAdmin ? '' : currentUserBranch)
+                    : period === 'this-week'
+                        ? (await Promise.all(weekMonths.map(getAttendanceMonth))).flat()
+                        : monthValue ? await getAttendanceMonth(monthValue) : [];
                 if (requestVersion !== attendanceLogLoadVersion) return;
                 tableBody.innerHTML = ''; 
                 window.attDataCache = {};
