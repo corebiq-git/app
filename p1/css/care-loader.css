@@ -5,13 +5,31 @@
 .care-loading[hidden], .care-startup [hidden] { display:none !important; }
 .care-loading-label { font-size:var(--font-xs,13px); letter-spacing:.11em; text-transform:uppercase; }
 .care-loading[data-variant="module"] { min-height: 180px; }
-#main-content .view-section[data-loading="true"] {
+/* Fill only the visible module workspace while loading, not its eventual
+   scrollable content. Keep the ECG centered between the navigation bars. */
+#main-content:has(> .view-section.active[data-loading="true"]) {
+    overflow: hidden;
+}
+#main-content .view-section.active[data-loading="true"] {
     position: relative;
-    min-height: 180px;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
 }
 #main-content .view-section[data-loading="true"] > .care-loading[data-variant="module"] {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+}
+@media (max-width:768px) {
+    #main-content:has(> .view-section.active[data-loading="true"]) {
+        padding-top: 0;
+        /* Fixed bottom nav: 64px item + 8px padding + 1px border. */
+        padding-bottom: calc(73px + env(safe-area-inset-bottom, 0px));
+    }
 }
 #main-content .view-section[data-loading="true"] > :not(.care-loading[data-variant="module"]) {
     visibility: hidden !important;
@@ -19,8 +37,12 @@
 }
 
 .care-startup {
-    position:fixed; z-index:2000; inset:0; display:grid; place-content:center;
-    padding:24px; background:#fff; overflow:hidden; isolation:isolate;
+    position:fixed; z-index:2000; inset:0; display:grid;
+    place-content:center; place-items:center;
+    width:100%; height:100vh; height:100dvh; box-sizing:border-box;
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+             max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background:#fff; overflow:hidden; isolation:isolate;
 }
 .care-startup-retry { max-width: 290px; color: var(--care-text-strong); text-align: center; }
 .care-startup-retry a {
