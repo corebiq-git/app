@@ -661,6 +661,47 @@
     #sidebar-nav :is(.nav-link, .sidebar-nav-trigger, .sidebar-nav-submenu-trigger) .material-symbols-rounded {
         color: #000;
     }
+
+    /* Plain-text submenu navigation: only the current label changes color. */
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content .nav-link,
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content .sidebar-nav-submenu-trigger {
+        background: transparent;
+        border-color: transparent;
+        border-radius: 0;
+        box-shadow: none;
+        color: #5F6368;
+        font-weight: 500;
+        transform: none;
+    }
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content > .nav-link {
+        width: calc(100% - 48px);
+        margin: 0 12px 0 36px;
+    }
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-submenu-content > .nav-link {
+        width: calc(100% - 60px);
+        margin: 0 12px 0 48px;
+    }
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content .nav-link:is(:hover, :active, .active, [aria-current="page"]),
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content .sidebar-nav-submenu-trigger:is(:hover, :active, [aria-expanded="true"]) {
+        background: transparent;
+        border-color: transparent;
+        border-radius: 0;
+        box-shadow: none;
+        color: #5F6368;
+        font-weight: 500;
+        transform: none;
+    }
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content .nav-link:is(.active, [aria-current="page"]) {
+        color: var(--primary);
+    }
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content :is(.nav-link, .sidebar-nav-submenu-trigger) .material-symbols-rounded {
+        color: #5F6368 !important;
+        background: transparent;
+    }
+    #sidebar-container:not(.is-collapsed) #sidebar-nav .sidebar-nav-content :is(.nav-link, .sidebar-nav-submenu-trigger):focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
 </style>
 
 
