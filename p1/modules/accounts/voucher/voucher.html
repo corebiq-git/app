@@ -30,6 +30,20 @@
           </div>
           <footer class="care-form-actions"><button type="reset" class="btn btn-outline">Clear</button><button id="ab-save" type="submit" class="btn btn-primary"><span class="material-symbols-rounded" aria-hidden="true">save</span>Save voucher</button></footer>
         </form>
+
+        <section class="ab-reports" aria-labelledby="ab-batch-heading">
+          <h3 id="ab-batch-heading">Patient billing &amp; receipt reconciliation</h3>
+          <p class="ab-note">Choose accounts for one branch and the report period below. Preview up to 50 unposted, identity-verified patient transactions. Confirm the entries before posting. Other transactions remain available for individual review.</p>
+          <div class="ab-grid">
+            <label>Branch<select id="ab-batch-branch" class="form-input"></select></label>
+            <label>Billing income ledger<select id="ab-batch-income" class="form-input"></select></label>
+            <label>Cash ledger<select id="ab-batch-cash" class="form-input"></select></label>
+            <label>Bank / UPI ledger<select id="ab-batch-bank" class="form-input"></select></label>
+          </div>
+          <div class="ab-tools"><button type="button" id="ab-batch-preview" class="btn btn-outline">Preview unposted entries</button><button type="button" id="ab-batch-post" class="btn btn-primary" disabled>Post reviewed entries</button></div>
+          <p id="ab-batch-status" role="status" aria-live="polite"></p>
+          <div class="table-responsive"><table id="ab-batch-table" class="saas-table"><thead><tr><th>Source</th><th>Date</th><th>Type</th><th>Debit ledger</th><th>Credit ledger</th><th>Amount (₹)</th></tr></thead><tbody></tbody></table></div>
+        </section>
         <section class="ab-reports">
           <h3>Reports · Consolidated</h3>
           <div class="ab-grid">

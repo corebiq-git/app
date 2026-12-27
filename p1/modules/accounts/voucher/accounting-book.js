@@ -2,7 +2,7 @@
 import {auth,db} from '../../../js/firebase-config.js';
 import {collection,doc,query,orderBy,documentId,limit,startAfter,getDocsFromServer,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import {reserveNextDocumentIds} from '../../../js/document-ids.js';
-import {moneyPaise,makeReport} from '../../../js/accounting-engine.mjs';
+import {moneyPaise,makeReport,proposePatientPosting} from '../../../js/accounting-engine.mjs';
 
 const root=document.getElementById('accounting-book');
 if(root && window.currentUser?.role==='admin') init();
@@ -16,7 +16,7 @@ function init(){
  const reportStatus=s=>{$('report-status').textContent=s};
  const uid=auth.currentUser?.uid;
  const check=()=>{if(!uid||auth.currentUser?.uid!==uid||window.currentUser?.role!=='admin')throw Error('Administrator session changed. Reopen module.');};
- let accounts=[], source=null, lastRows=null, reportName='', busy=false;
+ let accounts=[], source=null, lastRows=null, reportName='', busy=false, batchPreview=[];
  const typeMap={Sales:'Sales',Receipt:'Receipt',Payment:'Payment',Expense:'Payment'};
  root.hidden=false;
  $('date').value=$('to').value=today();$('from').value=today().slice(0,8)+'01';
@@ -44,10 +44,15 @@ function init(){
      if(n&& !['Dr','Cr'].includes(a.opType))throw Error('Invalid opening balance for '+a.id);
      return {id:a.id,label:(a.ledgerNo||a.id)+' · '+(a.name||a.id),name:a.name||a.id,group:a.group||'Unclassified',subgroup:a.subgroup||a.category||'',opening:a.opType==='Cr'?-n:n};
    });
-   for(const a of masters)if(['patients','staff','therapists'].includes(a.sourceCollection))mapped.push({id:a.id,label:a.id+' · '+(a.name||a.sourceId),name:a.name||a.sourceId,group:a.sourceCollection==='patients'?'Assets':'Liability',subgroup:a.sourceCollection==='patients'?'Sundry Debtors':'Sundry Creditors',opening:0});
+   for(const a of masters)if(['patients','staff','therapists'].includes(a.sourceCollection))mapped.push({id:a.id,label:a.id+' · '+(a.name||a.sourceId),name:a.name||a.sourceId,group:a.sourceCollection==='patients'?'Assets':'Liability',subgroup:a.sourceCollection==='patients'?'Sundry Debtors':'Sundry Creditors',opening:0,sourceCollection:a.sourceCollection,sourceId:a.sourceId});
    accounts=mapped.sort((a,b)=>a.name.localeCompare(b.name));
    for(const id of ['debit','credit','account'])fill($(id),accounts,'Select ledger');
-   fill($('branch'),[...new Set(branches.map(b=>b.name).filter(Boolean))].sort().map(name=>({id:name,label:name})),'Select branch');
+   const branchOptions=[...new Set(branches.map(b=>b.name).filter(Boolean))].sort().map(name=>({id:name,label:name}));
+   fill($('branch'),branchOptions,'Select branch');
+   fill($('batch-branch'),branchOptions,'Select branch');
+   fill($('batch-income'),accounts.filter(a=>a.group==='Income'&&!a.sourceCollection),'Select income ledger');
+   fill($('batch-cash'),accounts.filter(a=>a.group==='Assets'&&['Cash in Hand','Cash-in-Hand'].includes(a.subgroup)),'Select cash ledger');
+   fill($('batch-bank'),accounts.filter(a=>a.group==='Assets'&&['Bank Account','Bank Accounts'].includes(a.subgroup)),'Select bank ledger');
    $('workspace').hidden=false;status(accounts.length+' accounts loaded. '+(accounts.length<2?'Create at least two ledger accounts first.':''));
  }
  $('load').onclick=async()=>{if(busy)return;busy=true;$('load').disabled=true;try{await loadAccounts();}catch(e){status(e.message);}finally{busy=false;$('load').disabled=false;}};
@@ -110,6 +115,62 @@ function init(){
      $('entry').reset();status('Voucher saved successfully · '+id);
      $('print').disabled=$('export').disabled=true;lastRows=null;reportStatus('Voucher saved. Generate the report again.');
    }catch(err){status(err.message);}finally{busy=false;$('save').disabled=false;}
+ };
+
+ function clearBatch(message=''){
+   batchPreview=[];$('batch-post').disabled=true;$('batch-table').tBodies[0].replaceChildren();$('batch-status').textContent=message;
+ }
+ for(const id of ['batch-branch','batch-income','batch-cash','batch-bank','from','to'])$(id).addEventListener('change',()=>clearBatch('Settings changed. Generate a new preview.'));
+ const batchMapping=()=>({branch:$('batch-branch').value,income:$('batch-income').value,cash:$('batch-cash').value,bank:$('batch-bank').value});
+ const samePosting=(a,b)=>a&&b&&['sourceId','date','type','branch','debitId','creditId','amountPaise','narration'].every(k=>a[k]===b[k]);
+ $('batch-preview').onclick=async()=>{
+   if(busy)return;busy=true;$('batch-preview').disabled=true;clearBatch('Reading unposted patient transactions…');
+   try{
+     check();await loadAccounts();const mapping=batchMapping(),from=$('from').value,to=$('to').value;
+     if(!mapping.branch||!dateOK(from)||!dateOK(to)||from>to||!(mapping.income||mapping.cash||mapping.bank))throw Error('Select branch, dates and at least one account mapping.');
+     const [legacy,links]=await Promise.all([all('transactions'),all('accounting_voucher_links')]);
+     if(JSON.stringify(mapping)!==JSON.stringify(batchMapping())||from!==$('from').value||to!==$('to').value)throw Error('Settings changed. Preview again.');
+     const linked=new Set(links.map(l=>l.id));
+     const candidates=legacy.filter(t=>!linked.has(t.id)).map(t=>proposePatientPosting(t,accounts,mapping,from,to)).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId));
+     batchPreview=candidates.slice(0,50);
+     const names=new Map(accounts.map(a=>[a.id,a.label]));
+     for(const v of batchPreview){const row=$('batch-table').tBodies[0].insertRow();for(const x of [v.sourceId,v.date,v.type,names.get(v.debitId),names.get(v.creditId),currency(v.amountPaise)])row.insertCell().textContent=x;}
+     $('batch-status').textContent=batchPreview.length+' of '+candidates.length+' eligible entries ready for review. No records written.';
+     $('batch-post').disabled=!batchPreview.length;
+   }catch(e){clearBatch(e.message);}finally{busy=false;$('batch-preview').disabled=false;}
+ };
+ $('batch-post').onclick=async()=>{
+   if(busy||!batchPreview.length)return;
+   const plan=batchPreview.slice(),mapping=batchMapping(),from=$('from').value,to=$('to').value;
+   if(!window.confirm('Post '+plan.length+' reviewed vouchers for '+mapping.branch+'? Verify that none of these movements is already included in opening balances. Posted vouchers cannot be edited or deleted.'))return;
+   busy=true;$('batch-post').disabled=$('batch-preview').disabled=true;let posted=0,skipped=0;
+   try{
+     check();
+     const ids=await reserveNextDocumentIds(db,'accounting_vouchers','VCH',plan.length,true);
+     for(let i=0;i<plan.length;i++){
+       check();const proposed=plan[i],id=ids[i];
+       const outcome=await runTransaction(db,async tx=>{
+         check();
+         const ref=doc(db,'accounting_vouchers',id),link=doc(db,'accounting_voucher_links',proposed.sourceId);
+         const [current,prior,collision]=await Promise.all([tx.get(doc(db,'transactions',proposed.sourceId)),tx.get(link),tx.get(ref)]);
+         if(prior.exists())return 'skipped';
+         if(collision.exists())throw Error('Reserved voucher ID already exists.');
+         if(!current.exists()||!samePosting(proposed,proposePatientPosting({...current.data(),id:current.id},accounts,mapping,from,to)))return 'skipped';
+         // Check the current source identity and both ledger definitions before posting.
+         const patientId=proposed.type==='Sales'?proposed.debitId:proposed.creditId;
+         const targetId=proposed.type==='Sales'?proposed.creditId:proposed.debitId;
+         const [master,target,patient]=await Promise.all([tx.get(doc(db,'ledger_masters',patientId)),tx.get(doc(db,'ledgers',targetId)),tx.get(doc(db,'patients',current.data().patientId))]);
+         if(!master.exists()||!target.exists()||!patient.exists()||patient.data().branch!==proposed.branch)return 'skipped';
+         const verifiedAccounts=[{...master.data(),id:master.id},{...target.data(),id:target.id,subgroup:target.data().subgroup||target.data().category||''}];
+         if(!samePosting(proposed,proposePatientPosting({...current.data(),id:current.id},verifiedAccounts,mapping,from,to)))return 'skipped';
+         tx.set(ref,{...proposed,createdBy:uid,createdAt:serverTimestamp()});tx.set(link,{voucherId:id});return 'posted';
+       });
+       if(outcome==='posted')posted++;else skipped++;
+       $('batch-status').textContent='Posted '+posted+' · skipped '+skipped+' · '+(i+1)+' / '+plan.length;
+     }
+     clearBatch('Posted '+posted+' voucher(s); skipped '+skipped+' changed or already-posted entries. Preview again for remaining entries.');
+   }catch(e){clearBatch('Stopped after '+posted+' posted and '+skipped+' skipped: '+e.message+'. Preview again before retrying.');}
+   finally{busy=false;$('batch-preview').disabled=false;lastRows=null;$('print').disabled=$('export').disabled=true;reportStatus('Generate the report again after posting.');}
  };
  $('report').onchange=()=>{$('account-field').hidden=$('report').value!=='ledger';};
  function table(headers,rows){

@@ -24,3 +24,20 @@ export function makeReport(accounts,vouchers,from,to) {
   if(!Object.values(totals).every(Number.isSafeInteger))throw Error('Report total exceeds safe integer range.');
   return {rows,totals,issues};
 }
+
+// Only explicitly mapped, identity-verified patient entries qualify for a reviewed batch.
+export function proposePatientPosting(t,accounts,mapping,from,to){
+ const date=t.dateKey||t.date;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<from||date>to||t.branch!==mapping.branch)return null;
+ if(!['Sales','Receipt'].includes(t.type)||t.linkedPayrollId||!t.patientId||!t.masterId||!t.id||t.id.includes('/'))return null;
+ const patient=accounts.find(a=>a.id===t.masterId&&a.sourceCollection==='patients'&&a.sourceId===t.patientId);
+ if(!patient)return null;
+ const target=t.type==='Sales'?mapping.income:t.mode==='Cash'?mapping.cash:t.mode==='Bank/UPI'?mapping.bank:'';
+ const account=accounts.find(a=>a.id===target&&!a.sourceCollection);
+ if(!account)return null;
+ const allowed=t.type==='Sales'?account.group==='Income':account.group==='Assets'&&(t.mode==='Cash'?['Cash in Hand','Cash-in-Hand'].includes(account.subgroup):['Bank Account','Bank Accounts'].includes(account.subgroup));
+ if(!allowed||patient.id===account.id)return null;
+ let amountPaise;try{amountPaise=moneyPaise(t.type==='Sales'?t.cashOut:t.cashIn);if(moneyPaise((t.type==='Sales'?t.cashIn:t.cashOut)??0)!==0)return null;}catch{return null;}
+ if(amountPaise<=0)return null;
+ return {sourceId:t.id,date,type:t.type,branch:t.branch,debitId:t.type==='Sales'?patient.id:account.id,creditId:t.type==='Sales'?account.id:patient.id,amountPaise,narration:String(t.notes||t.name||'').slice(0,500)};
+}
