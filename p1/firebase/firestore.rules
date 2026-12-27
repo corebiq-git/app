@@ -552,19 +552,7 @@ service cloud.firestore {
     match /accounting_branch_mappings/{branchId} {
       function validMappingLedger(id, group, subgroups) {
         let ledger = get(/databases/$(database)/documents/ledgers/$(id)).data;
-        return id is string && id.size() <= 200 && id.matches('^[^/]+
-      allow read: if isAdmin();
-      allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['voucherId'])
-        && request.resource.data.voucherId is string
-        && request.resource.data.voucherId.matches('^VCH-[0-9]{4,}$')
-        && !exists(/databases/$(database)/documents/accounting_vouchers/$(request.resource.data.voucherId))
-        && getAfter(/databases/$(database)/documents/accounting_vouchers/$(request.resource.data.voucherId)).data.sourceId == sourceId;
-      allow update, delete: if false;
-    }
-
-  }
-})
+        return id is string && id.size() <= 200 && id.matches('^[^/]+$')
           && ledger.group == group
           && (subgroups.size() == 0 || ledger.get('subgroup', ledger.get('category','')) in subgroups);
       }
