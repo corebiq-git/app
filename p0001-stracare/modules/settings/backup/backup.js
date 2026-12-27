@@ -752,7 +752,11 @@ import { auth, db, app } from '../../../js/firebase-config.js';
                 let q = collection(db, moduleName);
                 if (window.currentUser && window.currentUser.role !== 'admin') {
                     // Global collections like branches might not have a branch field, handled safely
-                    if(moduleName !== 'branches') {
+                    if(moduleName === 'branches') {
+                        // Branch records use the 'name' field, not 'branch'.
+                        // An unfiltered branches query is denied by Firestore rules.
+                        q = query(collection(db, moduleName), where("name", "==", window.currentUser.branch));
+                    } else {
                         q = query(collection(db, moduleName), where("branch", "==", window.currentUser.branch));
                     }
                 }
