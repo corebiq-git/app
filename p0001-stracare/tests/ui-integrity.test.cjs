@@ -162,3 +162,37 @@ test('attendance branch saves use day-scoped queries and permission-specific fee
  assert.ok(source.includes("initializeMissingDocumentIdCounter(db, 'daily_attendance')"),
    'admin repair must initialize only the attendance ID counter');
 });
+
+
+test('clinic critical modules stay connected and branch data reads remain scoped',()=>{
+ const index=read('js/index.js');
+ const calc=read('modules/tools/calc/calc.html');
+ assert.ok(index.includes('modules/tools/calc/calc.html'),'Calculator iframe route missing');
+ assert.ok(calc.includes('data-key="="')&&calc.includes('const calculate='),'Calculator arithmetic missing');
+ const attendance=read('modules/hr/payroll/payroll.js'),rules=read('firebase/firestore.rules');
+ assert.ok(attendance.includes("readEmployees(type,isAdmin,isAdmin?'':userBranch)"),'Payroll employees must be branch scoped');
+ assert.ok(rules.includes("modulePermission('view-payroll','view')"),'Payroll branch staff read-only permissions missing');
+ const data=read('modules/settings/backup/backup.js');
+ assert.ok(data.includes('where("name", "==", window.currentUser.branch)'),'Branch master export must query own registered name');
+ const ledger=read('js/ledger-view.js');
+ assert.ok(ledger.includes("elements.from.value = '';")&&ledger.includes("elements.to.value = '';"),'Cash and bank ledger must load history without forcing migration');
+ const appointments=read('modules/crm/appointments/appointments.js');
+ assert.ok(appointments.includes('window.showPreviousAppointments=')&&appointments.includes('window.editAppointment=async id=>'),'Appointment history and edit controls missing');
+ const transaction=read('modules/accounts/transaction/transaction.js');
+ assert.ok(transaction.includes('window.showRecentTransactions = function()'),'Recent transaction history missing');
+});
+test('document exports have functioning QR and correct seal/signature assets',()=>{
+ const invoice=read('modules/templates/template-invoice/template-invoice.js');
+ assert.ok(invoice.includes('qr.toDataURL')&&invoice.includes('await invoiceQrPromise'),'Invoice UPI QR must be embedded before print');
+ const qr=read('modules/accounts/qr/qr.js');
+ assert.ok(qr.includes('const qrSources = [')&&qr.includes('sidebar-brand.webp'),'Payment QR must tolerate a failed CDN/logo');
+ for(const section of ['template-report','template-letterhead']){
+    const dir='modules/templates/'+section+'/';
+    const javascript=read(dir+section+'.js');
+    assert.ok(javascript.includes("new URL('../../../assets/sign-shyn.png', import.meta.url).href"),'Signature URL must resolve from module script: '+section);
+    const css=read(dir+section+'.css');
+    assert.ok(css.includes('--stamp-green: #254F79')&&css.includes('#007A59'),'Document seal colors must be healthcare blue/green: '+section);
+ }
+ const exportHelper=read('js/a4-word-export.js');
+ assert.ok(exportHelper.includes('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/')&&exportHelper.includes('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/'),'A4 export library fallbacks missing');
+});
