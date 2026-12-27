@@ -1,7 +1,7 @@
 import {test,before,after} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {collection,query,where,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,writeBatch,Timestamp} from 'firebase/firestore';
+import {collection,query,where,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,writeBatch,runTransaction,Timestamp} from 'firebase/firestore';
 let env;
 before(async()=>{
  env=await initializeTestEnvironment({projectId:'demo-stracare',firestore:{rules:readFileSync(new URL('./firestore.rules',import.meta.url),'utf8')}});
@@ -11,6 +11,7 @@ before(async()=>{
  for(const [id,data] of Object.entries({
   'admin@example.test':{authUid:'admin',role:'admin'},
   'attendance-only@example.test':{authUid:'attendance-only',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true}}},
+   'attendance-writer@example.test':{authUid:'attendance-writer',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true,add:true,edit:true,delete:false}}},
   'leave-writer@example.test':{authUid:'leave-writer',role:'user',branch:'A',modulePermissions:{'view-attendance':{add:true,view:true}}},
   'qa-auditor@example.test':{authUid:'qa-auditor',role:'user',branch:'A',modulePermissions:Object.fromEntries([
    'view-patients','view-appointments','view-public-booking','view-staff','view-therapist','view-attendance','view-payroll','view-transaction','view-my-tasks','view-ledgers'
@@ -27,6 +28,7 @@ before(async()=>{
  await setDoc(doc(db,'branches','QA-BRN-2'),{name:'B',address:'Other QA branch'});
  await setDoc(doc(db,'branches','BRN-0001'),{name:'A',address:'QA branch A'});
  await setDoc(doc(db,'branches','BRN-0002'),{name:'B',address:'QA branch B'});
+  await setDoc(doc(db,'id_counters','daily_attendance'),{lastIssued:9000,updatedAt:Timestamp.fromDate(new Date('2026-12-01T00:00:00Z'))});
  await setDoc(doc(db,'patients','p1'),{branch:'A',name:'Synthetic Patient',mobile:'1234567890'});
  await setDoc(doc(db,'patients','p2'),{branch:'B'});
  await setDoc(doc(db,'transactions','t1'),{branch:'A',type:'Sales',cashOut:100});
@@ -263,4 +265,50 @@ test('branch-scoped leave requests may include a verified permanent branch ID',a
  await assertFails(create('LEV-9002','BRN-0002'));
  await assertFails(create('LEV-9003','BRN-9999'));
  await assertFails(create('LEV-9004','BRN-0001','B'));
+});
+
+const attendanceWriter=()=>env.authenticatedContext('attendance-writer',{email:'attendance-writer@example.test'}).firestore();
+test('branch attendance writer can read same-day records and reserve an ID with role-scoped permissions',async()=>{
+ const db=attendanceWriter();
+ await assertSucceeds(getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==','2026-12-27'))));
+ await assertFails(getDocs(collection(db,'daily_attendance')));
+ const attendanceId=await assertSucceeds(runTransaction(db,async tx=>{
+   const counterRef=doc(db,'id_counters','daily_attendance');
+   const counter=await tx.get(counterRef);
+   const next=Number(counter.data().lastIssued)+1;
+   const id='ATT-'+String(next).padStart(4,'0');
+   const target=doc(db,'daily_attendance',id);
+   const existing=await tx.get(target);
+   if(existing.exists())throw Error('Synthetic test ID collision');
+   tx.update(counterRef,{lastIssued:next,updatedAt:serverTimestamp()});
+   return id;
+ }));
+ await assertSucceeds(setDoc(doc(db,'daily_attendance',attendanceId),{
+   id:attendanceId,date:'2026-12-27',empId:'QA-STA-1',empName:'QA Staff Member',
+   empType:'Staff',branch:'A',branchId:'BRN-0001',status:'Present',notes:'',
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+ }));
+ await assertSucceeds(updateDoc(doc(db,'daily_attendance',attendanceId),{status:'Half-Day',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(db,'daily_attendance',attendanceId),{branch:'B',branchId:'BRN-0002'}));
+ await assertFails(deleteDoc(doc(db,'daily_attendance',attendanceId)));
+});
+
+test('attendance view-only branch account cannot create or reserve IDs',async()=>{
+ const db=attendanceOnly();
+ await assertSucceeds(getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==','2026-12-27'))));
+ await assertFails(getDoc(doc(db,'id_counters','daily_attendance')));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9989'),{
+   id:'ATT-9989',date:'2026-12-27',empId:'QA-STA-1',
+   empName:'QA Staff Member',empType:'Staff',branch:'A',branchId:'BRN-0001',
+   status:'Present',notes:''
+ }));
+});
+
+test('attendance writer cannot post another branch or use a mismatched registered branch ID',async()=>{
+ const db=attendanceWriter();
+ const record={date:'2026-12-27',empId:'QA-STA-1',empName:'QA Staff Member',
+   empType:'Staff',branch:'A',branchId:'BRN-0001',status:'Present',notes:''};
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9990'),{...record,branch:'B',branchId:'BRN-0002'}));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9991'),{...record,branchId:'BRN-0002'}));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9992'),{...record,branchId:'BRN-9999'}));
 });
