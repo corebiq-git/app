@@ -121,7 +121,19 @@ function init(){
      reportStatus('Reading posted vouchers and reconciliation records…');
      await loadAccounts();
      const [vouchers,links,legacy]=await Promise.all([all('accounting_vouchers'),all('accounting_voucher_links'),all('transactions')]);
-     const linked=new Set(links.map(l=>l.id));
+     const voucherMap=new Map(vouchers.map(v=>[v.id,v]));
+     const legacyMap=new Map(legacy.map(t=>[t.id,t]));
+     const linked=new Set(), sourceIssues=[];
+     for(const l of links){
+       const v=voucherMap.get(l.voucherId),t=legacyMap.get(l.id);
+       if(!v||!t||v.sourceId!==l.id){sourceIssues.push(l.id+': missing or inconsistent source link');continue;}
+       let amount;
+       try{amount=moneyPaise(t.type==='Receipt'?t.cashIn:t.cashOut);}catch{amount=null;}
+       if(v.amountPaise!==amount||v.date!==(t.dateKey||t.date)||v.branch!==t.branch||v.type!==typeMap[t.type]){
+         sourceIssues.push(l.id+': transaction changed after posting');continue;
+       }
+       linked.add(l.id);
+     }
      const unposted=legacy.filter(t=>!linked.has(t.id)&&(!(t.dateKey||t.date)||!dateOK(t.dateKey||t.date)||(t.dateKey||t.date)<=to));
      const result=makeReport(accounts,vouchers,from,to), rows=result.rows;
      const names=new Map(rows.map(a=>[a.id,a.name]));
@@ -154,7 +166,7 @@ function init(){
        table(['Ledger','Group','Closing balance'],[...bs.map(a=>[a.name,a.group,side(a.closing)]),['Total assets','',currency(assets)],['Liabilities / capital','',currency(liabilities)],['Cumulative earnings','',currency(earnings)],['Difference','',currency(assets-liabilities-earnings)]]);
      }
      const unknown=rows.filter(a=>!['Assets','Liability','Income','Expenses'].includes(a.group)&&(a.opening||a.debit||a.credit));
-     const warnings=[unposted.length?unposted.length+' legacy transactions remain unposted through the report end date.':'All loaded legacy transactions through the report end date have links.',result.totals.closing?'Opening or closing balances do not balance.':'Debit and credit balances agree.',unknown.length?unknown.length+' accounts require classification.':'',...result.issues.slice(0,5)];
+     const warnings=[unposted.length?unposted.length+' legacy transactions remain unposted through the report end date.':'All loaded legacy transactions through the report end date have links.',result.totals.closing?'Opening or closing balances do not balance.':'Debit and credit balances agree.',unknown.length?unknown.length+' accounts require classification.':'',sourceIssues.length?sourceIssues.length+' linked sources require reconciliation. '+sourceIssues.slice(0,3).join('; '):'',...result.issues.slice(0,5)];
      reportStatus(warnings.filter(Boolean).join(' ')+' Reports include posted vouchers only; opening balances are company-wide. Reconcile before financial use.');
    }catch(e){reportStatus(e.message);$('report-title').textContent='';$('report-output').querySelector('thead').replaceChildren();$('report-output').querySelector('tbody').replaceChildren();}
    finally{busy=false;$('run').disabled=false;}

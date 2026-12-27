@@ -509,9 +509,9 @@ service cloud.firestore {
         let t = get(/databases/$(database)/documents/transactions/$(d.sourceId)).data;
         return d.sourceId.matches('^[^/]+$')
           && t.branch == d.branch && t.get('dateKey', t.get('date','')) == d.date
-          && ((t.type == 'Receipt' && d.type == 'Receipt' && t.cashIn * 100 == d.amountPaise)
-            || (t.type == 'Sales' && d.type == 'Sales' && t.cashOut * 100 == d.amountPaise)
-            || (t.type in ['Payment','Expense'] && d.type == 'Payment' && t.cashOut * 100 == d.amountPaise))
+          && ((t.type == 'Receipt' && d.type == 'Receipt' && t.cashIn * 100 >= d.amountPaise - 0.000001 && t.cashIn * 100 <= d.amountPaise + 0.000001)
+            || (t.type == 'Sales' && d.type == 'Sales' && t.cashOut * 100 >= d.amountPaise - 0.000001 && t.cashOut * 100 <= d.amountPaise + 0.000001)
+            || (t.type in ['Payment','Expense'] && d.type == 'Payment' && t.cashOut * 100 >= d.amountPaise - 0.000001 && t.cashOut * 100 <= d.amountPaise + 0.000001))
           && !exists(/databases/$(database)/documents/accounting_voucher_links/$(d.sourceId))
           && getAfter(/databases/$(database)/documents/accounting_voucher_links/$(d.sourceId)).data.voucherId == voucherId;
       }
