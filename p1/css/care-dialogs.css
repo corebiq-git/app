@@ -43,18 +43,18 @@
   overflow-wrap:anywhere;
 }
 .care-dialog {
-  --dialog-accent:var(--care-ui-primary,#1261a6);
+  --dialog-accent:var(--care-ui-primary,var(--brand-primary));
   --dialog-accent-wash:#edf4fc;
   --dialog-accent-border:#d7e6f5;
 }
 .care-dialog[data-tone="success"] {
-  --dialog-accent:var(--care-ui-success,#007a59);
+  --dialog-accent:var(--care-ui-success,var(--care-success));
   --dialog-accent-wash:#e9f7f0;
   --dialog-accent-border:#cceada;
 }
 .care-dialog[data-tone="error"],
 .care-dialog[data-tone="danger"] {
-  --dialog-accent:var(--care-ui-danger,#b42332);
+  --dialog-accent:var(--care-ui-danger,var(--care-ui-danger));
   --dialog-accent-wash:#fff0f1;
   --dialog-accent-border:#f5d6da;
 }
@@ -112,12 +112,12 @@
 }
 .care-dialog .care-dialog-actions button:hover {background:#f5f8fb}
 .care-dialog .care-dialog-actions [data-care-accept]:hover {background:#333; border-color:#333}
-.care-dialog .care-dialog-actions [data-care-cancel] {background:#fff;border-color:#B42332;color:#B42332}
+.care-dialog .care-dialog-actions [data-care-cancel] {background:#fff;border-color:var(--care-ui-danger);color:var(--care-ui-danger)}
 .care-dialog .care-dialog-actions [data-care-cancel]:hover {background:#fff0f1}
-.care-dialog .care-dialog-actions [data-care-cancel]:focus-visible {outline-color:#B42332}
+.care-dialog .care-dialog-actions [data-care-cancel]:focus-visible {outline-color:var(--care-ui-danger)}
 .care-dialog .care-dialog-actions [data-care-accept]:focus-visible {outline-color:#171717}
 .care-dialog .care-dialog-actions button:active {transform:scale(.985)}
-.care-dialog .care-dialog-actions button:focus-visible {outline:2px solid #1261a6;outline-offset:2px}
+.care-dialog .care-dialog-actions button:focus-visible {outline:2px solid var(--brand-primary);outline-offset:2px}
 .care-dialog .care-dialog-actions [data-care-cancel][hidden] {display:none!important}
 .care-dialog .care-dialog-actions [data-care-cancel][hidden]+[data-care-accept] {flex:0 1 auto}
 .care-dialog [hidden] {display:none!important}
@@ -141,5 +141,5 @@
 @media print {.care-dialog{display:none!important}}
 
 /* Minimal single-border cancel action; retain keyboard focus indication without a double ring. */
-.care-dialog .care-dialog-actions [data-care-cancel]{border:1px solid #B42332;box-shadow:none;background:#fff;color:#B42332;outline:none}
+.care-dialog .care-dialog-actions [data-care-cancel]{border:1px solid var(--care-ui-danger);box-shadow:none;background:#fff;color:var(--care-ui-danger);outline:none}
 .care-dialog .care-dialog-actions [data-care-cancel]:focus-visible{outline:none;box-shadow:none;background:#fff0f1;text-decoration:underline;text-underline-offset:3px}
