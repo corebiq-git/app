@@ -93,6 +93,15 @@ window.openCareEmail = function () {
             <div id="view-contacts" class="view-section"></div>
             <div id="view-appointments" class="view-section"></div>
             <div id="view-public-booking" class="view-section">
+<section class="public-booking-panel">
+  <header class="public-booking-head">
+    <div class="public-booking-title">Public Booking Requests</div>
+    <a class="public-booking-share" href="modules/crm/public-booking/public-booking.html" target="_blank" rel="noopener noreferrer" aria-label="Open public booking page">Open page ↗</a>
+    <span id="publicBookingCount" class="public-booking-count">—</span>
+  </header>
+  <div id="publicBookingList" class="public-booking-list"><div class="public-booking-empty">Open this module to load requests.</div></div>
+</section>
+<button type="button" class="care-booking-refresh" onclick="window.loadPublicBookingRequests?.()">Refresh requests</button>
                 <iframe
                     loading="lazy" src="modules/crm/public-booking/public-booking.html?embedded=1"
                     title="Public appointment booking page"

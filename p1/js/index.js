@@ -1431,6 +1431,7 @@ window.switchView = async function(targetId, navElement) {
 
     if (targetDiv.querySelector('iframe')) {
         targetDiv.classList.add('active');
+        if(targetId==='view-public-booking') { try { await import('../modules/crm/public-booking/booking-review.js'); if(targetDiv.classList.contains('active')) await window.loadPublicBookingRequests(); } catch(error) { console.error('Booking review unavailable',error); } }
         mountModuleCard(targetDiv, modulePageTitle(targetId), () => window.switchView('view-dashboard'));
         return;
     }
