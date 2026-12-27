@@ -105,12 +105,7 @@ import { auth, db } from '../../../js/firebase-config.js';
         return;
       }
       try {
-        const email = user.email?.toLowerCase();
-        if (!email) throw new Error('Your signed-in account does not have an email address.');
-        const profile = await getDoc(doc(db, 'users', email));
-        if (!profile.exists() || profile.data().role !== 'admin') {
-          throw new Error('Firestore usage is available to administrators only.');
-        }
+        if (user.emailVerified !== true || user.email?.toLowerCase() !== 'corebiq@gmail.com') throw new Error('Super Admin access required.');
         refreshButton.disabled = false;
         await refresh();
       } catch (error) {

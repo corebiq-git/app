@@ -297,7 +297,7 @@ async function checkCapacity(db, tx, collectionName, limitKey, writeLock = true)
 }
 exports.saveLicence = onCall({region:'us-central1', invoker:'public'}, async request => {
   const { profile } = await careProfile(request);
-  if (profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required to change the licence.');
+  if (!isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required to change the licence.');
   const {maxAdmins,maxBranches,maxUsers,validUntil=''} = request.data || {};
   if (![maxAdmins,maxBranches,maxUsers].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000) || maxAdmins > maxUsers) throw new HttpsError('invalid-argument','Enter valid licence limits. Administrator seats cannot exceed total account seats.');
   if (validUntil !== '' && typeof validUntil !== 'string') throw new HttpsError('invalid-argument','Select a valid licence end date.');
@@ -317,7 +317,7 @@ exports.saveLicence = onCall({region:'us-central1', invoker:'public'}, async req
 
 exports.createInitialAdmin = onCall({region:'us-central1', invoker:'public'}, async request=>{
   const {profile,db}=await careProfile(request);
-  if(profile?.role !== 'developer' && !isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
+  if(!isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
   const email=normalizeEmail(request.data?.email);
   protectOwner(email);
   const password=request.data?.password;
@@ -666,7 +666,7 @@ function aggregateDailyValues(series, days, mode) {
 }
 
 exports.getFirestoreUsage = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
-  await requireAdmin(request);
+  if (!isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
   return fetchFirestoreUsage();
 });
 
@@ -728,6 +728,7 @@ let billingCache;
 let billingRequest;
 
 async function requireDeveloperWorkspaceRole(request) {
+  if (!isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
   const { db, profile } = await careProfile(request);
   const role = profile?.role;
   if (role !== 'admin' && role !== 'developer') {
@@ -789,7 +790,7 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1', invoker: 'public
 });
 
 exports.saveDeveloperWorkspaceSettings = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
-  await requireAdmin(request);
+  if (!isSuperAdminIdentity(request.auth)) throw new HttpsError('permission-denied','Super Admin access required.');
   const submitted = request.data?.adminSections;
   if (!submitted || Object.keys(adminDefaults).some(key => typeof submitted[key] !== 'boolean')) {
     throw new HttpsError('invalid-argument', 'Choose an access setting for each section.');

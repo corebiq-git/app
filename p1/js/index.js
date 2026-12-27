@@ -153,7 +153,7 @@ onAuthStateChanged(auth, async (user) => {
         const app = document.getElementById('app-container');
         if (app) app.style.visibility = 'visible';
         // Missing ID counters are initialized on demand by authorized administrators.
-        const homeView = window.currentUser.role === 'developer' ? 'view-developer' : 'view-dashboard';
+        const homeView = window.currentUser.role === 'developer' ? 'view-privacy' : 'view-dashboard';
         const savedView = history.state?.corebiqCareUid === user.uid ? history.state.corebiqCareView : null;
         const initialView = savedView && !unavailableCareViews.has(savedView) && savedView !== 'view-invoice' && savedView !== 'view-calc' &&
             document.getElementById(savedView)?.classList.contains('view-section') &&
@@ -179,12 +179,14 @@ onAuthStateChanged(auth, async (user) => {
 /* -------------------------------------------------------
    ROLE VISIBILITY
 ------------------------------------------------------- */
+const privateDeveloperViews = new Set(['view-developer','view-updates','view-licenceinfo','view-usage']);
 const developerViews = new Set(['view-developer', 'view-privacy', 'view-licenceinfo']);
 
 window.canCarePerformAction = function(moduleId, action) {
     if (unavailableCareViews.has(moduleId)) return false;
     const user = window.currentUser;
     if (!user) return false;
+    if (privateDeveloperViews.has(moduleId)) return user.isSuperAdmin === true;
     if (user.role === 'admin') return true;
     if (user.role === 'developer') return action === 'view' && developerViews.has(moduleId);
     const permissions = user.modulePermissions;
@@ -295,7 +297,9 @@ window.applyRoleVisibility = function() {
     document.getElementById('app-container')?.classList.toggle('care-developer-role', isDeveloper);
     document.querySelectorAll('#sidebar-nav .nav-link, #top-module-nav .top-nav-link').forEach(link => {
         const target = link.dataset.target;
-        if (isDeveloper || target === 'view-developer') {
+        if (privateDeveloperViews.has(target) || link.getAttribute('onclick')?.includes('usage.html')) {
+            link.style.display = window.currentUser?.isSuperAdmin === true ? '' : 'none';
+        } else if (isDeveloper) {
             const allowed = isDeveloper ? developerViews.has(target) : isAdmin;
             link.style.display = allowed ? '' : 'none';
         } else if (!isAdmin && role === 'user' && target && !window.canCarePerformAction(target, 'view')) {
@@ -306,7 +310,7 @@ window.applyRoleVisibility = function() {
     });
     restrictedSelectors.forEach(selector => {
         document.querySelectorAll(selector).forEach(element => {
-            element.style.display = isAdmin ? '' : 'none';
+            element.style.display = (selector.includes('usage') ? window.currentUser?.isSuperAdmin === true : isAdmin) ? '' : 'none';
         });
     });
     document.querySelectorAll('#sidebar-nav .sidebar-nav-group, #sidebar-nav .sidebar-nav-subgroup').forEach(group => {
@@ -381,9 +385,10 @@ window.buildSidebarNavigation = function() {
         'view-branches': 'Settings',
         'view-company': 'Settings',
         'view-users': 'Settings',
-        'view-developer': 'Settings',
-        'view-updates': 'App Info',
-        'view-licenceinfo': 'App Info',
+        'view-developer': 'Developer Workspace',
+        'view-usage': 'Developer Workspace',
+        'view-updates': 'Developer Workspace',
+        'view-licenceinfo': 'Developer Workspace',
         'view-aboutapp': 'App Info',
         'view-privacy': 'App Info'
     };
@@ -394,6 +399,7 @@ window.buildSidebarNavigation = function() {
         Templates: 'description',
         Tools: 'build',
         Settings: 'settings',
+        'Developer Workspace': 'code',
         'App Info': 'info',
         'Export & Backup': 'cloud_download'
     };
@@ -407,7 +413,7 @@ window.buildSidebarNavigation = function() {
     sourceLinks.forEach(link => {
         if (link === dashboard || link === email) return;
         const category = categoryByTarget[link.dataset.target] ||
-            (link.id === 'nav-usage-btn' ? 'Settings' : 'Export & Backup');
+            (link.id === 'nav-usage-btn' ? 'Developer Workspace' : 'Export & Backup');
         link.dataset.iconCategory = ['CRM', 'Accounts', 'HR'].includes(category) ? category : '';
         if (!entries.has(category)) entries.set(category, []);
         entries.get(category).push(link);
@@ -452,7 +458,7 @@ window.buildSidebarNavigation = function() {
     nav.replaceChildren();
     if (dashboard) nav.appendChild(dashboard);
 
-    ['CRM', 'Accounts', 'HR', 'Templates', 'Tools', 'Settings', 'App Info', 'Export & Backup'].forEach(category => {
+    ['CRM', 'Accounts', 'HR', 'Templates', 'Tools', 'Settings', 'Developer Workspace', 'App Info', 'Export & Backup'].forEach(category => {
         const links = entries.get(category) || [];
         if (links.length) {
             const voucherLinks = category === 'Accounts' ? links.filter(link => link.dataset.voucherTab) : [];
@@ -510,9 +516,10 @@ window.buildTopNavigation = function() {
         'view-branches': 'Settings',
         'view-company': 'Settings',
         'view-users': 'Settings',
-        'view-developer': 'Settings',
-        'view-updates': 'App Info',
-        'view-licenceinfo': 'App Info',
+        'view-developer': 'Developer Workspace',
+        'view-usage': 'Developer Workspace',
+        'view-updates': 'Developer Workspace',
+        'view-licenceinfo': 'Developer Workspace',
         'view-aboutapp': 'App Info',
         'view-backup': 'Export & Backup',
         'view-privacy': 'App Info'
@@ -531,7 +538,7 @@ window.buildTopNavigation = function() {
             return;
         }
         const target = sourceLink.dataset.target;
-        const category = categoryByTarget[target] || (sourceLink.id === 'nav-usage-btn' ? 'Settings' : '');
+        const category = categoryByTarget[target] || (sourceLink.id === 'nav-usage-btn' ? 'Developer Workspace' : '');
         if (category === 'Email') return;
         const group = menus.get(category);
         const menu = group?.querySelector('.top-nav-menu');
