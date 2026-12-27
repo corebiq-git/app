@@ -303,3 +303,34 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
     display:inline-block; inline-size:1em; flex-shrink:0; overflow:hidden; white-space:nowrap;
   }
 }
+
+/* Shared entry-form action bar: keep actions visible inside the scrolling popup. */
+@media screen {
+  #app-container :is(.care-entry-modal,.modal,.modal-overlay,[role="dialog"],dialog) :is(.care-form-actions,.form-actions,.modal-footer,.modal-actions):has(button) {
+    position:sticky !important;
+    bottom:0 !important;
+    z-index:5;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    padding:12px 0 max(12px,env(safe-area-inset-bottom,0px));
+    background:var(--surface,#fff);
+    border-top:1px solid var(--outline-soft,#e2e8f0);
+    box-shadow:0 -5px 10px rgba(15,23,42,.04);
+  }
+  #app-container :is(.care-entry-modal,.modal,.modal-overlay,[role="dialog"],dialog) :is(.care-form-actions,.form-actions,.modal-footer,.modal-actions) > button {
+    min-height:44px;
+  }
+  #app-container .care-entry-modal :is(.form-card,.modal-content,.modal-card) {
+    max-height:calc(100dvh - 24px);
+    overscroll-behavior:contain;
+  }
+  @media(max-width:760px){
+    #app-container :is(.care-entry-modal,.modal,.modal-overlay,[role="dialog"],dialog) :is(.care-form-actions,.form-actions,.modal-footer,.modal-actions) > button {
+      flex:1 1 0;
+      min-width:0;
+    }
+  }
+}
