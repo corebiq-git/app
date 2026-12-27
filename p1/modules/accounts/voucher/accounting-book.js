@@ -68,7 +68,14 @@ function init(){
      $('date').value=date;$('type').value=type;$('branch').value=t.branch;$('amount').value=(p/100).toFixed(2);
      $('narration').value=String(t.notes||t.name||'').slice(0,500);
      for(const k of ['date','type','branch','amount'])$(k).disabled=true;
-     status('Loaded '+id+' · '+(t.name||'')+'. Select both ledger accounts.');
+     const matchingPatient=accounts.find(a=>a.id===t.masterId && a.subgroup==='Sundry Debtors');
+     const liquidity=accounts.filter(a=>t.mode==='Cash'?['Cash in Hand','Cash-in-Hand'].includes(a.subgroup):t.mode==='Bank/UPI'?['Bank Account','Bank Accounts'].includes(a.subgroup):false);
+     const income=accounts.filter(a=>a.group==='Income'&&a.subgroup==='Sales');
+     $('debit').value='';$('credit').value='';
+     if(t.type==='Receipt'){if(matchingPatient)$('credit').value=matchingPatient.id;if(liquidity.length===1)$('debit').value=liquidity[0].id;}
+     if(t.type==='Sales'){if(matchingPatient)$('debit').value=matchingPatient.id;if(income.length===1)$('credit').value=income[0].id;}
+     if(['Payment','Expense'].includes(t.type)&&liquidity.length===1)$('credit').value=liquidity[0].id;
+     status('Loaded '+id+' · '+(t.name||'')+'. Verify the suggested accounts and select any missing account before saving.');
    }catch(e){status(e.message);}finally{busy=false;$('source-load').disabled=false;}
  };
  $('entry').onsubmit=async e=>{
@@ -141,7 +148,16 @@ function init(){
      reportName=$('report').selectedOptions[0].textContent+' · '+from+' to '+to;
      $('report-title').textContent=reportName;
      if(kind==='day')table(['ID','Date','Type','Branch','Debit ledger','Credit ledger','Amount','Source','Narration'],period.map(v=>[v.id,v.date,v.type,v.branch,names.get(v.debitId)||v.debitId,names.get(v.creditId)||v.creditId,currency(v.amountPaise),v.sourceId,v.narration]));
-     if(kind==='unposted')table(['Transaction ID','Date','Type','Branch','Name','Money in','Money out'],unposted.map(t=>[t.id,t.dateKey||t.date,t.type,t.branch,t.name,t.cashIn,t.cashOut]));
+     if(kind==='unposted'){
+       table(['Transaction ID','Date','Type','Branch','Name','Money in','Money out'],unposted.map(t=>[t.id,t.dateKey||t.date,t.type,t.branch,t.name,t.cashIn,t.cashOut]));
+       for(const row of $('report-output').querySelector('tbody').rows){
+         const id=row.cells[0].textContent;
+         if(links.some(l=>l.id===id))continue;
+         const button=document.createElement('button');button.type='button';button.className='btn btn-outline';button.textContent='Post';
+         button.addEventListener('click',()=>{$('source').value=id;$('source-load').click();$('entry').scrollIntoView({block:'start',behavior:'smooth'});});
+         row.cells[0].append(document.createElement('br'),button);
+       }
+     }
      if(kind==='ledger'){
        const a=rows.find(x=>x.id===$('account').value);if(!a)throw Error('Ledger not found.');
        let balance=a.opening;
@@ -177,7 +193,7 @@ function init(){
    const heading=w.document.createElement('h2');heading.textContent=reportName;w.document.body.append(heading);
    const note=w.document.createElement('p');note.textContent=$('report-status').textContent;w.document.body.append(note);
    const style=w.document.createElement('style');style.textContent='body{font:12px Arial;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:6px;text-align:left}tr{break-inside:avoid}';w.document.head.append(style);
-   w.document.body.append(w.document.importNode($('report-output').querySelector('table'),true));w.focus();w.print();
+   const printable=w.document.importNode($('report-output').querySelector('table'),true);printable.querySelectorAll('button').forEach(b=>b.remove());w.document.body.append(printable);w.focus();w.print();
  };
  $('export').onclick=()=>{
    if(!lastRows)return;const escape=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';

@@ -329,3 +329,47 @@ test('branch payroll viewers can read own-branch staff, therapists and attendanc
  await assertFails(getDoc(doc(db,'therapists','QA-OTHER-BRANCH')));
  await assertFails(setDoc(doc(db,'daily_attendance','ATT-NO-WRITE'),{branch:'A',date:'2026-12-27',status:'Present'}));
 });
+
+test('accounting vouchers are balanced, admin-only and immutable',async()=>{
+ const db=admin();
+ await env.withSecurityRulesDisabled(async ctx=>{
+  const seed=ctx.firestore();
+  await setDoc(doc(seed,'ledgers','LDR-9901'),{name:'QA Cash',group:'Assets',subgroup:'Cash in Hand',opAmt:0});
+  await setDoc(doc(seed,'ledgers','LDR-9902'),{name:'QA Income',group:'Income',subgroup:'Sales',opAmt:0});
+ });
+ const v={date:'2026-12-01',type:'Receipt',branch:'A',debitId:'LDR-9901',creditId:'LDR-9902',amountPaise:12345,narration:'QA voucher',sourceId:'',createdBy:'admin',createdAt:serverTimestamp()};
+ await assertFails(setDoc(doc(db,'accounting_vouchers','VCH-9900'),{...v,creditId:v.debitId}));
+ await assertFails(setDoc(doc(db,'accounting_vouchers','VCH-9900'),{...v,amountPaise:12.5}));
+ await assertFails(setDoc(doc(db,'accounting_vouchers','VCH-9900'),{...v,creditId:'missing'}));
+ await assertFails(setDoc(doc(db,'accounting_vouchers','invalid-id'),v));
+ await assertFails(setDoc(doc(branch(),'accounting_vouchers','VCH-9900'),{...v,createdBy:'branch'}));
+ await assertSucceeds(setDoc(doc(db,'accounting_vouchers','VCH-9901'),v));
+ await assertFails(updateDoc(doc(db,'accounting_vouchers','VCH-9901'),{amountPaise:1}));
+ await assertFails(deleteDoc(doc(db,'accounting_vouchers','VCH-9901')));
+ await assertFails(getDoc(doc(branch(),'accounting_vouchers','VCH-9901')));
+ await assertSucceeds(setDoc(doc(db,'id_counters','accounting_vouchers'),{lastIssued:9901,updatedAt:serverTimestamp()}));
+});
+test('legacy voucher link requires atomic matching source and rejects duplicate posting',async()=>{
+ const db=admin();
+ await env.withSecurityRulesDisabled(async ctx=>{
+  const seed=ctx.firestore();
+  await setDoc(doc(seed,'ledgers','LDR-9911'),{name:'QA Cash',group:'Assets',subgroup:'Cash in Hand'});
+  await setDoc(doc(seed,'ledgers','LDR-9912'),{name:'QA Patient',group:'Assets',subgroup:'Sundry Debtors'});
+  await setDoc(doc(seed,'transactions','TRA-9911'),{type:'Receipt',branch:'A',date:'2026-12-01',dateKey:'2026-12-01',cashIn:12.34,cashOut:0});
+ });
+ const v={date:'2026-12-01',type:'Receipt',branch:'A',debitId:'LDR-9911',creditId:'LDR-9912',amountPaise:1234,narration:'QA source',sourceId:'TRA-9911',createdBy:'admin',createdAt:serverTimestamp()};
+ await assertFails(setDoc(doc(db,'accounting_vouchers','VCH-9910'),v));
+ await assertFails(setDoc(doc(db,'accounting_voucher_links','TRA-9911'),{voucherId:'VCH-9910'}));
+ const wrong=writeBatch(db);
+ wrong.set(doc(db,'accounting_vouchers','VCH-9910'),{...v,amountPaise:1235});
+ wrong.set(doc(db,'accounting_voucher_links','TRA-9911'),{voucherId:'VCH-9910'});
+ await assertFails(wrong.commit());
+ const batch=writeBatch(db);
+ batch.set(doc(db,'accounting_vouchers','VCH-9911'),v);
+ batch.set(doc(db,'accounting_voucher_links','TRA-9911'),{voucherId:'VCH-9911'});
+ await assertSucceeds(batch.commit());
+ const dup=writeBatch(db);
+ dup.set(doc(db,'accounting_vouchers','VCH-9912'),v);
+ dup.set(doc(db,'accounting_voucher_links','TRA-9911'),{voucherId:'VCH-9912'});
+ await assertFails(dup.commit());
+});

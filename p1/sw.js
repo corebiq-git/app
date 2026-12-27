@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v166-numeric-keyboards`;
+const CACHE = `${CACHE_PREFIX}v166-accounting-book`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/logo-reveal.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
@@ -19,7 +19,7 @@ const CORE = [
     "./js/care-access.js", "./js/app-lock.js", "./js/indian-phone.mjs",
     "./css/ledger-shared.css", "./css/module-page.css", "./css/care-dialogs.css",
     "./js/care-dialogs.js", "./js/module-page.mjs",
-    "./components/form-view.css", "./js/firebase-config.js",
+    "./components/form-view.css", "./js/firebase-config.js", "./js/accounting-engine.mjs", "./modules/accounts/voucher/accounting-book.js",
     "./js/corebiq-locale.js", "./js/app-metadata.js",
     "./js/patient-search.mjs", "./js/firebase-reads.js",
     "./js/icons.js", "./js/care-form-dates.js", "./js/date-utils.js", "./js/document-ids.js", "./js/appointment-queries.js",

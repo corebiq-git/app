@@ -3,12 +3,12 @@ name: Stra Care Firestore permissions audit
 on:
   pull_request:
     paths:
-      - 'p0001-stracare/**'
+      - 'p1/**'
       - '.github/workflows/stracare-firestore-audit.yml'
   push:
     branches: [main]
     paths:
-      - 'p0001-stracare/**'
+      - 'p1/**'
       - '.github/workflows/stracare-firestore-audit.yml'
   workflow_dispatch:
 
@@ -26,29 +26,33 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: 'p0001-stracare/firebase/package-lock.json'
+          cache-dependency-path: 'p1/firebase/package-lock.json'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
       - name: Run app shell, auth, asset and syntax regression tests
-        run: node --test p0001-stracare/tests/ui-integrity.test.cjs
+        run: node --test p1/tests/ui-integrity.test.cjs p1/tests/accounting-engine.test.mjs
       - name: Install test dependencies
-        run: npm ci --prefix p0001-stracare/firebase
+        run: npm ci --prefix p1/firebase
       - name: Install Firebase Emulator CLI
         run: npm install --global firebase-tools@14
+      - name: Verify accounting module syntax
+        run: |
+          node --input-type=module --check < p1/modules/accounts/voucher/accounting-book.js
+          node --check p1/js/accounting-engine.mjs
       - name: Verify Cloud Function syntax
-        run: node --check p0001-stracare/functions/index.js
+        run: node --check p1/functions/index.js
       - name: Test verified branch ID mapping and conflict protection
-        run: node --test p0001-stracare/functions/scripts/branch-audit.test.cjs
+        run: node --test p1/functions/scripts/branch-audit.test.cjs
       - name: Verify Branches client syntax
-        run: node --check p0001-stracare/modules/settings/branches/branches.js
+        run: node --check p1/modules/settings/branches/branches.js
       - name: Verify Attendance and Appointments client syntax
         run: |
-          node --check p0001-stracare/modules/hr/attendance/attendance.js
-          node --check p0001-stracare/modules/crm/appointments/appointments.js
+          node --check p1/modules/hr/attendance/attendance.js
+          node --check p1/modules/crm/appointments/appointments.js
       - name: Run Firestore rules audit against fictional data
-        run: npm test --prefix p0001-stracare/firebase
+        run: npm test --prefix p1/firebase
 
   deploy-rules:
     name: Deploy tested Firestore rules
@@ -84,5 +88,5 @@ jobs:
           service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
       - name: Deploy rules only to configured named database
         if: steps.revision.outputs.current == 'true'
-        working-directory: p0001-stracare
+        working-directory: p1
         run: npx --yes firebase-tools@14 deploy --only firestore:rules --project cmp0001-stracare --non-interactive
