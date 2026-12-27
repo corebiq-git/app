@@ -1,7 +1,7 @@
 import {auth,db} from '../../../js/firebase-config.js';
 import {collection,getDocs,getDoc,query,where,doc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import {sharedRead,readEmployees,resolveRegisteredBranchId} from '../../../js/firebase-reads.js';
-import {normalizeDateKey} from '../../../js/date-utils.js';
+import {normalizeDateKey,legacyDateValues,chunkValues} from '../../../js/date-utils.js';
 import {reserveNextDocumentIds} from '../../../js/document-ids.js';
 import {ensureLedgerMaster} from '../../../js/ledger-master-service.js';
 
@@ -20,10 +20,17 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   let editingPayrollId='';
   let savingDraft=false;
   let directoryStatus='Loading Staff and Therapists…';
+  let directoryReady=false;
+  let directoryIncomplete=false;
+  let previewVersion=0;
+  let previewRows=[];
+  const previewOverrides=new Map();
 
   const todayParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric'}).formatToParts(new Date());
   const currentYear=Number(todayParts.find(part=>part.type==='year').value);
   const currentMonth=Number(todayParts.find(part=>part.type==='month').value);
+  const currentKey=currentYear+'-'+String(currentMonth).padStart(2,'0');
+  const indiaToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const lastCompletedDate=new Date(currentYear,currentMonth-2,1);
   const lastKey=lastCompletedDate.getFullYear()+'-'+String(lastCompletedDate.getMonth()+1).padStart(2,'0');
   const monthName=(key)=>{if(!key)return '';const [year,month]=key.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});};
@@ -40,7 +47,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     select.replaceChildren();
     for(let month=1;month<=12;month++){
       const key=String(year)+'-'+String(month).padStart(2,'0');
-      if(key>lastKey)continue;
+      if(key>(select.id==='payroll-calendar'?currentKey:lastKey))continue;
       select.add(new Option(new Date(Number(year),month-1,1).toLocaleDateString('en-GB',{month:'long'}),key));
     }
     if(preferred&&[...select.options].some(option=>option.value===preferred))select.value=preferred;
@@ -60,16 +67,19 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   function initPeriodSelectors(){
     yearsFor(el('payroll-year'));
     yearsFor(el('payroll-draft-year'));
-    el('payroll-year').value=lastKey.slice(0,4);
-    fillMonths(el('payroll-calendar'),el('payroll-year').value,lastKey);
+    el('payroll-year').value=currentKey.slice(0,4);
+    fillMonths(el('payroll-calendar'),el('payroll-year').value,currentKey);
     selectedMonth=el('payroll-calendar').value||'';
-    setDraftMonth(selectedMonth);
+    setDraftMonth(selectedMonth===currentKey?lastKey:selectedMonth);
     el('payroll-period-label').textContent=monthName(selectedMonth);
   }
 
   function applyPayrollFilters(){
     const term=el('payroll-search').value.trim().toLowerCase();
     const status=el('payroll-status-filter').value;
+    root.querySelectorAll('#payroll-preview-rows .payroll-preview-person').forEach(row=>{
+      row.hidden=Boolean(term&&!row.dataset.search.includes(term));
+    });
     root.querySelectorAll('#payroll-records .payroll-person').forEach(row=>{
       row.hidden=Boolean((term&&!row.textContent.toLowerCase().includes(term))||(status&&row.dataset.status!==status));
     });
@@ -349,23 +359,24 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
       const actions=document.createElement('div');
       actions.className='payroll-record-actions';
       if(data.status==='Draft'){
+        actions.dataset.layout='draft';
         if(isAdmin){
           const approve=document.createElement('button');
-          approve.type='button';approve.textContent='Approve';approve.addEventListener('click',()=>approvePayroll(item.id,approve));
+          approve.type='button';approve.textContent='Approve';approve.className='payroll-filled';approve.setAttribute('aria-label','Approve');approve.addEventListener('click',()=>approvePayroll(item.id,approve));
           actions.append(approve);
         }
         if(window.canCarePerformAction('view-payroll','edit')){
-          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit draft';edit.addEventListener('click',()=>editDraft(item));actions.append(edit);
+          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.className='payroll-outlined';edit.setAttribute('aria-label','Edit draft');edit.addEventListener('click',()=>editDraft(item));actions.append(edit);
         }
         if(window.canCarePerformAction('view-payroll','delete')){
-          const remove=document.createElement('button');remove.type='button';remove.textContent='Delete draft';remove.addEventListener('click',()=>deleteDraftPayroll(item,remove));actions.append(remove);
+          const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.className='payroll-danger';remove.setAttribute('aria-label','Delete draft');remove.addEventListener('click',()=>deleteDraftPayroll(item,remove));actions.append(remove);
         }
       }
       if(data.status==='Approved'&&isAdmin){
         const mode=document.createElement('select');mode.setAttribute('aria-label','Payment method');
         for(const value of ['Cash','Bank'])mode.add(new Option(value,value));
         const reference=document.createElement('input');reference.placeholder='Payment reference';reference.maxLength=150;reference.setAttribute('aria-label','Payment reference');
-        const payment=document.createElement('button');payment.type='button';payment.textContent='Record payment';payment.addEventListener('click',()=>recordPayrollPayment(item.id,payment,mode.value,reference.value));
+        const payment=document.createElement('button');payment.type='button';payment.textContent='Record payment';payment.className='payroll-filled';payment.setAttribute('aria-label','Record payment');payment.addEventListener('click',()=>recordPayrollPayment(item.id,payment,mode.value,reference.value));
         actions.append(mode,reference,payment);
       }
       if(isAdmin&&['Approved','Paid'].includes(data.status)){
@@ -385,10 +396,10 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         actions.append(view);
       }
       if(isAdmin&&['Draft','Approved'].includes(data.status)){
-        const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.addEventListener('click',()=>cancelPayroll(item.id,cancel));actions.append(cancel);
+        const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.className='payroll-light';cancel.setAttribute('aria-label','Cancel');cancel.addEventListener('click',()=>cancelPayroll(item.id,cancel));actions.append(cancel);
       }
       if(isAdmin&&data.status==='Paid'){
-        const reverse=document.createElement('button');reverse.type='button';reverse.textContent='Record recovery';reverse.addEventListener('click',()=>reversePayroll(item.id,reverse));actions.append(reverse);
+        const reverse=document.createElement('button');reverse.type='button';reverse.textContent='Record recovery';reverse.className='payroll-outlined';reverse.setAttribute('aria-label','Record recovery');reverse.addEventListener('click',()=>reversePayroll(item.id,reverse));actions.append(reverse);
       }
       if(data.status==='Reversed'||data.status==='Cancelled'){
         const note=document.createElement('small');note.textContent=data.status==='Reversed'?'Recovery: '+(data.reversalTransactionId||'—')+' · '+(data.reversalReason||''):(data.cancelReason||'Cancelled');
@@ -402,7 +413,146 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     applyPayrollFilters();
   }
 
+
+  // Read-only accrual: branch-scoped attendance, no payroll/ledger writes.
+  function summarizePreviewAttendance(records, first, through){
+    const aliases=new Map(), groups=new Map();
+    for(const person of people){
+      groups.set(person.id,new Map());
+      const type=person.type==='staff'?'staff':'therapists';
+      for(const id of new Set(person.legacyIds)){
+        const key=JSON.stringify([person.branch,type,String(id)]);
+        if(aliases.has(key)&&aliases.get(key)!==person.id)aliases.set(key,null);
+        else if(!aliases.has(key))aliases.set(key,person.id);
+      }
+    }
+    let unmatched=0;
+    const timestamp=value=>value?.toMillis?.()||Date.parse(value||'')||0;
+    for(const data of records){
+      const date=normalizeDateKey(data.date);
+      if(!date||date<first||date>through)continue;
+      const type=data.empType==='therapist'?'therapists':data.empType;
+      const id=aliases.get(JSON.stringify([String(data.branch||''),type,String(data.empId||'')]));
+      if(!id){unmatched++;continue;}
+      const days=groups.get(id),previous=days.get(date);
+      if(!previous||timestamp(data.updatedAt||data.createdAt)>=timestamp(previous.updatedAt||previous.createdAt))days.set(date,data);
+    }
+    return {groups,unmatched};
+  }
+
+  function previewAmount(row){
+    if(!Number.isSafeInteger(row.rate)||row.rate<=0||!Number.isSafeInteger(row.allowance)||row.allowance<0||!Number.isSafeInteger(row.deduction)||row.deduction<0)return null;
+    const basic=Math.round(row.rate*row.units),net=basic+row.allowance-row.deduction;
+    return Number.isSafeInteger(basic)&&Number.isSafeInteger(net)&&net>=0?{basic,net}:null;
+  }
+
+  function updatePreviewTotal(){
+    const calculated=previewRows.map(previewAmount).filter(Boolean);
+    const total=calculated.reduce((sum,item)=>sum+item.net,0);
+    el('payroll-preview-total').textContent=calculated.length?currency(total):'—';
+    el('payroll-preview-coverage').textContent=calculated.length+' of '+previewRows.length+' employees calculated'+(calculated.length<previewRows.length?' · missing or invalid rates excluded':'')+(directoryIncomplete?' · directory incomplete':'');
+  }
+
+  function renderPreviewRows(){
+    const list=el('payroll-preview-rows');
+    list.replaceChildren();
+    for(const item of previewRows){
+      const row=document.createElement('article');
+      row.className='payroll-preview-person';
+      row.dataset.search=item.person.label.toLowerCase();
+      const name=document.createElement('h4');name.textContent=item.person.name;
+      const meta=document.createElement('small');meta.className='payroll-preview-meta';meta.textContent=[item.person.type==='staff'?'Staff':'Therapist',item.person.branch].filter(Boolean).join(' · ');
+      const stats=document.createElement('div');stats.className='payroll-preview-stats';
+      for(const [label,value] of [['Present',item.present],['Half-day',item.half],['Absent',item.absent],['Leave',item.leave]]){
+        const cell=document.createElement('div'),caption=document.createElement('small'),count=document.createElement('strong');caption.textContent=label;count.textContent=String(value);cell.append(caption,count);stats.append(cell);
+      }
+      const info=document.createElement('small');info.className='payroll-preview-meta';
+      const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Rate & adjustments';
+      const inputs=document.createElement('div');inputs.className='payroll-preview-inputs';
+      const net=document.createElement('div');net.className='payroll-preview-net';
+      const label=document.createElement('span');label.textContent='Est. net salary';
+      const amount=document.createElement('strong');net.append(label,amount);
+      const refresh=()=>{
+        const result=previewAmount(item);
+        info.textContent=item.units+' payable days · '+item.recordCount+' recorded days · '+(item.rate>0?currency(item.rate)+'/day · '+item.rateSource:'Daily wage not set');
+        amount.textContent=result?currency(result.net):(item.rate>0?'Check amounts':'Rate required');
+      };
+      for(const [field,title] of [['rate','Daily wage (₹)'],['allowance','Allowances (₹)'],['deduction','Deductions (₹)']]){
+        const inputLabel=document.createElement('label');inputLabel.textContent=title;
+        const input=document.createElement('input');input.type='number';input.min='0';input.step='0.01';input.inputMode='decimal';
+        input.setAttribute('aria-label',item.person.name+' '+title);
+        input.value=item[field]==null?'':String(item[field]/100);
+        input.addEventListener('input',()=>{
+          const raw=input.value.trim(),n=Number(raw),paise=Math.round(n*100);
+          item[field]=raw&&Number.isSafeInteger(paise)&&n>=0?paise:(field==='rate'||raw?null:0);
+          if(field==='rate')item.rateSource='Manual preview rate';
+          const override=previewOverrides.get(item.person.id)||{};
+          override[field]=item[field];if(field==='rate')override.rateSource=item.rateSource;
+          previewOverrides.set(item.person.id,override);refresh();updatePreviewTotal();
+        });
+        inputLabel.append(input);inputs.append(inputLabel);
+      }
+      details.append(summary,inputs);if(!item.rate)details.open=true;
+      row.append(name,meta,stats,info,net,details);list.append(row);refresh();
+    }
+    updatePreviewTotal();applyPayrollFilters();
+  }
+
+  async function loadCurrentPreview(){
+    const version=++previewVersion,uid=auth.currentUser?.uid,profile=window.currentUser;
+    const through=indiaToday(),first=currentKey+'-01';
+    const box=el('payroll-preview-status'),button=el('payroll-preview-refresh');
+    el('payroll-preview-period').textContent=monthName(currentKey)+' · through '+through.split('-').reverse().join('-')+' (IST)';
+    if(!directoryReady){box.textContent='Loading employee directory…';return;}
+    if(!uid||!profile||(!isAdmin&&!userBranch)||selectedMonth!==currentKey)return;
+    if(!through.startsWith(currentKey)){box.textContent='A new month has started. Refresh the application to update the payroll period.';return;}
+    button.disabled=true;box.textContent='Loading attendance and previous month rates…';
+    previewRows=[];el('payroll-preview-rows').replaceChildren();updatePreviewTotal();
+    try{
+      const constraints=isAdmin?[]:[where('branch','==',userBranch)];
+      const requests=[sharedRead(['payroll-preview-attendance',userBranch,first,through],()=>getDocs(query(collection(db,'daily_attendance'),...constraints,where('date','>=',first),where('date','<=',through))))];
+      for(const chunk of chunkValues(legacyDateValues(first,through))){
+        requests.push(sharedRead(['payroll-preview-legacy',userBranch,chunk],()=>getDocs(query(collection(db,'daily_attendance'),...constraints,where('date','in',chunk)))));
+      }
+      const [attendanceResult,rateResult]=await Promise.allSettled([
+        Promise.all(requests),
+        sharedRead(['payroll-month',lastKey,userBranch],()=>getDocs(query(collection(db,'payroll'),where('month','==',lastKey),...constraints)))
+      ]);
+      if(version!==previewVersion||auth.currentUser?.uid!==uid||window.currentUser!==profile||!root.isConnected||selectedMonth!==currentKey)return;
+      if(attendanceResult.status!=='fulfilled')throw attendanceResult.reason;
+      const docs=new Map();
+      for(const snapshot of attendanceResult.value)for(const item of snapshot.docs)docs.set(item.id,item.data());
+      const {groups,unmatched}=summarizePreviewAttendance([...docs.values()],first,through);
+      const rates=new Map(),rank={Paid:3,Approved:2,Draft:1};
+      if(rateResult.status==='fulfilled')for(const item of rateResult.value.docs){
+        const data=item.data();
+        if(!rank[data.status]||!Number.isSafeInteger(data.dailyWagePaise)||data.dailyWagePaise<=0)continue;
+        const key=JSON.stringify([data.sourceCollection+':'+data.sourceId,data.branch]),old=rates.get(key);
+        if(!old||rank[data.status]>rank[old.status])rates.set(key,data);
+      }
+      previewRows=people.map(person=>{
+        const days=[...groups.get(person.id).values()];
+        const count=status=>days.filter(data=>String(data.status||'').trim().toLowerCase()===status).length;
+        const rate=rates.get(JSON.stringify([person.id,person.branch]));
+        const present=count('present'),half=count('half-day');
+        return {person,present,half,absent:count('absent'),leave:count('leave'),recordCount:days.length,units:present+half*0.5,
+          rate:rate?.dailyWagePaise??null,rateSource:rate?monthName(lastKey)+' '+rate.status+' rate':'No previous month rate',allowance:0,deduction:0,...previewOverrides.get(person.id)};
+      });
+      renderPreviewRows();
+      box.textContent=[directoryIncomplete?'Some employee directory records could not be loaded.':'',rateResult.status==='rejected'?'Previous month rates unavailable; enter a preview rate manually.':'',unmatched?unmatched+' attendance records could not be safely matched to an employee.':'',!previewRows.length?'No employees available.':''].filter(Boolean).join(' ');
+    }catch(error){
+      if(version===previewVersion&&auth.currentUser?.uid===uid&&selectedMonth===currentKey)box.textContent='Attendance unavailable. '+(error.message||'Please retry.');
+    }finally{if(version===previewVersion)button.disabled=false;}
+  }
+
   async function loadPayroll(){
+    const current=selectedMonth===currentKey;
+    el('payroll-current-panel').hidden=!current;
+    el('payroll-saved-panel').hidden=current;
+    el('payroll-status-filter').disabled=current;
+    if(current){++payrollVersion;return loadCurrentPreview();}
+    ++previewVersion;
+    el('payroll-preview-refresh').disabled=false;
     const version=++payrollVersion;
     const uid=auth.currentUser?.uid;
     const month=selectedMonth;
@@ -435,7 +585,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     el('payroll-person-options').replaceChildren();
     el('payroll-person-options').hidden=true;
     el('payroll-person-search').setAttribute('aria-expanded','false');
-    setDraftMonth(selectedMonth);
+    setDraftMonth(selectedMonth===currentKey?lastKey:selectedMonth);
     el('payroll-daily-wage').value='';
     el('payroll-allowance').value='0';
     el('payroll-deduction').value='0';
@@ -503,6 +653,9 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   }
 
   initPeriodSelectors();
+  el('payroll-preview-refresh').addEventListener('click',loadCurrentPreview);
+  const payrollView=root.closest('.view-section');
+  if(payrollView){const observer=new MutationObserver(()=>{if(!root.isConnected){observer.disconnect();return;}if(payrollView.classList.contains('active')&&selectedMonth===currentKey&&directoryReady)loadCurrentPreview();});observer.observe(payrollView,{attributes:true,attributeFilter:['class']});}
 
   el('payroll-save').addEventListener('click',async()=>{
     const button=el('payroll-save'),status=el('payroll-save-status'),uid=auth.currentUser?.uid;
@@ -566,6 +719,9 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
       }
     });
     people.sort((first,second)=>first.name.localeCompare(second.name));
+    directoryIncomplete=results.some(result=>result.status==='rejected');
+    directoryReady=true;
+    if(selectedMonth===currentKey)loadCurrentPreview();
     if(el('payroll-draft').open)renderPersonOptions();
   });
 }
