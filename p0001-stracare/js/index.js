@@ -5,6 +5,7 @@ import { careProfileKey, resolveCareAccess } from './care-access.js';
 import './corebiq-locale.js';
 import { modulePageTitle, mountModuleCard, mountModuleList, closeMobileListPopup } from './module-page.mjs';
 import { auth } from './firebase-config.js';
+import { initCareAppLock, clearCareAppLockSession } from './app-lock.js';
 import { APP_METADATA } from './app-metadata.js';
 import {
     onAuthStateChanged,
@@ -118,6 +119,7 @@ window.updateInstallButton();
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
+        clearCareAppLockSession();
         window.currentUser = null;
         window.updateHeaderProfile?.();
         window.location.replace('./login.html');
@@ -131,6 +133,8 @@ onAuthStateChanged(auth, async (user) => {
             window.location.replace('./login.html');
             return;
         }
+        // Initialize the device-local lock before making patient data visible.
+        initCareAppLock(user.uid);
         const userData = access.profile;
         const identity = user.email?.toLowerCase() || user.phoneNumber || careProfileKey(user);
         window.currentUser = {
