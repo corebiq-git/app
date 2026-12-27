@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v166-accounting-book`;
+const CACHE = `${CACHE_PREFIX}v167-split-login`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/logo-reveal.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
@@ -34,7 +34,7 @@ const CORE = [
     "./assets/image-welcome.png", "./assets/sign-shyn.png", "./assets/app-icon.png",
     "./manifest.webmanifest?v=1.002", "./css/index.css?v=20261227-email1",
     "./css/care-dialogs.css?v=20261227-compact1", "./css/care-loader.css?v=20261227-css-audit1",
-    "./css/app-lock.css?v=20261227-1", "./css/sign-in.css?v=20261226-standard2",
+    "./css/app-lock.css?v=20261227-1", "./css/sign-in.css?v=20261228-split1",
     "./js/index.js?v=20261227-ecg3", "./js/care-loader.js?v=20261227-ecg3", "./js/pull-to-refresh.mjs?v=20261227-ecg3"
 ];
 

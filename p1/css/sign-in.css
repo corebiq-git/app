@@ -1,5 +1,5 @@
 /* CARE ADMIN / authentication — single standardized stylesheet.
-   Shared brand tokens: css/care-ui-standards.css. No external images or gradients. */
+   Shared brand tokens: css/care-ui-standards.css. Split welcome / authentication layout. */
 body.sign-in-page {
   --auth-blue:var(--care-ui-primary,#1261A6);
   --auth-blue-hover:var(--care-ui-primary-hover,#103B66);
@@ -13,7 +13,9 @@ body.sign-in-page {
   min-width:0;
   min-height:100vh;
   min-height:100dvh;
-  padding:0;
+  display:grid;
+  place-items:center;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   background:#fff;
   background-image:none;
   color:var(--auth-ink);
@@ -23,50 +25,88 @@ body.sign-in-page {
 .sign-in-page *, .sign-in-page *::before, .sign-in-page *::after {box-sizing:border-box}
 .sign-in-page [hidden] {display:none!important}
 .sign-in-page .sign-in-shell {
-  width:min(100% - 32px,440px);
-  min-height:100vh;
-  min-height:100dvh;
-  margin-inline:auto;
-  padding:max(28px,env(safe-area-inset-top,0px)) 0 max(18px,env(safe-area-inset-bottom,0px));
+  width:min(100%,1000px);
+  min-height:540px;
+  margin:0 auto;
+  padding:clamp(24px,4vw,48px);
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(28px,5vw,64px);
+  border-radius:20px;
+  background:radial-gradient(ellipse at 12% 110%,rgba(255,255,255,.13) 0 28%,transparent 28.4%),linear-gradient(140deg,var(--auth-blue),var(--auth-blue-hover));
+  box-shadow:var(--care-ui-shadow,0 12px 36px rgba(10,37,82,.12));
+}
+.sign-in-page .sign-in-welcome {
+  align-self:stretch;
   display:flex;
   flex-direction:column;
-  gap:0;
-  background:#fff;
+  align-items:flex-start;
+  min-width:0;
+  margin:0;
+  padding:0;
+  color:#fff;
+  text-align:left;
 }
-.sign-in-page .sign-in-welcome {margin:0 0 20px;padding:0 2px}
+.sign-in-page .welcome-brand {
+  display:inline-flex;
+  align-items:center;
+  color:#fff;
+  flex:none;
+}
+.sign-in-page .welcome-brand-mark {
+  position:relative;
+  display:block;
+  width:76px;
+  height:42px;
+  overflow:hidden;
+}
+.sign-in-page .welcome-brand-mark img {
+  position:absolute;
+  width:240px;
+  height:80px;
+  max-width:none;
+  max-height:none;
+  left:-150px;
+  top:-21px;
+  filter:brightness(0) invert(1);
+}
+.sign-in-page .welcome-copy {margin-block:auto;padding-block:32px}
 .sign-in-page .sign-in-welcome h1 {
   margin:0;
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  gap:3px;
-  font-size:clamp(24px,5vw,31px);
-  line-height:1.22;
+  gap:4px;
+  font-size:clamp(30px,4.7vw,52px);
+  line-height:1.13;
   letter-spacing:-.025em;
   font-weight:700;
-  color:var(--auth-ink);
+  color:#fff;
 }
 .sign-in-page .welcome-eyebrow {
-  font-size:clamp(13px,3.5vw,15px);
+  font-size:clamp(18px,2.5vw,24px);
   font-weight:500;
   line-height:1.5;
   letter-spacing:0;
-  color:var(--auth-muted);
+  color:#fff;
 }
-.sign-in-page .welcome-title {color:var(--auth-blue-hover);background:none;-webkit-text-fill-color:currentColor}
+.sign-in-page .welcome-title {color:#fff;background:none;-webkit-text-fill-color:currentColor}
 .sign-in-page .sign-in-welcome p {
-  margin:9px 0 0;
-  color:var(--auth-muted);
-  font-size:14px;
+  margin:10px 0 0;
+  color:#fff;
+  font-size:clamp(15px,2vw,20px);
   line-height:1.6;
 }
+.sign-in-page .sign-in-welcome .welcome-powered {margin:0;font-size:13px;font-weight:500}
+.sign-in-page .welcome-brand:focus-visible {outline:2px solid #fff;outline-offset:4px}
 .sign-in-page .auth-card {
   position:relative;
   min-width:0;
   overflow:hidden;
   padding:clamp(20px,5vw,30px);
   border:1px solid var(--auth-border);
-  border-radius:4px;
+  border-radius:16px;
   background:#fff;
   box-shadow:var(--care-ui-shadow,0 12px 36px rgba(10,37,82,.06));
 }
@@ -87,6 +127,7 @@ body.sign-in-page {
   letter-spacing:-.02em;
   font-weight:700;
 }
+.sign-in-page #login-methods .auth-heading h2 {margin-bottom:6px}
 .sign-in-page .auth-heading p,.sign-in-page .auth-hint {
   margin:0 0 18px;
   font-size:13px;
@@ -200,6 +241,16 @@ body.sign-in-page {
 .sign-in-page .auth-submit:hover:not(:disabled) {background:var(--auth-blue-hover)}
 .sign-in-page .auth-submit:active:not(:disabled) {transform:scale(.99)}
 .sign-in-page .auth-submit:disabled {opacity:.65;cursor:wait}
+.sign-in-page .auth-login-options {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px 10px;
+  margin:0 0 15px;
+}
+.sign-in-page .auth-login-options .remember-option,
+.sign-in-page .auth-login-options .auth-options {margin:0}
 .sign-in-page .auth-options {
   display:flex;
   justify-content:flex-end;
@@ -254,35 +305,24 @@ body.sign-in-page {
   outline:2px solid var(--auth-blue);
   outline-offset:3px;
 }
-.sign-in-page .sign-in-footer {
-  margin-top:auto;
-  padding-top:30px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#fff;
+@media(max-width:700px) {
+  body.sign-in-page {padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));align-items:start}
+  .sign-in-page .sign-in-shell {width:min(100%,480px);min-height:0;padding:20px 16px 16px;grid-template-columns:minmax(0,1fr);gap:22px;border-radius:16px}
+  .sign-in-page .sign-in-welcome {padding:0 5px}
+  .sign-in-page .welcome-copy {padding-block:16px 12px;margin:0}
+  .sign-in-page .sign-in-welcome h1 {font-size:34px}
+  .sign-in-page .welcome-eyebrow {font-size:18px}
+  .sign-in-page .sign-in-welcome p {font-size:15px;margin-top:6px}
+  .sign-in-page .sign-in-welcome .welcome-powered {font-size:12px}
+  .sign-in-page .auth-card {padding:24px 19px}
 }
-.sign-in-page .sign-in-footer a {display:block}
-.sign-in-page .sign-in-footer img,.sign-in-page .sign-in-footer .care-powered-brand {
-  display:block;
-  width:min(42vw,158px);
-  max-width:100%;
-  height:auto!important;
-  max-height:none;
-  object-fit:contain;
+@media(max-width:350px) {
+  .sign-in-page .auth-card {padding:20px 14px}
+  .sign-in-page .sign-in-shell {padding-inline:12px}
 }
-@media(max-width:480px) {
-  .sign-in-page .sign-in-shell {width:calc(100% - 32px);padding-top:max(22px,env(safe-area-inset-top,0px))}
-  .sign-in-page .auth-card {padding:23px 19px 21px}
-  .sign-in-page .sign-in-welcome {margin-bottom:22px}
-  .sign-in-page .sign-in-footer {padding-top:24px}
-}
-@media(max-height:530px) and (min-width:481px) {
-  .sign-in-page .sign-in-shell {width:min(100% - 48px,620px);padding-block:12px}
-  .sign-in-page .sign-in-welcome {margin-bottom:10px}
-  .sign-in-page .auth-card {padding:16px 22px}
-  .sign-in-page .auth-heading h2 {margin-bottom:12px}
-  .sign-in-page .sign-in-footer {padding-top:10px}
+@media(max-height:600px) and (min-width:701px) {
+  body.sign-in-page {padding-block:16px}
+  .sign-in-page .sign-in-shell {min-height:0;padding-block:24px}
 }
 @media(prefers-reduced-motion:reduce) {
   .sign-in-page .auth-input,.sign-in-page .auth-submit {transition:none!important}
