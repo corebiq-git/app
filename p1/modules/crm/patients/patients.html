@@ -24,12 +24,13 @@
                 <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
             </button>
             <button type="button" class="patient-action-button primary patient-add-button" onclick="window.togglePatientForm(true)" aria-label="Add patient" title="Add patient">
-                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
                 <span>Add</span>
             </button>
         </div>
     </header>
 
+    <div class="patient-kpis"><article><span class="material-symbols-rounded">groups</span><div>Total Patients<strong id="patientTotalCount">—</strong></div></article><article><span class="material-symbols-rounded">person_add</span><div>New This Month<strong id="patientMonthCount">—</strong></div></article></div>
     <div class="patients-toolbar no-print">
         <label class="patients-search" aria-label="Search patients">
             <span class="material-symbols-rounded" aria-hidden="true">search</span>
@@ -184,7 +185,7 @@
       </div>
     </div>
 
-    <div class="table-container">
+    <div class="table-container"><div class="patient-list-heading"><strong id="patientListTitle">Recent Patients</strong><span id="patientCount" aria-live="polite"></span></div>
         <div class="patient-table-scroll">
         <table class="saas-table">
             <thead>

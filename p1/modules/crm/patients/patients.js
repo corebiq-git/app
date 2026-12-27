@@ -4,7 +4,7 @@ import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { collection, query, where, limit, getDocs, doc, updateDoc, deleteDoc, setDoc, orderBy, documentId, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, limit, getDocs, doc, updateDoc, deleteDoc, setDoc, orderBy, documentId, startAfter, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         let patientSort = { key: 'time', direction: 'desc' };
         let patientDateFilter = { from: '', to: '' };
         let editingPatientId = null;
@@ -109,8 +109,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 button.disabled = true;
                 try {
                     await deleteDoc(doc(db, 'patients', row.dataset.id));
-                    row.remove();
-                    window.filterAndSortTable();
+                    await window.loadPatients();
                 } catch (error) {
                     console.error('Firebase Delete Error:', error);
                     window.alert('Failed to delete patient. Please try again.');
@@ -241,6 +240,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             // 3. Re-append sorted rows to the DOM
             rows.forEach(row => tableBody.appendChild(row));
             const visibleCount = rows.filter(row => row.cells.length > 1 && row.style.display !== 'none').length;
+            const heading=document.getElementById('patientListTitle');if(heading)heading.textContent=recentLimit?'Recent Patients':'All Patients';
             const countLabel = document.getElementById('patientCount');
             if (countLabel) countLabel.textContent = `${visibleCount} ${visibleCount === 1 ? 'patient' : 'patients'}`;
         }
@@ -318,6 +318,14 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         // --- 3. LOAD PATIENTS (UPDATED FOR ROLE BASED ACCESS) ---
         let loadPatientsVersion = 0;
+        async function refreshPatientCounts(constraints,isCurrent){
+            const total=document.getElementById('patientTotalCount'),monthly=document.getElementById('patientMonthCount');
+            if(!total||!monthly)return;
+            total.textContent=monthly.textContent='—';
+            const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+1,1);
+            const ref=collection(db,'patients');
+            await Promise.allSettled([[total,query(ref,...constraints)],[monthly,query(ref,...constraints,where('createdAt','>=',start),where('createdAt','<',end))]].map(async ([el,q])=>{try{const result=await getCountFromServer(q);if(isCurrent())el.textContent=result.data().count.toLocaleString('en-IN');}catch(e){if(isCurrent()){el.textContent='—';el.title='Count unavailable';}console.warn('Patient count unavailable',e);}}));
+        }
         let patientCursor = null;
         let patientHasMore = false;
         window.loadPatients = async function(loadMore = false) {
@@ -335,6 +343,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             try {
                 if (!profile || !role || (role !== 'admin' && (!branch || branch === 'Unknown'))) throw new Error('Patient directory access unavailable.');
                 const constraints = role === 'admin' ? [] : [where('branch', '==', branch)];
+                if(!loadMore) void refreshPatientCounts(constraints,isCurrent);
                 const q = query(collection(db, 'patients'), ...constraints, orderBy(documentId(), 'desc'), limit(100), ...(loadMore && patientCursor ? [startAfter(patientCursor)] : []));
                 const querySnapshot = await getDocs(q);
                 if (!isCurrent()) return;
@@ -474,7 +483,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                 if (!pSnap.empty) {
                     let existingName = pSnap.docs[0].data().name; 
-                    validationMsg.innerHTML = `Patient already registered as <strong>${existingName}</strong>! Directory filtered below.`;
+                    validationMsg.innerHTML = `Patient already registered as <strong>${escapeHtml(existingName)}</strong>! Directory filtered below.`;
                     validationMsg.classList.add('error');
                     fieldset.disabled = true;
                     
