@@ -197,8 +197,8 @@
             set('ifsc-code', profile.ifsc);
             set('upi-id', profile.upi);
             set('bank-name', profile.bankName);
-            document.getElementById('bank-name-row').style.display = profile.bankName ? 'flex' : 'none';
-            document.getElementById('upi-detail-row').style.display = profile.upi ? 'flex' : 'none';
+            document.getElementById('bank-name-row').style.display = profile.bankName ? 'grid' : 'none';
+            document.getElementById('upi-detail-row').style.display = profile.upi ? 'grid' : 'none';
             document.getElementById('upi-qr-container').style.display = profile.upi ? 'flex' : 'none';
             updateQRCode();
         };
