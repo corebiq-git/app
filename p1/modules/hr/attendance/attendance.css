@@ -13,7 +13,7 @@
         --warning: #F59E0B;
     }
         
-        #attendance-module { font-family:var(--font-family); width: 100%; max-width: 1120px; margin: 0 auto;}
+        #attendance-module { font-family:var(--font-family); max-width: 1120px; margin: 0 auto;}
         #attendance-module .section-title { font-size: var(--font-lg); font-weight: var(--weight-bold); margin-bottom: 24px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;}
         
         #attendance-module .form-label { display: block; font-size: var(--font-size-11px); font-weight: var(--weight-semibold); color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
@@ -31,7 +31,7 @@
         #attendance-module .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 10px 16px; border-radius: 4px; font-size: var(--font-sm); font-weight: var(--weight-semibold); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 
         /* Google Sheet Style Horizontal Scroll Table */
-        #attendance-module .table-container { background: var(--surface); border-radius: 4px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+        #attendance-module .table-container { background: var(--surface); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
         #attendance-module .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px; }
         #attendance-module .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         #attendance-module .saas-table { width: 100%; min-width: 800px; border-collapse: collapse; text-align: left; }
@@ -97,7 +97,6 @@
 /* Attendance layout: the same compact controls and mobile rhythm as appointments. */
 #attendance-module {
     max-width: 1440px;
-    min-width: 0;
 }
 #attendance-module .attendance-view-toolbar {
     display: flex;
@@ -161,10 +160,9 @@
     min-width: 0;
 }
 #attendance-module .summary-dashboard {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-#attendance-module .summary-card {min-width: 0;}
+
 #attendance-module .table-responsive {
     max-width: 100%;
     overscroll-behavior-inline: contain;

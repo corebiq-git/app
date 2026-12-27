@@ -20,19 +20,19 @@
         --secondary: var(--care-text-muted);
     }
 
-        #patient-module { font-family:var(--font-family); }
+        
         
         /* --- UI Components --- */
         #patient-module .section-title { font-size: var(--font-lg); font-weight: var(--weight-bold); margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
         #patient-module .form-card { background: var(--surface); border-radius: 4px; padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }
-        #patient-module .form-label { display: block; font-size: var(--font-size-11px); font-weight: var(--weight-semibold); color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+        #patient-module .form-label { display: block; font-weight: var(--weight-semibold); color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
         
         #patient-module .input-group { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
         @media (min-width: 768px) { #patient-module .input-group { grid-template-columns: 1fr 1fr; } }
         @media (min-width: 1024px) { #patient-module .input-group.three-cols { grid-template-columns: 1fr 1fr 1fr; } }
         @media (min-width: 1024px) { #patient-module .input-group.four-cols { grid-template-columns: 1fr 1fr 1fr 1fr; } }
 
-        #patient-module .form-input { width: 100%; padding: 14px 16px; border-radius: 4px; border: 1px solid var(--border); font-size: var(--font-button); color: var(--text-main); background: var(--care-surface-muted); outline: none; transition: border 0.2s; appearance: auto; }
+        #patient-module .form-input { width: 100%; padding: 14px 16px; border: 1px solid var(--border); font-size: var(--font-button); color: var(--text-main); background: var(--care-surface-muted); outline: none; transition: border 0.2s; appearance: auto; }
         #patient-module .form-input:focus { border-color: var(--primary); background: var(--surface); }
         #patient-module .form-input:disabled { background: #F0F0F0; color: #999; cursor: not-allowed; }
         #patient-module .readonly-input { background: transparent; border: 1px dashed transparent; padding-left: 0; font-weight: var(--weight-bold); color: var(--text-main); pointer-events: none; }
@@ -41,28 +41,28 @@
         #patient-module .btn-primary:active { opacity: 0.8; }
         #patient-module .btn-primary:disabled { background: var(--grey-med); cursor: not-allowed; }
         #patient-module .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 10px 16px; border-radius: 4px; font-size: var(--font-sm); font-weight: var(--weight-semibold); cursor: pointer; display: flex; align-items: center; gap: 6px; }
-        #patient-module .btn-verify { background: var(--text-main); color: var(--care-white); border: none; padding: 0 20px; border-radius: 4px; font-weight: var(--weight-semibold); cursor: pointer; font-size: var(--font-sm);}
+        #patient-module .btn-verify { background: var(--text-main); border: none; padding: 0 20px; font-weight: var(--weight-semibold); cursor: pointer; font-size: var(--font-sm);}
 
         #patient-module .validation-msg { font-size: var(--font-xs); font-weight: var(--weight-semibold); margin-top: 6px; display: none; }
         #patient-module .validation-msg.success { color: var(--success); display: block; }
         #patient-module .validation-msg.error { color: var(--danger); display: block; }
 
         /* --- Badges --- */
-        #patient-module .badge { padding: 4px 10px; border-radius: 4px; font-size: var(--font-size-11px); font-weight: var(--weight-bold); text-transform: uppercase; display: inline-block; white-space: nowrap; margin-bottom: 4px; }
+        #patient-module .badge { padding: 4px 10px; font-size: var(--font-size-11px); font-weight: var(--weight-bold); text-transform: uppercase; display: inline-block; white-space: nowrap; margin-bottom: 4px; }
         #patient-module .badge-normal { background: #F1F5F9; color: var(--care-slate); border: 1px solid #CBD5E1; }
-        #patient-module .badge-regular { background: var(--care-blue-wash); color: var(--care-navy); border: 1px solid #CCD5E3; }
+        #patient-module .badge-regular { border: 1px solid #CCD5E3; }
         #patient-module .badge-both { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
 
         /* --- Table Styling --- */
-        #patient-module .table-container { background: var(--surface); border-radius: 4px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
-        #patient-module .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px; }
-        #patient-module .table-header h4 { font-size: var(--font-md); font-weight: var(--weight-semibold); margin: 0; }
-        #patient-module .saas-table { width: 100%; border-collapse: collapse; text-align: left; }
-        #patient-module .saas-table th { padding: 12px 20px; font-size: var(--font-xs); font-weight: var(--weight-semibold); color: var(--text-muted); text-transform: uppercase; background: var(--care-surface-muted); border-bottom: 1px solid var(--border); }
+        #patient-module .table-container { background: var(--surface); border-radius: 4px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; }
+        #patient-module .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); flex-direction: column; gap: 16px; }
+        #patient-module .table-header h4 { font-size: var(--font-md); }
+        
+        #patient-module .saas-table th { padding: 12px 20px; font-size: var(--font-xs); color: var(--text-muted); text-transform: uppercase; background: var(--care-surface-muted); border-bottom: 1px solid var(--border); }
         #patient-module .saas-table td { padding: 16px 20px; font-size: var(--font-button); font-weight: var(--weight-medium); border-bottom: 1px solid var(--border); vertical-align: top; }
         #patient-module .saas-table tr:last-child td { border-bottom: none; }
         #patient-module .patient-info { display: flex; flex-direction: column; }
-        #patient-module .patient-info .pid { font-size: var(--font-size-11px); color: var(--text-muted); margin-top: 2px; font-weight: var(--weight-bold); }
+        #patient-module .patient-info .pid { color: var(--text-muted); margin-top: 2px; font-weight: var(--weight-bold); }
 
         /* --- CTA Links --- */
         .cta-link { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 4px; background: var(--care-surface-muted); border: 1px solid var(--border); transition: 0.2s; text-decoration: none; }
@@ -121,23 +121,23 @@
             #patient-module .saas-table td { border-bottom: 1px solid #E8E5E1; }
         }
 
-        #patient-module{width:100%;max-width:1200px;margin:0 auto;color:var(--text,var(--care-ink));font-family:var(--font-family);font-size:var(--font-button);line-height:var(--line-normal)}
+        #patient-module{max-width:1200px;margin:0 auto;color:var(--text,var(--care-ink));font-family:var(--font-family);font-size:var(--font-button);line-height:var(--line-normal)}
         #patient-module .patients-hero{display:flex;align-items:center;gap:13px;margin-bottom:20px}
         #patient-module .patients-hero-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid var(--care-neutral-surface);border-radius:4px;background:var(--surface,var(--care-white));color:var(--care-navy);box-shadow:0 1px 3px rgba(31,35,40,.06)}
         #patient-module .patients-hero-icon .material-symbols-rounded{font-size:var(--font-size-25px)}
         #patient-module .patients-hero h1{margin:0;color:var(--text,var(--care-ink));font-size:var(--font-size-25px);font-weight:var(--weight-semibold);letter-spacing:-.35px;line-height:var(--line-tight)}
         #patient-module .patients-hero p{margin:5px 0 0;color:var(--muted,#6B7280);font-size:var(--font-sm)}
         #patient-module .patients-toolbar{display:flex;align-items:center;gap:11px;margin-bottom:22px;padding:16px 18px;border:1px solid var(--care-neutral-surface);border-radius:4px;background:var(--surface,var(--care-white));box-shadow:0 1px 3px rgba(31,35,40,.06)}
-        #patient-module .patients-search{height:48px;display:flex;align-items:center;gap:9px;flex:1 1 250px;min-width:180px;padding:0 14px;border:1px solid transparent;border-radius:4px;background:var(--care-input-surface);color:#8290A2}
-        #patient-module .patients-search:focus-within{border-color:var(--care-outline-focus);background:var(--surface,var(--care-white));box-shadow:0 0 0 3px rgba(11,31,75,.1)}
+        #patient-module .patients-search{height:48px;display:flex;align-items:center;gap:9px;flex:1 1 250px;min-width:180px;padding:0 14px;border:1px solid transparent;background:var(--care-input-surface);color:#8290A2}
+        #patient-module .patients-search:focus-within{border-color:var(--care-outline-focus);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #patient-module .patients-search>.material-symbols-rounded{font-size:var(--font-size-20px)}
         #patient-module .patients-search input{width:100%;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--text,var(--care-ink));font:var(--font-button) var(--font-family)}
         #patient-module .patients-search input::placeholder{color:#718096}
-        #patient-module .patient-filter{position:relative;flex:0 0 160px;min-width:0}
+        #patient-module .patient-filter{flex:0 0 160px;}
         #patient-module .patient-filter{position:relative}
         #patient-module .patient-filter.sort-filter{flex-basis:170px}
-        #patient-module .patient-filter select{width:100%;height:48px;padding:0 38px 0 15px;border:1px solid transparent;border-radius:4px!important;background:var(--care-input-surface);color:var(--care-text-strong);font:500 var(--font-sm) var(--font-family);appearance:none;outline:0;cursor:pointer}
-        #patient-module .patient-filter select:focus{border-color:var(--care-outline-focus);background:var(--surface,var(--care-white));box-shadow:0 0 0 3px rgba(11,31,75,.1)}
+        #patient-module .patient-filter select{width:100%;height:48px;padding:0 38px 0 15px;border:1px solid transparent;background:var(--care-input-surface);color:var(--care-text-strong);font:500 var(--font-sm) var(--font-family);appearance:none;outline:0;cursor:pointer}
+        #patient-module .patient-filter select:focus{border-color:var(--care-outline-focus);box-shadow:0 0 0 3px rgba(11,31,75,.1)}
         #patient-module .patient-filter>.material-symbols-rounded{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:#8290A2;font-size:var(--font-size-20px)}
         #patient-module .patient-toolbar-actions{display:flex;align-items:center;gap:8px}
         #patient-module .patient-action-button{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 16px;border:1px solid var(--care-outline);border-radius:4px!important;background:var(--surface,var(--care-white));color:var(--care-charcoal-muted);font:600 var(--font-sm) var(--font-family);text-decoration:none;white-space:nowrap;cursor:pointer}
@@ -162,14 +162,14 @@
         #patient-module .btn-primary{background:var(--care-navy);box-shadow:0 2px 8px rgba(11,31,75,.14)}
         #patient-module .btn-outline{border:1px solid #C4C7C5;color:var(--care-charcoal-muted)}
         #patient-module .patient-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
-        #patient-module .table-container{overflow:hidden;margin:0;border:1px solid var(--care-outline);border-radius:4px!important;background:var(--surface,var(--care-white));box-shadow:0 1px 3px rgba(31,35,40,.06),0 8px 25px rgba(31,35,40,.035)}
+        #patient-module .table-container{overflow:hidden;margin:0;border:1px solid var(--care-outline);box-shadow:0 1px 3px rgba(31,35,40,.06),0 8px 25px rgba(31,35,40,.035)}
         #patient-module .table-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;border-bottom:1px solid #F0F2F5}
         #patient-module .table-header h4{margin:0;color:var(--text,var(--care-ink));font-size:var(--font-base);font-weight:var(--weight-semibold)}
         #patient-module .patient-count{margin-left:7px;color:#7B8492;font-size:var(--font-xs);font-weight:var(--weight-medium)}
         #patient-module .table-header .btn-outline{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px}
         #patient-module .patient-table-scroll{overflow-x:auto}
         #patient-module .saas-table{width:100%;min-width:780px;border-collapse:collapse;text-align:left}
-        #patient-module .saas-table th{padding:14px 18px;border-bottom:1px solid var(--care-neutral-surface);background:#FAFBFC;color:#65748B;font-size:var(--font-size-11px);font-weight:var(--weight-semibold);letter-spacing:.5px}
+        #patient-module .saas-table th{padding:14px 18px;border-bottom:1px solid var(--care-neutral-surface);background:#FAFBFC;color:#65748B;letter-spacing:.5px}
         #patient-module .saas-table thead th{border:0!important}
         #patient-module .saas-table td{padding:15px 18px;border-bottom:1px solid #F0F2F5;color:var(--care-slate-strong);font-size:var(--font-sm);font-weight:var(--weight-normal);vertical-align:middle}
         #patient-module .saas-table tbody tr:nth-child(even){background:#FCFCFD}
@@ -227,7 +227,7 @@
         @media(max-width:767px){
           #patient-module .patients-hero h1{font-size:var(--font-xl)}
           #patient-module .patients-hero p{font-size:var(--font-xs)}
-          #patient-module .patients-toolbar{gap:8px;padding:12px;border-radius:4px}
+          #patient-module .patients-toolbar{padding:12px;border-radius:4px}
           #patient-module .patients-search{height:44px;flex-basis:100%}
           #patient-module .patient-filter,#patient-module .patient-filter.sort-filter{flex:1 1 calc(50% - 4px)}
           #patient-module .patient-filter select{height:42px;padding-left:11px;font-size:var(--font-xs)}

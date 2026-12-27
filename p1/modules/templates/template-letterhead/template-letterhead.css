@@ -95,7 +95,6 @@
         #letterhead-module .a4-canvas {
             width: 100%;
             max-width: 210mm; 
-            min-height: 297mm; 
             background: #FFFFFF;
             border: 1px solid var(--border);
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
@@ -124,9 +123,6 @@
             z-index: 1;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 5mm;
-            padding: 15mm 20mm 6mm;
             box-sizing: border-box;
             width: 100%;
         }
@@ -137,7 +133,7 @@
         
         #letterhead-module .company-info {
             display: flex; flex-direction: column; gap: 6px; 
-            min-width: 0; max-width: 85mm; text-align: left;
+            min-width: 0; text-align: left;
         }
         #letterhead-module .company-contact {
             display: flex; align-items: flex-start; gap: 8px;
@@ -174,7 +170,6 @@
         /* --- Letter Body --- */
         #letterhead-module .letter-body { 
             flex: 1; 
-            padding: 10mm 20mm; 
             position: relative; 
             z-index: 1; 
             display: flex;
@@ -193,8 +188,7 @@
         /* --- Seal Area --- */
         #letterhead-module .letterhead-seal-area {
             position: relative; z-index: 1;
-            display: none; justify-content: space-between; align-items: flex-end; gap: 8mm;
-            padding: 0 20mm 10mm;
+            display: none; justify-content: space-between; align-items: flex-end;
             box-sizing: border-box;
             width: 100%;
         }
@@ -241,10 +235,9 @@
             color: #007A59; font-family:var(--font-family); font-size: var(--font-size-clamp-11px-2p27vw-18px); font-weight: 800;
             letter-spacing: .05em; text-align: center; text-transform: uppercase; overflow-wrap: anywhere;
         }
-        #letterhead-module .seal-box-signature {
-            display: flex; width: 63.5mm; max-width: 100%; min-height: 25.4mm; align-items: center; justify-content: center;
+        #letterhead-module .seal-box-signature { max-width: 100%; min-height: 25.4mm;
         }
-        #letterhead-module .seal-box-signature img { display: block; width: 25.4mm; max-width: 100%; height: auto; max-height: 25.4mm; aspect-ratio: 1; object-fit: contain; }
+        #letterhead-module .seal-box-signature img { width: 25.4mm; max-width: 100%; max-height: 25.4mm; aspect-ratio: 1; }
 
         /* --- Footer Section (Transparent BG, Split Top Line) --- */
         #letterhead-module .footer-section {
