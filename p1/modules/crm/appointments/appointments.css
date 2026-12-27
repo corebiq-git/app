@@ -758,3 +758,15 @@
   #appointment-module .apt-therapist-results { max-height: min(calc(78dvh - 150px), 440px); }
   #appointment-module .apt-therapist-option { min-height: 50px; }
 }
+
+/* Public booking request action alignment */
+#appointment-module .public-booking-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#appointment-module .public-booking-share{font-size:12px;color:var(--care-navy,#1261a6);text-decoration:none;white-space:nowrap}
+#appointment-module .public-booking-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#appointment-module .public-booking-request-top{display:flex;flex-direction:column;gap:6px}
+#appointment-module .public-booking-request-top>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#appointment-module .public-booking-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#appointment-module .public-booking-actions .btn{display:flex!important;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;height:auto!important;padding:8px!important;white-space:nowrap;line-height:1.2}
+#appointment-module .public-booking-actions .btn.primary,#appointment-module .public-booking-actions .btn.primary .material-symbols-rounded{color:#fff!important}
+#appointment-module .public-booking-actions .btn .material-symbols-rounded{flex-shrink:0;font-size:18px!important}
+@media(max-width:480px){#appointment-module .public-booking-head{padding:10px;gap:6px}#appointment-module .public-booking-title{font-size:14px}#appointment-module .public-booking-list{padding:8px}#appointment-module .public-booking-request{padding:10px}}

@@ -494,7 +494,7 @@ window.renderPublicBookingRequests=()=>{
         <span class="patient-match">${matchLabel}</span>
       </div>
       <div class="public-booking-actions">
-        <button class="btn primary" type="button" onclick="window.convertPublicBooking('${esc(id)}')"><span class="material-symbols-rounded" style="font-size:var(--font-size-17px)">event_available</span> Convert to Appointment</button>
+        <button class="btn primary" type="button" onclick="window.convertPublicBooking('${esc(id)}')"><span class="material-symbols-rounded" style="font-size:var(--font-size-17px)">event_available</span> Convert</button>
         <button class="btn" type="button" onclick="window.declinePublicBooking('${esc(id)}')"><span class="material-symbols-rounded" style="font-size:var(--font-size-17px)">close</span> Decline</button>
       </div>
     </article>`;
