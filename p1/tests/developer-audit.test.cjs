@@ -33,3 +33,10 @@ test('CI synchronization uses Google identity token verified at target audience 
  assert.match(script,/publishDeveloperAudit/);
  assert.doesNotMatch(script,/firestore\.googleapis\.com/);
 });
+
+test('Verified Super Admin can refresh and print audit; legacy developer-role-only gates absent',()=>{
+ const js=read('modules/developer/developer.js');
+ assert.doesNotMatch(js,/workspace\?\.role\s*===\s*'developer'/);
+ assert.match(js,/if\(workspace\?\.canAudit===true\)void syncAudit\(\)/);
+ assert.match(js,/if\(workspace\?\.canAudit===true\)renderRuntime\(\)/);
+});

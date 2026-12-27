@@ -369,7 +369,7 @@ byId('audit-export').addEventListener('click',()=>{
 });
 
 function renderRuntime(){const m=readAuditMetrics();renderPairs('audit-runtime',Object.entries(m).map(([k,v])=>[k,String(v)]));}
-if(workspace?.role==='developer')renderRuntime();
+if(workspace?.canAudit===true)renderRuntime();
 byId('audit-import').addEventListener('change',async e=>{
  if(workspace?.canAudit!==true)return;
  try{
@@ -387,7 +387,7 @@ byId('audit-csv').onclick=()=>{
  const rows=[['Category','File or collection','Line','Result'],...(repositoryReport?.findings||[]).map(x=>[x.category,x.file,x.line,x.message]),...(latestAudit?.counts||[]).map(x=>['Collection',x.collection,'',x.count??'Unavailable'])];
  const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='care-audit.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
-byId('audit-print').onclick=()=>{if(workspace?.role==='developer')window.print();};
+byId('audit-print').onclick=()=>{if(workspace?.canAudit===true)window.print();};
 
 let synced=null;
 let issueStates=new Map();
@@ -422,4 +422,4 @@ byId('audit-sync').onclick=syncAudit;
 byId('audit-severity').onchange=showSynced;
 byId('audit-search').oninput=showSynced;
 byId('audit-status-filter').onchange=showSynced;
-if(workspace?.role==='developer')void syncAudit();
+if(workspace?.canAudit===true)void syncAudit();

@@ -397,3 +397,17 @@ test('branch accounting defaults are admin-only and verify real ledger groups',a
  await assertFails(getDoc(doc(branch(),'accounting_branch_mappings','BRN-0001')));
  await assertFails(deleteDoc(ref));
 });
+
+test('Developer audit reports and issue statuses cannot be accessed through client Firestore rules',async()=>{
+ for(const name of ['developer_audit_reports','developer_audit_issues']){
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await setDoc(doc(ctx.firestore(),name,'QA-PRIVATE-AUDIT'),{commit:'a'.repeat(40),status:'open'});
+  });
+  for(const client of [admin(),branch()]){
+   await assertFails(getDoc(doc(client,name,'QA-PRIVATE-AUDIT')));
+   await assertFails(getDocs(collection(client,name)));
+   await assertFails(setDoc(doc(client,name,'QA-PRIVATE-NEW'),{commit:'b'.repeat(40)}));
+   await assertFails(deleteDoc(doc(client,name,'QA-PRIVATE-AUDIT')));
+  }
+ }
+});
