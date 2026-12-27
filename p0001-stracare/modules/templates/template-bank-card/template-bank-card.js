@@ -77,12 +77,12 @@
         context.strokeStyle='#E2E8F0'; context.lineWidth=2;
         roundedRect(30,30,1140,640,24); context.stroke();
         const header=context.createLinearGradient(50,0,1150,0);
-        header.addColorStop(0,'#EDF5FC');header.addColorStop(1,'#EFF9F4');
+        header.addColorStop(0,'#0A2552');header.addColorStop(1,'#1261A6');
         context.fillStyle=header;roundedRect(50,50,1100,120,16);context.fill();
     }
     function drawCompanyName(name) {
-        drawText(name || 'Company name',72,105,1000,700, '--font-size-34px','#173C63');
-        drawText('Bank details',72,145,1000,500, '--font-size-24px','#64748B');
+        drawText(name || 'Company name',72,105,1000,700, '--font-size-34px','#FFFFFF');
+        drawText('Bank details',72,145,1000,500, '--font-size-24px','#DCECF9');
     }
     function drawDetailIcon(index,x,y) {
         const paths=[
@@ -109,7 +109,7 @@
         roundedRect(866, 230, 240, 240, 16);
         context.fill();
         drawText(message, 986, 357, 210, 600, '--font-2xl', '#52677F', 'center');
-        drawText('SCAN TO PAY', 986, 524, 250, 700, '--font-2xl', '#137D83', 'center');
+        drawText('SCAN TO PAY', 986, 524, 250, 700, '--font-2xl', '#007A59', 'center');
         drawText('Open your UPI app', 986, 562, 250, 500, '--font-2xl', '#52677F', 'center');
     }
 
@@ -154,7 +154,7 @@
                     size: 240,
                     level: 'H',
                     background: '#FFFFFF',
-                    foreground: '#0B1F4B'
+                    foreground: '#0A2552'
                 });
                 context.fillStyle = '#FFFFFF';
                 roundedRect(866, 230, 240, 240, 16);
