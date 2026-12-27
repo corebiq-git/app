@@ -22,6 +22,59 @@
 
     
     <link rel="stylesheet" href="./template-invoice.css" data-module-style>
+
+    <style>
+    /* Two-column A4 invoice: patient and payment instructions left, billing right.
+       Scoped to the document, not the app or its toolbar. */
+    #invoice-container .invoice-heading-row{display:block;margin-bottom:3mm}
+    #invoice-container .invoice-heading-row .patient-report-title{font-size:17pt!important;line-height:1.2}
+    #invoice-container .invoice-content-grid,
+    #invoice-container.care-a4-scaled-page .invoice-content-grid,
+    #invoice-container.pdf-export-mode .invoice-content-grid{
+      display:grid!important;grid-template-columns:minmax(0,40fr) minmax(0,60fr)!important;
+      gap:4mm!important;align-items:start
+    }
+    #invoice-container .patient-panel,
+    #invoice-container .invoice-panel{
+      display:flex;flex-direction:column;gap:3mm;width:100%;min-width:0;align-items:stretch
+    }
+    #invoice-container .invoice-column-title{
+      margin:0;padding:0 0 1.4mm;border-bottom:1px solid #dce2e8;
+      color:#102e63;font-size:10pt;line-height:1.25;font-weight:800;
+      text-transform:uppercase;letter-spacing:.35px
+    }
+    #invoice-container .patient-report-section{min-width:0;padding:3mm!important}
+    #invoice-container .patient-report-section>.grid{gap:1.5mm 2.5mm;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #invoice-container .patient-report-field{padding:1.5mm 0;min-width:0}
+    #invoice-container #client-address{width:100%;overflow-wrap:anywhere}
+    #invoice-container #client-phone-row,#invoice-container #client-email-row{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    #invoice-container #client-phone,#invoice-container #client-email{min-width:0;overflow-wrap:anywhere}
+    #invoice-container #invoice-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.5mm 2mm;padding:3mm!important}
+    #invoice-container #invoice-meta>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    #invoice-container #appointment-details{margin:0!important}
+    #invoice-container .invoice-items-section{min-width:0;margin:0!important;overflow:visible}
+    #invoice-container .invoice-financial-grid{display:block;min-width:0}
+    #invoice-container .invoice-financial-grid>section{margin:0!important;min-width:0}
+    #invoice-container #invoice-table{width:100%;table-layout:fixed}
+    #invoice-container #invoice-table th:nth-child(1){width:40%}
+    #invoice-container #invoice-table th:nth-child(2){width:11%}
+    #invoice-container #invoice-table th:nth-child(3){width:20%}
+    #invoice-container #invoice-table th:nth-child(4){width:23%}
+    #invoice-container #invoice-table th:nth-child(5){width:6%}
+    #invoice-container #invoice-table thead th,#invoice-container #invoice-table tbody td{padding:2mm 1mm!important;min-width:0}
+    #invoice-container #invoice-table th{font-size:7pt;letter-spacing:0}
+    #invoice-container #invoice-table td{font-size:8pt}
+    #invoice-container #invoice-table input{min-width:0;padding-inline:0}
+    #invoice-container #invoice-table input[type=number]{appearance:textfield;-moz-appearance:textfield}
+    #invoice-container #invoice-table input[type=number]::-webkit-inner-spin-button,
+    #invoice-container #invoice-table input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    #invoice-container #bank-details-container{flex-direction:column;align-items:stretch;gap:2mm;padding:3mm!important;min-width:0}
+    #invoice-container #bank-details-container .bank-details-copy{min-width:0;width:100%;overflow-wrap:anywhere}
+    #invoice-container #upi-qr-container{width:23mm;height:23mm;align-self:center}
+    @media screen and (max-width:520px){
+      #invoice-container:not(.care-a4-scaled-page):not(.pdf-export-mode) .invoice-content-grid{grid-template-columns:minmax(0,1fr)!important}
+    }
+    </style>
 </head>
 <body class="py-0 sm:py-6 px-0 sm:px-4">
 
@@ -98,14 +151,10 @@
 
         <!-- Main Content Area -->
         <div class="flex-grow flex flex-col justify-between">
-            <div class="invoice-heading-row"><h1 class="patient-report-title">Patient Report cum Invoice / Receipt</h1>                    <div id="invoice-meta" class="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
-                        <span>Invoice No:</span>
-                        <span id="invoice-no" contenteditable="true" data-placeholder="Invoice number" aria-label="Invoice number"></span>
-                        <span>Date:</span>
-                        <span id="invoice-date" contenteditable="true" data-placeholder="Invoice date" aria-label="Invoice date"></span>
-                    </div></div>
+            <div class="invoice-heading-row"><h1 class="patient-report-title">Patient Report cum Invoice / Receipt</h1>                    </div>
             <div class="invoice-content-grid">
                 <div class="patient-panel">
+                <h2 class="invoice-column-title">Patient Details</h2>
                 <section class="patient-report-section mb-4 rounded-xl border border-gray-100 bg-white p-3">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
                         <div class="patient-report-field">
@@ -160,9 +209,36 @@
                         <div id="appointment-status" class="font-semibold text-gray-700"></div>
                     </div>
                 </section>
+                <div id="bank-details-container" class="p-2.5 bg-transparent rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                        <div class="bank-details-copy flex-1 text-[11px] space-y-0.5">
+                            <h3 class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1">Bank Details</h3>
+                            <div id="account-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-name" class="font-bold text-gray-800" data-no-translate></span></div>
+                            <div id="bank-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Bank Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="bank-name" class="font-semibold text-gray-800"></span></div>
+                            <div id="account-number-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Account No</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-number" class="font-semibold text-gray-800"></span></div>
+                            <div id="ifsc-code-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">IFSC</span><span class="bank-detail-colon text-gray-500">:</span><span id="ifsc-code" class="font-semibold text-gray-800"></span></div>
+                            <div id="upi-detail-row" class="bank-detail-row mt-1 pt-0.5 border-t border-gray-200/60">
+                                <span class="bank-detail-label text-gray-500">UPI ID</span>
+                                <span class="bank-detail-colon text-gray-500">:</span>
+                                <span id="upi-id" class="font-bold text-green-700"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Auto-generated UPI QR Code Box -->
+                        <div id="upi-qr-container" class="w-20 h-20 bg-white p-1 border border-gray-200 rounded-lg shadow-sm flex flex-col items-center justify-center flex-shrink-0">
+                            <img id="upi-qr" alt="UPI QR Code" class="w-full h-full object-contain" hidden>
+                            <span class="text-[7px] text-gray-400 uppercase tracking-wider font-bold">Scan to Pay</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="invoice-panel">
+                <h2 class="invoice-column-title">Invoice Details</h2>
+                <div id="invoice-meta" class="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
+                        <span>Invoice No:</span>
+                        <span id="invoice-no" contenteditable="true" data-placeholder="Invoice number" aria-label="Invoice number"></span>
+                        <span>Date:</span>
+                        <span id="invoice-date" contenteditable="true" data-placeholder="Invoice date" aria-label="Invoice date"></span>
+                    </div>
 
                 <!-- Table Section -->
                 <section class="invoice-items-section mb-4 overflow-x-auto">
@@ -204,26 +280,7 @@
                     </button>
                 </section>
 
-                <div class="invoice-financial-grid">                    <div id="bank-details-container" class="p-2.5 bg-transparent rounded-xl border border-gray-200 flex items-center justify-between gap-2">
-                        <div class="bank-details-copy flex-1 text-[11px] space-y-0.5">
-                            <h3 class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1">Bank Details</h3>
-                            <div id="account-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-name" class="font-bold text-gray-800" data-no-translate></span></div>
-                            <div id="bank-name-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Bank Name</span><span class="bank-detail-colon text-gray-500">:</span><span id="bank-name" class="font-semibold text-gray-800"></span></div>
-                            <div id="account-number-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">Account No</span><span class="bank-detail-colon text-gray-500">:</span><span id="account-number" class="font-semibold text-gray-800"></span></div>
-                            <div id="ifsc-code-row" class="bank-detail-row"><span class="bank-detail-label text-gray-500">IFSC</span><span class="bank-detail-colon text-gray-500">:</span><span id="ifsc-code" class="font-semibold text-gray-800"></span></div>
-                            <div id="upi-detail-row" class="bank-detail-row mt-1 pt-0.5 border-t border-gray-200/60">
-                                <span class="bank-detail-label text-gray-500">UPI ID</span>
-                                <span class="bank-detail-colon text-gray-500">:</span>
-                                <span id="upi-id" class="font-bold text-green-700"></span>
-                            </div>
-                        </div>
-                        
-                        <!-- Auto-generated UPI QR Code Box -->
-                        <div id="upi-qr-container" class="w-20 h-20 bg-white p-1 border border-gray-200 rounded-lg shadow-sm flex flex-col items-center justify-center flex-shrink-0">
-                            <img id="upi-qr" alt="UPI QR Code" class="w-full h-full object-contain" hidden>
-                            <span class="text-[7px] text-gray-400 uppercase tracking-wider font-bold">Scan to Pay</span>
-                        </div>
-                    </div><section class="w-full max-w-sm ml-auto bg-white p-3 rounded-xl border border-gray-200 mb-4">
+                <div class="invoice-financial-grid"><section class="w-full max-w-sm ml-auto bg-white p-3 rounded-xl border border-gray-200 mb-4">
                     <div class="fee-summary-title">Fee and Charges</div>
                     <div class="flex justify-between items-center mb-1 text-[12px]">
                         <span id="fee-label" class="text-gray-600 font-medium">Fee</span>
