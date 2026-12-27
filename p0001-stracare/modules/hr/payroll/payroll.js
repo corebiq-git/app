@@ -18,6 +18,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   let payrollVersion=0;
   let payrollRecords=[];
   let editingPayrollId='';
+  let savingDraft=false;
   let directoryStatus='Loading Staff and Therapists…';
 
   const todayParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric'}).formatToParts(new Date());
@@ -84,7 +85,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   }
 
   function renderPersonOptions(){
-    const queryText=el('payroll-person-search').value.trim().toLowerCase();
+    const queryText=selectedPersonId?'':el('payroll-person-search').value.trim().toLowerCase();
     const options=el('payroll-person-options');
     options.replaceChildren();
     const matching=people.filter(person=>!queryText||person.label.toLowerCase().includes(queryText)||person.name.toLowerCase().includes(queryText)||person.branch.toLowerCase().includes(queryText));
@@ -118,11 +119,12 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     const allowancePaise=validAmount('payroll-allowance')?amountPaise('payroll-allowance'):0;
     const deductionPaise=validAmount('payroll-deduction')?amountPaise('payroll-deduction'):0;
     const netPaise=basicPaise+allowancePaise-deductionPaise;
-    el('payroll-attendance-count').textContent=snapshot?snapshot.recordCount+' days':'—';
+    el('payroll-attendance-count').textContent=snapshot?payableUnits+' days':'—';
     el('payroll-daily-display').textContent=currency(dailyWagePaise);
     el('payroll-calculated').textContent=currency(basicPaise);
     el('payroll-net').textContent=currency(netPaise);
     el('payroll-calculated').dataset.payableUnits=String(payableUnits);
+    if(!savingDraft)el('payroll-save').disabled=!snapshot||!selectedPersonId;
     return {snapshot,payableUnits,dailyWagePaise,basicPaise,allowancePaise,deductionPaise,netPaise};
   }
 
@@ -155,7 +157,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         ))));
       }
       const snapshots=await Promise.all(requests);
-      if(request!==attendanceRequest)return;
+      if(request!==attendanceRequest||selectedPersonId!==person.id||draftMonthKey()!==key||!root.isConnected)return;
       const days=new Map();
       for(const snapshot of snapshots)for(const item of snapshot.docs){
         const data=item.data();
@@ -181,19 +183,19 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   async function approvePayroll(id,button){
     const uid=auth.currentUser?.uid;
     if(!uid||!isAdmin||button.disabled)return;
-    if(!await (window.careConfirm??window.confirm.bind(window))('Approve payroll '+id+'? This does not record payment.'))return;
-    if(auth.currentUser?.uid!==uid)return;
     button.disabled=true;
+    if(!await (window.careConfirm??window.confirm.bind(window))('Approve payroll '+id+'? This does not record payment.')){button.disabled=false;return;}
+    if(auth.currentUser?.uid!==uid){button.disabled=false;return;}
     try{
       const reference=doc(db,'payroll',id);
       const initial=await getDoc(reference);
       if(!initial.exists()||initial.data().status!=='Draft')throw Error('Only a draft can be approved.');
       const data=initial.data();
-      if(!Number.isSafeInteger(data.netPaise)||data.netPaise<0)throw Error('Invalid payroll amount.');
+      if(!Number.isSafeInteger(data.netPaise)||data.netPaise<=0)throw Error('Payroll must have a positive net salary before approval. Edit the draft first.');
       const masterId=data.masterId||await ensureLedgerMaster(data.sourceCollection,data.sourceId,data.name);
       await runTransaction(db,async transaction=>{
         const snapshot=await transaction.get(reference);
-        if(!snapshot.exists()||snapshot.data().status!=='Draft'||snapshot.data().sourceId!==data.sourceId||snapshot.data().sourceCollection!==data.sourceCollection)throw Error('This payroll draft changed before approval.');
+        if(!snapshot.exists()||snapshot.data().status!=='Draft'||snapshot.data().sourceId!==data.sourceId||snapshot.data().sourceCollection!==data.sourceCollection||['netPaise','basicPaise','dailyWagePaise','attendanceUnits','allowancePaise','deductionPaise','branch','month'].some(key=>snapshot.data()[key]!==data[key]))throw Error('This payroll draft changed before approval. Reload and review it.');
         transaction.update(reference,{status:'Approved',masterId,approvedAt:serverTimestamp(),approvedBy:uid});
       });
       await loadPayroll();
@@ -392,8 +394,9 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         const note=document.createElement('small');note.textContent=data.status==='Reversed'?'Recovery: '+(data.reversalTransactionId||'—')+' · '+(data.reversalReason||''):(data.cancelReason||'Cancelled');
         actions.append(note);
       }
+      const breakdown=document.createElement('small');breakdown.textContent='Basic '+currency(data.basicPaise)+' · Allowances '+currency(data.allowancePaise)+' · Deductions '+currency(data.deductionPaise)+(data.paymentTransactionId?' · Payment '+data.paymentTransactionId:'');
       bottom.append(amount,actions);
-      row.append(top,bottom);
+      row.append(top,breakdown,bottom);
       list.append(row);
     }
     applyPayrollFilters();
@@ -410,7 +413,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     try{
       const snapshot=await sharedRead(['payroll-month',month,userBranch],()=>getDocs(query(collection(db,'payroll'),where('month','==',month),...(isAdmin?[]:[where('branch','==',userBranch)]))));
       if(version!==payrollVersion||auth.currentUser?.uid!==uid)return;
-      payrollRecords=snapshot.docs.map(item=>({id:item.id,data:item.data()}));
+      payrollRecords=snapshot.docs.map(item=>({id:item.id,data:item.data()})).sort((a,b)=>String(a.data.name||'').localeCompare(String(b.data.name||''))||a.id.localeCompare(b.id));
       renderPayrollRows();
     }catch(error){
       if(version===payrollVersion&&auth.currentUser?.uid===uid){
@@ -438,18 +441,19 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     el('payroll-deduction').value='0';
     el('payroll-attendance').textContent='Select a person to view monthly attendance.';
     el('payroll-save-status').textContent='';
-    el('payroll-save').disabled=false;
+    el('payroll-save').disabled=true;
     el('payroll-save').textContent='Save draft';
     updateCalculation();
   }
 
   el('payroll-add').hidden=!window.canCarePerformAction('view-payroll','add');
   el('payroll-add').addEventListener('click',()=>{resetDraft();el('payroll-draft').showModal();el('payroll-person-search').focus();renderPersonOptions();});
+  el('payroll-draft').addEventListener('cancel',event=>{if(savingDraft)event.preventDefault();});
   el('payroll-close').addEventListener('click',()=>el('payroll-draft').close());
   el('payroll-cancel').addEventListener('click',()=>el('payroll-draft').close());
   el('payroll-person-search').addEventListener('focus',renderPersonOptions);
   el('payroll-person-search').addEventListener('input',()=>{
-    selectedPersonId='';attendanceSnapshot=null;
+    selectedPersonId='';attendanceSnapshot=null;attendanceRequest++;
     el('payroll-attendance').textContent='Select a person to view monthly attendance.';
     updateCalculation();renderPersonOptions();
   });
@@ -511,17 +515,21 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     const enteredAmounts=['payroll-daily-wage','payroll-allowance','payroll-deduction'].map(amountPaise);
     if(!amountsValid||enteredAmounts.some(amount=>!Number.isSafeInteger(amount))||calculation.dailyWagePaise<=0||!Number.isSafeInteger(calculation.basicPaise)||!Number.isSafeInteger(calculation.netPaise)||calculation.netPaise<0){status.textContent='Enter valid daily wages, allowances and deductions. Salary cannot be negative.';return;}
     const attendance={...calculation.snapshot,payableUnits:calculation.payableUnits};
-    button.disabled=true;status.textContent='Saving draft…';
+    const draftId=editingPayrollId;
+    savingDraft=true;button.disabled=true;status.textContent='Saving draft…';
+    const controls=[...el('payroll-draft').querySelectorAll('input,select,button')];
+    const previousDisabled=controls.map(control=>control.disabled);
+    controls.forEach(control=>control.disabled=true);
     try{
       const sourceId=person.id.slice(person.type.length+1);
       const branchId=await resolveRegisteredBranchId(person.branch);
       const masterId=isAdmin?await ensureLedgerMaster(person.type,sourceId,person.name):'';
-      const [id]=editingPayrollId?[editingPayrollId]:await reserveNextDocumentIds(db,'payroll','PAY',1,isAdmin);
+      const [id]=draftId?[draftId]:await reserveNextDocumentIds(db,'payroll','PAY',1,isAdmin);
       const payrollRef=doc(db,'payroll',id),keyRef=doc(db,'payroll_keys',encodeURIComponent(person.id+':'+month));
       if(auth.currentUser?.uid!==uid)throw Error('Account changed.');
       await runTransaction(db,async transaction=>{
         const existing=await transaction.get(payrollRef);
-        if(editingPayrollId){
+        if(draftId){
           if(!existing.exists()||existing.data().status!=='Draft'||existing.data().sourceId!==sourceId||existing.data().sourceCollection!==person.type||existing.data().branch!==person.branch||(!isAdmin&&existing.data().branch!==userBranch)||(existing.data().branchId&&existing.data().branchId!==branchId))throw Error('This draft has a different staff or branch identity; reconcile it before editing.');
           transaction.update(payrollRef,{attendance,dailyWagePaise:calculation.dailyWagePaise,attendanceUnits:calculation.payableUnits,basicPaise:calculation.basicPaise,allowancePaise:calculation.allowancePaise,deductionPaise:calculation.deductionPaise,netPaise:calculation.netPaise,updatedAt:serverTimestamp()});
           return;
@@ -537,8 +545,10 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         transaction.set(keyRef,{payrollId:id,branch:person.branch,branchId});
       });
       status.textContent='Saved '+id;
+      el('payroll-draft').close();
+      if(selectedMonth!==month){el('payroll-year').value=month.slice(0,4);fillMonths(el('payroll-calendar'),month.slice(0,4),month);selectedMonth=month;}
       await loadPayroll();
-    }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+    }catch(error){status.textContent=error.message;}finally{savingDraft=false;controls.forEach((control,index)=>control.disabled=previousDisabled[index]);updateCalculation();}
   });
 
   loadPayroll();
