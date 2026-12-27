@@ -114,7 +114,7 @@
           <div class="field span2"><label for="aptPatientSearch">Search client name</label><input type="search" id="aptPatientSearch" class="form-input" placeholder="Type a name or 10-digit mobile number" oninput="window.searchAppointmentClients(this)" autocomplete="off"><div id="aptClientResults" class="actions" aria-live="polite"></div></div>
           <div class="field"><label>Patient Mobile *</label><span class="care-field-phone"><span aria-hidden="true">+91</span><input type="tel" inputmode="numeric" id="aptMobile" aria-label="Indian mobile number, country code plus 91" class="form-input" placeholder="10-digit number" required></span></div>
           <div class="field"><label>Patient Name *</label><input id="aptName" class="form-input" placeholder="Full Name" required></div>
-          <div class="field"><label>Age</label><input type="number" id="aptAge" class="form-input" min="1" max="120"></div>
+          <div class="field"><label>Age</label><input type="number" inputmode="numeric" id="aptAge" class="form-input" min="1" max="120"></div>
           <div class="field"><label>Gender</label><select id="aptGender" class="form-input"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
           <div class="field"><label>Patient Category *</label><select id="aptCategory" class="form-input" required><option>Normal</option><option>Regular</option><option>Both</option></select></div>
           <div class="field"><label>Location</label><div class="location-row"><button type="button" class="btn" onclick="window.getCurrentLocation(this)"><span class="material-symbols-rounded">my_location</span></button><input id="aptLocation" class="form-input" placeholder="Address or Maps URL"><button type="button" class="btn" onclick="window.openLocationMap()"><span class="material-symbols-rounded">map</span></button></div></div>
@@ -129,7 +129,7 @@
           <div class="field"><label>Previous Visit Date</label><input type="date" id="aptPreviousDate" class="form-input"></div>
           <div class="field"><label>Previous Visit Time</label><input type="time" id="aptPreviousTime" class="form-input"></div>
           <div class="field"><label>Duration of Therapy</label><input id="aptDuration" class="form-input" placeholder="30 minutes / 2 weeks"></div>
-          <div class="field"><label>Sessions / Day</label><input type="number" id="aptSessionsPerDay" class="form-input" min="1" step="1"></div>
+          <div class="field"><label>Sessions / Day</label><input type="number" inputmode="numeric" id="aptSessionsPerDay" class="form-input" min="1" step="1"></div>
           <div class="field"><label for="aptTherapist">Doctor / Therapist *</label><div class="apt-therapist-control"><input id="aptTherapist" class="form-input" placeholder="Select a therapist" required readonly aria-haspopup="dialog" aria-controls="aptTherapistDialog"><button type="button" class="btn" id="openAptTherapistPicker" aria-label="Search therapists" title="Search therapists"><span class="material-symbols-rounded" aria-hidden="true">search</span></button></div></div>
           <div class="field"><label>Status *</label><select id="aptStatus" class="form-input" onchange="window.toggleReschedule(this)" required><option>Pending</option><option>Reported</option><option>Completed</option><option>Rescheduled</option><option>Cancelled</option></select></div>
           <div class="field" id="reschedule-container" style="display:none"><label style="color:var(--danger)">New Reschedule Date</label><input type="date" id="aptRescheduleDate" class="form-input"></div>
@@ -138,8 +138,8 @@
       </div>
       <div class="section"><h4>3. Payment Details</h4>
         <div class="grid three" style="margin-top:10px">
-          <div class="money-box field"><label>Fee (₹)</label><input type="number" id="aptFee" class="form-input" step="0.01" oninput="window.calcBalance()"></div>
-          <div class="money-box field"><label>Receipt Received Today (₹)</label><input type="number" id="aptAdvance" class="form-input" step="0.01" oninput="window.calcBalance()"></div>
+          <div class="money-box field"><label>Fee (₹)</label><input type="number" inputmode="decimal" id="aptFee" class="form-input" step="0.01" oninput="window.calcBalance()"></div>
+          <div class="money-box field"><label>Receipt Received Today (₹)</label><input type="number" inputmode="decimal" id="aptAdvance" class="form-input" step="0.01" oninput="window.calcBalance()"></div>
           <div class="field" id="aptPaymentModeField" style="display:none"><label>Mode (Cash / Bank Ledger)</label><select id="aptPaymentMode" class="form-input"><option>Cash</option><optgroup label="Bank Ledger"><option>UPI</option><option>Card</option><option>Bank Transfer</option></optgroup><option>Mixed</option><option>Credit</option></select></div>
           <div class="money-box field"><label>Previous O/S (₹)</label><input type="number" id="aptPrevDues" class="form-input readonly" readonly></div>
           <div class="money-box field"><label>Net Balance</label><input type="text" id="aptBalance" class="form-input readonly" readonly><div id="aptBalanceState" style="font-size:var(--font-xs);margin-top:5px;font-weight:700"></div></div>

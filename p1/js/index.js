@@ -15,6 +15,24 @@ import {
 /* -------------------------------------------------------
    GLOBAL STATE
 ------------------------------------------------------- */
+// Keyboard hints for static and dynamically mounted forms; never change validation or values.
+function applyNumericKeyboard(input) {
+    if (!(input instanceof HTMLInputElement) || input.readOnly || input.disabled) return;
+    const type=input.type;
+    if (!['text','tel','number'].includes(type)) return;
+    const key=[input.id,input.name,input.placeholder,input.getAttribute('aria-label')].filter(Boolean).join(' ').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+    if (/search|filter|reference|remarks|address|email|password|account name/.test(key)) return;
+    if(type==='tel'||/mobile|phone|whatsapp|contact number|10.digit/.test(key)) input.inputMode='numeric';
+    else if(/amount|fee|salary|wage|advance|balance|dues|deduction|allowance|price|rate|gross|net pay|tax|discount|debit|credit/.test(key)) input.inputMode='decimal';
+    else if(type==='number') input.inputMode=input.step==='any'||(Number(input.step)>0&&Number(input.step)%1!==0)?'decimal':'numeric';
+}
+function scanNumericKeyboards(root) {
+    if(root instanceof HTMLInputElement) applyNumericKeyboard(root);
+    root.querySelectorAll?.('input').forEach(applyNumericKeyboard);
+}
+scanNumericKeyboards(document);
+new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)scanNumericKeyboards(node);}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('focusin',event=>applyNumericKeyboard(event.target),true);
 window.currentUser = null;
 window.allApts = [];
 window.aptDatesSet = new Set();
