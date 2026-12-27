@@ -67,7 +67,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 document.getElementById('qr-patients-datalist').replaceChildren();
                 document.getElementById('qrMobile').value = '';
                 document.getElementById('qrAmount').value = '';
-                searchTimer = setTimeout(() => window.loadQRPatients(), 300);
+                document.getElementById('qrAmount').disabled=false;document.getElementById('qrAmount').placeholder='0.00';searchTimer = setTimeout(() => window.loadQRPatients(), 300);
             };
         }
 
@@ -91,7 +91,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                     const p = doc.data();
                     if (!p.name || !p.mobile) return;
                     const key = String(p.mobile);
-                    cache[key] = { name: p.name, mobile: p.mobile };
+                    cache[key] = { name: p.name, mobile: p.mobile, branch: p.branch || '' };
                     const option = document.createElement('option');
                     option.value = key;
                     option.label = p.name;
@@ -120,7 +120,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 // Clear search bar and show name, log mobile
                 document.getElementById('qrPatientSearch').value = pData.name;
                 document.getElementById('qrMobile').value = pData.mobile || '';
-                document.getElementById('qrAmount').value = 'Loading...';
+                amountInput.value = ''; amountInput.placeholder='Loading dues…'; amountInput.disabled=true;
                 
                 let opBalance = 0;
                 try {
@@ -136,37 +136,40 @@ import { auth, db } from '../../../js/firebase-config.js';
                     }
                     
                     if (!isCurrent()) return;
-                    document.getElementById('qrAmount').value = opBalance > 0 ? opBalance.toFixed(2) : '';
+                    amountInput.value=opBalance>0?opBalance.toFixed(2):'';amountInput.disabled=false;amountInput.placeholder='0.00';
                     if(opBalance <= 0) alert("This patient currently has no pending dues.");
                 } catch(e) { 
                     if (!isCurrent()) return;
                     console.error("Error fetching balance", e); 
-                    document.getElementById('qrAmount').value = '';
+                    amountInput.value='';amountInput.disabled=false;amountInput.placeholder='0.00';
                 }
             }
         };
 
         // --- PREMIUM CANVAS GENERATION ---
         window.generateUPIQR = async function() {
-            generatedRequest=null;document.querySelectorAll('#view-qr .qr-hero-actions button, #upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=true);
-            generatedRequest=null;document.querySelectorAll('#view-qr .qr-hero-actions button, #upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=true);
+            const uid=auth.currentUser?.uid, editor=document.getElementById('qrEditor');
+            if(!uid||!editor.open)return;
+            if(document.getElementById('qrAmount').disabled)return alert('Please wait for pending dues.');
+            const amount=Number(document.getElementById('qrAmount').value);
+            const upiId=document.getElementById('qrUpiId').value.trim(),payeeName=document.getElementById('qrPayeeName').value.trim();
+            const narration=document.getElementById('qrNarration').value.trim()||'Clinic Payment';
+            const patientName=document.getElementById('qrPatientSearch').value.trim()||'Valued Patient';
+            const mobile=document.getElementById('qrMobile').value.trim();
+            if(!Number.isFinite(amount)||amount<=0||Math.abs(amount*100-Math.round(amount*100))>0.00001||!/^[^\s@]+@[^\s@]+$/.test(upiId)||!payeeName)return alert('Enter a valid amount, UPI ID and payee name.');
+            const version=++generationVersion,draft=editingRequest;
+            const active=()=>generationVersion===version&&auth.currentUser?.uid===uid&&editor.open;
+            generatedRequest=null;setExports(false);
             document.getElementById('qrActionButtons').style.display='none';
-            const amount = parseFloat(document.getElementById('qrAmount').value);
-            const upiId = document.getElementById('qrUpiId').value.trim();
-            const payeeName = document.getElementById('qrPayeeName').value.trim();
-            const narration = document.getElementById('qrNarration').value.trim() || 'Clinic Payment';
-            
-            // Get patient name (fallback if user didn't use dropdown)
-            let patientName = document.getElementById('qrPatientSearch').value.trim() || 'Valued Patient';
-
-            if (!Number.isFinite(amount) || amount <= 0 || !/^[^\s@]+@[^\s@]+$/.test(upiId) || !payeeName) return alert("Please enter a valid amount and UPI ID.");
-
+            document.getElementById('qrGenerate').disabled=true;
+            document.getElementById('compositeCanvas').style.display='none';
+            document.getElementById('preview-placeholder').style.display='';
             // Generate UPI String
             const upiString = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(narration)}`;
 
-            const cvs = document.getElementById('compositeCanvas');
+            const cvs=document.createElement('canvas');cvs.width=500;cvs.height=720;
             const ctx = cvs.getContext('2d');
-            if (!ctx) return alert('Your browser cannot generate the payment image.');
+            if(!ctx){document.getElementById('qrGenerate').disabled=false;return alert('Unable to generate the payment image.');}
             const width = 500;
             const height = 720; // Increased height to accommodate the 1x1 footer nicely
 
@@ -279,36 +282,33 @@ import { auth, db } from '../../../js/firebase-config.js';
                     ctx.drawImage(footer,(width-fw)/2,680+(40-fh)/2,fw,fh);
                 } catch(error){console.warn('Powered by logo unavailable',error);}
 
-                generatedRequest={id:crypto.randomUUID(),date:normalizeDateKey(new Date()),amount,upi:upiId,payee:payeeName};
-                // Reveal UI
-                document.getElementById('preview-placeholder').style.display = 'none';
-                cvs.style.display = 'block';
-                document.getElementById('qrActionButtons').style.display = 'grid';
-                document.querySelectorAll('#view-qr .qr-hero-actions button, #upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=false);
-
-            } catch (err) {
-                console.error("Canvas Drawing Error:", err);
-                alert("Failed to render digital receipt. Please check the clinic logo and try again.");
-            }
+                if(!active())return;
+                generatedRequest={id:draft?.id||crypto.randomUUID(),date:draft?.date||normalizeDateKey(new Date()),createdAt:draft?.createdAt||Date.now(),amount,upi:upiId,payee:payeeName,patientName,mobile,narration};generatedOwner=uid;
+                const display=document.getElementById('compositeCanvas');
+                display.getContext('2d').clearRect(0,0,display.width,display.height);display.getContext('2d').drawImage(cvs,0,0);
+                display.style.display='block';document.getElementById('preview-placeholder').style.display='none';
+                document.getElementById('qrActionButtons').style.display='grid';setExports(true);
+            }catch(err){if(active()){console.error(err);alert('Failed to generate QR. Please retry.');}}
+            finally{if(version===generationVersion)document.getElementById('qrGenerate').disabled=false;}
         };
-
         // 5. Download Handlers
         window.downloadQR = async function(format) {
-            if(!generatedRequest)return;
+            if(!validGenerated())return;
             const cvs = document.getElementById('compositeCanvas');
-            const patientName = document.getElementById('qrPatientSearch').value.split('-')[0].trim().replace(/\s+/g, '_') || 'Patient';
+            const jpg=cvs.toDataURL('image/jpeg',1.0);
+            const patientName=(generatedRequest.patientName||'Patient').replace(/[^\p{L}\p{N}_-]+/gu,'_');
             const fileName = `COREBIQ_Payment_Request_${patientName}`;
 
             if (format === 'jpeg') {
                 const link = document.createElement('a');
                 link.download = `${fileName}.jpg`;
-                link.href = cvs.toDataURL('image/jpeg', 1.0);
+                link.href = jpg;
                 link.click();
             } else if (format === 'pdf') {
                 try { await loadPDF(); } catch (e) { alert('PDF library unavailable. Please retry.'); return; }
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-                const imgData = cvs.toDataURL('image/jpeg', 1.0);
+                const imgData = jpg;
                 doc.addImage(imgData, 'JPEG', 12, 14.58, 186, 267.84);
                 doc.save(`${fileName}.pdf`);
             }
@@ -316,11 +316,9 @@ import { auth, db } from '../../../js/firebase-config.js';
 
         // 6. Share to WhatsApp
         window.shareToWhatsApp = async function() {
-            if(!generatedRequest)return;
+            if(!validGenerated())return;
             const cvs = document.getElementById('compositeCanvas');
-            const mobile = document.getElementById('qrMobile').value.trim();
-            const amount = document.getElementById('qrAmount').value;
-            const upiId = document.getElementById('qrUpiId').value.trim();
+            const request=generatedRequest;const {mobile,amount,upi:upiId}=request;
             
             const displayAmount = window.formatCorebiqCurrency
                 ? window.formatCorebiqCurrency(amount)
@@ -329,7 +327,7 @@ import { auth, db } from '../../../js/firebase-config.js';
 
             if (navigator.canShare) {
                 cvs.toBlob(async (blob) => {
-                    const file = new File([blob], "CM_Payment_Request.jpg", { type: "image/jpeg" });
+                    if(!blob||!validGenerated()||generatedRequest!==request)return;const file = new File([blob], "CM_Payment_Request.jpg", { type: "image/jpeg" });
                     if (navigator.canShare({ files: [file] })) {
                         try {
                             await navigator.share({
@@ -339,7 +337,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                             });
                             return; 
                         } catch (err) {
-                            console.log("Share cancelled or failed.", err);
+                            if(err.name!=='AbortError')fallbackWA(mobile,message);
                         }
                     } else { fallbackWA(mobile, message); }
                 }, 'image/jpeg', 1.0);
@@ -353,62 +351,67 @@ import { auth, db } from '../../../js/firebase-config.js';
             window.downloadQR('jpeg'); 
             
             setTimeout(() => {
-                const waUrl = mobile ? `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`;
+                const digits=String(mobile||'').replace(/\D/g,'');const recipient=digits.length===10?'91'+digits:digits.length>=11&&digits.length<=15?digits:'';const waUrl='https://wa.me/'+recipient+'?text='+encodeURIComponent(message);
                 window.open(waUrl, '_blank');
             }, 1000);
         }
 
-        let generatedRequest = null;
-        const qrKey = () => {
-            if (!auth.currentUser?.uid) throw Error('Sign in before saving QR requests.');
-            return 'stracare:qr:'+db.app.options.projectId+':'+auth.currentUser.uid;
-        };
-        const readSaved = () => JSON.parse(localStorage.getItem(qrKey()) || '[]');
-        window.renderSavedQR = () => {
-            const list=document.getElementById('qrSavedList'); if(!list)return;
-            list.replaceChildren();
-            try {
-                const search=document.getElementById('qrSavedSearch').value.toLowerCase();
-                const filter=document.getElementById('qrSavedFilter').value;
-                const today=normalizeDateKey(new Date());
-                const start=new Date();start.setDate(start.getDate()-6);
-                const records=readSaved().filter(r=>(filter==='all'||(filter==='today'?r.date===today:r.date>=normalizeDateKey(start))) && [r.payee,r.upi,r.amount,r.date].join(' ').toLowerCase().includes(search));
-                if(!records.length)list.textContent='No saved QR requests.';
-                for(const r of records){
-                    const row=document.createElement('div');row.className='qr-saved-row';
-                    const info=document.createElement('div');info.textContent=r.payee+' · ₹'+Number(r.amount).toFixed(2)+' · '+formatDisplayDate(r.date)+' · '+r.upi;
-                    const open=document.createElement('button');open.className='btn-outline';open.textContent='View QR';
-                    open.onclick=async()=>{window.openQRForm();document.getElementById('qrAmount').value=r.amount;document.getElementById('qrUpiId').value=r.upi;document.getElementById('qrPayeeName').value=r.payee;await window.generateUPIQR();};
-                    row.append(info,open);list.append(row);
-                }
-            }catch(e){list.textContent='Saved QR requests unavailable.';}
-        };
-        window.openQRForm=()=>{
-            ++searchVersion; ++balanceVersion; clearTimeout(searchTimer);
-            window.qrPatientsCache = Object.create(null);
-            document.getElementById('qr-patients-datalist').replaceChildren();
-            document.getElementById('qrPatientSearch').setCustomValidity('');
-            initQRModule();
-            generatedRequest=null;
-            for(const id of ['qrPatientSearch','qrMobile','qrAmount'])document.getElementById(id).value='';
-            document.getElementById('qrEditor').hidden=false;
-            if (window.matchMedia('(max-width: 768px)').matches && document.getElementById('view-qr')?.classList.contains('active')) {
-                document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'auto' });
-            }
-            document.getElementById('compositeCanvas').style.display='none';
-            document.getElementById('qrActionButtons').style.display='none';
-            document.getElementById('preview-placeholder').style.display='';
-        };
-        window.closeQRForm=()=>{++searchVersion; ++balanceVersion; clearTimeout(searchTimer); window.qrPatientsCache = Object.create(null);document.getElementById('qrEditor').hidden=true;generatedRequest=null;document.querySelectorAll('.qr-hero-actions button').forEach(b=>b.disabled=true);};
-        window.saveGeneratedQR=()=>{
-            if(!generatedRequest)return alert('Generate a QR first.');
+        let generatedRequest=null,generatedOwner=null,editingRequest=null,generationVersion=0,page=0;
+        const el=id=>document.getElementById(id);
+        const validGenerated=()=>!!generatedRequest&&generatedOwner===auth.currentUser?.uid;
+        function setExports(on){document.querySelectorAll('#view-qr .qr-hero-actions button,#upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=!on);if(el('qrPDF'))el('qrPDF').disabled=!on;}
+        const qrKey=()=>{if(!auth.currentUser?.uid)throw Error('Sign in first');return 'stracare:qr:'+db.app.options.projectId+':'+auth.currentUser.uid;};
+        const readSaved=()=>{const data=JSON.parse(localStorage.getItem(qrKey())||'[]');return Array.isArray(data)?data:[];};
+        const writeSaved=records=>localStorage.setItem(qrKey(),JSON.stringify(records));
+        function node(tag,cls,text){const n=document.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n;}
+        function action(label,icon,fn){const b=node('button','qr-icon');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.append(node('span','material-symbols-rounded',icon));b.onclick=fn;return b;}
+        window.resetQRList=()=>{el('qrSavedSearch').value='';el('qrSavedFilter').value='all';el('qrSavedSort').value='new';document.querySelector('#upi-qr-module .qr-more').open=false;window.renderSavedQR(true);};
+        window.qrPage=delta=>{page+=delta;window.renderSavedQR();};
+        window.renderSavedQR=(reset=false)=>{
+            const list=el('qrSavedList');if(!list)return;if(reset)page=0;list.replaceChildren();
             try{
-                const records=readSaved();
-                if(!records.some(r=>r.id===generatedRequest.id))records.unshift(generatedRequest);
-                localStorage.setItem(qrKey(),JSON.stringify(records));
-                window.renderSavedQR();
-                alert(`QR request saved on this device.\nQR Request ID: ${generatedRequest.id}`);
-            }catch(e){alert('Unable to save QR request: '+e.message);}
+                const search=el('qrSavedSearch').value.trim().toLowerCase(),filter=el('qrSavedFilter').value,sort=el('qrSavedSort').value;
+                const today=normalizeDateKey(new Date()),start=new Date();start.setDate(start.getDate()-6);
+                const all=readSaved(),records=all.filter(r=>(filter==='all'||(filter==='today'?r.date===today:r.date>=normalizeDateKey(start)&&r.date<=today))&&[r.patientName,r.mobile,r.payee,r.upi,r.amount,r.date,r.narration].join(' ').toLowerCase().includes(search));
+                const recent=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(Number(b.createdAt)||0)-(Number(a.createdAt)||0);
+                records.sort((a,b)=>sort==='old'?-recent(a,b):sort==='name'?String(a.patientName||a.payee||'').localeCompare(String(b.patientName||b.payee||''))||recent(a,b):sort==='high'?Number(b.amount)-Number(a.amount)||recent(a,b):sort==='low'?Number(a.amount)-Number(b.amount)||recent(a,b):recent(a,b));
+                const pages=Math.max(1,Math.ceil(records.length/10));page=Math.max(0,Math.min(page,pages-1));
+                el('qrCount').textContent=records.length+' / '+all.length;el('qrPages').hidden=records.length<=10;el('qrPageLabel').textContent='Page '+(page+1)+' of '+pages;
+                const arrows=el('qrPages').querySelectorAll('button');arrows[0].disabled=page===0;arrows[1].disabled=page>=pages-1;
+                if(!records.length)list.append(node('p','qr-note',all.length?'No matching requests.':'No saved requests. Select + Add.'));
+                for(const r of records.slice(page*10,page*10+10)){
+                    const row=node('article','qr-saved-row'),info=node('div','qr-record-info'),actions=node('div','qr-record-actions');
+                    info.append(node('strong','qr-name',r.patientName||r.payee||'Payment request'),node('span','qr-note',[r.mobile,formatDisplayDate(r.date),r.upi].filter(Boolean).join(' · ')));
+                    if(r.narration)info.append(node('span','qr-note',r.narration));
+                    actions.append(action('View / edit QR','qr_code_2',()=>window.openQRForm(r)),action('Delete QR','delete',()=>{
+                        if(!confirm('Delete this saved request from this device?'))return;
+                        try{writeSaved(readSaved().filter(x=>x.id!==r.id));if(generatedRequest?.id===r.id){generatedRequest=null;setExports(false);}window.renderSavedQR();}catch(e){alert('Unable to delete request.');}
+                    }));
+                    row.classList.toggle('qr-selected',validGenerated()&&generatedRequest.id===r.id);
+                    row.append(info,node('strong','qr-record-amount',Number(r.amount).toLocaleString('en-IN',{style:'currency',currency:'INR'})),actions);list.append(row);
+                }
+            }catch(e){list.append(node('p','qr-note','Saved requests unavailable. Sign in or check device storage.'));el('qrCount').textContent='';el('qrPages').hidden=true;}
         };
-        window.renderSavedQR();
-        initQRModule();
+        function resetPreview(){++generationVersion;generatedRequest=null;setExports(false);el('qrGenerate').disabled=false;el('compositeCanvas').style.display='none';el('qrActionButtons').style.display='none';el('preview-placeholder').style.display='';}
+        window.openQRForm=(record=null)=>{
+            if(!auth.currentUser?.uid)return alert('Sign in first.');
+            ++searchVersion;++balanceVersion;clearTimeout(searchTimer);window.qrPatientsCache=Object.create(null);el('qr-patients-datalist').replaceChildren();el('qrPatientSearch').setCustomValidity('');
+            resetPreview();editingRequest=record;el('qrAmount').disabled=false;el('qrAmount').placeholder='0.00';
+            el('qrPatientSearch').value=record?.patientName==='Valued Patient'?'':record?.patientName||'';el('qrMobile').value=record?.mobile||'';el('qrAmount').value=record?.amount??'';
+            el('qrNarration').value=record?.narration||'Clinic Payment';el('qrUpiId').value=record?.upi||el('qrUpiId').defaultValue;el('qrPayeeName').value=record?.payee||el('qrPayeeName').defaultValue;
+            el('qrDialogTitle').textContent=record?'Saved UPI QR':'New UPI QR';if(!el('qrEditor').open)el('qrEditor').showModal();if(record)window.generateUPIQR();
+        };
+        window.closeQRForm=()=>{if(el('qrEditor')?.open)el('qrEditor').close();};
+        el('qrEditor').addEventListener('close',()=>{
+            if(el('qrEditor').open)return;++searchVersion;++balanceVersion;++generationVersion;clearTimeout(searchTimer);
+            let saved=false;try{saved=validGenerated()&&readSaved().some(r=>r.id===generatedRequest.id&&r.amount===generatedRequest.amount&&r.upi===generatedRequest.upi&&r.payee===generatedRequest.payee&&(r.patientName||'Valued Patient')===generatedRequest.patientName&&(r.mobile||'')===generatedRequest.mobile&&(r.narration||'Clinic Payment')===generatedRequest.narration);}catch{}
+            if(!saved)generatedRequest=null;setExports(saved);editingRequest=null;window.renderSavedQR();
+        });
+        window.saveGeneratedQR=()=>{
+            if(!validGenerated())return alert('Generate a QR first.');
+            try{const records=readSaved(),index=records.findIndex(r=>r.id===generatedRequest.id);if(index<0)records.unshift(generatedRequest);else records[index]=generatedRequest;writeSaved(records);page=0;window.closeQRForm();alert('QR request saved on this device.');}
+            catch(e){alert('Unable to save QR request: '+e.message);}
+        };
+        el('qrEditor').addEventListener('input',event=>{if(event.target.matches('input'))resetPreview();});
+        auth.onAuthStateChanged(()=>{if(generatedOwner!==auth.currentUser?.uid){generatedRequest=null;setExports(false);if(el('qrEditor')?.open)el('qrEditor').close();}window.renderSavedQR(true);});
+        window.renderSavedQR();initQRModule();
