@@ -1,4 +1,4 @@
-import { mountPullToRefresh } from './pull-to-refresh.mjs?v=20261226-icon2';
+import { mountPullToRefresh } from './pull-to-refresh.mjs?v=20261227-ecg3';
 import { applyLucideIcons } from './icons.js';
 import { mountCareDates } from './care-form-dates.js';
 import { careProfileKey, resolveCareAccess } from './care-access.js';
@@ -1695,6 +1695,11 @@ window.hardRefreshApp = async function(){
  if(!confirmed)return;
  careRefreshPending = true;
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+ const refreshLoader=window.createCareLoader?.('Refreshing Workspace','module');
+ if(refreshLoader){
+  const overlay=document.createElement('div');overlay.className='care-startup';
+  overlay.append(refreshLoader);document.body.append(overlay);
+ }
  try{const reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;if(reg)await reg.update();if('caches' in window){const scope=reg?.scope||new URL('./',location.href).href;const prefix='stracare:'+scope+':';const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith(prefix)).map(k=>caches.delete(k)));}}catch(error){console.warn('App cache refresh:',error);}
  const url=new URL(location.href);url.searchParams.set('_refresh',Date.now().toString());history.replaceState(history.state,'',url.href);location.reload();
 };

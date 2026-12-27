@@ -745,7 +745,7 @@ import { auth, db, app } from '../../../js/firebase-config.js';
             if (fromDate && toDate && fromDate > toDate) return alert("Start date must be on or before end date.");
 
             btn.disabled = true;
-            btn.innerHTML = `<span class="material-symbols-rounded" style="animation: spin 1s linear infinite;">sync</span> Exporting...`;
+            btn.replaceChildren(window.createCareLoader?.("Exporting...","compact") || document.createTextNode("Exporting..."));
 
             try {
                 // Apply Branch Restrictions
@@ -850,7 +850,7 @@ import { auth, db, app } from '../../../js/firebase-config.js';
 
             buttons.forEach(button => { button.disabled = true; });
             const activeButton = format === 'csv' ? csvBtn : format === 'zip' ? zipBtn : jsonBtn;
-            activeButton.innerHTML = `<span class="material-symbols-rounded" style="animation: spin 1s linear infinite;">sync</span> Packaging Databases...`;
+            activeButton.replaceChildren(window.createCareLoader?.("Packaging Databases...","compact") || document.createTextNode("Packaging Databases..."));
 
             try {
                 const collectionsToBackup = [
@@ -872,7 +872,7 @@ import { auth, db, app } from '../../../js/firebase-config.js';
                 const fullBackupData = {};
 
                 for (const collectionName of collectionsToBackup) {
-                    activeButton.innerHTML = `<span class="material-symbols-rounded" style="animation: spin 1s linear infinite;">sync</span> Loading ${collectionName}...`;
+                    activeButton.replaceChildren(window.createCareLoader?.(`Loading ${collectionName}...`,"compact") || document.createTextNode(`Loading ${collectionName}...`));
                     const records = await getAllCollectionDocuments(collectionName);
                     fullBackupData[collectionName] = records.filter(record => {
                         if (!fromDate && !toDate) return true;

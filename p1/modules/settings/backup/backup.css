@@ -44,7 +44,7 @@
         #export-module .info-box { background: var(--primary-light); border: 1px solid #CCD5E3; padding: 16px; border-radius: 4px; color: #071630; font-size: var(--font-sm); line-height: var(--line-normal); display: flex; gap: 12px; align-items: flex-start; margin-bottom: 24px;}
         #export-module .info-box.warning { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
 
-@keyframes spin { 100% { transform: rotate(360deg); } }
+
 
 #export-module .card{padding:20px;border-radius:4px;box-shadow:none}
 #export-module .input-group>div{min-width:0}

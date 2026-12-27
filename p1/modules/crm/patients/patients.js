@@ -434,11 +434,16 @@ import { auth, db } from "../../../js/firebase-config.js";
         window.refreshPatients = async function(button) {
             button.disabled = true;
             button.classList.add('is-refreshing');
+            button.setAttribute('aria-busy','true');
+            const refreshLoader=window.createCareLoader?.('Refreshing patients','inline');
+            if(refreshLoader)button.parentElement?.after(refreshLoader);
             try {
                 await window.loadPatients();
             } finally {
                 button.disabled = false;
                 button.classList.remove('is-refreshing');
+                button.removeAttribute('aria-busy');
+                refreshLoader?.remove();
             }
         };
 

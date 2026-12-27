@@ -17,8 +17,13 @@ test('startup remains a full app, not a blank loading document',()=>{
  for(const p of ['js/care-loader.js','js/index.js','css/corebiq.css','css/index.css','css/care-loader.css'])
    assert.ok(s.includes(p),'Missing app dependency: '+p);
  assert.equal((s.match(/id="care-startup"/g)||[]).length,1);
- assert.equal((s.match(/class="care-loading care-startup-refresh-loader"/g)||[]).length,1);
- assert.ok(s.includes('assets/sidebar-brand.webp')&&s.includes('assets/app-icon.png'));
+ assert.equal((s.match(/class="care-ecg-container"/g)||[]).length,1);
+ assert.ok(!s.includes("care-refresh-app-icon")&&!s.includes("care-startup-refresh-loader"));
+ assert.ok(s.includes("components/splash-screen.html"));
+ const welcome=read("components/splash-screen.html");
+ assert.ok(welcome.includes("Admin <span>Workspace</span>")&&welcome.includes("../index.html?welcome=done"));
+ assert.equal((welcome.match(/data:image\/webp;base64,/g)||[]).length,4);
+ assert.ok(read("components/sidebar.html").includes("assets/sidebar-brand.webp")&&s.includes("assets/app-icon.png"));
 });
 test('all local HTML assets exist',()=>{
  for(const name of ['index.html','login.html']){

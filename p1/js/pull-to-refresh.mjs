@@ -1,11 +1,7 @@
 export function mountPullToRefresh(scroller, indicator, refresh) {
     if (!scroller || !indicator) return;
 
-    const icon = document.createElement('img');
-    icon.src = new URL('../assets/app-icon.png', import.meta.url).href;
-    icon.alt = '';
-    icon.width = icon.height = 30;
-    indicator.replaceChildren(icon);
+    // Use the same ECG loader as module loading.
     const threshold = 76;
     let start = null;
     let ready = false;
@@ -14,6 +10,8 @@ export function mountPullToRefresh(scroller, indicator, refresh) {
         start = null;
         ready = false;
         indicator.hidden = true;
+        indicator.replaceChildren();
+        indicator.classList.remove('is-ready');
     }
 
     scroller.addEventListener('touchstart', event => {
@@ -45,13 +43,21 @@ export function mountPullToRefresh(scroller, indicator, refresh) {
         if (y < 12) {
             ready = false;
             indicator.hidden = true;
+            indicator.replaceChildren();
             return;
         }
         if (event.cancelable) event.preventDefault();
         ready = y >= threshold;
         const label = ready ? 'Release to refresh' : 'Pull down to refresh';
         indicator.setAttribute('aria-label', label);
-        indicator.style.setProperty('--pull-distance', Math.min(y / 3, 32) + 'px');
+        if(!indicator.firstChild){
+            const loader=window.createCareLoader?.(label,'inline');
+            if(loader) indicator.append(loader);
+            else indicator.textContent=label;
+        }
+        const caption=indicator.querySelector('.care-loading-label');
+        if(caption)caption.textContent=label;
+        else indicator.textContent=label;
         indicator.classList.toggle('is-ready', ready);
         indicator.hidden = false;
     }, { passive: false });

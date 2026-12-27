@@ -261,8 +261,6 @@
         .module-container#patient-module .patient-refresh-button:focus-visible{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;padding:0;border:0!important;border-radius:4px!important;background:transparent!important;color:#1A73E8!important;box-shadow:none!important;cursor:pointer}
         .module-container#patient-module .patient-refresh-button:hover{color:#1558B0!important}
         #patient-module .patient-refresh-button .material-symbols-rounded{font-size:var(--font-xl)}
-        #patient-module .patient-refresh-button.is-refreshing .material-symbols-rounded{animation:patient-refresh-spin .8s linear infinite}
-        @keyframes patient-refresh-spin{to{transform:rotate(360deg)}}
         #patient-module .patients-breadcrumb{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#7B8492;font-size:var(--font-size-11px);font-weight:var(--weight-medium);letter-spacing:.15px}
         #patient-module .patients-breadcrumb span:last-child{color:#596273}
         #patient-module .patients-hero h1{display:flex;align-items:center;gap:8px;color:#1A73E8!important;font-size:var(--font-size-23px);font-weight:var(--weight-strong);letter-spacing:-.3px}

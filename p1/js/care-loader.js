@@ -25,7 +25,7 @@
   line.style.strokeDashoffset=String(length);
   let begun=null;const draw=1800,fade=450;
   function tick(now){
-   if(!holder.isConnected||holder.closest('[hidden]'))return;
+   if(!holder.isConnected||holder.closest('[hidden]')){delete holder.dataset.ecgRunning;return;}
    if(begun===null)begun=now;
    const elapsed=(now-begun)%(draw+fade);
    if(elapsed<=draw){
@@ -44,7 +44,7 @@
  window.createCareLoader=function(label='Loading',variant='module'){
   const root=document.createElement('div');root.className='care-loading';root.dataset.variant=variant;root.setAttribute('role','status');
   const wave=createWave(),caption=document.createElement('span');caption.className='care-loading-label';caption.textContent=label;
-  root.append(wave,caption);window.setTimeout(()=>{if(root.isConnected)animate(wave);},0);return root;
+  root.append(wave,caption);requestAnimationFrame(()=>{if(root.isConnected)animate(wave);});return root;
  };
  document.querySelectorAll('.care-startup .care-ecg-container').forEach(animate);
  const startup=document.getElementById('care-startup');if(!startup)return;

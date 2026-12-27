@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v147-ui-audit`;
+const CACHE = `${CACHE_PREFIX}v148-single-ecg-welcome`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/header.html", "./js/index.js", "./manifest.webmanifest",
@@ -14,7 +14,7 @@ const CORE = [
     "./assets/name.png", "./css/index.css", "./css/corebiq.css",
     "./css/care-theme.css", "./css/care-ui-standards.css", "./css/week-calendar.css",
     "./css/sign-in.css", "./css/care-loader.css", "./css/app-lock.css",
-    "./js/care-loader.js", "./assets/trefoil-loader.svg",
+    "./js/care-loader.js",
     "./assets/biq-ai-logo.svg", "./js/sign-in.js",
     "./js/care-access.js", "./js/app-lock.js", "./js/indian-phone.mjs",
     "./css/ledger-shared.css", "./css/module-page.css", "./css/care-dialogs.css",
@@ -32,10 +32,10 @@ const CORE = [
     "./modules/templates/template-invoice/template-invoice.js",
     "./modules/templates/template-invoice/template-invoice-2.js",
     "./assets/image-welcome.png", "./assets/sign-shyn.png", "./assets/app-icon.png",
-    "./manifest.webmanifest?v=1.002", "./css/index.css?v=20261226-refresh2",
-    "./css/care-dialogs.css?v=20261226-minimal1", "./css/care-loader.css?v=20261226-ecg2",
+    "./manifest.webmanifest?v=1.002", "./css/index.css?v=20261227-ecg3",
+    "./css/care-dialogs.css?v=20261226-minimal1", "./css/care-loader.css?v=20261227-ecg3",
     "./css/app-lock.css?v=20261227-1", "./css/sign-in.css?v=20261226-standard2",
-    "./js/index.js?v=20261227-lock1"
+    "./js/index.js?v=20261227-ecg3", "./js/care-loader.js?v=20261227-ecg3", "./js/pull-to-refresh.mjs?v=20261227-ecg3"
 ];
 
 self.addEventListener("install", event => {

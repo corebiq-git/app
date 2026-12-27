@@ -12,57 +12,38 @@
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
 <link rel="stylesheet" href="css/corebiq.css">
-<link rel="stylesheet" href="css/index.css?v=20261226-refresh2">
+<link rel="stylesheet" href="css/index.css?v=20261227-ecg3">
 <link rel="stylesheet" href="css/module-page.css">
 <link rel="stylesheet" href="css/care-dialogs.css?v=20261226-minimal1">
-<link rel="stylesheet" href="css/care-loader.css?v=20261226-ecg2">
+<link rel="stylesheet" href="css/care-loader.css?v=20261227-ecg3">
 <link rel="stylesheet" href="css/app-lock.css?v=20261227-1">
 <script>
 (function(){
-  var seen=false;
-  try { seen=sessionStorage.getItem("care-startup-seen")==="1"; } catch(e) {}
-  var nav=performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-  if(seen || (nav && nav.type==="reload")) document.documentElement.classList.add("care-refresh-startup");
+  var url=new URL(location.href),key='care-welcome-v1';
+  try{
+    if(url.searchParams.get('welcome')==='done'){
+      try{localStorage.setItem(key,'1')}catch(e){}
+      try{sessionStorage.setItem(key,'1')}catch(e){}
+      return;
+    }
+    var seen=localStorage.getItem(key)==='1'||sessionStorage.getItem(key)==='1';
+    if(!seen) location.replace('./components/splash-screen.html');
+  }catch(e){/* Storage unavailable: keep the regular login flow usable. */}
 })();
 </script>
-<style>
-.care-refresh-startup .care-startup-brand,.care-refresh-startup .care-startup-footer{display:none!important}
-.care-startup-refresh-loader{display:none!important}
-.care-refresh-startup .care-startup-refresh-loader:not([hidden]){display:flex!important}
-.care-refresh-startup .care-startup-refresh-loader .care-loading-icon{width:46px;height:46px;animation:none}
-.care-refresh-startup .care-startup-refresh-loader .care-loading-label{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
-html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}
-#care-startup{position:fixed;inset:0;z-index:2000;display:grid;place-content:center;background:#fff;overflow:hidden}
-#care-startup [hidden]{display:none!important}
-#care-startup .care-ecg-brand img{display:block;width:min(70vw,280px);height:auto}
-#care-startup .care-ecg-container{box-sizing:border-box;width:min(85vw,440px);border-radius:4px}
-#care-startup .care-ecg{display:block;width:100%;height:auto}
-#care-startup .care-ecg-track{fill:none;stroke:#e2e8f0;stroke-width:3}
-#care-startup .care-ecg-line{fill:none;stroke:#007A59;stroke-width:3.5}
-#care-startup .care-startup-footer img{display:block;width:min(40vw,150px);height:auto}
-#care-startup .care-startup-footer{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));inset-inline:0;display:flex;justify-content:center}
-#care-startup .care-startup-retry{position:relative;z-index:2;text-align:center;color:#172b40}
-#care-startup .care-refresh-app-icon{width:48px;height:48px;object-fit:contain;border-radius:4px;animation:care-refresh-pulse 1s ease-in-out infinite alternate}
-@keyframes care-refresh-pulse{from{opacity:.5;transform:translateY(-3px)}to{opacity:1;transform:translateY(3px)}}
-@media(prefers-reduced-motion:reduce){#care-startup .care-refresh-app-icon{animation:none}}
-</style>
+<style>html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}</style>
 </head>
 
 <body>
 <div id="care-startup" class="care-startup">
-    <div class="care-loading care-startup-brand" role="status" aria-label="Loading STRA CARE Workspace"><div class="care-ecg-brand"><img src="assets/sidebar-brand.webp" alt="STRA CARE — Rebuild Your Health"><span>Physiotherapy</span><strong>Workspace</strong></div><div class="care-ecg-container" aria-hidden="true"><svg class="care-ecg" viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg"><path class="care-ecg-track" d="M 0 75 L 70 75 L 86 58 L 102 75 L 128 75 L 144 94 L 164 20 L 184 122 L 204 75 L 232 75 L 252 54 L 272 75 L 340 75 L 420 75"/><path class="care-ecg-line" d="M 0 75 L 70 75 L 86 58 L 102 75 L 128 75 L 144 94 L 164 20 L 184 122 L 204 75 L 232 75 L 252 54 L 272 75 L 340 75 L 420 75"/><circle class="care-ecg-halo" r="9" cx="0" cy="75"/><circle class="care-ecg-dot" r="4.2" cx="0" cy="75"/></svg></div></div>
-    <div class="care-loading care-startup-refresh-loader" role="status" aria-label="Refreshing CARE ADMIN"><img class="care-refresh-app-icon" src="assets/app-icon.png" alt=""></div>
+    <div class="care-loading" data-variant="module" role="status"><div class="care-ecg-container" aria-hidden="true"><svg class="care-ecg" viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg"><path class="care-ecg-track" d="M 0 75 L 70 75 L 86 58 L 102 75 L 128 75 L 144 94 L 164 20 L 184 122 L 204 75 L 232 75 L 252 54 L 272 75 L 340 75 L 420 75"/><path class="care-ecg-line" d="M 0 75 L 70 75 L 86 58 L 102 75 L 128 75 L 144 94 L 164 20 L 184 122 L 204 75 L 232 75 L 252 54 L 272 75 L 340 75 L 420 75"/><circle class="care-ecg-halo" r="9" cx="0" cy="75"/><circle class="care-ecg-dot" r="4.2" cx="0" cy="75"/></svg></div><span class="care-loading-label">Loading Workspace</span></div>
     <div class="care-startup-retry" role="status" hidden>
         <p>CARE ADMIN is taking longer than expected to open.</p>
         <a href="./index.html">Try again</a>
     </div>
     <noscript><p>Enable JavaScript to open CARE ADMIN.</p><style>#care-startup .care-loading{display:none}</style></noscript>
-    <footer class="care-startup-footer">
-        <a href="https://corebiq.com" target="_blank" rel="noopener noreferrer" aria-label="Visit COREBIQ (opens in a new tab)">
-            <img src="assets/poweredby.png" alt="Powered by COREBIQ" width="1500" height="500">
-        </a>
-    </footer>
 </div>
+
 <div id="app-container">
 
     <div id="sidebar-container"></div>
@@ -173,8 +154,8 @@ html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}
 <!-- Load scoped form overrides after the module styles inside the app. -->
 <link rel="stylesheet" href="components/form-view.css">
 <script src="js/care-dialogs.js"></script>
-<script src="js/care-loader.js"></script>
-<script type="module" src="js/index.js?v=20261227-lock1"></script>
+<script src="js/care-loader.js?v=20261227-ecg3"></script>
+<script type="module" src="js/index.js?v=20261227-ecg3"></script>
 
 </body>
 </html>
