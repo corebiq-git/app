@@ -1381,3 +1381,9 @@ input.clean-input:focus {
 #invoice-container .invoice-logo{
   flex:0 0 21mm;width:21mm;height:21mm;aspect-ratio:1;object-fit:contain;object-position:center;
 }
+
+/* Consistent stamped colours across all document templates. */
+#invoice-container .seal-box-company,#invoice-container .seal-box-doctor{color:#254F79!important;border-color:#254F79!important;}
+#invoice-container .seal-box-company .signature-line{border-color:#254F79!important;}
+#invoice-container .seal-box-company .seal-role{color:#254F79!important;}
+#invoice-container .seal-box-payment{color:#007A59!important;border-color:#007A59!important;}
