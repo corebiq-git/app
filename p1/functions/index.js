@@ -1369,7 +1369,7 @@ exports.getDeveloperSystemAudit = onCall({region:'us-central1',invoker:'public'}
  const {role}=await requireDeveloperWorkspaceRole(request);
  if(role!=='developer')throw new HttpsError('permission-denied','Developer role required.');
  const db=careFirestore();
- const names=['users','branches','patients','appointments','staff','therapists','attendance','payroll','transactions','tasks','registration_requests','booking_requests'];
+ const names=['users','branches','patients','appointments','staff','therapists','daily_attendance','payroll','transactions','tasks','registration_requests','booking_requests','leave_requests','estimates','ledger_categories','ledger_masters','ledgers','accounting_vouchers'];
  const counts=[];
  for(const collection of names){
   try{const result=await db.collection(collection).count().get();counts.push({collection,count:result.data().count});}

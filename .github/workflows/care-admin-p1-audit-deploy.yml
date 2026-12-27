@@ -1,0 +1,37 @@
+name: Care Admin p1 audit callable deployment
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Stra Care Firestore permissions audit"]
+    types: [completed]
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: care-p1-audit-callable
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Verify current main
+        run: |
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix p1/functions
+      - run: node --check p1/functions/index.js
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+      - name: Deploy only the read-only audit callable
+        working-directory: p1
+        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperSystemAudit --project cmp0001-stracare --non-interactive

@@ -167,10 +167,14 @@ test('all branch-scoped clinical and accounting collections deny unscoped and cr
  }
 });
 
-test('tasks: owner-scoped queries work and whole-collection reads fail for branch staff',async()=>{
- const b=auditor();
- await assertSucceeds(getDocs(query(collection(b,'tasks'),where('ownerUid','==','qa-auditor'))));
+test('tasks: device-local policy denies branch cloud reads and writes; admin recovery is read-only',async()=>{
+ const b=auditor(), a=admin();
+ await assertFails(getDocs(query(collection(b,'tasks'),where('ownerUid','==','qa-auditor'))));
  await assertFails(getDocs(collection(b,'tasks')));
+ await assertFails(getDoc(doc(b,'tasks','QA-LEGACY-TASK')));
+ await assertFails(setDoc(doc(b,'tasks','QA-LEGACY-TASK'),{ownerUid:'qa-auditor'}));
+ await assertSucceeds(getDocs(collection(a,'tasks')));
+ await assertFails(setDoc(doc(a,'tasks','QA-LEGACY-TASK'),{ownerUid:'qa-auditor'}));
 });
 
 test('forged or mismatched profile UID cannot view saved branches',async()=>{
