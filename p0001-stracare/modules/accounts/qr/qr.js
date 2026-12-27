@@ -20,7 +20,24 @@ import { auth, db } from '../../../js/firebase-config.js';
             promise.catch(() => scriptLoads.delete(src));
             return promise;
         }
-        const loadQR = () => window.QRious ? Promise.resolve() : loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js');
+        const qrSources = [
+            'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js',
+            'https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js',
+            'https://unpkg.com/qrious@4.0.2/dist/qrious.min.js'
+        ];
+        const loadQR = async () => {
+            if (window.QRious) return;
+            for (const src of qrSources) {
+                try {
+                    await Promise.race([
+                        loadExternalScript(src),
+                        new Promise((_,reject)=>setTimeout(()=>reject(new Error('QR library timed out')),7000))
+                    ]);
+                    if (window.QRious) return;
+                } catch(error) { console.warn('QR library source unavailable:',src,error); }
+            }
+            throw new Error('QR library unavailable. Connect to the internet and try generating again.');
+        };
         const loadPDF = () => window.jspdf?.jsPDF ? Promise.resolve() : loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
 
         // Helper to load images safely as a Promise (Crucial for Canvas rendering)
@@ -148,6 +165,7 @@ import { auth, db } from '../../../js/firebase-config.js';
 
             const cvs = document.getElementById('compositeCanvas');
             const ctx = cvs.getContext('2d');
+            if (!ctx) return alert('Your browser cannot generate the payment image.');
             const width = 500;
             const height = 720; // Increased height to accommodate the 1x1 footer nicely
 
@@ -168,11 +186,20 @@ import { auth, db } from '../../../js/firebase-config.js';
             try {
                 await loadQR();
                 // Preload logos
-                const mainLogo = await loadCanvasImage('assets/name.png');
-                // 3. Draw Header Logo
-                const logoW = 200;
-                const logoH = 50;
-                ctx.drawImage(mainLogo, (width - logoW) / 2, 40, logoW, logoH);
+                // The logo is optional: an unavailable image must never stop a payment QR.
+                try {
+                    const mainLogo = await loadCanvasImage(new URL('../../../assets/sidebar-brand.webp', import.meta.url).href);
+                    const ratio = mainLogo.naturalWidth / Math.max(1,mainLogo.naturalHeight);
+                    const logoW = Math.min(235, 75*ratio);
+                    const logoH = logoW/ratio;
+                    ctx.drawImage(mainLogo, (width-logoW)/2, (140-logoH)/2, logoW, logoH);
+                } catch(logoError) {
+                    console.warn('QR header image unavailable:',logoError);
+                    ctx.fillStyle='#0A2552';
+                    ctx.textAlign='center';
+                    ctx.font='700 28px Arial, sans-serif';
+                    ctx.fillText('STRA CARE',width/2,83);
+                }
 
                 await document.fonts.ready;
                 const typography = getComputedStyle(document.documentElement);
