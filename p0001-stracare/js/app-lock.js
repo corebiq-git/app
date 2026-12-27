@@ -11,6 +11,34 @@ let modal = null;
 let pinFirst = '';
 let mode = 'settings';
 let busy = false;
+let idleTimer;
+let lastActivity = 0;
+const DEFAULT_MINUTES = 5;
+const allowedMinutes = [1, 5, 15, 30, 60];
+function timeoutMinutes() { return allowedMinutes.includes(config?.timeoutMinutes) ? config.timeoutMinutes : DEFAULT_MINUTES; }
+function sessionKey() { return storageKey() + ':session'; }
+function forgetSession() { try { sessionStorage.removeItem(sessionKey()); } catch {} }
+function rememberActivity() {
+    if (!userKey || !hasLock() || !unlocked) return;
+    lastActivity = Date.now();
+    try { sessionStorage.setItem(sessionKey(), JSON.stringify({ at: lastActivity, salt: config.salt })); } catch {}
+    scheduleIdle();
+}
+function scheduleIdle() {
+    clearTimeout(idleTimer);
+    if (!hasLock() || !unlocked) return;
+    const left = lastActivity + timeoutMinutes() * 60000 - Date.now();
+    if (left <= 0) showLocked();
+    else idleTimer = setTimeout(checkIdle, left);
+}
+function checkIdle() { if (userKey && hasLock() && unlocked) scheduleIdle(); }
+function restoreSession() {
+    try {
+        const s = JSON.parse(sessionStorage.getItem(sessionKey()) || 'null');
+        if (s?.salt === config.salt && Number.isFinite(s.at) && s.at <= Date.now() && Date.now() - s.at < timeoutMinutes() * 60000) { lastActivity = s.at; return true; }
+    } catch {}
+    return false;
+}
 
 function storageKey() { return STORE_PREFIX + userKey; }
 function readConfig() {
@@ -109,11 +137,14 @@ function hasLock() { return Boolean(config?.pinHash); }
 function showLocked() {
     if (!hasLock() || !userKey) return;
     unlocked = false;
+    clearTimeout(idleTimer);
+    forgetSession();
     document.documentElement.classList.add('care-app-locked');
     show('unlock');
 }
 function releaseLock() {
     unlocked = true;
+    rememberActivity();
     document.documentElement.classList.remove('care-app-locked');
     close();
 }
@@ -189,6 +220,26 @@ function show(nextMode) {
         if (!hasLock()) bio.disabled = true;
         area.append(bio);
         if (hasLock()) {
+            const label = document.createElement('label');
+            label.className = 'care-lock-option';
+            label.textContent = 'Auto-lock after inactivity';
+            const select = document.createElement('select');
+            select.setAttribute('aria-label', 'Auto-lock after inactivity');
+            for (const minutes of allowedMinutes) {
+                const option = document.createElement('option');
+                option.value = String(minutes);
+                option.textContent = minutes + ' min';
+                option.selected = minutes === timeoutMinutes();
+                select.append(option);
+            }
+            select.addEventListener('change', () => {
+                if (!unlocked || !allowedMinutes.includes(Number(select.value))) return;
+                config.timeoutMinutes = Number(select.value);
+                saveConfig();
+                rememberActivity();
+            });
+            label.append(select);
+            area.append(label);
             area.append(rowButton('Lock now', 'lock', 'lock_clock', 'Require PIN or device authentication now'));
             area.append(rowButton('Remove App Lock', 'remove', 'lock_open', 'Verify PIN first'));
         }
@@ -254,10 +305,11 @@ async function onSubmit(event) {
                 message('PINs did not match. Try again.');
             } else {
                 const salt = base64url(crypto.getRandomValues(new Uint8Array(16)));
-                config = { salt, pinHash: await pinHash(pin, salt), failures: 0, blockedUntil: 0 };
+                config = { salt, pinHash: await pinHash(pin, salt), failures: 0, blockedUntil: 0, timeoutMinutes: timeoutMinutes() };
                 saveConfig();
                 pinFirst = '';
                 unlocked = true;
+                rememberActivity();
                 show('settings');
                 message('Your security PIN is enabled.', false);
             }
@@ -266,6 +318,8 @@ async function onSubmit(event) {
             else message(remaining() ? 'Too many attempts. Try again later.' : 'Incorrect PIN.');
         } else if (action === 'remove-pin') {
             if (await verifyPin(pin)) {
+                forgetSession();
+                clearTimeout(idleTimer);
                 localStorage.removeItem(storageKey());
                 config = {};
                 unlocked = true;
@@ -374,18 +428,17 @@ async function onClick(event) {
         message(error?.name === 'NotAllowedError' ? 'Device authentication cancelled. Use your PIN.' : error.message || 'Authentication could not be completed.');
     } finally { busy = false; }
 }
-function onBackground() {
-    if (!userKey || !hasLock()) return;
-    if (document.hidden) {
-        // Hide sensitive content immediately, even before the document resumes.
-        showLocked();
-    }
+// A tab-scoped session survives reloads but normally ends when the tab closes.
+// Check elapsed wall time on resume because mobile browsers suspend timers.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
+window.addEventListener('pageshow', checkIdle);
+for (const event of ['pointerdown', 'keydown', 'touchstart', 'wheel']) {
+    document.addEventListener(event, () => {
+        if (!userKey || !hasLock() || !unlocked || document.hidden) return;
+        if (Date.now() - lastActivity >= timeoutMinutes() * 60000) { showLocked(); return; }
+        rememberActivity();
+    }, { capture: true, passive: true });
 }
-document.addEventListener('visibilitychange', onBackground);
-window.addEventListener('pagehide', onBackground);
-window.addEventListener('pageshow', () => {
-    if (userKey && hasLock() && !unlocked) showLocked();
-});
 window.addEventListener('keydown', event => {
     if (!modal) return;
     if (event.key === 'Escape') {
@@ -405,11 +458,14 @@ window.addEventListener('keydown', event => {
 export function initCareAppLock(uid) {
     userKey = String(uid || '');
     config = readConfig();
-    unlocked = !hasLock();
-    if (hasLock()) showLocked();
+    unlocked = !hasLock() || restoreSession();
+    if (!unlocked) showLocked();
+    else if (hasLock()) scheduleIdle();
     return hasLock();
 }
 export function clearCareAppLockSession() {
+    clearTimeout(idleTimer);
+    if (userKey) forgetSession();
     userKey = '';
     config = null;
     unlocked = false;
