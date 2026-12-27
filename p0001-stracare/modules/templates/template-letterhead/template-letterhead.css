@@ -339,3 +339,8 @@
 
 /* Matching professional blue seals and green payment-received stamp. */
 #letterhead-module .seal-box-payment{color:#007A59!important;border-color:#007A59!important;}
+
+/* Preserve original signature aspect ratio and legibility in preview, PDF and print. */
+#letterhead-module .seal-box-signature{width:63.5mm;min-height:24mm;display:flex;align-items:center;justify-content:center;break-inside:avoid;}
+#letterhead-module .seal-box-signature img{display:block;width:auto;max-width:52mm;height:auto;max-height:23mm;aspect-ratio:auto;object-fit:contain;image-rendering:auto;}
+@media print{#letterhead-module .seal-box-signature img{max-width:52mm!important;max-height:23mm!important;}}
