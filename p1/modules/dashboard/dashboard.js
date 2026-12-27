@@ -444,14 +444,13 @@ window.loadDashboardCompanyName = async function() {
     const companyElement = document.getElementById('dash-company-name');
     if (!companyElement || !window.currentUser) return;
 
-    companyElement.textContent = 'Care';
+    // Use the authenticated users profile for the greeting, not company settings.
+    const displayName = String(window.currentUser.name || '').trim();
+    companyElement.textContent = displayName || 'User';
 
     try {
         const companySnapshot = await getDoc(doc(db, 'settings', 'company_profile'));
-        if (!companySnapshot.exists()) {
-            companyElement.textContent = 'Care';
-            return;
-        }
+        if (!companySnapshot.exists()) return;
 
         const companyProfile = companySnapshot.data();
         window.applyCorebiqSettings?.(companyProfile);
@@ -471,18 +470,14 @@ window.loadDashboardCompanyName = async function() {
         const companyName = companyProfile.name;
         if (typeof companyName === 'string' && companyName.trim()) {
             const normalizedName = companyName.trim();
-            companyElement.textContent = normalizedName;
             try {
                 localStorage.setItem('corebiq-company-name', normalizedName);
             } catch (storageError) {
                 console.warn('Unable to cache the dashboard company name:', storageError);
             }
-        } else {
-            companyElement.textContent = 'Care';
         }
     } catch (error) {
-        console.error('Unable to load dashboard company name:', error);
-        companyElement.textContent = 'Care';
+        console.error('Unable to load dashboard company profile:', error);
     }
 };
 
