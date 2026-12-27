@@ -9,7 +9,7 @@
         --border: #E2E8F0;
         --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
 
-        --stamp-green: #007B5E; /* Authentic Rubber Stamp Green */
+        --stamp-green: #254F79; /* Authentic Rubber Stamp Green */
     }
 
         #seal-module { font-family:var(--font-family); width: 100%; max-width: 800px; margin: 0 auto; }
@@ -92,7 +92,7 @@
             min-height: 25.4mm;
             align-items: center;
             justify-content: center;
-            color: #C62828;
+            color: #007A59;
             font-family:var(--font-family);
             font-size: var(--font-lg);
             font-weight: 800;
@@ -121,3 +121,6 @@
             #seal-module .seal-a4-sheet, #seal-module .seal-a4-content { display: contents !important; }
             .seal-box-company, .seal-box-doctor, .seal-box-sincerely, .seal-box-payment, .seal-box-signature { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
+
+/* Matching professional blue seals and green payment-received stamp. */
+#seal-module .seal-box-payment{color:#007A59!important;border-color:#007A59!important;}
