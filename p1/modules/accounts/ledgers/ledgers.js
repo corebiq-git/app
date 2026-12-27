@@ -530,3 +530,6 @@ import { auth, db } from '../../../js/firebase-config.js';
             linkedLedgerMore.textContent = 'Refresh patient balances';
         });
         document.getElementById('linkedLedgerTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">Patient balances are optional. Load them when needed.</td></tr>';
+
+const accountingReportsButton = document.getElementById('openAccountingReports');
+if(accountingReportsButton && window.currentUser?.role === 'admin') { accountingReportsButton.hidden=false; accountingReportsButton.onclick=()=>window.switchView('view-voucher',null); }

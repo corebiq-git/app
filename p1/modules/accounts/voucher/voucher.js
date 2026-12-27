@@ -195,3 +195,5 @@ if (view) {
 } else {
     reloadRecords();
 }
+
+import './accounting-book.js';

@@ -24,7 +24,8 @@ export const DOCUMENT_ID_CONFIG = Object.freeze([
     { collection: 'patients', prefix: 'PAT' },
     { collection: 'staff', prefix: 'STF' },
     { collection: 'therapists', prefix: 'THE' },
-    { collection: 'transactions', prefix: 'TRA' }
+    { collection: 'transactions', prefix: 'TRA' },
+    { collection: 'accounting_vouchers', prefix: 'VCH' }
 ]);
 
 function getDocumentIdFormat(collectionName) {

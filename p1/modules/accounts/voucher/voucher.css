@@ -77,3 +77,16 @@
         width: 100%;
     }
 }
+
+#voucher-module .ab-card{padding:16px;margin-bottom:16px;min-width:0}
+#voucher-module .ab-card [hidden],#voucher-module .ab-card[hidden]{display:none!important}
+#voucher-module .ab-head,#voucher-module .ab-tools{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#voucher-module .ab-head h2,#voucher-module .ab-head p{margin:0 0 6px}
+#voucher-module .ab-note,#voucher-module #ab-report-status{font-size:var(--font-sm);color:var(--care-charcoal-muted)}
+#voucher-module .ab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+#voucher-module .ab-grid label{display:flex;flex-direction:column;gap:5px;min-width:0}
+#voucher-module .ab-grid :is(input,select,textarea){width:100%;min-width:0}
+#voucher-module .ab-wide{grid-column:1/-1}
+#voucher-module .ab-reports{border-top:1px solid var(--outline);margin-top:16px;padding-top:16px}
+#voucher-module .ab-tools{justify-content:flex-start;margin:12px 0}
+@media(max-width:600px){#voucher-module .ab-grid{grid-template-columns:minmax(0,1fr)}#voucher-module .ab-card{padding:12px}#voucher-module .ab-tools button{flex:1 1 90px}}

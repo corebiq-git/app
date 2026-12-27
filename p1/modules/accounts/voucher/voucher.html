@@ -9,6 +9,42 @@
 </head>
 <body>
 <div class="module-container" id="voucher-module">
+
+    <section id="accounting-book" class="card ab-card" hidden aria-labelledby="ab-title">
+      <header class="ab-head"><div><h2 id="ab-title">Accounting Book</h2><p>Balanced vouchers · Ledger statements · Financial reports</p></div><button type="button" id="ab-load" class="btn btn-outline">Load accounts</button></header>
+      <p id="ab-status" role="status" aria-live="polite">Load accounts to begin. Existing transactions remain unchanged.</p>
+      <div id="ab-workspace" hidden>
+        <form id="ab-entry" class="care-entry-form">
+          <h3>New voucher</h3>
+          <p class="ab-note">ID assigned on save (VCH-0001). Use a source transaction ID when posting an existing receipt, bill, payment or expense. Do not enter it again as a manual voucher.</p>
+          <div class="ab-grid">
+            <label>Existing transaction ID (optional)<input id="ab-source" class="form-input" maxlength="200" placeholder="TRA-0001"></label>
+            <button type="button" id="ab-source-load" class="btn btn-outline">Load source</button>
+            <label>Voucher date<input id="ab-date" class="form-input" type="date" required></label>
+            <label>Voucher type<select id="ab-type" class="form-input" required><option>Contra</option><option>Payment</option><option>Receipt</option><option>Journal</option><option>Sales</option><option>Purchase</option><option>Credit Note</option><option>Debit Note</option></select></label>
+            <label>Branch<select id="ab-branch" class="form-input" required></select></label>
+            <label>Amount (₹)<input id="ab-amount" class="form-input" type="number" min="0.01" step="0.01" required></label>
+            <label>Debit ledger<select id="ab-debit" class="form-input" required></select></label>
+            <label>Credit ledger<select id="ab-credit" class="form-input" required></select></label>
+            <label class="ab-wide">Narration<textarea id="ab-narration" class="form-input" maxlength="500" rows="2"></textarea></label>
+          </div>
+          <footer class="care-form-actions"><button type="reset" class="btn btn-outline">Clear</button><button id="ab-save" type="submit" class="btn btn-primary"><span class="material-symbols-rounded" aria-hidden="true">save</span>Save voucher</button></footer>
+        </form>
+        <section class="ab-reports">
+          <h3>Reports · Consolidated</h3>
+          <div class="ab-grid">
+            <label>From<input id="ab-from" type="date" class="form-input" required></label>
+            <label>To<input id="ab-to" type="date" class="form-input" required></label>
+            <label>Report<select id="ab-report" class="form-input"><option value="day">Day Book / Vouchers</option><option value="ledger">Ledger Statement / Cash or Bank Book</option><option value="trial">Trial Balance</option><option value="profit">Profit &amp; Loss</option><option value="balance">Balance Sheet</option><option value="unposted">Unposted transactions</option></select></label>
+            <label id="ab-account-field" hidden>Ledger<select id="ab-account" class="form-input"></select></label>
+          </div>
+          <div class="ab-tools"><button type="button" id="ab-run" class="btn btn-primary">Generate report</button><button type="button" id="ab-print" class="btn btn-outline" disabled>Print</button><button type="button" id="ab-export" class="btn btn-outline" disabled>CSV</button></div>
+          <p id="ab-report-status" role="status"></p>
+          <div class="table-responsive" id="ab-report-output"><h3 id="ab-report-title"></h3><table class="saas-table"><thead></thead><tbody></tbody></table></div>
+        </section>
+      </div>
+    </section>
+    <p class="ab-note">Existing transaction register (not a separate accounting posting).</p>
     <div class="voucher-tabs" role="tablist" aria-label="Voucher types">
         <button type="button" role="tab" id="voucher-contra" data-voucher-type="Contra" aria-controls="voucher-panel" aria-selected="true">Contra</button>
         <button type="button" role="tab" id="voucher-payment" data-voucher-type="Payment" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Payment</button>
