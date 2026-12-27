@@ -313,7 +313,7 @@ import { auth } from '../../../js/firebase-config.js';
                 closeForm();
                 updateSummary();
                 await loadTasks();
-                window.alert('Task saved.');
+                window.alert(`Task saved successfully!\nTask ID: ${payload.id}`);
             } catch (error) {
                 console.error('Unable to save local task:', error);
                 window.alert(`Could not save task: ${error.message}`);

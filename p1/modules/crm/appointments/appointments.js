@@ -601,7 +601,7 @@ window.convertPublicBooking=async requestId=>{
     invalidateAppointmentsRequestCache();
     delete window.publicBookingRequestsCache[requestId];
     await Promise.all([window.loadAppointments(),window.loadPublicBookingRequests()]);
-    alert(`Booking converted to appointment.${existingPatient?' Existing patient record matched by mobile and branch.':' New patient record created.'}`);
+    alert(`Booking converted to appointment.${existingPatient?' Existing patient record matched by mobile and branch.':' New patient record created.'}\nAppointment ID: ${appointmentId}`);
   }catch(error){
     console.error('Public booking conversion failed:',error);
     alert(`Could not convert booking request: ${error.message}`);
@@ -1090,7 +1090,7 @@ window.saveAppointment=async()=>{
       ? await tryLedgerMaster('appointments',appointmentId,pdata.name)
       : null;
     if(window.currentUser?.role==='admin' && !appointmentMasterId) alert('Appointment saved; Ledger Master linking pending.');
-    alert(id?'Appointment updated successfully!':'New appointment saved successfully!');
+    alert((id?'Appointment updated successfully!':'New appointment saved successfully!')+`\nAppointment ID: ${appointmentId}`);
     window.closeAppointmentForm();window.resetAptForm();document.getElementById('filterDateFrom').value=payload.date;document.getElementById('filterDateTo').value=payload.date;invalidateAppointmentsRequestCache();await window.loadAppointments();
   }catch(e){
     console.error('Appointment save failed:',e);

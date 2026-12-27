@@ -563,10 +563,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                     await Promise.all([window.loadAttendanceLog(), window.generateMonthlyReport()]);
                 } catch (refreshError) {
                     console.error('Bulk attendance was saved, but the attendance views could not be refreshed:', refreshError);
-                    alert(`Attendance was saved for ${savedCount} employees, but the views could not be refreshed. Reload the page to see the records.`);
+                    alert(`Attendance was saved for ${savedCount} employees, but the views could not be refreshed. Reload the page to see the records.\nAttendance IDs:\n${writes.map(write => write.ref.id).join('\n')}`);
                     return;
                 }
-                alert(`Attendance submitted for ${savedCount} employees on ${window.formatDateToDDMMMYYYY(date)}.`);
+                alert(`Attendance submitted for ${savedCount} employees on ${window.formatDateToDDMMMYYYY(date)}.\nAttendance IDs:\n${writes.map(write => write.ref.id).join('\n')}`);
             } catch (error) {
                 console.error('Bulk attendance submit failed:', error);
                 alert(savedCount
@@ -624,8 +624,8 @@ import { auth, db } from "../../../js/firebase-config.js";
                     transaction.set(ref, { ...payload, leaveId });
                 });
                 window.closeLeaveModal();
-                if(window.careNotice) void window.careNotice('Leave request submitted successfully: '+leaveId,'success');
-                else alert('Leave request submitted successfully: '+leaveId);
+                if(window.careNotice) void window.careNotice('Leave request submitted successfully!\nLeave Request ID: '+leaveId,'success');
+                else alert('Leave request submitted successfully!\nLeave Request ID: '+leaveId);
                 window.loadLeaveRequests();
             } catch(e) {
                 console.error("Leave submission failed:", e);
@@ -1173,6 +1173,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 const records=await getAttendanceForDate(date,branch);
                 const duplicate=records.find(r=>r.id!==docId&&normalizeDateKey(r.data.date)===date&&normalizeAttendanceBranch(r.data.branch)===normalizeAttendanceBranch(branch)&&attendanceEmployeeKey(r.data)===`${empType}:${empId}`);
                 if(duplicate){alert('Attendance already exists for this employee and date. Edit the existing record or use Bulk Post Attendance.');return;}
+                let savedAttendanceId = docId;
                 if(docId) {
                     await updateDoc(doc(db, "daily_attendance", docId), payload);
                 } else {
@@ -1180,11 +1181,12 @@ import { auth, db } from "../../../js/firebase-config.js";
                     payload.id = attendanceId;
                     payload.createdAt = new Date();
                     await setDoc(doc(db, "daily_attendance", attendanceId), payload);
+                    savedAttendanceId = attendanceId;
                 }
 
                 window.closeAttModal();
                 invalidateAttendanceMonthCache();
-                const successMessage = docId ? 'Attendance updated successfully!' : 'Attendance saved successfully!';
+                const successMessage = (docId ? 'Attendance updated successfully!' : 'Attendance saved successfully!') + `\nAttendance ID: ${savedAttendanceId}`;
                 if (window.careNotice) void window.careNotice(successMessage, 'success');
                 else alert(successMessage);
                 try {

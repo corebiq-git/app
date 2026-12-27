@@ -338,9 +338,12 @@ import { resolveCareAccess } from '../../../js/care-access.js';
                 updatedAt: new Date()
             };
 
-                if (creating) await createLicensedBranch({name,address,contact,email,mapLink});
-                else await updateDoc(doc(db,'branches',docId), payload);
-                alert(creating ? 'Branch created successfully!' : 'Branch updated successfully!');
+                let savedBranchId = docId;
+                if (creating) {
+                    const result = await createLicensedBranch({name,address,contact,email,mapLink});
+                    savedBranchId = result.data?.id;
+                } else await updateDoc(doc(db,'branches',docId), payload);
+                alert((creating ? 'Branch created successfully!' : 'Branch updated successfully!') + (savedBranchId ? `\nBranch ID: ${savedBranchId}` : '\nBranch ID unavailable; refresh the branch list.'));
 
                 window.toggleEditMode(false);
                 document.getElementById('branch-details-form').reset();

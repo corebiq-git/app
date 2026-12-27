@@ -274,7 +274,7 @@ import '../../../js/corebiq-locale.js';
                     console.warn('Unable to cache the updated company name:', storageError);
                 }
                 window.toggleEditMode(false);
-                alert("Company details updated successfully!");
+                alert(`Company details updated successfully!\nRecord ID: ${companyDocRef.id}`);
             } catch (error) {
                 console.error("Firebase Save Error:", error);
                 alert("Failed to save changes. Please check your connection or database rules.");

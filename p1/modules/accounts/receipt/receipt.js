@@ -407,7 +407,7 @@ import { resolveRegisteredBranchId, readBranches } from "../../../js/firebase-re
                     payload.id = docId;
                     payload.txnId = docId;
                     await updateDoc(doc(db, "transactions", docId), payload);
-                    alert("Receipt updated!");
+                    alert(`Receipt updated successfully!\nReceipt ID: ${docId}`);
                 } else {
                     const now = new Date();
                     const [transactionId] = await reserveNextDocumentIds(
@@ -418,7 +418,7 @@ import { resolveRegisteredBranchId, readBranches } from "../../../js/firebase-re
                     payload.createdAt = now;
                     
                     await setDoc(doc(db, 'transactions', transactionId), payload);
-                    alert("Receipt saved!");
+                    alert(`Receipt saved successfully!\nReceipt ID: ${transactionId}`);
                 }
                 window.resetTxnForm();
                 window.loadTransactions();

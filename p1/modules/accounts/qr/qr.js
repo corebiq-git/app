@@ -409,7 +409,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 if(!records.some(r=>r.id===generatedRequest.id))records.unshift(generatedRequest);
                 localStorage.setItem(qrKey(),JSON.stringify(records));
                 window.renderSavedQR();
-                alert('QR request saved on this device.');
+                alert(`QR request saved on this device.\nQR Request ID: ${generatedRequest.id}`);
             }catch(e){alert('Unable to save QR request: '+e.message);}
         };
         window.renderSavedQR();

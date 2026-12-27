@@ -541,7 +541,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                 if (editingPatientId) {
                     await updateDoc(doc(db, 'patients', editingPatientId), patientData);
-                    alert('Patient updated successfully.');
+                    alert(`Patient updated successfully!\nPatient ID: ${editingPatientId}`);
                 } else {
                     const [generatedId] = await reserveNextDocumentIds(
                         db, 'patients', 'PAT', 1, window.currentUser?.role === 'admin'
@@ -553,7 +553,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                         createdAt: new Date()
                     });
                     const masterId = await tryLedgerMaster('patients', generatedId, patientData.name);
-                    alert(`Success! Patient saved with ID: ${generatedId}` + (window.currentUser?.role === 'admin' && !masterId ? '\nLedger Master link pending.' : ''));
+                    alert(`Patient saved successfully!\nPatient ID: ${generatedId}` + (window.currentUser?.role === 'admin' && !masterId ? '\nLedger Master link pending.' : ''));
                 }
                 window.resetForm();
                 window.togglePatientForm(false);

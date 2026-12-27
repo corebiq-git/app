@@ -208,6 +208,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         if(!snapshot.exists()||snapshot.data().status!=='Draft'||snapshot.data().sourceId!==data.sourceId||snapshot.data().sourceCollection!==data.sourceCollection||['netPaise','basicPaise','dailyWagePaise','attendanceUnits','allowancePaise','deductionPaise','branch','month'].some(key=>snapshot.data()[key]!==data[key]))throw Error('This payroll draft changed before approval. Reload and review it.');
         transaction.update(reference,{status:'Approved',masterId,approvedAt:serverTimestamp(),approvedBy:uid});
       });
+      alert(`Payroll approved successfully!\nPayroll ID: ${id}`);
       await loadPayroll();
     }catch(error){alert(error.message);}finally{button.disabled=false;}
   }
@@ -237,6 +238,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         transaction.set(paymentRef,{id:transactionId,txnId:transactionId,type:'Payment',date,dateKey:date,branch:data.branch,branchId:verifiedBranchId,name:data.name,mobile:'',mobileKey:'',mode,ref:referenceText.trim(),cashIn:0,cashOut:data.netPaise/100,notes:'Salary '+data.month+' · '+id,linkedPayrollId:id,masterId:data.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
         transaction.update(payrollRef,{status:'Paid',paymentTransactionId:transactionId,paymentMode:mode,paymentReference:referenceText.trim(),paidAt:serverTimestamp(),paidBy:uid});
       });
+      alert(`Payroll payment saved successfully!\nPayroll ID: ${id}\nTransaction ID: ${transactionId}`);
       window.dispatchEvent(new Event('care:transactions-changed'));
       await loadPayroll();
     }catch(error){alert(error.message);}finally{button.disabled=false;}
@@ -287,6 +289,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
         transaction.set(receiptRef,{id:transactionId,txnId:transactionId,type:'Receipt',date,dateKey:date,branch:data.branch,branchId:verifiedBranchId,name:data.name,mobile:'',mobileKey:'',mode:data.paymentMode,ref:referenceText,cashIn:data.netPaise/100,cashOut:0,notes:'Salary recovery '+id,linkedPayrollId:id,reversesTransactionId:data.paymentTransactionId,masterId:data.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
         transaction.update(payrollRef,{status:'Reversed',reversalTransactionId:transactionId,reversedAt:serverTimestamp(),reversedBy:uid,reversalReason:reason,reversalReference:referenceText});
       });
+      alert(`Payroll reversal saved successfully!\nPayroll ID: ${id}\nTransaction ID: ${transactionId}`);
       window.dispatchEvent(new Event('care:transactions-changed'));
       await loadPayroll();
     }catch(error){alert(error.message);}finally{button.disabled=false;}
@@ -707,6 +710,7 @@ function summarizePreviewAttendance(records,first,through,people,normalizeDateKe
         transaction.set(keyRef,{payrollId:id,branch:person.branch,branchId});
       });
       status.textContent='Saved '+id;
+      alert(`Payroll draft saved successfully!\nPayroll ID: ${id}`);
       el('payroll-draft').close();
       if(selectedMonth!==month){el('payroll-year').value=month.slice(0,4);fillMonths(el('payroll-calendar'),month.slice(0,4),month);selectedMonth=month;}
       await loadPayroll();

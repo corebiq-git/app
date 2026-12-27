@@ -243,7 +243,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                 if(docId) {
                     await updateDoc(doc(db, "therapists", docId), payload);
                     const masterId = await tryLedgerMaster('therapists', docId, payload.name);
-                    alert("Therapist updated successfully!" + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
+                    alert(`Therapist updated successfully!\nTherapist ID: ${docId}` + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
                 } else {
                     const [generatedId] = await reserveNextDocumentIds(
                         db, 'therapists', 'THE', 1, window.currentUser?.role === 'admin'
@@ -253,7 +253,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
                     payload.createdAt = new Date();
                     await setDoc(doc(db, 'therapists', generatedId), payload);
                     const masterId = await tryLedgerMaster('therapists', generatedId, payload.name);
-                    alert("New Therapist added successfully!" + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
+                    alert(`New Therapist added successfully!\nTherapist ID: ${generatedId}` + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
                 }
 
                 window.clearTherapistForm();

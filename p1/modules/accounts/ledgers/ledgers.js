@@ -467,7 +467,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             }
 
             ledgerEditor.close();
-            alert(docId ? 'Ledger updated!' : 'New ledger saved!');
+            alert((docId ? 'Ledger updated successfully!' : 'New ledger saved successfully!') + `\nLedger ID: ${payload.ledgerNo}`);
             await window.loadLedgers();
         };
 

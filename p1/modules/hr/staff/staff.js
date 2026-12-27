@@ -213,7 +213,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 if(docId) {
                     await updateDoc(doc(db, "staff", docId), payload);
                     const masterId = await tryLedgerMaster('staff', docId, payload.name);
-                    alert("Staff updated successfully!" + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
+                    alert(`Staff updated successfully!\nStaff ID: ${docId}` + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
                 } else {
                     const [generatedId] = await reserveNextDocumentIds(
                         db, 'staff', 'STF', 1, window.currentUser?.role === 'admin'
@@ -223,7 +223,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     payload.createdAt = new Date();
                     await setDoc(doc(db, 'staff', generatedId), payload);
                     const masterId = await tryLedgerMaster('staff', generatedId, payload.name);
-                    alert("New Staff added successfully!" + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
+                    alert(`New Staff added successfully!\nStaff ID: ${generatedId}` + (window.currentUser?.role === 'admin' && !masterId ? "\nLedger Master link pending." : ""));
                 }
 
                 window.clearStaffForm();

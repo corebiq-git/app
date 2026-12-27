@@ -1111,7 +1111,7 @@ window.transactionDateFilterChanged=()=>{
                         const { date, dateKey, type, branch, mobile, mobileKey, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt } = payload;
                         atomicWrite.update(editRef, { date, dateKey, type, branch, mobile, mobileKey, name, mode, ref, refNormalized, cashIn, cashOut, notes, updatedAt });
                     });
-                    alert("Transaction updated!");
+                    alert(`Transaction updated successfully!\nTransaction ID: ${docId}`);
                 } else {
                     const now = new Date();
                     const submissionKey = JSON.stringify([auth.currentUser?.uid, date, type, branch, mobile, name, mode, ref, Number(cashIn), Number(cashOut), notes]);
@@ -1137,7 +1137,7 @@ window.transactionDateFilterChanged=()=>{
                         atomicWrite.set(transactionRef, payload);
                     });
                     pendingManualTransaction = null;
-                    alert("Transaction saved!");
+                    alert(`Transaction saved successfully!\nTransaction ID: ${transactionId}`);
                 }
                 window.dispatchEvent(new Event("care:transactions-changed"));
                 window.closeTxnForm();

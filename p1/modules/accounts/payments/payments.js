@@ -272,7 +272,7 @@ import { resolveRegisteredBranchId, readBranches } from '../../../js/firebase-re
                     payload.id = docId;
                     payload.txnId = docId;
                     await updateDoc(doc(db, "transactions", docId), payload);
-                    alert("Payment updated!");
+                    alert(`Payment updated successfully!\nPayment ID: ${docId}`);
                 } else {
                     const now = new Date();
                     const [transactionId] = await reserveNextDocumentIds(
@@ -283,7 +283,7 @@ import { resolveRegisteredBranchId, readBranches } from '../../../js/firebase-re
                     payload.createdAt = now;
                     
                     await setDoc(doc(db, 'transactions', transactionId), payload);
-                    alert("Payment saved!");
+                    alert(`Payment saved successfully!\nPayment ID: ${transactionId}`);
                 }
                 window.resetTxnForm();
                 voucherEditor.close();

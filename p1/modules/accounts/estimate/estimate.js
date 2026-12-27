@@ -112,7 +112,7 @@ import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/f
                 document.getElementById("estId").value = estimateId;
                 document.getElementById("prevEstId").textContent = estimateId;
 
-                alert("Estimate Saved Successfully!");
+                alert(`Estimate saved successfully!\nEstimate ID: ${estimateId}`);
                 btn.style.display = "none";
                 document.getElementById('actionButtonsRow').style.display = "flex";
 

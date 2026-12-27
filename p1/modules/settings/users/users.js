@@ -315,7 +315,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             }
             window.clearUserForm();
             editor.close();
-            showMessage(successMessage);
+            showMessage(successMessage + `\nUser record ID: ${email}`);
             await window.loadUsers();
         } catch (error) {
             console.error('Unable to save user:', error);
