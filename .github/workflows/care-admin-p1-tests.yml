@@ -1,0 +1,24 @@
+name: Care Admin p1 regression tests
+on:
+  push:
+    paths:
+      - 'p1/**'
+      - '.github/workflows/care-admin-p1-tests.yml'
+  pull_request:
+    paths:
+      - 'p1/**'
+      - '.github/workflows/care-admin-p1-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run local regression suite (no live Firebase writes)
+        run: node --test p1/tests/*.test.cjs p1/tests/*.test.mjs
