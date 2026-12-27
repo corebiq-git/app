@@ -334,3 +334,68 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
     }
   }
 }
+
+/* Entry-form action colours: shared with the compact confirmation dialog.
+   Keep explicit action semantics above legacy module button overrides. */
+@media screen {
+  #app-container #main-content :is(
+    button[data-care-button="save"],
+    :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions,.modal-footer,.modal-actions)
+      > button:is([type="submit"],.company-button-primary,.btn-primary,.primary,[id*="save" i],[onclick*="save" i])
+  ):not([data-care-button="cancel"]) {
+    background:#171717!important;
+    border:1px solid #171717!important;
+    color:#fff!important;
+    box-shadow:none!important;
+  }
+  #app-container #main-content :is(
+    button[data-care-button="save"],
+    :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions,.modal-footer,.modal-actions)
+      > button:is([type="submit"],.company-button-primary,.btn-primary,.primary,[id*="save" i],[onclick*="save" i])
+  ):not([data-care-button="cancel"]):hover:not(:disabled) {
+    background:#303030!important;
+    border-color:#303030!important;
+  }
+  #app-container #main-content :is(
+    button[data-care-button="cancel"],
+    :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions,.modal-footer,.modal-actions)
+      > button:is(.company-button-secondary,[id*="cancel" i],[onclick*="cancel" i],[data-care-cancel])
+  ) {
+    background:#fff!important;
+    border:1px solid #b42332!important;
+    color:#b42332!important;
+    box-shadow:none!important;
+  }
+  #app-container #main-content :is(
+    button[data-care-button="cancel"],
+    :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions,.modal-footer,.modal-actions)
+      > button:is(.company-button-secondary,[id*="cancel" i],[onclick*="cancel" i],[data-care-cancel])
+  ):hover:not(:disabled) {
+    background:#fff0f1!important;
+  }
+  /* Material icon fonts and currentColor SVGs follow the actual button text,
+     not the neutral icon palette. Do not recolour standalone section icons. */
+  #app-container #main-content :is(
+    button[data-care-button],
+    :is(form,.care-entry-form,.care-entry-modal,.company-profile-dialog,.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions,.modal-footer,.modal-actions) button
+  ) :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons,.lucide,svg) {
+    color:inherit!important;
+  }
+  #app-container #main-content :is(
+    button[data-care-button],
+    :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions,.modal-footer,.modal-actions) > button
+  ) :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons,.lucide,svg) {
+    font-size:18px;
+    width:1em;
+    height:1em;
+    flex-shrink:0;
+    line-height:1;
+  }
+  #app-container #main-content :is(
+    button[data-care-button="save"],button[data-care-button="cancel"],
+    :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions,.modal-footer,.modal-actions) > button
+  ):disabled {
+    opacity:.6;
+    cursor:not-allowed;
+  }
+}
