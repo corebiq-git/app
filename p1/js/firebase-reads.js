@@ -47,7 +47,7 @@ window.addEventListener('care:transactions-changed', () => {
     for (const key of pending.keys()) {
         const scope = JSON.parse(key);
         const readKey = scope[3];
-        if (Array.isArray(readKey) && ['ledger-transactions', 'transaction-page', 'dashboard'].includes(readKey[0])) pending.delete(key);
+        if (Array.isArray(readKey) && ['ledger-transactions', 'transaction-page', 'dashboard', 'fee-reconcile'].includes(readKey[0])) pending.delete(key);
     }
 });
 function directoryRead(key, loader) {

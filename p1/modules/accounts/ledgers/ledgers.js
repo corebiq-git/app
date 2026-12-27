@@ -242,12 +242,16 @@ import { auth, db } from '../../../js/firebase-config.js';
                 const patientSnapshot = await getDocs(patientsQuery);
                 if (requestVersion !== linkedLedgerRequest) return;
                 linkedPatientCursor = patientSnapshot.size === linkedPageSize ? patientSnapshot.docs.at(-1) : null;
+                const pageReceivables = new Map(); // Deduplicate shared branch/mobile lookups within this page only.
                 for (let offset = 0; offset < patientSnapshot.docs.length; offset += 5) {
                     const batch = patientSnapshot.docs.slice(offset, offset + 5);
                     const rows = await Promise.all(batch.map(async patientDoc => {
                         const patient = patientDoc.data();
                         const mobile = normalizeMobileKey(patient.mobile);
-                        const totals = await patientReceivable(String(patient.branch || branch || ''), patient.mobile || mobile, linkedLedgerMigrationReady);
+                        const patientBranch = String(patient.branch || branch || '');
+                        const balanceKey = JSON.stringify([patientBranch, mobile]);
+                        if (!pageReceivables.has(balanceKey)) pageReceivables.set(balanceKey, patientReceivable(patientBranch, patient.mobile || mobile, linkedLedgerMigrationReady));
+                        const totals = await pageReceivables.get(balanceKey);
                         const due = totals.sales - totals.receipts;
                         const balanceType = due < 0 ? 'Cr' : 'Dr';
                         const info = totals.exact ? `Sales ${formatCurrency(totals.sales)} · Receipts ${formatCurrency(totals.receipts)} · ${mobile || 'No mobile'}` : `Payroll-linked mobile entries need review · ${mobile || 'No mobile'}`;

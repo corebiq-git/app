@@ -278,3 +278,9 @@ test('accounting reports avoid unconditional full legacy downloads',()=>{
  assert.ok(source.includes("where('branch','==',mapping.branch)")&&source.includes("where(documentId(),'in',ids)"));
  assert.ok(source.includes("Legacy completeness not checked")&&source.includes("Period movement only"));
 });
+
+test('updates do not maintain a permanent Firestore listener and duplicate patient balances are coalesced',()=>{
+ const updates=read('modules/app-info/updates/updates.js'),ledger=read('modules/accounts/ledgers/ledgers.js');
+ assert.ok(!updates.includes('onSnapshot(')&&updates.includes('getDocsFromServer(query(')&&updates.includes('await loadUpdates()'));
+ assert.ok(ledger.includes('const pageReceivables = new Map()')&&ledger.includes('pageReceivables.get(balanceKey)'));
+});
