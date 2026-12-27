@@ -12,6 +12,7 @@ before(async()=>{
   'admin@example.test':{authUid:'admin',role:'admin'},
   'attendance-only@example.test':{authUid:'attendance-only',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true}}},
    'attendance-writer@example.test':{authUid:'attendance-writer',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true,add:true,edit:true,delete:false}}},
+  'payroll-viewer@example.test':{authUid:'payroll-viewer',role:'user',branch:'A',modulePermissions:{'view-payroll':{view:true,add:true}}},
   'leave-writer@example.test':{authUid:'leave-writer',role:'user',branch:'A',modulePermissions:{'view-attendance':{add:true,view:true}}},
   'qa-auditor@example.test':{authUid:'qa-auditor',role:'user',branch:'A',modulePermissions:Object.fromEntries([
    'view-patients','view-appointments','view-public-booking','view-staff','view-therapist','view-attendance','view-payroll','view-transaction','view-my-tasks','view-ledgers'
@@ -311,4 +312,20 @@ test('attendance writer cannot post another branch or use a mismatched registere
  await assertFails(setDoc(doc(db,'daily_attendance','ATT-9990'),{...record,branch:'B',branchId:'BRN-0002'}));
  await assertFails(setDoc(doc(db,'daily_attendance','ATT-9991'),{...record,branchId:'BRN-0002'}));
  await assertFails(setDoc(doc(db,'daily_attendance','ATT-9992'),{...record,branchId:'BRN-9999'}));
+});
+
+
+const payrollViewer=()=>env.authenticatedContext('payroll-viewer',{email:'payroll-viewer@example.test'}).firestore();
+test('branch payroll viewers can read own-branch staff, therapists and attendance but cannot read other branches',async()=>{
+ const db=payrollViewer();
+ for(const collectionName of ['staff','therapists','daily_attendance']){
+   await assertSucceeds(getDocs(query(collection(db,collectionName),where('branch','==','A'))));
+   await assertFails(getDocs(collection(db,collectionName)));
+   await assertFails(getDocs(query(collection(db,collectionName),where('branch','==','B'))));
+ }
+ await assertSucceeds(getDoc(doc(db,'staff','QA-STA-1')));
+ await assertSucceeds(getDoc(doc(db,'therapists','QA-THE-1')));
+ await assertFails(getDoc(doc(db,'staff','QA-OTHER-BRANCH')));
+ await assertFails(getDoc(doc(db,'therapists','QA-OTHER-BRANCH')));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-NO-WRITE'),{branch:'A',date:'2026-12-27',status:'Present'}));
 });
