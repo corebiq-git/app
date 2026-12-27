@@ -139,3 +139,7 @@
  .care-dialog,.care-dialog::backdrop,.care-dialog *, .care-dialog *::before,.care-dialog *::after {animation:none!important;transition:none!important}
 }
 @media print {.care-dialog{display:none!important}}
+
+/* Minimal single-border cancel action; retain keyboard focus indication without a double ring. */
+.care-dialog .care-dialog-actions [data-care-cancel]{border:1px solid #B42332;box-shadow:none;background:#fff;color:#B42332;outline:none}
+.care-dialog .care-dialog-actions [data-care-cancel]:focus-visible{outline:none;box-shadow:none;background:#fff0f1;text-decoration:underline;text-underline-offset:3px}
