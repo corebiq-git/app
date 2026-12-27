@@ -24,6 +24,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
   let directoryIncomplete=false;
   let previewVersion=0;
   let previewRows=[];
+  let previewLoaded=false;
   const previewOverrides=new Map();
 
   const todayParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric'}).formatToParts(new Date());
@@ -518,7 +519,7 @@ function summarizePreviewAttendance(records,first,through,people,normalizeDateKe
   function renderPreviewRows(){
     const list=el('payroll-preview-rows');
     list.replaceChildren();
-    for(const item of previewRows){
+    for(const item of previewRows.filter(item=>item.recordCount>0)){
       const row=document.createElement('article');
       row.className='payroll-preview-person';
       row.dataset.search=item.person.label.toLowerCase();
@@ -569,6 +570,7 @@ function summarizePreviewAttendance(records,first,through,people,normalizeDateKe
     if(!uid||!profile||(!isAdmin&&!userBranch)||selectedMonth!==currentKey)return;
     if(!through.startsWith(currentKey)){box.textContent='A new month has started. Refresh the application to update the payroll period.';return;}
     button.disabled=true;box.textContent='Loading attendance and previous month rates…';
+    previewLoaded=false;el('payroll-preview-print').disabled=true;
     previewRows=[];el('payroll-preview-rows').replaceChildren();updatePreviewTotal();
     try{
       const constraints=isAdmin?[]:[where('branch','==',userBranch)];
@@ -600,7 +602,8 @@ function summarizePreviewAttendance(records,first,through,people,normalizeDateKe
         return {person,present,half,absent:count('absent'),leave:count('leave'),recordCount:days.length,units:present+half*0.5,
           rate:rate?.dailyWagePaise??null,rateSource:rate?monthName(lastKey)+' '+rate.status+' rate':'No previous month rate',allowance:0,deduction:0,...previewOverrides.get(person.id)};
       });
-      renderPreviewRows();
+      previewLoaded=true;renderPreviewRows();
+      el('payroll-preview-print').disabled=!reportAllowed()||!previewRows.some(item=>item.recordCount>0);
       box.textContent=[directoryIncomplete?'Some employee directory records could not be loaded.':'',rateResult.status==='rejected'?'Previous month rates unavailable; enter a preview rate manually.':'',unmatched?unmatched+' attendance records could not be safely matched to an employee.':'',!previewRows.length?'No employees available.':''].filter(Boolean).join(' ');
     }catch(error){
       if(version===previewVersion&&auth.currentUser?.uid===uid&&selectedMonth===currentKey)box.textContent='Attendance unavailable. '+(error.message||'Please retry.');
@@ -716,6 +719,20 @@ function summarizePreviewAttendance(records,first,through,people,normalizeDateKe
 
   initPeriodSelectors();
   el('payroll-preview-refresh').addEventListener('click',loadCurrentPreview);
+  el('payroll-preview-calculate').addEventListener('click',()=>{el('payroll-preview-rows').hidden=false;el('payroll-preview-toggle').setAttribute('aria-expanded','true');el('payroll-preview-toggle').textContent='Hide report';loadCurrentPreview();});
+  el('payroll-preview-toggle').addEventListener('click',()=>{const list=el('payroll-preview-rows');list.hidden=!list.hidden;el('payroll-preview-toggle').setAttribute('aria-expanded',String(!list.hidden));el('payroll-preview-toggle').textContent=list.hidden?'View report':'Hide report';});
+  el('payroll-preview-print').addEventListener('click',()=>{
+    if(!reportAllowed()||!previewLoaded||selectedMonth!==currentKey)return;
+    const w=window.open('','_blank');if(!w){alert('Allow popups to print the salary statement.');return;}
+    w.opener=null;
+    const d=w.document;d.title='Estimated payroll statement';
+    const style=d.createElement('style');style.textContent='body{font:12px Arial,sans-serif;color:#172b40;margin:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#eee}tr{break-inside:avoid}@page{size:A4 landscape;margin:12mm}';d.head.append(style);
+    const add=(tag,value,parent=d.body)=>{const node=d.createElement(tag);node.textContent=value;parent.append(node);return node;};
+    add('h1','CARE ADMIN — Estimated salary statement');add('p',monthName(currentKey)+' · through '+indiaToday()+' (IST)');add('p','Estimate only; not approved payroll. '+el('payroll-preview-coverage').textContent+' '+el('payroll-preview-status').textContent);
+    const table=d.createElement('table');d.body.append(table);const header=table.insertRow();for(const label of ['Employee','Branch','Present','Half-day','Absent','Leave','Payable days','Daily wage','Allowance','Deduction','Estimated net'])add('th',label,header);
+    let total=0;for(const item of previewRows.filter(row=>row.recordCount>0)){const result=previewAmount(item);if(result)total+=result.net;const row=table.insertRow();for(const value of [item.person.name,item.person.branch,item.present,item.half,item.absent,item.leave,item.units,item.rate==null?'Not set':currency(item.rate),item.allowance==null?'Invalid':currency(item.allowance),item.deduction==null?'Invalid':currency(item.deduction),result?currency(result.net):'Not calculated'])add('td',String(value),row);}
+    add('h3','Total calculated net salary: '+currency(total));w.focus();w.print();
+  });
   const payrollView=root.closest('.view-section');
   if(payrollView){const observer=new MutationObserver(()=>{if(!root.isConnected){observer.disconnect();return;}if(payrollView.classList.contains('active')&&selectedMonth===currentKey&&directoryReady)loadCurrentPreview();});observer.observe(payrollView,{attributes:true,attributeFilter:['class']});}
 

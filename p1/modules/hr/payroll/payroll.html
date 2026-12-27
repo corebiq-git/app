@@ -93,7 +93,7 @@
   <section class="module-container" id="payroll-module">
     <button type="button" id="payroll-add" data-care-add>+ Add Payroll</button>
 
-    <section class="payroll-panel" aria-label="Payroll filters">
+    <section class="payroll-panel care-ui-card" aria-label="Payroll filters">
       <div class="payroll-period-row">
         <div class="payroll-field">
           <label for="payroll-year">Year</label>
@@ -119,10 +119,10 @@
     <section class="payroll-panel" id="payroll-current-panel" aria-label="Current month salary preview" hidden>
       <div class="payroll-records-heading"><h3>Current Month Salary</h3><button type="button" class="payroll-outlined" id="payroll-preview-refresh">Refresh</button></div>
       <small class="payroll-preview-meta" id="payroll-preview-period"></small>
-      <div class="payroll-preview-total"><small>Estimated net salary to date · all available employees</small><strong id="payroll-preview-total">—</strong><small id="payroll-preview-coverage">Loading attendance and rates…</small></div>
+      <div class="payroll-preview-total"><small>Estimated net salary to date</small><strong id="payroll-preview-total">—</strong><small id="payroll-preview-coverage">Loading attendance and rates…</small></div>
       <p>Present = 1 day; half-day = 0.5 day. Leave, absent and unrecorded days are not payable under the existing daily-wage method. Previous month rates are estimates; adjustments entered here are temporary. Final payroll is prepared after month-end.</p>
       <div id="payroll-preview-status" role="status" class="payroll-preview-meta"></div>
-      <div id="payroll-preview-rows"></div>
+      <div class="care-payroll-toolbar"><button type="button" class="payroll-filled" id="payroll-preview-calculate">Calculate</button><button type="button" class="payroll-outlined" id="payroll-preview-print" disabled>PDF / Print</button><button type="button" class="payroll-light" id="payroll-preview-toggle" aria-expanded="false">View report</button></div><div id="payroll-preview-rows" hidden></div>
     </section>
 
     <section class="payroll-panel" id="payroll-reports" hidden>

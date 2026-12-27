@@ -96,3 +96,5 @@
  #main-content .care-workspace-grid .care-support-links a{min-width:0;overflow-wrap:anywhere}
 }
 @media screen and (max-width:480px){#main-content .care-module-card{padding:14px;gap:10px;margin-bottom:12px} #main-content .care-module-actions{gap:6px} #main-content .care-form-actions>button{white-space:normal} #main-content .care-workspace-grid{gap:12px}}
+
+@media screen{#payroll-module .care-payroll-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#payroll-module .care-payroll-toolbar button{flex:1 1 90px;min-height:44px;min-width:0}#payroll-module .payroll-preview-person{border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);padding:12px;margin:8px 0}#payroll-module .payroll-preview-person:last-child{border-bottom:1px solid var(--care-ui-border)}#payroll-module .payroll-preview-stats{grid-template-columns:repeat(4,minmax(0,1fr))}#payroll-module .payroll-preview-inputs input{min-height:44px}#payroll-module .payroll-filter-row{grid-template-columns:minmax(0,1fr) minmax(110px, .55fr)}#payroll-module .payroll-filter-row input,#payroll-module .payroll-filter-row select{min-height:44px}}
