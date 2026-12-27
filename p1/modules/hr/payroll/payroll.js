@@ -151,11 +151,11 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     try{
       const [year,month]=key.split('-').map(Number);
       const lastDay=String(new Date(year,month,0).getDate()).padStart(2,'0');
-      const type=person.type==='staff'?'staff':'therapist';
+      const types=person.type==='staff'?['Staff','staff']:['Therapist','therapist','therapists'];
       const ids=[...new Set(person.legacyIds.map(String))];
       if(!person.branch||!ids.length)throw Error('Employee attendance identifiers are unavailable.');
       const requests=[];
-      for(let index=0;index<ids.length;index+=30){
+      for(const type of types)for(let index=0;index<ids.length;index+=30){
         const batch=ids.slice(index,index+30);
         requests.push(sharedRead(['payroll-attendance',person.branch,type,batch,key],()=>getDocs(query(
           collection(db,'daily_attendance'),
@@ -415,32 +415,39 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
 
 
   // Read-only accrual: branch-scoped attendance, no payroll/ledger writes.
-  function summarizePreviewAttendance(records, first, through){
-    const aliases=new Map(), groups=new Map();
-    for(const person of people){
-      groups.set(person.id,new Map());
-      const type=person.type==='staff'?'staff':'therapists';
-      for(const id of new Set(person.legacyIds)){
-        const key=JSON.stringify([person.branch,type,String(id)]);
-        if(aliases.has(key)&&aliases.get(key)!==person.id)aliases.set(key,null);
-        else if(!aliases.has(key))aliases.set(key,person.id);
-      }
-    }
-    let unmatched=0;
-    const timestamp=value=>value?.toMillis?.()||Date.parse(value||'')||0;
-    for(const data of records){
-      const date=normalizeDateKey(data.date);
-      if(!date||date<first||date>through)continue;
-      const type=data.empType==='therapist'?'therapists':data.empType;
-      const id=aliases.get(JSON.stringify([String(data.branch||''),type,String(data.empId||'')]));
-      if(!id){unmatched++;continue;}
-      const days=groups.get(id),previous=days.get(date);
-      if(!previous||timestamp(data.updatedAt||data.createdAt)>=timestamp(previous.updatedAt||previous.createdAt))days.set(date,data);
-    }
-    return {groups,unmatched};
+function normalizeEmployeeType(value){const type=String(value||'').trim().toLowerCase();return type==='therapist'||type==='therapists'?'therapists':type==='staff'?'staff':'';}
+
+function normalizePayrollBranch(value){return String(value||'').trim().toLowerCase();}
+
+function summarizePreviewAttendance(records,first,through,people,normalizeDateKey){
+ const aliases=new Map(),groups=new Map();
+ for(const person of people){
+  groups.set(person.id,new Map());
+  const type=normalizeEmployeeType(person.type),branch=normalizePayrollBranch(person.branch);
+  if(!type||!branch)continue;
+  for(const id of new Set(person.legacyIds.map(String))){
+   if(!id)continue;
+   const key=JSON.stringify([branch,type,id]);
+   if(aliases.has(key)&&aliases.get(key)!==person.id)aliases.set(key,null);
+   else if(!aliases.has(key))aliases.set(key,person.id);
   }
+ }
+ let unmatched=0;
+ const timestamp=value=>value?.toMillis?.()||Date.parse(value||'')||0;
+ for(const data of records){
+  const date=normalizeDateKey(data.date);
+  if(!date||date<first||date>through)continue;
+  const type=normalizeEmployeeType(data.empType),branch=normalizePayrollBranch(data.branch);
+  const id=type&&branch&&data.empId?aliases.get(JSON.stringify([branch,type,String(data.empId)])):null;
+  if(!id){unmatched++;continue;}
+  const days=groups.get(id),previous=days.get(date);
+  if(!previous||timestamp(data.updatedAt||data.createdAt)>=timestamp(previous.updatedAt||previous.createdAt))days.set(date,data);
+ }
+ return {groups,unmatched};
+}
 
   function previewAmount(row){
+    if(row.recordCount===0)return null;
     if(!Number.isSafeInteger(row.rate)||row.rate<=0||!Number.isSafeInteger(row.allowance)||row.allowance<0||!Number.isSafeInteger(row.deduction)||row.deduction<0)return null;
     const basic=Math.round(row.rate*row.units),net=basic+row.allowance-row.deduction;
     return Number.isSafeInteger(basic)&&Number.isSafeInteger(net)&&net>=0?{basic,net}:null;
@@ -450,7 +457,9 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
     const calculated=previewRows.map(previewAmount).filter(Boolean);
     const total=calculated.reduce((sum,item)=>sum+item.net,0);
     el('payroll-preview-total').textContent=calculated.length?currency(total):'—';
-    el('payroll-preview-coverage').textContent=calculated.length+' of '+previewRows.length+' employees calculated'+(calculated.length<previewRows.length?' · missing or invalid rates excluded':'')+(directoryIncomplete?' · directory incomplete':'');
+    const noAttendance=previewRows.filter(row=>row.recordCount===0).length;
+    const missingRate=previewRows.filter(row=>!Number.isSafeInteger(row.rate)||row.rate<=0).length;
+    el('payroll-preview-coverage').textContent=calculated.length+' of '+previewRows.length+' employees calculated'+(noAttendance?' · '+noAttendance+' without matched attendance':'')+(missingRate?' · '+missingRate+' without a valid wage rate':'')+(directoryIncomplete?' · directory incomplete':'');
   }
 
   function renderPreviewRows(){
@@ -475,7 +484,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
       const refresh=()=>{
         const result=previewAmount(item);
         info.textContent=item.units+' payable days · '+item.recordCount+' recorded days · '+(item.rate>0?currency(item.rate)+'/day · '+item.rateSource:'Daily wage not set');
-        amount.textContent=result?currency(result.net):(item.rate>0?'Check amounts':'Rate required');
+        amount.textContent=result?currency(result.net):(item.recordCount===0?'No attendance recorded':item.rate>0?'Check amounts':'Rate required');
       };
       for(const [field,title] of [['rate','Daily wage (₹)'],['allowance','Allowances (₹)'],['deduction','Deductions (₹)']]){
         const inputLabel=document.createElement('label');inputLabel.textContent=title;
@@ -522,7 +531,7 @@ if(root&&['admin','user'].includes(window.currentUser?.role)&&window.canCarePerf
       if(attendanceResult.status!=='fulfilled')throw attendanceResult.reason;
       const docs=new Map();
       for(const snapshot of attendanceResult.value)for(const item of snapshot.docs)docs.set(item.id,item.data());
-      const {groups,unmatched}=summarizePreviewAttendance([...docs.values()],first,through);
+      const {groups,unmatched}=summarizePreviewAttendance([...docs.values()],first,through,people,normalizeDateKey);
       const rates=new Map(),rank={Paid:3,Approved:2,Draft:1};
       if(rateResult.status==='fulfilled')for(const item of rateResult.value.docs){
         const data=item.data();
