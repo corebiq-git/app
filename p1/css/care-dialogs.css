@@ -10,7 +10,7 @@
   border:1px solid #e1e8ef;
   border-radius:12px;
   background:#fff;
-  color:#172b40;
+  color:var(--care-ui-ink,#172b40);
   box-shadow:0 10px 30px rgba(10,37,82,.14);
   text-align:left;
   font-family:var(--font-family,Inter,system-ui,sans-serif);
@@ -43,23 +43,23 @@
   overflow-wrap:anywhere;
 }
 .care-dialog {
-  --dialog-accent:#1261a6;
+  --dialog-accent:var(--care-ui-primary,#1261a6);
   --dialog-accent-wash:#edf4fc;
   --dialog-accent-border:#d7e6f5;
 }
 .care-dialog[data-tone="success"] {
-  --dialog-accent:#007a59;
+  --dialog-accent:var(--care-ui-success,#007a59);
   --dialog-accent-wash:#e9f7f0;
   --dialog-accent-border:#cceada;
 }
 .care-dialog[data-tone="error"],
 .care-dialog[data-tone="danger"] {
-  --dialog-accent:#b42332;
+  --dialog-accent:var(--care-ui-danger,#b42332);
   --dialog-accent-wash:#fff0f1;
   --dialog-accent-border:#f5d6da;
 }
 .care-dialog[data-tone="warning"] {
-  --dialog-accent:#9a680d;
+  --dialog-accent:var(--care-ui-warning,#9a680d);
   --dialog-accent-wash:#fff8e8;
   --dialog-accent-border:#f1e3bb;
 }
@@ -87,7 +87,7 @@
 .care-dialog:not([data-tone="warning"]) .care-dialog-warning {display:none}
 .care-dialog .care-dialog-actions {
   display:flex;
-  flex-wrap:nowrap;
+  flex-wrap:wrap;
   justify-content:flex-end;
   gap:8px;
   margin-top:14px;

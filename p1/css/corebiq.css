@@ -12,7 +12,7 @@ body{overflow-x:hidden}
 .nav-item .material-symbols-rounded{font-size:var(--font-xl)}
 .nav-item:hover{background:#F2F5F9}
 .nav-item.active{background:var(--primary-soft);color:var(--primary);font-weight:var(--weight-semibold)}
-.module-container{width:100%;min-height:calc(100dvh - 120px)}
+.module-container{width:100%;min-width:0;min-height:calc(100dvh - 120px)}
 .bottom-nav{display:none}
 .module-page{max-width:1200px;margin:0 auto}
 .page-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
@@ -247,7 +247,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 
 /* Consistent title casing for interface labels, not stored data or identifiers. */
 @media screen {
-:is(#app-container,.module-container) :is(h1,h2,h3,h4,.form-label,.care-module-path,.nav-item,.bottom-nav-item,.btn,.btn-primary,.btn-outline,.btn-whatsapp){text-transform:capitalize!important}
+:is(#app-container,.module-container) :is(h1,h2,h3,h4,.form-label,.care-module-path,.nav-item,.bottom-nav-item,.btn,.btn-primary,.btn-outline,.btn-whatsapp){text-transform:none!important}
 :is(#app-container,.module-container) :is(input,textarea,select){text-transform:none!important}
 :is(#app-container,.module-container) :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons){text-transform:none!important}
 }

@@ -593,11 +593,11 @@
     --ledger-table: 14px;
     --ledger-badge: 14px;
     --ledger-label-mobile: 14px;
-    --font-size-7px: 14px;
-    --font-size-8px: 14px;
-    --font-size-9px: 14px;
-    --font-size-10px: 14px;
-    --font-size-11px: 14px;
+
+
+
+
+
     --font-size-clamp-7px-1p13vw-9px: 14px;
     --font-size-clamp-8px-2p5vw-11px: 14px;
     --font-size-clamp-8px-2p14vw-17px: clamp(14px, 2.14vw, 17px);

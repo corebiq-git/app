@@ -80,3 +80,19 @@
 .care-support-links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
 .care-qr-hero-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.care-qr-hero-actions button{display:grid;place-items:center;width:44px;height:44px;padding:8px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:white;color:var(--care-ui-success)}.care-qr-hero-actions svg{width:22px;height:24px}.care-qr-hero-actions button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:700px){.care-workspace-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Screen-only shared layout safeguards; document artwork remains independent. */
+@media screen {
+ #main-content .care-module-card{max-width:100%;gap:12px;flex-wrap:wrap}
+ #main-content .care-module-card > div:first-child{flex:1 1 160px;min-width:0}
+ #main-content .care-module-actions{max-width:100%;min-width:0;align-items:center}
+ #main-content :is(.care-list-tools,.care-form-actions,.care-button-row){min-width:0;max-width:100%;gap:8px;flex-wrap:wrap}
+ #main-content :is(.care-list-tools,.care-form-actions) > *{min-width:0;max-width:100%}
+ #main-content :is(.care-list-tools,.care-mobile-tools) :is(input,select){min-width:0;max-width:100%;box-sizing:border-box}
+ #main-content :is(.care-module-card,.care-workspace-grid,.care-list-tools,.care-form-actions) :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--care-ui-focus);outline-offset:2px}
+ #main-content :is(.care-module-card,.care-workspace-grid,.care-list-tools,.care-form-actions) [hidden]{display:none!important}
+ #main-content .care-workspace-grid .care-link-actions{padding:0;list-style:none}
+ #main-content .care-workspace-grid .care-link-actions button{white-space:normal;overflow-wrap:anywhere}
+ #main-content .care-workspace-grid .care-support-links a{min-width:0;overflow-wrap:anywhere}
+}
+@media screen and (max-width:480px){#main-content .care-module-card{padding:14px;gap:10px;margin-bottom:12px} #main-content .care-module-actions{gap:6px} #main-content .care-form-actions>button{white-space:normal} #main-content .care-workspace-grid{gap:12px}}
