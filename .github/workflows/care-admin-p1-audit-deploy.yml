@@ -44,6 +44,6 @@ jobs:
           fs.writeFileSync(p,core);
           NODE
           node --check p1/functions/index.js
-      - name: Deploy only the read-only audit callable
+      - name: Deploy authenticated developer audit endpoints
         working-directory: p1
-        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue --project cmp0001-stracare --non-interactive
+        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue,functions:publishDeveloperAudit --project cmp0001-stracare --non-interactive

@@ -1,9 +1,9 @@
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, FieldPath, FieldValue, Timestamp } = require('firebase-admin/firestore');
-const { HttpsError, onCall } = require('firebase-functions/v2/https');
+const { HttpsError, onCall, onRequest } = require('firebase-functions/v2/https');
 const { logger } = require('firebase-functions');
-const { GoogleAuth } = require('google-auth-library');
+const { GoogleAuth, OAuth2Client } = require('google-auth-library');
 const crypto = require('node:crypto');
 const { catalogFromBranches, classifyRecord, verifiedBranchUpdate } = require('./scripts/branch-audit.cjs');
 
@@ -739,6 +739,18 @@ async function requireDeveloperWorkspaceRole(request) {
   return { role, isSuperAdmin };
 }
 
+// Developer audit is restricted to an explicitly linked Developer profile or the
+// verified Super Admin. This is deliberately separate from privileged account
+// provisioning, registration approval and licence mutation permissions.
+async function requireDeveloperAuditRole(request) {
+  const { profile } = await careProfile(request);
+  if (profile?.role === 'developer' ||
+      (isSuperAdminIdentity(request.auth) && profile?.role === 'admin')) {
+    return { role: profile.role, isSuperAdmin: isSuperAdminIdentity(request.auth) };
+  }
+  throw new HttpsError('permission-denied', 'Developer audit access required.');
+}
+
 function workspaceSections(role, settings) {
   return Object.fromEntries(Object.entries(adminDefaults).map(([key, fallback]) => [
     key, role === 'developer' || (typeof settings.adminSections?.[key] === 'boolean'
@@ -748,7 +760,7 @@ function workspaceSections(role, settings) {
 }
 
 exports.getDeveloperWorkspace = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
-  const { role, isSuperAdmin } = await requireDeveloperWorkspaceRole(request);
+  const { role, isSuperAdmin } = await requireDeveloperAuditRole(request);
   const settings = (await workspaceRef().get()).data() || {};
   const sections = workspaceSections(role, settings);
   const db = careFirestore();
@@ -775,6 +787,7 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1', invoker: 'public
   return {
     role,
     isSuperAdmin,
+    canAudit: role === 'developer' || isSuperAdmin,
     sections,
     projectId: projectId || '',
     ...(counts ? {
@@ -860,7 +873,7 @@ async function fetchWorkspaceBilling() {
 }
 
 exports.getDeveloperWorkspaceMetrics = onCall({ region: 'us-central1', invoker: 'public' }, async request => {
-  const { role } = await requireDeveloperWorkspaceRole(request);
+  const { role } = await requireDeveloperAuditRole(request);
   const settings = (await workspaceRef().get()).data() || {};
   const sections = workspaceSections(role, settings);
   const result = {};
@@ -1366,8 +1379,7 @@ exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, asyn
  
 // Read-only, bounded collection audit. No document contents are returned.
 exports.getDeveloperSystemAudit = onCall({region:'us-central1',invoker:'public'},async request=>{
- const {role}=await requireDeveloperWorkspaceRole(request);
- if(role!=='developer')throw new HttpsError('permission-denied','Developer role required.');
+ await requireDeveloperAuditRole(request);
  const db=careFirestore();
  const names=['users','branches','patients','appointments','staff','therapists','daily_attendance','payroll','transactions','tasks','registration_requests','booking_requests','leave_requests','estimates','ledger_categories','ledger_masters','ledgers','accounting_vouchers'];
  const counts=[];
@@ -1379,8 +1391,7 @@ exports.getDeveloperSystemAudit = onCall({region:'us-central1',invoker:'public'}
 });
 
 exports.getDeveloperAuditHistory = onCall({region:'us-central1',invoker:'public'},async request=>{
- const {role}=await requireDeveloperWorkspaceRole(request);
- if(role!=='developer')throw new HttpsError('permission-denied','Developer role required.');
+ await requireDeveloperAuditRole(request);
  const db=careFirestore();
  const snap=await db.collection('developer_audit_reports').orderBy('at','desc').limit(20).get();
  const reports=snap.docs.map(d=>d.data());
@@ -1389,8 +1400,7 @@ exports.getDeveloperAuditHistory = onCall({region:'us-central1',invoker:'public'
  return {latest,history:reports.map(r=>({at:r.at,commit:r.commit,total:r.total})),issues:issues?issues.docs.map(d=>d.data()):[]};
 });
 exports.setDeveloperAuditIssue = onCall({region:'us-central1',invoker:'public'},async request=>{
- const {role}=await requireDeveloperWorkspaceRole(request);
- if(role!=='developer')throw new HttpsError('permission-denied','Developer role required.');
+ await requireDeveloperAuditRole(request);
  const {commit,id,status}=request.data||{};
  if(typeof commit!=='string'||!/^[a-f0-9]{40}$/.test(commit)||typeof id!=='string'||!/^[a-f0-9]{24}$/.test(id)||!['open','reviewed','resolved'].includes(status))throw new HttpsError('invalid-argument','Invalid issue.');
  const db=careFirestore();
@@ -1398,4 +1408,42 @@ exports.setDeveloperAuditIssue = onCall({region:'us-central1',invoker:'public'},
  if(!report.exists||!report.data().findings.some(x=>x.id===id))throw new HttpsError('not-found','Issue not found.');
  await db.collection('developer_audit_issues').doc(commit+'_'+id).set({commit,id,status,at:new Date().toISOString()});
  return {status};
+});
+
+const { validateAuditReport } = require('./scripts/developer-audit-validator.cjs');
+const AUDIT_PUBLISH_URL = 'https://us-central1-cmp0001-stracare.cloudfunctions.net/publishDeveloperAudit';
+const AUDIT_WRITER_EMAIL = 'github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com';
+const auditTokenVerifier = new OAuth2Client();
+
+// CI publishes only bounded repository diagnostic metadata. GitHub Actions must
+// present an audience-bound Google service-account identity token, verified here.
+// App accounts cannot call this endpoint with a Firebase login token.
+exports.publishDeveloperAudit = onRequest({
+  region:'us-central1', invoker:'public', timeoutSeconds:30, maxInstances:2
+}, async (request,response)=>{
+  response.set('Cache-Control','no-store');
+  if(request.method!=='POST'){response.set('Allow','POST').status(405).end();return;}
+  if(!String(request.get('content-type')||'').startsWith('application/json') ||
+     Buffer.byteLength(request.rawBody||'')>250000){response.status(413).json({error:'Invalid audit body'});return;}
+  const match=/^Bearer ([A-Za-z0-9._-]+)$/.exec(request.get('authorization')||'');
+  if(!match){response.status(401).json({error:'CI identity required'});return;}
+  try {
+    const ticket=await auditTokenVerifier.verifyIdToken({idToken:match[1],audience:AUDIT_PUBLISH_URL});
+    if(ticket.getPayload()?.email!==AUDIT_WRITER_EMAIL){
+      response.status(403).json({error:'Untrusted publisher'});return;
+    }
+  }catch{
+    response.status(401).json({error:'Invalid CI identity'});return;
+  }
+  let report;
+  try{report=validateAuditReport(request.body);}catch{
+    response.status(400).json({error:'Invalid audit report'});return;
+  }
+  try{
+    await careFirestore().collection('developer_audit_reports').doc(report.commit).set(report);
+    response.status(200).json({ok:true,commit:report.commit,received:report.findings.length});
+  }catch(error){
+    logger.error('Developer audit sync failed',{code:error?.code});
+    response.status(503).json({error:'Audit storage unavailable'});
+  }
 });

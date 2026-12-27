@@ -34,7 +34,7 @@ function renderPairs(id, values) {
 
 function renderWorkspace(data) {
     workspace = data;
-    byId("system-audit").hidden = data.role !== "developer";
+    byId('system-audit').hidden = data.canAudit !== true;
     root.querySelectorAll('[data-section]').forEach(section => {
         section.hidden = data.sections[section.dataset.section] !== true;
     });
@@ -328,7 +328,7 @@ function mountDateMigration() {
 try {
     renderWorkspace((await load()).data);
     byId('status').hidden = true;
-    void Promise.allSettled([refreshMetrics(), refreshApprovals()]);
+    void Promise.allSettled([refreshMetrics(), workspace?.isSuperAdmin ? refreshApprovals() : Promise.resolve()]);
 } catch (error) {
     put('status', error.code === 'functions/not-found'
         ? 'Deploy the Developer Workspace functions to enable this page.'
@@ -340,14 +340,14 @@ let latestAudit = null;
 let repositoryReport = null;
 const historyKey = () => 'care-audit-history-v1:' + (getAuth().currentUser?.uid || '');
 function restoreHistory(){try{auditHistory=JSON.parse(localStorage.getItem(historyKey())||'[]');if(!Array.isArray(auditHistory))auditHistory=[];}catch{auditHistory=[];}renderPairs('audit-history',auditHistory.map(x=>[String(x.at),String(x.available)+'/'+String(x.total)+' counts available']));}
-if(workspace?.role==='developer')restoreHistory();
+if(workspace?.canAudit===true)restoreHistory();
 const auditRun = byId('audit-run');
 auditRun.addEventListener('click', async () => {
- if(workspace?.role !== 'developer' || auditRun.disabled) return;
+ if(workspace?.canAudit !== true || auditRun.disabled) return;
  auditRun.disabled=true; put('audit-status','Checking authorized aggregate counts…');
  try {
   const {data} = await httpsCallable(functions,'getDeveloperSystemAudit',{timeout:60000})();
-  if(workspace?.role !== 'developer' || !root.isConnected) return;
+  if(workspace?.canAudit !== true || !root.isConnected) return;
   const resources=performance.getEntriesByType('resource');
   const nav=performance.getEntriesByType('navigation')[0];
   latestAudit={...data,performance:{resourceEntries:resources.length,observedTransferBytes:resources.reduce((n,r)=>n+(r.transferSize||0),0),navigationDurationMs:nav?.duration??null}};
@@ -363,7 +363,7 @@ auditRun.addEventListener('click', async () => {
  finally {auditRun.disabled=false;}
 });
 byId('audit-export').addEventListener('click',()=>{
- if(workspace?.role!=='developer'||(!latestAudit&&!repositoryReport))return;
+ if(workspace?.canAudit!==true||(!latestAudit&&!repositoryReport))return;
  const url=URL.createObjectURL(new Blob([JSON.stringify({live:latestAudit,repository:repositoryReport,runtime:readAuditMetrics()},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='care-system-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
@@ -371,7 +371,7 @@ byId('audit-export').addEventListener('click',()=>{
 function renderRuntime(){const m=readAuditMetrics();renderPairs('audit-runtime',Object.entries(m).map(([k,v])=>[k,String(v)]));}
 if(workspace?.role==='developer')renderRuntime();
 byId('audit-import').addEventListener('change',async e=>{
- if(workspace?.role!=='developer')return;
+ if(workspace?.canAudit!==true)return;
  try{
  const f=e.target.files[0];if(!f||f.size>5000000)throw Error();
  const r=JSON.parse(await f.text());
@@ -382,7 +382,7 @@ byId('audit-import').addEventListener('change',async e=>{
  }catch{put('audit-status','Invalid or oversized repository report.');}
 });
 byId('audit-csv').onclick=()=>{
- if(workspace?.role!=='developer')return;
+ if(workspace?.canAudit!==true)return;
  const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r\n]/,"'$&").replaceAll('"','""')+'"';
  const rows=[['Category','File or collection','Line','Result'],...(repositoryReport?.findings||[]).map(x=>[x.category,x.file,x.line,x.message]),...(latestAudit?.counts||[]).map(x=>['Collection',x.collection,'',x.count??'Unavailable'])];
  const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='care-audit.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -392,28 +392,34 @@ byId('audit-print').onclick=()=>{if(workspace?.role==='developer')window.print()
 let synced=null;
 let issueStates=new Map();
 function showSynced(){
- if(!synced||workspace?.role!=='developer')return;
+ if(!synced||workspace?.canAudit!==true)return;
  const severity=byId('audit-severity').value;
  const list=byId('audit-issues');list.replaceChildren();
- for(const issue of synced.findings.filter(x=>!severity||x.severity===severity)){
+ const needle=(byId('audit-search')?.value||'').trim().toLowerCase();
+ const status=byId('audit-status-filter')?.value||'';
+ const visible=synced.findings.filter(x=>(!severity||x.severity===severity)&&(!status||(issueStates.get(x.id)||'open')===status)&&(!needle||(x.file+' '+x.message+' '+x.category).toLowerCase().includes(needle)));
+ put('audit-summary',visible.length+' matching findings · '+synced.findings.length+' synchronized · '+synced.total+' total in CI artifact');
+ for(const issue of visible.slice(0,100)){
  const row=document.createElement('div');row.className='developer-audit-issue';
  const text=document.createElement('span');text.textContent=issue.severity+' · '+issue.file+':'+issue.line+' · '+issue.message;
- const select=document.createElement('select');select.setAttribute('aria-label','Issue status');
+ const select=document.createElement('select');select.setAttribute('aria-label','Issue status for '+issue.file+':'+issue.line);
  for(const state of ['open','reviewed','resolved']){const o=document.createElement('option');o.value=o.textContent=state;select.append(o);}
  select.value=issueStates.get(issue.id)||'open';
- select.onchange=async()=>{select.disabled=true;try{await httpsCallable(functions,'setDeveloperAuditIssue')({commit:synced.commit,id:issue.id,status:select.value});issueStates.set(issue.id,select.value);}catch{select.value=issueStates.get(issue.id)||'open';put('audit-status','Issue update failed.');}finally{select.disabled=false;}};
+ select.onchange=async()=>{const commit=synced.commit;select.disabled=true;try{await httpsCallable(functions,'setDeveloperAuditIssue')({commit,id:issue.id,status:select.value});issueStates.set(issue.id,select.value);}catch{select.value=issueStates.get(issue.id)||'open';put('audit-status','Issue update failed.');}finally{select.disabled=false;showSynced();}};
  row.append(text,select);list.append(row);
  }
 }
 async function syncAudit(){
- if(workspace?.role!=='developer'||!root.isConnected)return;
+ if(workspace?.canAudit!==true||!root.isConnected)return;
  const uid=getAuth().currentUser?.uid;
  try{const {data}=await httpsCallable(functions,'getDeveloperAuditHistory')();if(!root.isConnected||getAuth().currentUser?.uid!==uid)return;
  synced=data.latest;issueStates=new Map(data.issues.map(x=>[x.id,x.status]));
  renderPairs('audit-cloud-history',data.history.map(x=>[x.at,x.commit.slice(0,8)+' · '+x.total+' findings']));
- if(synced){repositoryReport=synced;byId('audit-export').disabled=false;put('audit-status','Synced '+synced.findings.length+' of '+synced.total+' findings');showSynced();}
+ if(synced){repositoryReport=synced;byId('audit-export').disabled=false;put('audit-status','Synced '+synced.findings.length+' of '+synced.total+' findings');showSynced();}else{byId('audit-issues').replaceChildren();put('audit-summary','No synchronized report yet. Download the CI artifact or refresh.');}
  }catch{put('audit-status','Cloud audit synchronization unavailable; manual import remains available.');}
 }
 byId('audit-sync').onclick=syncAudit;
 byId('audit-severity').onchange=showSynced;
+byId('audit-search').oninput=showSynced;
+byId('audit-status-filter').onchange=showSynced;
 if(workspace?.role==='developer')void syncAudit();

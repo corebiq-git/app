@@ -2,18 +2,30 @@ name: Care Admin system audit
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'p1/**'
       - '.github/workflows/care-admin-system-audit.yml'
+  workflow_run:
+    workflows: ["Care Admin p1 audit callable deployment"]
+    types: [completed]
 permissions:
   contents: read
   id-token: write
 jobs:
   scan:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      - name: Check revision for post-deployment sync
+        if: github.event_name == 'workflow_run'
+        run: |
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -23,15 +35,18 @@ jobs:
           name: system-audit
           path: system-audit.json
           retention-days: 30
-      - uses: google-github-actions/auth@v2
-        if: github.ref == 'refs/heads/main'
+      - name: Authenticate post-deployment CI publisher
+        if: github.event_name == 'workflow_run'
         id: audit-auth
+        uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
           service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
-          token_format: access_token
+          token_format: id_token
+          id_token_audience: https://us-central1-cmp0001-stracare.cloudfunctions.net/publishDeveloperAudit
+          id_token_include_email: true
       - name: Synchronize bounded audit metadata
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_run'
         env:
-          AUDIT_ACCESS_TOKEN: ${{ steps.audit-auth.outputs.access_token }}
+          AUDIT_ID_TOKEN: ${{ steps.audit-auth.outputs.id_token }}
         run: node p1/scripts/audit/sync-audit.cjs system-audit.json
