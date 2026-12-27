@@ -69,6 +69,7 @@
                 <option value="newest">ID: highest first</option><option value="oldest">Oldest First</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="amount-desc">Amount High–Low</option><option value="amount-asc">Amount Low–High</option>
             </select><span class="material-symbols-rounded">sort</span>
         </label>
+        <button type="button" class="btn-outline" onclick="window.showRecentTransactions()" title="View the last 30 days">Last 30 Days</button>
         <button type="button" class="clear-filters" onclick="window.clearTxnFilters()" title="Clear Filters" aria-label="Clear filters"><span class="material-symbols-rounded">filter_alt_off</span></button>
         <div class="txn-toolbar-actions">
             <button type="button" class="txn-add-btn" id="patientReconciliationPreview" onclick="window.previewHistoricalPatientLinks()">Admin reconciliation preview</button>
