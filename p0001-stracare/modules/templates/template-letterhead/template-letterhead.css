@@ -6,7 +6,7 @@
             --text-muted: #4B5563;
             --border: #E4E7EC;
             --bg-light: #F4F7FC;
-            --stamp-green: #007B5E;
+            --stamp-green: #254F79;
             
             /* Modern 50/50 horizontal split for the footer line */
             --brand-split-gradient: linear-gradient(110deg, #61913C 50%, #164683 50%);
@@ -238,7 +238,7 @@
         #letterhead-module .seal-box-payment {
             box-sizing: border-box; display: flex; width: 63.5mm; max-width: 100%; min-height: 0;
             aspect-ratio: 63.5 / 25.4; align-items: center; justify-content: center;
-            color: #C62828; font-family:var(--font-family); font-size: var(--font-size-clamp-11px-2p27vw-18px); font-weight: 800;
+            color: #007A59; font-family:var(--font-family); font-size: var(--font-size-clamp-11px-2p27vw-18px); font-weight: 800;
             letter-spacing: .05em; text-align: center; text-transform: uppercase; overflow-wrap: anywhere;
         }
         #letterhead-module .seal-box-signature {
@@ -336,3 +336,6 @@
 #letterhead-module .seal-box-sincerely .sincerely-signature-gap{height:14mm}
 #letterhead-module .seal-box-payment{font-size:var(--font-lg)}
 @media print{#letterhead-module .a4-canvas{transform:none!important}}
+
+/* Matching professional blue seals and green payment-received stamp. */
+#letterhead-module .seal-box-payment{color:#007A59!important;border-color:#007A59!important;}
