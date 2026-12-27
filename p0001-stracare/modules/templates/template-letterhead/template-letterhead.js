@@ -221,9 +221,9 @@ import { mountA4PagePreview } from '../../../js/a4-page-preview.mjs';
                 seal.className = 'seal-box-signature';
                 const image = document.createElement('img');
                 const signatureAssets = {
-                    signature: { src: '../../../assets/sign-shyn.png', label: 'Authorised signature (Shyn)' },
-                    thejaswi: { src: '../../../assets/sign-thejaswi.png', label: 'Thejaswi signature' },
-                    shyn: { src: '../../../assets/sign-shyn.png', label: 'Shyn signature' }
+                    signature: { src: new URL('../../../assets/sign-shyn.png', import.meta.url).href, label: 'Authorised signature (Shyn)' },
+                    thejaswi: { src: new URL('../../../assets/sign-thejaswi.png', import.meta.url).href, label: 'Thejaswi signature' },
+                    shyn: { src: new URL('../../../assets/sign-shyn.png', import.meta.url).href, label: 'Shyn signature' }
                 };
                 const signature = signatureAssets[sealType];
                 image.src = signature.src;
