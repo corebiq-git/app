@@ -255,9 +255,9 @@ import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloa
                 seal.className = 'seal-box-signature';
                 const image = document.createElement('img');
                 const signatureAssets = {
-                    signature: { src: '../../../assets/sign-shyn.png', label: 'Authorised signature' },
-                    thejaswi: { src: '../../../assets/sign-thejaswi.png', label: 'Thejaswi signature' },
-                    shyn: { src: '../../../assets/sign-shyn.png', label: 'Shyn signature' }
+                    signature: { src: new URL('../../../assets/sign-shyn.png', import.meta.url).href, label: 'Authorised signature' },
+                    thejaswi: { src: new URL('../../../assets/sign-thejaswi.png', import.meta.url).href, label: 'Thejaswi signature' },
+                    shyn: { src: new URL('../../../assets/sign-shyn.png', import.meta.url).href, label: 'Shyn signature' }
                 };
                 const signature = signatureAssets[sealType];
                 image.src = signature.src;
