@@ -1,0 +1,331 @@
+import {test,before,after} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {collection,query,where,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,writeBatch,runTransaction,Timestamp} from 'firebase/firestore';
+let env;
+before(async()=>{
+ env=await initializeTestEnvironment({projectId:'demo-stracare',firestore:{rules:readFileSync(new URL('./firestore.rules',import.meta.url),'utf8')}});
+ await env.clearFirestore();
+ await env.withSecurityRulesDisabled(async ctx=>{
+ const db=ctx.firestore();
+ for(const [id,data] of Object.entries({
+  'admin@example.test':{authUid:'admin',role:'admin'},
+  'attendance-only@example.test':{authUid:'attendance-only',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true}}},
+   'attendance-writer@example.test':{authUid:'attendance-writer',role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true,add:true,edit:true,delete:false}}},
+  'payroll-viewer@example.test':{authUid:'payroll-viewer',role:'user',branch:'A',modulePermissions:{'view-payroll':{view:true,add:true}}},
+  'leave-writer@example.test':{authUid:'leave-writer',role:'user',branch:'A',modulePermissions:{'view-attendance':{add:true,view:true}}},
+  'qa-auditor@example.test':{authUid:'qa-auditor',role:'user',branch:'A',modulePermissions:Object.fromEntries([
+   'view-patients','view-appointments','view-public-booking','view-staff','view-therapist','view-attendance','view-payroll','view-transaction','view-my-tasks','view-ledgers'
+  ].map(module=>[module,{view:true}]))},
+  'branch@example.test':{authUid:'branch',role:'user',branch:'A',modulePermissions:{
+   'view-patients':{view:true},
+   'view-transaction':{view:true,add:true,edit:true,delete:false}
+  }}
+ }))await setDoc(doc(db,'users',id),data);
+ const samples=JSON.parse(readFileSync(new URL('./qa-samples.json',import.meta.url),'utf8'));
+ for(const [collectionName,records] of Object.entries(samples.collections)) {
+  for(const [id,data] of Object.entries(records)) await setDoc(doc(db,collectionName,id),data);
+ }
+ await setDoc(doc(db,'branches','QA-BRN-2'),{name:'B',address:'Other QA branch'});
+ await setDoc(doc(db,'branches','BRN-0001'),{name:'A',address:'QA branch A'});
+ await setDoc(doc(db,'branches','BRN-0002'),{name:'B',address:'QA branch B'});
+  await setDoc(doc(db,'id_counters','daily_attendance'),{lastIssued:9000,updatedAt:Timestamp.fromDate(new Date('2026-12-01T00:00:00Z'))});
+ await setDoc(doc(db,'patients','p1'),{branch:'A',name:'Synthetic Patient',mobile:'1234567890'});
+ await setDoc(doc(db,'patients','p2'),{branch:'B'});
+ await setDoc(doc(db,'transactions','t1'),{branch:'A',type:'Sales',cashOut:100});
+ await setDoc(doc(db,'transactions','pay1'),{branch:'A',linkedPayrollId:'payroll1'});
+ });
+});
+after(async()=>{await env?.cleanup()});
+const admin=()=>env.authenticatedContext('admin',{email:'admin@example.test'}).firestore();
+const branch=()=>env.authenticatedContext('branch',{email:'branch@example.test'}).firestore();
+test('anonymous patient access denied',async()=>assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),'patients','p1'))));
+test('branch patient isolation',async()=>{await assertSucceeds(getDoc(doc(branch(),'patients','p1')));await assertFails(getDoc(doc(branch(),'patients','p2')))});
+test('branch access requires explicit module permissions',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'users','unconfigured@example.test'),{authUid:'unconfigured',role:'user',branch:'A'}));
+ const unconfigured=env.authenticatedContext('unconfigured',{email:'unconfigured@example.test'}).firestore();
+ await assertFails(getDoc(doc(unconfigured,'patients','p1')));
+});
+test('administrator cross branch read',async()=>assertSucceeds(getDoc(doc(admin(),'patients','p2'))));
+test('branch cannot change patient branch',async()=>assertFails(updateDoc(doc(branch(),'patients','p1'),{branch:'B'})));
+test('payroll linked transaction protected',async()=>assertFails(updateDoc(doc(admin(),'transactions','pay1'),{cashOut:999})));
+test('unaudited migration denied',async()=>assertFails(updateDoc(doc(admin(),'transactions','t1'),{patientId:'p1'})));
+test('atomic audited migration and immutable audit',async()=>{
+ const db=admin(),batch=writeBatch(db);
+ batch.update(doc(db,'transactions','t1'),{patientId:'p1',patientLinkReviewedAt:serverTimestamp(),patientLinkReviewedBy:'admin'});
+ batch.set(doc(db,'patient_link_audits','t1'),{patientId:'p1',reviewedAt:serverTimestamp(),reviewedBy:'admin'});
+ await assertSucceeds(batch.commit());
+ await assertFails(updateDoc(doc(db,'patient_link_audits','t1'),{patientId:'p2'}));
+ await assertFails(deleteDoc(doc(db,'patient_link_audits','t1')));
+ await assertFails(getDoc(doc(branch(),'patient_link_audits','t1')));
+});
+
+test('transaction master reassignment denied',async()=>{
+ await assertFails(updateDoc(doc(admin(),'transactions','t1'),{masterId:'other'}));
+ await assertFails(updateDoc(doc(branch(),'transactions','t1'),{masterId:'other'}));
+});
+test('anonymous transaction writes denied',async()=>assertFails(setDoc(doc(env.unauthenticatedContext().firestore(),'transactions','anon'),{branch:'A',cashIn:100})));
+test('branch cannot move transaction across branches',async()=>assertFails(updateDoc(doc(branch(),'transactions','t1'),{branch:'B'})));
+
+test('branch cannot create transaction for another branch',async()=>{
+ await assertFails(setDoc(doc(branch(),'transactions','cross-branch'),{branch:'B',type:'Receipt',cashIn:100,cashOut:0}));
+});
+test('branch cannot read another branch transaction',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'transactions','branch-b'),{branch:'B',type:'Receipt',cashIn:100,cashOut:0}));
+ await assertFails(getDoc(doc(branch(),'transactions','branch-b')));
+ await assertSucceeds(getDoc(doc(admin(),'transactions','branch-b')));
+});
+test('branch cannot delete transactions',async()=>{
+ await assertFails(deleteDoc(doc(branch(),'transactions','t1')));
+});
+test('administrator cannot delete payroll linked transaction',async()=>{
+ await assertFails(deleteDoc(doc(admin(),'transactions','pay1')));
+});
+test('branch cannot forge payroll linked transaction',async()=>{
+ await assertFails(setDoc(doc(branch(),'transactions','forged-payroll'),{branch:'A',linkedPayrollId:'payroll1',type:'Payment',cashIn:0,cashOut:100}));
+});
+
+test('invalid transaction amounts denied',async()=>{
+ const db=admin();
+ for(const [i,amount] of [-1,'100',null,Infinity].entries()){
+  await assertFails(setDoc(doc(db,'transactions','invalid-'+i),{branch:'A',type:'Receipt',cashIn:amount,cashOut:0}));
+ }
+ await assertFails(updateDoc(doc(db,'transactions','t1'),{cashOut:-1}));
+ await assertSucceeds(setDoc(doc(db,'transactions','valid-amount'),{branch:'A',type:'Receipt',cashIn:100.25,cashOut:0}));
+});
+
+test('transaction amount limits and branch update validation',async()=>{
+ const a=admin(), b=branch();
+ await assertFails(setDoc(doc(a,'transactions','over-limit'),{branch:'A',type:'Receipt',cashIn:90071992547410,cashOut:0}));
+ await assertFails(setDoc(doc(b,'transactions','branch-invalid-amount'),{branch:'A',type:'Payment',cashIn:0,cashOut:-100}));
+ await assertSucceeds(setDoc(doc(b,'transactions','branch-valid-amount'),{branch:'A',type:'Receipt',cashIn:25.50,cashOut:0}));
+ await assertFails(updateDoc(doc(b,'transactions','branch-valid-amount'),{cashIn:'25.50'}));
+ await assertFails(updateDoc(doc(b,'transactions','branch-valid-amount'),{cashOut:null}));
+ await assertSucceeds(updateDoc(doc(b,'transactions','branch-valid-amount'),{cashIn:30.25}));
+});
+test('transaction appointment link cannot be reassigned',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'transactions','apt-linked-test'),{branch:'A',linkedAptId:'apt1',cashIn:100,cashOut:0}));
+ await assertFails(updateDoc(doc(admin(),'transactions','apt-linked-test'),{linkedAptId:'apt2'}));
+ await assertFails(updateDoc(doc(branch(),'transactions','apt-linked-test'),{linkedAptId:''}));
+});
+
+const auditor=()=>env.authenticatedContext('qa-auditor',{email:'qa-auditor@example.test'}).firestore();
+
+const attendanceOnly=()=>env.authenticatedContext('attendance-only',{email:'attendance-only@example.test'}).firestore();
+test('attendance-only users can read their own branch staff and therapist directories',async()=>{
+  const db=attendanceOnly();
+  await assertSucceeds(getDoc(doc(db,'staff','QA-STA-1')));
+  await assertSucceeds(getDoc(doc(db,'therapists','QA-THE-1')));
+  await assertSucceeds(getDocs(query(collection(db,'staff'),where('branch','==','A'))));
+  await assertSucceeds(getDocs(query(collection(db,'therapists'),where('branch','==','A'))));
+});
+test('attendance-only users cannot read other branches or modify employee records',async()=>{
+  const db=attendanceOnly();
+  await assertFails(getDocs(collection(db,'staff')));
+  await assertFails(getDocs(collection(db,'therapists')));
+  await assertFails(getDocs(query(collection(db,'staff'),where('branch','==','B'))));
+  await assertFails(getDocs(query(collection(db,'therapists'),where('branch','==','B'))));
+  await assertFails(getDoc(doc(db,'staff','QA-OTHER-BRANCH')));
+  await assertFails(getDoc(doc(db,'therapists','QA-OTHER-BRANCH')));
+  await assertFails(updateDoc(doc(db,'staff','QA-STA-1'),{name:'Changed'}));
+  await assertFails(updateDoc(doc(db,'therapists','QA-THE-1'),{name:'Changed'}));
+});
+
+const isolatedCollections=['patients','appointments','booking_requests','staff','therapists','daily_attendance','leave_requests','payroll','transactions'];
+
+test('branches: administrator lists saved records, branch staff only their own branch',async()=>{
+ const a=admin(), b=branch();
+ await assertSucceeds(getDocs(collection(a,'branches')));
+ await assertSucceeds(getDocs(query(collection(b,'branches'),where('name','==','A'))));
+ await assertSucceeds(getDoc(doc(b,'branches','QA-BRN-1')));
+ await assertFails(getDoc(doc(b,'branches','QA-BRN-2')));
+ await assertFails(getDocs(collection(b,'branches')));
+ await assertFails(getDocs(query(collection(b,'branches'),where('name','==','B'))));
+ await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(),'branches')));
+});
+
+test('branches: direct creation/deletion blocked; admin edit succeeds, staff edit denied',async()=>{
+ const a=admin(), b=branch();
+ await assertFails(setDoc(doc(a,'branches','UNLICENSED-NEW'),{name:'C',address:'No'}));
+ await assertFails(deleteDoc(doc(a,'branches','QA-BRN-1')));
+ await assertFails(updateDoc(doc(b,'branches','QA-BRN-1'),{address:'Changed'}));
+ await assertFails(updateDoc(doc(a,'branches','QA-BRN-1'),{name:'Renamed'}));
+ await assertSucceeds(updateDoc(doc(a,'branches','QA-BRN-1'),{address:'QA-only, updated'}));
+});
+
+test('all branch-scoped clinical and accounting collections deny unscoped and cross-branch lists',async()=>{
+ const a=admin(), b=auditor();
+ for(const collectionName of isolatedCollections){
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await setDoc(doc(ctx.firestore(),collectionName,'QA-OTHER-BRANCH'),{branch:'B',name:'Not visible to branch A'});
+  });
+  await assertSucceeds(getDocs(query(collection(b,collectionName),where('branch','==','A'))));
+  await assertFails(getDocs(collection(b,collectionName)));
+  await assertFails(getDocs(query(collection(b,collectionName),where('branch','==','B'))));
+  await assertFails(getDoc(doc(b,collectionName,'QA-OTHER-BRANCH')));
+  await assertSucceeds(getDocs(collection(a,collectionName)));
+ }
+});
+
+test('tasks: owner-scoped queries work and whole-collection reads fail for branch staff',async()=>{
+ const b=auditor();
+ await assertSucceeds(getDocs(query(collection(b,'tasks'),where('ownerUid','==','qa-auditor'))));
+ await assertFails(getDocs(collection(b,'tasks')));
+});
+
+test('forged or mismatched profile UID cannot view saved branches',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(doc(ctx.firestore(),'users','qa-mismatch@example.test'),{authUid:'other-uid',role:'admin'});
+ });
+ const mismatch=env.authenticatedContext('not-matching',{email:'qa-mismatch@example.test'}).firestore();
+ await assertFails(getDocs(collection(mismatch,'branches')));
+});
+
+test('legacy active licence requires server timestamp before branch reads are permitted',async()=>{
+ const ref=doc(admin(),'settings','licence');
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(doc(ctx.firestore(),'settings','licence'),{validUntil:'2099-12-31'});
+ });
+ try {
+  await assertFails(getDocs(collection(admin(),'branches')));
+  await assertFails(getDocs(query(collection(auditor(),'branches'),where('name','==','A'))));
+  // The getCareAccess callable repairs this field using Admin SDK for active
+  // legacy licences; these assertions cover the exact Firestore rule boundary.
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await updateDoc(doc(ctx.firestore(),'settings','licence'),{
+    validUntilAt:Timestamp.fromDate(new Date('2099-12-31T18:29:59.999Z'))
+   });
+  });
+  await assertSucceeds(getDocs(collection(admin(),'branches')));
+  await assertSucceeds(getDocs(query(collection(auditor(),'branches'),where('name','==','A'))));
+ } finally {
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await deleteDoc(doc(ctx.firestore(),'settings','licence'));
+  });
+ }
+});
+
+test('expired licence denies saved-branch reads without weakening access rules',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(doc(ctx.firestore(),'settings','licence'),{
+   validUntil:'2020-01-01',validUntilAt:Timestamp.fromDate(new Date('2020-01-01T18:29:59.999Z'))
+  });
+ });
+ try {
+  await assertFails(getDocs(collection(admin(),'branches')));
+  await assertFails(getDocs(query(collection(auditor(),'branches'),where('name','==','A'))));
+ } finally {
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await deleteDoc(doc(ctx.firestore(),'settings','licence'));
+  });
+ }
+});
+
+test('payroll: staff cannot approve or mark paid; admin approval requires audit fields',async()=>{
+ const id='QA-PAYROLL-APPROVAL';
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'payroll',id),{id,branch:'A',status:'Draft',netPaise:1550000,masterId:''}));
+ const a=admin(), b=auditor();
+ await assertFails(updateDoc(doc(b,'payroll',id),{status:'Approved',approvedAt:serverTimestamp(),approvedBy:'qa-auditor',masterId:'QA-MASTER'}));
+ await assertFails(updateDoc(doc(a,'payroll',id),{status:'Approved'}));
+ await assertSucceeds(updateDoc(doc(a,'payroll',id),{status:'Approved',approvedAt:serverTimestamp(),approvedBy:'admin',masterId:'QA-MASTER'}));
+ await assertFails(updateDoc(doc(a,'payroll',id),{status:'Paid',paidAt:serverTimestamp(),paidBy:'admin',paymentMode:'Cash',paymentTransactionId:'QA-MISSING'}));
+});
+test('payroll: approval cannot silently alter net salary',async()=>{
+ const id='QA-PAYROLL-TAMPER';
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'payroll',id),{id,branch:'A',status:'Draft',netPaise:1550000,masterId:''}));
+ await assertFails(updateDoc(doc(admin(),'payroll',id),{status:'Approved',approvedAt:serverTimestamp(),approvedBy:'admin',masterId:'QA-MASTER',netPaise:1}));
+});
+
+test('administrator can edit draft payroll but cannot delete finalized payroll',async()=>{
+ const db=admin();
+ await env.withSecurityRulesDisabled(async ctx=>{
+  for(const status of ['Draft','Approved','Paid','Reversed','Cancelled']){
+   const id='QA-PROTECT-'+status;
+   await setDoc(doc(ctx.firestore(),'payroll',id),{id,branch:'A',status,netPaise:10000,dailyWagePaise:10000});
+   await setDoc(doc(ctx.firestore(),'payroll_keys',id),{payrollId:id,branch:'A'});
+  }
+ });
+ await assertSucceeds(updateDoc(doc(db,'payroll','QA-PROTECT-Draft'),{dailyWagePaise:12000,netPaise:12000,updatedAt:serverTimestamp()}));
+ for(const status of ['Approved','Paid','Reversed','Cancelled']){
+  await assertFails(deleteDoc(doc(db,'payroll','QA-PROTECT-'+status)));
+  await assertFails(deleteDoc(doc(db,'payroll_keys','QA-PROTECT-'+status)));
+ }
+ const batch=writeBatch(db);
+ batch.delete(doc(db,'payroll_keys','QA-PROTECT-Draft'));
+ batch.delete(doc(db,'payroll','QA-PROTECT-Draft'));
+ await assertSucceeds(batch.commit());
+});
+
+test('branch-scoped leave requests may include a verified permanent branch ID',async()=>{
+ const db=env.authenticatedContext('leave-writer',{email:'leave-writer@example.test'}).firestore();
+ const create=(id,branchId,branch='A')=>setDoc(doc(db,'leave_requests',id),{
+   leaveId:id,date:'2026-12-26',empId:'QA-STA-1',empName:'QA Staff Member',
+   empType:'staff',branch,branchId,reason:'Test leave request',status:'Pending',createdAt:serverTimestamp()
+ });
+ await assertSucceeds(create('LEV-9001','BRN-0001'));
+ await assertFails(create('LEV-9002','BRN-0002'));
+ await assertFails(create('LEV-9003','BRN-9999'));
+ await assertFails(create('LEV-9004','BRN-0001','B'));
+});
+
+const attendanceWriter=()=>env.authenticatedContext('attendance-writer',{email:'attendance-writer@example.test'}).firestore();
+test('branch attendance writer can read same-day records and reserve an ID with role-scoped permissions',async()=>{
+ const db=attendanceWriter();
+ await assertSucceeds(getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==','2026-12-27'))));
+ await assertFails(getDocs(collection(db,'daily_attendance')));
+ const attendanceId=await assertSucceeds(runTransaction(db,async tx=>{
+   const counterRef=doc(db,'id_counters','daily_attendance');
+   const counter=await tx.get(counterRef);
+   const next=Number(counter.data().lastIssued)+1;
+   const id='ATT-'+String(next).padStart(4,'0');
+   const target=doc(db,'daily_attendance',id);
+   const existing=await tx.get(target);
+   if(existing.exists())throw Error('Synthetic test ID collision');
+   tx.update(counterRef,{lastIssued:next,updatedAt:serverTimestamp()});
+   return id;
+ }));
+ await assertSucceeds(setDoc(doc(db,'daily_attendance',attendanceId),{
+   id:attendanceId,date:'2026-12-27',empId:'QA-STA-1',empName:'QA Staff Member',
+   empType:'Staff',branch:'A',branchId:'BRN-0001',status:'Present',notes:'',
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+ }));
+ await assertSucceeds(updateDoc(doc(db,'daily_attendance',attendanceId),{status:'Half-Day',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(db,'daily_attendance',attendanceId),{branch:'B',branchId:'BRN-0002'}));
+ await assertFails(deleteDoc(doc(db,'daily_attendance',attendanceId)));
+});
+
+test('attendance view-only branch account cannot create or reserve IDs',async()=>{
+ const db=attendanceOnly();
+ await assertSucceeds(getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==','2026-12-27'))));
+ await assertFails(getDoc(doc(db,'id_counters','daily_attendance')));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9989'),{
+   id:'ATT-9989',date:'2026-12-27',empId:'QA-STA-1',
+   empName:'QA Staff Member',empType:'Staff',branch:'A',branchId:'BRN-0001',
+   status:'Present',notes:''
+ }));
+});
+
+test('attendance writer cannot post another branch or use a mismatched registered branch ID',async()=>{
+ const db=attendanceWriter();
+ const record={date:'2026-12-27',empId:'QA-STA-1',empName:'QA Staff Member',
+   empType:'Staff',branch:'A',branchId:'BRN-0001',status:'Present',notes:''};
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9990'),{...record,branch:'B',branchId:'BRN-0002'}));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9991'),{...record,branchId:'BRN-0002'}));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-9992'),{...record,branchId:'BRN-9999'}));
+});
+
+
+const payrollViewer=()=>env.authenticatedContext('payroll-viewer',{email:'payroll-viewer@example.test'}).firestore();
+test('branch payroll viewers can read own-branch staff, therapists and attendance but cannot read other branches',async()=>{
+ const db=payrollViewer();
+ for(const collectionName of ['staff','therapists','daily_attendance']){
+   await assertSucceeds(getDocs(query(collection(db,collectionName),where('branch','==','A'))));
+   await assertFails(getDocs(collection(db,collectionName)));
+   await assertFails(getDocs(query(collection(db,collectionName),where('branch','==','B'))));
+ }
+ await assertSucceeds(getDoc(doc(db,'staff','QA-STA-1')));
+ await assertSucceeds(getDoc(doc(db,'therapists','QA-THE-1')));
+ await assertFails(getDoc(doc(db,'staff','QA-OTHER-BRANCH')));
+ await assertFails(getDoc(doc(db,'therapists','QA-OTHER-BRANCH')));
+ await assertFails(setDoc(doc(db,'daily_attendance','ATT-NO-WRITE'),{branch:'A',date:'2026-12-27',status:'Present'}));
+});

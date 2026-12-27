@@ -1,0 +1,102 @@
+#ledger-master-module .lm-card {
+    overflow: hidden;
+    background: var(--surface);
+}
+
+#ledger-master-module :is(.lm-card-head, .lm-dialog-head) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--care-line);
+}
+
+#ledger-master-module .page-title-icon { flex: 0 0 auto; }
+#ledger-master-module .lm-card-copy { flex: 1; min-width: 0; }
+#ledger-master-module h2 { margin: 0; font-size: var(--font-form-title); }
+
+#ledger-master-module :is(.lm-card-copy p, .lm-record-meta, .lm-status) {
+    color: var(--muted);
+    font-size: var(--font-sm);
+    line-height: var(--line-normal);
+}
+
+#ledger-master-module .lm-card-copy p { margin: var(--space-xs) 0 0; }
+#ledger-master-module .lm-status { margin: 0; padding: var(--space-md) var(--space-lg); }
+#ledger-master-module .lm-status:empty { display: none; }
+#ledger-master-module .lm-list { margin: 0; padding: 0; list-style: none; }
+
+#ledger-master-module .lm-record {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-lg);
+    overflow-wrap: anywhere;
+}
+
+#ledger-master-module .lm-record + .lm-record { border-top: 1px solid var(--care-line); }
+#ledger-master-module .lm-record-name { color: var(--text); font-size: var(--font-base); }
+
+#ledger-master-module .lm-dialog {
+    box-sizing: border-box;
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--care-line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+#ledger-master-module .lm-dialog::backdrop { background: rgb(22 23 21 / 42%); }
+#ledger-master-module .lm-close { margin-inline-start: auto; padding: 0; width: var(--button-height); }
+
+#ledger-master-module .lm-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    padding: var(--space-lg);
+}
+
+#ledger-master-module .lm-fields label {
+    display: grid;
+    gap: var(--space-xs);
+    min-width: 0;
+    font-size: var(--font-label);
+    font-weight: var(--weight-medium);
+}
+
+#ledger-master-module .lm-fields .form-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--input-height);
+    padding: 0 var(--space-md);
+    border: 1px solid var(--care-line);
+    border-radius: var(--radius-input);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--font-input);
+}
+
+#ledger-master-module .lm-fields input[readonly] {
+    background: var(--surface-soft);
+    color: var(--muted);
+}
+
+#ledger-master-module .lm-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--care-line);
+}
+
+#ledger-master-module .lm-dialog-actions button:disabled { opacity: .6; cursor: wait; }
+
+@media (max-width: 480px) {
+    #ledger-master-module .lm-fields { grid-template-columns: minmax(0, 1fr); }
+    #ledger-master-module .lm-card-head { flex-wrap: wrap; }
+}

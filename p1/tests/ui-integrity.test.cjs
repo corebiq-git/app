@@ -1,0 +1,198 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const ROOT=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(ROOT,p),'utf8');
+const exists=p=>fs.existsSync(path.join(ROOT,p));
+function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
+  const p=path.join(dir,e.name);return e.isDirectory()?walk(p):[p];
+});}
+test('startup remains a full app, not a blank loading document',()=>{
+ const s=read('index.html');
+ for(const id of ['care-startup','app-container','main-content','header-container','bottomnav-container','view-dashboard'])
+   assert.ok(s.includes('id="'+id+'"'),'Missing app section: '+id);
+ for(const p of ['js/care-loader.js','js/index.js','css/corebiq.css','css/index.css','css/care-loader.css'])
+   assert.ok(s.includes(p),'Missing app dependency: '+p);
+ assert.equal((s.match(/id="care-startup"/g)||[]).length,1);
+ assert.equal((s.match(/class="care-loading care-startup-refresh-loader"/g)||[]).length,1);
+ assert.ok(s.includes('assets/sidebar-brand.webp')&&s.includes('assets/app-icon.png'));
+});
+test('all local HTML assets exist',()=>{
+ for(const name of ['index.html','login.html']){
+  const refs=[...read(name).matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
+  for(const ref of refs){
+   if(/^(https?:|mailto:|tel:|data:|#|\/\/)/i.test(ref))continue;
+   const p=ref.split(/[?#]/)[0].replace(/^\.\//,'');
+   assert.ok(exists(p),name+' missing '+ref);
+  }
+ }
+});
+test('offline files exist and app refresh clears the matching scoped cache',()=>{
+ const sw=read('sw.js');
+ assert.ok(sw.includes('const CACHE_PREFIX = '+String.fromCharCode(96)+'stracare:'+'$'+'{self.registration.scope}:'+String.fromCharCode(96)));
+ const start=sw.indexOf('const CORE = [');
+ assert.ok(start>=0);
+ const core=sw.slice(start,sw.indexOf('];',start));
+ const refs=[...core.matchAll(/"(\.\/[^"]*)"/g)].map(m=>m[1]);
+ assert.ok(refs.length>35);
+ for(const ref of refs)if(ref!=='./')assert.ok(exists(ref.slice(2).split('?')[0]),'Missing offline '+ref);
+ assert.ok(refs.includes('./css/care-ui-standards.css'));
+ assert.ok(read('js/index.js').includes("prefix='stracare:'+scope+':'"));
+});
+test('every registered module exists and unavailable services stay hidden',()=>{
+ const routes=[...read('js/app-metadata.js').matchAll(/'(view-[^']+)':\s*'([^']+)'/g)];
+ assert.ok(routes.length>=25);
+ for(const route of routes)assert.ok(exists(route[2]),'Missing module: '+route[1]+' -> '+route[2]);
+ const nav=read('components/sidebar.html');
+ const code=read('js/index.js');
+ for(const blocked of ['view-corebiq-ai','view-razorpay']){
+   assert.ok(!nav.includes('data-target="'+blocked+'"'),'Unconfigured integration still in sidebar: '+blocked);
+   assert.ok(!routes.some(m=>m[1]===blocked),'Unconfigured integration mapped: '+blocked);
+   assert.ok(code.includes("'"+blocked+"'"),'Unconfigured navigation not guarded: '+blocked);
+ }
+ assert.ok(code.includes("if (targetId === 'view-calc')"),'Calculator special route must remain functional');
+});
+test('authentication and shared design tokens remain present',()=>{
+ const html=read('login.html'),js=read('js/sign-in.js');
+ for(const id of ['loginEmail','loginPassword','rememberMe','login-form','reset-form','resetEmail','access-panel','toggle-login-password'])
+   assert.ok(html.includes('id="'+id+'"'),'Missing authentication control '+id);
+ assert.match(html,/class="auth-methods"[^>]*hidden/);
+ for(const name of ['signInWithEmailAndPassword','sendPasswordResetEmail','browserLocalPersistence','browserSessionPersistence','resolveCareAccess'])
+   assert.ok(js.includes(name),'Missing authentication integration '+name);
+ const core=read('css/corebiq.css'),ui=read('css/care-ui-standards.css'),auth=read('css/sign-in.css');
+ assert.ok(core.includes('care-ui-standards.css'));
+ for(const k of ['--care-ui-primary','--care-ui-success','--care-ui-radius','--care-ui-border'])assert.ok(ui.includes(k));
+ for(const c of ['.auth-input','.auth-submit','.remember-option','.password-toggle','.sign-in-footer'])assert.ok(auth.includes(c));
+ assert.ok(auth.length<15000,'Duplicated auth CSS has returned');
+});
+test('public bookings have bounded submission and stable database configuration',()=>{
+ const booking=read('modules/crm/public-booking/public-booking.js');
+ assert.match(booking,/createPublicBooking',\s*\{\s*timeout:\s*25000\s*\}/);
+ assert.match(booking,/getPublicBranches',\s*\{\s*timeout:\s*15000\s*\}/);
+ assert.ok(booking.includes('finally'));
+ assert.equal(JSON.parse(read('firebase.json')).firestore[0].database,'cmdb-p0001-stracare');
+ assert.ok(read('js/firebase-config.js').includes('getFirestore(app, "cmdb-p0001-stracare")'));
+});
+test('client-side JavaScript parses throughout all app modules',()=>{
+ const candidates=[...walk(path.join(ROOT,'js')),...walk(path.join(ROOT,'modules')),path.join(ROOT,'sw.js')]
+   .filter(p=>/\.(?:js|mjs|cjs)$/.test(p));
+ assert.ok(candidates.length>=40);
+ for(const p of candidates){
+  try{execFileSync(process.execPath,['--check',p],{stdio:'pipe',timeout:10000});}
+  catch(e){assert.fail(path.relative(ROOT,p)+': '+String(e.stderr||e.message).slice(0,1200));}
+ }
+});
+
+
+test('appointment billing linkage preserves atomic writes and avoids duplicate ledger reads',()=>{
+ const appointments=read('modules/crm/appointments/appointments.js');
+ const transactions=read('modules/accounts/transaction/transaction.js');
+ const ledger=read('js/ledger-master-service.js');
+ const reads=read('js/firebase-reads.js');
+ assert.ok(appointments.includes("linkedAptId:aptId"),'automatic billing must retain appointment references');
+ assert.ok(appointments.includes("autoSaleTransactionId")&&appointments.includes("autoReceiptTransactionId"),
+   'appointment billing slots must retain stable document IDs');
+ assert.ok(appointments.includes("await runTransaction(db,async tx=>"),'linked billing requires atomic Firestore writes');
+ assert.ok(appointments.includes("if(saleCount>1||receiptCount>1)"),'duplicate linked transaction detection missing');
+ assert.ok(transactions.includes("if (stored.linkedPayrollId || stored.linkedAptId)"),
+   'direct transaction editing must reject linked accounting entries');
+ assert.ok(ledger.includes("export async function ensureLedgerMaster"),'patient ledger verification missing');
+ assert.ok(appointments.includes("const appointmentMasterId = window.currentUser?.role==='admin'"),
+   'do not repeat patient ledger reads after a verified masterId');
+ assert.ok(!appointments.includes("tryLedgerMaster('patients',savedPatientId,pdata.name)"),
+   'patient ledger link is read twice in appointment save');
+ assert.ok(appointments.includes("const result=await syncAppointmentTransactions(aptId,payload);"),
+   'linked transaction sync must finish before invalidation');
+ assert.ok(!appointments.includes("finally{window.dispatchEvent(new Event('care:transactions-changed'))}"),
+   'failed billing must not broadcast a successful write');
+ assert.ok(transactions.includes("adminBranchesSnapshot ??= await readBranches(true)"),
+   'transaction filters must reuse a branch directory snapshot');
+ assert.ok(reads.includes('const DIRECTORY_TTL = 30000'),'missing short-lived branch directory caching');
+ assert.ok(!/\bonSnapshot\s*\(/.test(appointments)&&!/\bonSnapshot\s*\(/.test(transactions),
+   'unexpected continuous Firestore listeners in appointment/transaction modules');
+});
+
+test('CSV appointment import reports billing failures without false success',()=>{
+ const appointments=read('modules/crm/appointments/appointments.js');
+ const section=appointments.slice(appointments.indexOf('window.importAppointmentsCSV=async file=>'),appointments.indexOf('window.exportAppointmentsCSV='));
+ assert.ok(section.includes('const linkedPayload={...payload,patientId,masterId}'),
+   'CSV imported billing must retain verified patient and ledger master IDs');
+ assert.ok(section.includes('ensureLedgerMaster(')&&section.includes('lookupPatientLedgerMaster('),
+   'CSV billing must verify a patient ledger before posting linked transactions');
+ assert.ok(section.includes('billingPending.push('),'billing failures must be reported');
+ assert.ok(section.includes('Fully imported: '),'partially billed rows must not count as fully imported');
+ assert.ok(section.includes('if(importedIds.length)'),'saved appointments must update the import result even if billing is pending');
+ assert.ok(!section.includes('try{await window.syncTransactions(appointmentId,payload)}catch(tx){console.error(tx)}'),
+   'silent CSV billing failures are prohibited');
+});
+
+test('attendance branch saves use day-scoped queries and permission-specific feedback',()=>{
+ const source=read('modules/hr/attendance/attendance.js');
+ const start=source.indexOf('async function getAttendanceForDate(date, branch)');
+ assert.ok(start>0,'missing day-scoped attendance reader');
+ const day=source.slice(start,source.indexOf('function canWriteAttendance(action)',start));
+ assert.ok(day.includes("where('branch', '==', branch)")&&day.includes("where('date', '==', value)"),
+   'attendance date read must use equality filters for the active branch');
+ assert.ok(day.includes('legacyDateValues(dateKey, dateKey)'),'legacy attendance date formats must be checked for duplicate records');
+ const save=source.slice(source.indexOf('window.saveAttendance = async function()'),source.indexOf('window.editAtt = function'));
+ assert.ok(save.includes('getAttendanceForDate(date,branch)'),'attendance save must not scan the whole month');
+ assert.ok(!save.includes('getAttendanceMonth('),'attendance save still scans full month');
+ const dailyLog=source.slice(source.indexOf('window.loadAttendanceLog = async function()'),source.indexOf('window.filterAttTable = function'));
+ assert.ok(dailyLog.includes("period === 'today'")&&dailyLog.includes("getAttendanceForDate(todayString, isAdmin ? '' : currentUserBranch)"),
+   'today attendance view must use a day-scoped query rather than month-scoped reads');
+ assert.ok(save.includes('canWriteAttendance(attendanceAction)'),'attendance save must verify Add/Edit permission');
+ assert.ok(save.includes('attendanceSaveFailure(error)'),'attendance save must report specific backend failures');
+ const bulk=source.slice(source.indexOf('window.submitBulkAttendance = async function()'),source.indexOf('window.submitBulkAttendance = async function()')+7800);
+ assert.ok(bulk.includes('getAttendanceForDate(date, branch)'),'bulk attendance duplicate detection must read only the day');
+ assert.ok(bulk.includes("!canWriteAttendance('add')")&&bulk.includes("!canWriteAttendance('edit')"),
+   'bulk attendance must enforce both Add/Edit permission types');
+ const rules=read('firebase/firestore.rules');
+ assert.ok(rules.includes("modulePermission('view-attendance','add')"),
+   'branch attendance creation must require explicit permission');
+ assert.ok(rules.includes("modulePermission('view-attendance','edit')"),
+   'branch attendance updates must require explicit permission');
+ const html=read('modules/hr/attendance/attendance.html');
+ assert.match(html, /id="repairAttendanceCounterBtn"[^>]*hidden/,
+   'attendance ID repair must be hidden by default');
+ assert.ok(source.includes("if (!isAdmin || window.currentUser?.role !== 'admin')"),
+   'only an administrator may initialize attendance IDs');
+ assert.ok(source.includes("initializeMissingDocumentIdCounter(db, 'daily_attendance')"),
+   'admin repair must initialize only the attendance ID counter');
+});
+
+
+test('clinic critical modules stay connected and branch data reads remain scoped',()=>{
+ const index=read('js/index.js');
+ const calc=read('modules/tools/calc/calc.html');
+ assert.ok(index.includes('modules/tools/calc/calc.html'),'Calculator iframe route missing');
+ assert.ok(calc.includes('data-key="="')&&calc.includes('const calculate='),'Calculator arithmetic missing');
+ const attendance=read('modules/hr/payroll/payroll.js'),rules=read('firebase/firestore.rules');
+ assert.ok(attendance.includes("readEmployees(type,isAdmin,isAdmin?'':userBranch)"),'Payroll employees must be branch scoped');
+ assert.ok(rules.includes("modulePermission('view-payroll','view')"),'Payroll branch staff read-only permissions missing');
+ const data=read('modules/settings/backup/backup.js');
+ assert.ok(data.includes('where("name", "==", window.currentUser.branch)'),'Branch master export must query own registered name');
+ const ledger=read('js/ledger-view.js');
+ assert.ok(ledger.includes("elements.from.value = '';")&&ledger.includes("elements.to.value = '';"),'Cash and bank ledger must load history without forcing migration');
+ const appointments=read('modules/crm/appointments/appointments.js');
+ assert.ok(appointments.includes('window.showPreviousAppointments=')&&appointments.includes('window.editAppointment=async id=>'),'Appointment history and edit controls missing');
+ const transaction=read('modules/accounts/transaction/transaction.js');
+ assert.ok(transaction.includes('window.showRecentTransactions = function()'),'Recent transaction history missing');
+});
+test('document exports have functioning QR and correct seal/signature assets',()=>{
+ const invoice=read('modules/templates/template-invoice/template-invoice.js');
+ assert.ok(invoice.includes('qr.toDataURL')&&invoice.includes('await invoiceQrPromise'),'Invoice UPI QR must be embedded before print');
+ const qr=read('modules/accounts/qr/qr.js');
+ assert.ok(qr.includes('const qrSources = [')&&qr.includes('sidebar-brand.webp'),'Payment QR must tolerate a failed CDN/logo');
+ for(const section of ['template-report','template-letterhead']){
+    const dir='modules/templates/'+section+'/';
+    const javascript=read(dir+section+'.js');
+    assert.ok(javascript.includes("new URL('../../../assets/sign-shyn.png', import.meta.url).href"),'Signature URL must resolve from module script: '+section);
+    const css=read(dir+section+'.css');
+    assert.ok(css.includes('--stamp-green: #254F79')&&css.includes('#007A59'),'Document seal colors must be healthcare blue/green: '+section);
+ }
+ const exportHelper=read('js/a4-word-export.js');
+ assert.ok(exportHelper.includes('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/')&&exportHelper.includes('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/'),'A4 export library fallbacks missing');
+});

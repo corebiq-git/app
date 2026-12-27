@@ -1,0 +1,289 @@
+/* CARE ADMIN / authentication — single standardized stylesheet.
+   Shared brand tokens: css/care-ui-standards.css. No external images or gradients. */
+body.sign-in-page {
+  --auth-blue:var(--care-ui-primary,#1261A6);
+  --auth-blue-hover:var(--care-ui-primary-hover,#103B66);
+  --auth-green:var(--care-ui-success,#007A59);
+  --auth-ink:var(--care-ui-ink,#172B40);
+  --auth-muted:var(--care-ui-muted,#64748B);
+  --auth-border:var(--care-ui-border,#DBE3EC);
+  --auth-field-bg:var(--care-ui-field,#F8FAFC);
+  --auth-font:var(--care-ui-font,var(--font-family,"Inter",system-ui,sans-serif));
+  margin:0;
+  min-width:0;
+  min-height:100vh;
+  min-height:100dvh;
+  padding:0;
+  background:#fff;
+  background-image:none;
+  color:var(--auth-ink);
+  font-family:var(--auth-font);
+  -webkit-font-smoothing:antialiased;
+}
+.sign-in-page *, .sign-in-page *::before, .sign-in-page *::after {box-sizing:border-box}
+.sign-in-page [hidden] {display:none!important}
+.sign-in-page .sign-in-shell {
+  width:min(100% - 32px,440px);
+  min-height:100vh;
+  min-height:100dvh;
+  margin-inline:auto;
+  padding:max(28px,env(safe-area-inset-top,0px)) 0 max(18px,env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  background:#fff;
+}
+.sign-in-page .sign-in-welcome {margin:0 0 20px;padding:0 2px}
+.sign-in-page .sign-in-welcome h1 {
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  font-size:clamp(24px,5vw,31px);
+  line-height:1.22;
+  letter-spacing:-.025em;
+  font-weight:700;
+  color:var(--auth-ink);
+}
+.sign-in-page .welcome-eyebrow {
+  font-size:clamp(13px,3.5vw,15px);
+  font-weight:500;
+  line-height:1.5;
+  letter-spacing:0;
+  color:var(--auth-muted);
+}
+.sign-in-page .welcome-title {color:var(--auth-blue-hover);background:none;-webkit-text-fill-color:currentColor}
+.sign-in-page .sign-in-welcome p {
+  margin:9px 0 0;
+  color:var(--auth-muted);
+  font-size:14px;
+  line-height:1.6;
+}
+.sign-in-page .auth-card {
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+  padding:clamp(20px,5vw,30px);
+  border:1px solid var(--auth-border);
+  border-radius:4px;
+  background:#fff;
+  box-shadow:var(--care-ui-shadow,0 12px 36px rgba(10,37,82,.06));
+}
+.sign-in-page .auth-card::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:3px;
+  background:linear-gradient(to right,var(--auth-blue) 0 49%,#fff 49% 51%,var(--auth-green) 51% 100%);
+}
+.sign-in-page .auth-heading h2 {
+  margin:0 0 20px;
+  color:var(--auth-ink);
+  font-size:clamp(20px,5vw,24px);
+  line-height:1.25;
+  letter-spacing:-.02em;
+  font-weight:700;
+}
+.sign-in-page .auth-heading p,.sign-in-page .auth-hint {
+  margin:0 0 18px;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--auth-muted);
+}
+.sign-in-page .auth-field {
+  display:grid;
+  gap:7px;
+  min-width:0;
+  margin:0 0 16px;
+}
+.sign-in-page .auth-field-label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--auth-ink);
+  font-size:13px;
+  line-height:1.5;
+  font-weight:600;
+}
+.sign-in-page .auth-icon {
+  display:inline-block;
+  width:18px;
+  height:18px;
+  min-width:18px;
+  vertical-align:middle;
+  flex-shrink:0;
+}
+.sign-in-page .auth-field-label .auth-icon {color:var(--auth-muted)}
+.sign-in-page .auth-input {
+  display:block;
+  width:100%;
+  min-width:0;
+  height:48px;
+  padding:10px 14px;
+  margin:0;
+  border:1px solid var(--auth-border);
+  border-radius:4px;
+  outline:none;
+  background:var(--auth-field-bg);
+  color:var(--auth-ink);
+  font-family:inherit;
+  font-size:16px;
+  font-weight:400;
+  line-height:1.45;
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.sign-in-page .auth-input::placeholder {color:#94A3B8;opacity:1}
+.sign-in-page .auth-input:hover {border-color:#AFC0D0}
+.sign-in-page .auth-input:focus {
+  border-color:var(--auth-blue);
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(18,97,166,.10);
+}
+.sign-in-page .auth-input-wrap {position:relative;display:block;width:100%}
+.sign-in-page .auth-input.has-trailing {padding-right:50px}
+.sign-in-page .password-toggle {
+  position:absolute;
+  inset:0 0 0 auto;
+  display:grid;
+  place-items:center;
+  width:48px;
+  padding:0;
+  border:0;
+  border-radius:0 4px 4px 0;
+  background:transparent;
+  color:var(--auth-muted);
+  cursor:pointer;
+}
+.sign-in-page .password-toggle:hover {color:var(--auth-blue)}
+.sign-in-page .password-toggle .auth-icon {width:20px;height:20px}
+.sign-in-page .remember-option {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:fit-content;
+  max-width:100%;
+  min-height:28px;
+  margin:0 0 15px;
+  color:var(--auth-muted);
+  font-size:13px;
+  line-height:1.5;
+  font-weight:500;
+  cursor:pointer;
+}
+.sign-in-page .remember-option input {
+  width:17px;
+  height:17px;
+  margin:0;
+  accent-color:var(--auth-green);
+  cursor:pointer;
+}
+.sign-in-page .auth-submit {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-height:48px;
+  margin:0;
+  padding:12px 16px;
+  border:1px solid var(--auth-blue);
+  border-radius:4px;
+  background:var(--auth-blue);
+  color:#fff;
+  font:600 15px/1.4 var(--auth-font);
+  cursor:pointer;
+  transition:background-color .18s ease,transform .18s ease;
+}
+.sign-in-page .auth-submit:hover:not(:disabled) {background:var(--auth-blue-hover)}
+.sign-in-page .auth-submit:active:not(:disabled) {transform:scale(.99)}
+.sign-in-page .auth-submit:disabled {opacity:.65;cursor:wait}
+.sign-in-page .auth-options {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:14px 0 0;
+}
+.sign-in-page .auth-action,.sign-in-page .back-to-login {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:32px;
+  padding:3px 0;
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  color:var(--auth-blue);
+  font:600 13px/1.4 var(--auth-font);
+  text-decoration:none;
+  cursor:pointer;
+}
+.sign-in-page .auth-action:hover,.sign-in-page .back-to-login:hover {
+  text-decoration:underline;
+  text-underline-offset:3px;
+  color:var(--auth-blue-hover);
+}
+.sign-in-page .back-to-login {margin-top:16px}
+.sign-in-page .auth-feedback {
+  margin:16px 0 0;
+  padding:11px 13px;
+  border:1px solid #CCEADA;
+  border-radius:4px;
+  background:#EFF9F4;
+  color:var(--auth-green);
+  font-size:13px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.sign-in-page .auth-feedback.is-error {
+  border-color:#F1D6DB;
+  background:#FFF5F6;
+  color:#B42332;
+}
+.sign-in-page .auth-phone {display:flex;align-items:center;gap:8px}
+.sign-in-page .auth-phone > span {font-weight:600;color:var(--auth-blue)}
+.sign-in-page .auth-spaced {margin-top:15px}
+.sign-in-page .auth-methods {display:none!important}
+.sign-in-page :is(button,input):focus-visible {
+  outline:2px solid var(--auth-blue);
+  outline-offset:3px;
+}
+.sign-in-page .sign-in-footer {
+  margin-top:auto;
+  padding-top:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+}
+.sign-in-page .sign-in-footer a {display:block}
+.sign-in-page .sign-in-footer img,.sign-in-page .sign-in-footer .care-powered-brand {
+  display:block;
+  width:min(42vw,158px);
+  max-width:100%;
+  height:auto!important;
+  max-height:none;
+  object-fit:contain;
+}
+@media(max-width:480px) {
+  .sign-in-page .sign-in-shell {width:calc(100% - 32px);padding-top:max(22px,env(safe-area-inset-top,0px))}
+  .sign-in-page .auth-card {padding:23px 19px 21px}
+  .sign-in-page .sign-in-welcome {margin-bottom:22px}
+  .sign-in-page .sign-in-footer {padding-top:24px}
+}
+@media(max-height:530px) and (min-width:481px) {
+  .sign-in-page .sign-in-shell {width:min(100% - 48px,620px);padding-block:12px}
+  .sign-in-page .sign-in-welcome {margin-bottom:10px}
+  .sign-in-page .auth-card {padding:16px 22px}
+  .sign-in-page .auth-heading h2 {margin-bottom:12px}
+  .sign-in-page .sign-in-footer {padding-top:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .sign-in-page .auth-input,.sign-in-page .auth-submit {transition:none!important}
+}
