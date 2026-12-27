@@ -864,7 +864,6 @@ import { auth, db, app } from '../../../js/firebase-config.js';
                     'ledgers',
                     'patients',
                     'staff',
-                    'tasks',
                     'therapists',
                     'transactions',
                     'users'
@@ -1000,6 +999,11 @@ import { auth, db, app } from '../../../js/firebase-config.js';
                 for (const [collectionName, count] of Object.entries(manifest.collections)) {
                     if (!allowedCollections.has(collectionName) || !Number.isInteger(count) || count < 0) {
                         throw new Error(`The backup manifest contains an invalid collection: ${collectionName}.`);
+                    }
+                    if (collectionName === 'tasks') {
+                        skipped += count;
+                        skippedImportRecords.push({collection:collectionName,id:'*',reason:'Legacy cloud tasks excluded: My Tasks is device-local only'});
+                        continue;
                     }
                     const csvName = `${collectionName}.csv`;
                     const csvText = entries.get(csvName);

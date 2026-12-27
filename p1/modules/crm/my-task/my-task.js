@@ -9,7 +9,7 @@ import { auth } from '../../../js/firebase-config.js';
         let editingTaskId = null;
 
         function taskStorageKey() {
-            if (!activeUser?.uid) throw new Error('Sign in again to access your personal tasks.');
+            if (!activeUser?.uid || activeUser.uid !== auth.currentUser?.uid) throw new Error('Sign in again to access your personal tasks.');
             return `corebiq.myTasks.v1:${encodeURIComponent(activeUser.uid)}`;
         }
 
@@ -239,6 +239,8 @@ import { auth } from '../../../js/firebase-config.js';
                 updateSummary();
                 renderTasks();
             } catch (error) {
+                taskItems.clear();
+                updateSummary();
                 console.error('Unable to load local personal tasks:', error);
                 showMessage(`Could not load tasks: ${error.message}`, true);
             }
@@ -250,12 +252,10 @@ import { auth } from '../../../js/firebase-config.js';
                 return;
             }
             try {
-                const task = taskItems.get(taskId);
+                const task = readStoredTasks().find(item => item.id === taskId);
                 if (!task) throw new Error('Task is no longer available.');
-                taskItems.set(taskId, { ...task, ...changes });
-                writeStoredTasks(Array.from(taskItems.values()));
-                updateSummary();
-                renderTasks();
+                writeStoredTasks(readStoredTasks().map(item => item.id === taskId ? { ...task, ...changes } : item));
+                await loadTasks();
             } catch (error) {
                 console.error('Unable to update local task:', error);
                 window.alert(`Could not update task: ${error.message}`);
@@ -264,14 +264,14 @@ import { auth } from '../../../js/firebase-config.js';
         }
 
         async function removeTask(taskId) {
+            const owner = activeUser?.uid;
             const task = taskItems.get(taskId);
             if (!task || !await (window.careConfirm ?? window.confirm.bind(window))(`Delete "${task.title}"? This cannot be undone.`)) return;
 
             try {
-                taskItems.delete(taskId);
-                writeStoredTasks(Array.from(taskItems.values()));
-                updateSummary();
-                renderTasks();
+                if (!owner || owner !== activeUser?.uid || owner !== auth.currentUser?.uid) return;
+                writeStoredTasks(readStoredTasks().filter(item => item.id !== taskId));
+                await loadTasks();
             } catch (error) {
                 console.error('Unable to delete local task:', error);
                 window.alert(`Could not delete task: ${error.message}`);
@@ -303,13 +303,13 @@ import { auth } from '../../../js/firebase-config.js';
                     priority: document.getElementById('task-priority').value,
                     status: document.getElementById('task-status').value
                 };
+                const stored = readStoredTasks();
                 if (editingTaskId) {
-                    if (!taskItems.has(editingTaskId)) throw new Error('Task is no longer available.');
-                    taskItems.set(editingTaskId, payload);
+                    if (!stored.some(item => item.id === editingTaskId)) throw new Error('Task is no longer available.');
+                    writeStoredTasks(stored.map(item => item.id === editingTaskId ? payload : item));
                 } else {
-                    taskItems.set(payload.id, payload);
+                    writeStoredTasks([...stored, payload]);
                 }
-                writeStoredTasks(Array.from(taskItems.values()));
                 closeForm();
                 updateSummary();
                 await loadTasks();
@@ -329,6 +329,9 @@ import { auth } from '../../../js/firebase-config.js';
         document.getElementById('task-filter-status').addEventListener('change', renderTasks);
 
         onAuthStateChanged(auth, user => {
+            taskItems.clear();
+            closeForm();
+            updateSummary();
             if (!user) {
                 activeUser = null;
                 showMessage('Sign in to view your personal tasks.', true);

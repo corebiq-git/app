@@ -24,7 +24,7 @@
 <label class="qr-icon qr-select" title="Sort requests"><span class="material-symbols-rounded" aria-hidden="true">sort</span><select id="qrSavedSort" aria-label="Sort requests" onchange="window.renderSavedQR(true)"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Patient A–Z</option><option value="high">Highest amount</option><option value="low">Lowest amount</option></select></label>
 <details class="qr-more"><summary class="qr-icon" aria-label="More actions" title="More actions"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span></summary><div class="qr-menu"><button type="button" onclick="window.resetQRList()"><span class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>Clear filters</button><button type="button" onclick="window.renderSavedQR(true);this.closest('details').open=false"><span class="material-symbols-rounded" aria-hidden="true">refresh</span>Refresh</button><button type="button" id="qrPDF" disabled onclick="window.downloadQR('pdf');this.closest('details').open=false"><span class="material-symbols-rounded" aria-hidden="true">picture_as_pdf</span>Download selected PDF</button></div></details>
 </div>
-<section class="qr-saved-panel"><header class="qr-panel-head"><h3>Saved QR Requests</h3><span id="qrCount"></span></header><p class="qr-note">Saved on this device only. A QR request is not a payment confirmation.</p><div id="qrSavedList" aria-live="polite"></div><div class="qr-pages" id="qrPages" hidden><button type="button" class="qr-icon" aria-label="Previous requests" title="Previous requests" onclick="window.qrPage(-1)"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button><span id="qrPageLabel"></span><button type="button" class="qr-icon" aria-label="Next requests" title="Next requests" onclick="window.qrPage(1)"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button></div></section>
+<section class="qr-saved-panel"><header class="qr-panel-head"><h3>Saved QR Requests</h3><span id="qrCount"></span></header><p class="qr-note">Generated QR requests are saved automatically in this browser for your login. No cloud sync. A QR request is not a payment confirmation.</p><div id="qrSavedList" aria-live="polite"></div><div class="qr-pages" id="qrPages" hidden><button type="button" class="qr-icon" aria-label="Previous requests" title="Previous requests" onclick="window.qrPage(-1)"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button><span id="qrPageLabel"></span><button type="button" class="qr-icon" aria-label="Next requests" title="Next requests" onclick="window.qrPage(1)"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button></div></section>
 <dialog class="care-list-form-dialog qr-dialog" id="qrEditor" aria-labelledby="qrDialogTitle"><header class="care-list-form-header"><h2 id="qrDialogTitle">New UPI QR</h2><button type="button" class="qr-icon" aria-label="Close form" title="Close form" onclick="window.closeQRForm()"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></header><div class="care-list-form-body"><div class="grid-layout care-entry-form">
 <!-- LEFT: FORM -->
         <div class="modern-card">
@@ -97,7 +97,7 @@
         </div>
     </div></div></dialog>
 
-    <script type="module" src="./qr.js"></script>
+    <script type="module" src="./qr.js?v=20261228-local1"></script>
 </div>
 </body>
 </html>

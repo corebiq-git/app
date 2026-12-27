@@ -147,7 +147,7 @@ import { auth, db } from '../../../js/firebase-config.js';
         };
 
         // --- PREMIUM CANVAS GENERATION ---
-        window.generateUPIQR = async function() {
+        window.generateUPIQR = async function(persist = true) {
             const uid=auth.currentUser?.uid, editor=document.getElementById('qrEditor');
             if(!uid||!editor.open)return;
             if(document.getElementById('qrAmount').disabled)return alert('Please wait for pending dues.');
@@ -288,6 +288,10 @@ import { auth, db } from '../../../js/firebase-config.js';
                 display.getContext('2d').clearRect(0,0,display.width,display.height);display.getContext('2d').drawImage(cvs,0,0);
                 display.style.display='block';document.getElementById('preview-placeholder').style.display='none';
                 document.getElementById('qrActionButtons').style.display='grid';setExports(true);
+                if(persist){
+                    try { persistQR(generatedRequest); editingRequest=generatedRequest; window.renderSavedQR(true); }
+                    catch(error){alert('QR generated, but could not save on this device: '+error.message+'. Use Save QR to retry.');}
+                }
             }catch(err){if(active()){console.error(err);alert('Failed to generate QR. Please retry.');}}
             finally{if(version===generationVersion)document.getElementById('qrGenerate').disabled=false;}
         };
@@ -361,8 +365,9 @@ import { auth, db } from '../../../js/firebase-config.js';
         const validGenerated=()=>!!generatedRequest&&generatedOwner===auth.currentUser?.uid;
         function setExports(on){document.querySelectorAll('#view-qr .qr-hero-actions button,#upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=!on);if(el('qrPDF'))el('qrPDF').disabled=!on;}
         const qrKey=()=>{if(!auth.currentUser?.uid)throw Error('Sign in first');return 'stracare:qr:'+db.app.options.projectId+':'+auth.currentUser.uid;};
-        const readSaved=()=>{const data=JSON.parse(localStorage.getItem(qrKey())||'[]');return Array.isArray(data)?data:[];};
+        const readSaved=()=>{const data=JSON.parse(localStorage.getItem(qrKey())||'[]');if(!Array.isArray(data)||data.some(r=>!r||typeof r.id!=='string'))throw Error('Saved QR data has an invalid format');return data;};
         const writeSaved=records=>localStorage.setItem(qrKey(),JSON.stringify(records));
+        function persistQR(request){if(!validGenerated()||request!==generatedRequest)throw Error('Sign in again to save this QR');const records=readSaved(),index=records.findIndex(r=>r.id===request.id);if(index<0)records.unshift(request);else records[index]=request;writeSaved(records);}
         function node(tag,cls,text){const n=document.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n;}
         function action(label,icon,fn){const b=node('button','qr-icon');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.append(node('span','material-symbols-rounded',icon));b.onclick=fn;return b;}
         window.resetQRList=()=>{el('qrSavedSearch').value='';el('qrSavedFilter').value='all';el('qrSavedSort').value='new';document.querySelector('#upi-qr-module .qr-more').open=false;window.renderSavedQR(true);};
@@ -399,7 +404,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             resetPreview();editingRequest=record;el('qrAmount').disabled=false;el('qrAmount').placeholder='0.00';
             el('qrPatientSearch').value=record?.patientName==='Valued Patient'?'':record?.patientName||'';el('qrMobile').value=record?.mobile||'';el('qrAmount').value=record?.amount??'';
             el('qrNarration').value=record?.narration||'Clinic Payment';el('qrUpiId').value=record?.upi||el('qrUpiId').defaultValue;el('qrPayeeName').value=record?.payee||el('qrPayeeName').defaultValue;
-            el('qrDialogTitle').textContent=record?'Saved UPI QR':'New UPI QR';if(!el('qrEditor').open)el('qrEditor').showModal();if(record)window.generateUPIQR();
+            el('qrDialogTitle').textContent=record?'Saved UPI QR':'New UPI QR';if(!el('qrEditor').open)el('qrEditor').showModal();if(record)window.generateUPIQR(false);
         };
         window.closeQRForm=()=>{if(el('qrEditor')?.open)el('qrEditor').close();};
         el('qrEditor').addEventListener('close',()=>{
@@ -409,7 +414,7 @@ import { auth, db } from '../../../js/firebase-config.js';
         });
         window.saveGeneratedQR=()=>{
             if(!validGenerated())return alert('Generate a QR first.');
-            try{const records=readSaved(),index=records.findIndex(r=>r.id===generatedRequest.id);if(index<0)records.unshift(generatedRequest);else records[index]=generatedRequest;writeSaved(records);page=0;window.closeQRForm();alert('QR request saved on this device.');}
+            try{persistQR(generatedRequest);editingRequest=generatedRequest;page=0;window.closeQRForm();alert('QR request saved on this device.');}
             catch(e){alert('Unable to save QR request: '+e.message);}
         };
         el('qrEditor').addEventListener('input',event=>{if(event.target.matches('input'))resetPreview();});

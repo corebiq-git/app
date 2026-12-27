@@ -179,16 +179,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Personal tasks are device-local. Preserve legacy admin read access for recovery only.
     match /tasks/{taskId} {
-      allow get, list: if isAdmin() || (modulePermission('view-my-tasks','view') && resource.data.ownerUid == request.auth.uid);
-      allow create: if isAdmin()
-        || (modulePermission('view-my-tasks','add') && request.resource.data.ownerUid == request.auth.uid);
-      allow update: if isAdmin()
-        || (modulePermission('view-my-tasks','edit')
-          && resource.data.ownerUid == request.auth.uid
-          && request.resource.data.ownerUid == request.auth.uid);
-      allow delete: if isAdmin()
-        || (modulePermission('view-my-tasks','delete') && resource.data.ownerUid == request.auth.uid);
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
     }
 
     match /estimates/{document=**} {
