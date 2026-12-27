@@ -13,10 +13,10 @@
 </head>
 <body>
   <main class="usage-page">
-    <header class="care-module-card">
+    <header class="care-module-card" data-care-page-heading>
       <div>
         <h1>Firestore Usage</h1>
-        <p class="care-module-path"><a href="../../../index.html">Care</a> / Firestore Usage</p>
+        <p class="care-module-path"><a href="../../../index.html" onclick="if(window.switchView){event.preventDefault();window.switchView('view-dashboard');}">Care</a> / Firestore Usage</p>
       </div>
       <button class="care-module-add" id="refreshUsage" type="button" disabled>Refresh</button>
     </header>

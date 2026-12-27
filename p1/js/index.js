@@ -199,7 +199,7 @@ onAuthStateChanged(auth, async (user) => {
    ROLE VISIBILITY
 ------------------------------------------------------- */
 const privateDeveloperViews = new Set(['view-developer','view-updates','view-licenceinfo','view-usage']);
-const developerViews = new Set(['view-developer', 'view-privacy', 'view-licenceinfo']);
+const developerViews = new Set(['view-developer', 'view-privacy', 'view-licenceinfo', 'view-usage']);
 
 window.canCarePerformAction = function(moduleId, action) {
     if (unavailableCareViews.has(moduleId)) return false;

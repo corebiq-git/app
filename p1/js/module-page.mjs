@@ -107,6 +107,7 @@ const inlineResets = {
 };
 const titleOverrides = {
     'view-developer': 'Developer Workspace',
+    'view-usage': 'Firestore Usage',
     'view-invoice': 'Invoice',
     'view-calender': 'Calendar',
     'view-corebiq-ai': 'BIQ AI',

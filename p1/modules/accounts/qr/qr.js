@@ -392,6 +392,9 @@ import { auth, db } from '../../../js/firebase-config.js';
             generatedRequest=null;
             for(const id of ['qrPatientSearch','qrMobile','qrAmount'])document.getElementById(id).value='';
             document.getElementById('qrEditor').hidden=false;
+            if (window.matchMedia('(max-width: 768px)').matches && document.getElementById('view-qr')?.classList.contains('active')) {
+                document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'auto' });
+            }
             document.getElementById('compositeCanvas').style.display='none';
             document.getElementById('qrActionButtons').style.display='none';
             document.getElementById('preview-placeholder').style.display='';

@@ -101,8 +101,17 @@
 #upi-qr-module #qrActionButtons .qr-close,#upi-qr-module #qrActionButtons .qr-save{grid-column:span 3!important}
 #upi-qr-module .qr-preview-container{min-height:0;padding:12px;background:var(--care-white);border:1px solid var(--care-outline-soft);border-radius:4px}
 #upi-qr-module #compositeCanvas{box-shadow:none;border-radius:4px;max-width:320px!important;height:auto}
-@media(max-width:760px){#upi-qr-module #qrEditor:not([hidden]){display:block!important;position:fixed;inset:0;z-index:10000;overflow:auto;background:var(--care-white);padding:12px 12px max(20px,env(safe-area-inset-bottom));box-sizing:border-box}#upi-qr-module #qrEditor .modern-card{border-radius:4px;box-shadow:none;padding:14px;margin-bottom:12px}#upi-qr-module #qrEditor .input-wrapper{margin-bottom:10px}}
+
 
 
 #upi-qr-module .qr-list-toolbar .form-input{height:46px;min-width:0;box-sizing:border-box} 
-@media(max-width:760px){#upi-qr-module #qrEditor:not([hidden]){padding-top:12px} #view-qr:has(#qrEditor:not([hidden])) .care-module-card{position:fixed;top:0;left:0;right:0;z-index:10001;margin:0;min-height:76px;box-sizing:border-box} #view-qr:has(#qrEditor:not([hidden])) #qrEditor{padding-top:150px} #view-qr .care-module-card{flex-wrap:wrap} }
+
+
+/* Keep the mobile editor in the app scroll area, above the shared bottom navigation. */
+@media(max-width:768px){
+  #upi-qr-module #qrEditor:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr);position:static;inset:auto;z-index:auto;overflow:visible;background:transparent;padding:0;box-sizing:border-box;gap:12px}
+  #upi-qr-module #qrEditor .modern-card{border-radius:4px;box-shadow:none;padding:14px;margin-bottom:0}
+  #upi-qr-module #qrEditor .input-wrapper{margin-bottom:10px}
+  #view-qr:has(#qrEditor:not([hidden])) :is(.qr-list-toolbar,.qr-saved-panel){display:none!important}
+  #view-qr .care-module-card{flex-wrap:wrap}
+}

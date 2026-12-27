@@ -43,3 +43,6 @@
     @media(max-width:900px){.usage-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:650px){.usage-page{padding:14px 12px 30px}.usage-header{align-items:flex-start;padding:15px;flex-direction:column}.usage-actions{width:100%}.usage-actions>*{flex:1}.usage-heading h1{font-size:var(--font-size-20px)}.usage-charts{grid-template-columns:1fr}.usage-chart{gap:3px}.usage-card,.usage-chart-card{padding:14px}}
     @media(max-width:360px){.usage-summary{grid-template-columns:1fr}.usage-chart-label{font-size:var(--font-size-8px)}}
+
+/* Embedded page uses the app shell's safe-area and navigation spacing. */
+#view-usage > .usage-page{width:100%;min-width:0;padding:0;}
