@@ -1,6 +1,6 @@
 
 import {auth,db} from '../../../js/firebase-config.js';
-import {collection,doc,query,orderBy,documentId,limit,startAfter,getDocsFromServer,getDocFromServer,setDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import {collection,doc,query,where,orderBy,documentId,limit,startAfter,getDocsFromServer,getDocFromServer,setDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import {reserveNextDocumentIds} from '../../../js/document-ids.js';
 import {moneyPaise,makeReport,proposePatientPosting} from '../../../js/accounting-engine.mjs';
 
@@ -16,15 +16,16 @@ function init(){
  const reportStatus=s=>{$('report-status').textContent=s};
  const uid=auth.currentUser?.uid;
  const check=()=>{if(!uid||auth.currentUser?.uid!==uid||window.currentUser?.role!=='admin')throw Error('Administrator session changed. Reopen module.');};
- let accounts=[], source=null, lastRows=null, reportName='', busy=false, batchPreview=[], branchIds=new Map();
+ let accounts=[], source=null, lastRows=null, reportName='', busy=false, batchPreview=[], branchIds=new Map(), accountsLoadedAt=0;
+ window.addEventListener('care:directory-changed',()=>{accountsLoadedAt=0;});
  const typeMap={Sales:'Sales',Receipt:'Receipt',Payment:'Payment',Expense:'Payment'};
  root.hidden=false;
  $('date').value=$('to').value=today();$('from').value=today().slice(0,8)+'01';
- async function all(name){
+ async function all(name, constraints=[], orderField=''){
    const items=[];let cursor=null;
    do{
      check();
-     const page=await getDocsFromServer(query(collection(db,name),orderBy(documentId()),...(cursor?[startAfter(cursor)]:[]),limit(200)));
+     const page=await getDocsFromServer(query(collection(db,name),...constraints,...(orderField?[orderBy(orderField)]:[]),orderBy(documentId()),...(cursor?[startAfter(cursor)]:[]),limit(200)));
      items.push(...page.docs.map(d=>({...d.data(),id:d.id})));
      if(items.length>10000)throw Error(name+' exceeds this report limit. No partial report generated.');
      cursor=page.size===200?page.docs.at(-1):null;
@@ -36,8 +37,9 @@ function init(){
    for(const a of rows)select.add(new Option(a.label,a.id));
    if(rows.some(a=>a.id===prev))select.value=prev;
  }
- async function loadAccounts(){
+ async function loadAccounts(force=false){
    check();
+   if(!force&&accountsLoadedAt&&Date.now()-accountsLoadedAt<30000)return;
    const [ledgers,masters,branches]=await Promise.all([all('ledgers'),all('ledger_masters'),all('branches')]);
    const mapped=ledgers.map(a=>{
      const n=moneyPaise(a.opAmt??0);
@@ -55,9 +57,9 @@ function init(){
    fill($('batch-income'),accounts.filter(a=>a.group==='Income'&&!a.sourceCollection),'Select income ledger');
    fill($('batch-cash'),accounts.filter(a=>a.group==='Assets'&&['Cash in Hand','Cash-in-Hand'].includes(a.subgroup)),'Select cash ledger');
    fill($('batch-bank'),accounts.filter(a=>a.group==='Assets'&&['Bank Account','Bank Accounts'].includes(a.subgroup)),'Select bank ledger');
-   $('workspace').hidden=false;status(accounts.length+' accounts loaded. '+(accounts.length<2?'Create at least two ledger accounts first.':''));
+   accountsLoadedAt=Date.now();$('workspace').hidden=false;status(accounts.length+' accounts loaded. '+(accounts.length<2?'Create at least two ledger accounts first.':''));
  }
- $('load').onclick=async()=>{if(busy)return;busy=true;$('load').disabled=true;try{await loadAccounts();}catch(e){status(e.message);}finally{busy=false;$('load').disabled=false;}};
+ $('load').onclick=async()=>{if(busy)return;busy=true;$('load').disabled=true;try{await loadAccounts(true);}catch(e){status(e.message);}finally{busy=false;$('load').disabled=false;}};
  function clearSource(){source=null;for(const id of ['date','type','branch','amount'])$(id).disabled=false;}
  $('source').oninput=clearSource;
  $('entry').addEventListener('reset',()=>{clearSource();queueMicrotask(()=>{$('date').value=today();});});
@@ -164,10 +166,22 @@ function init(){
    try{
      check();await loadAccounts();const mapping=batchMapping(),from=$('from').value,to=$('to').value;
      if(!mapping.branch||!dateOK(from)||!dateOK(to)||from>to||!(mapping.income||mapping.cash||mapping.bank))throw Error('Select branch, dates and at least one account mapping.');
-     const [legacy,links]=await Promise.all([all('transactions'),all('accounting_voucher_links')]);
+     // Fetch only this branch and period. Legacy normalized ISO dates may
+     // exist in either field until the date-key migration completes.
+     const migration=await getDocFromServer(doc(db,'migration_status','transaction_date_key_v2'));
+     const fields=migration.exists()&&migration.data().status==='complete'?['dateKey']:['dateKey','date'];
+     const pages=await Promise.all(fields.map(field=>all('transactions',[where('branch','==',mapping.branch),where(field,'>=',from),where(field,'<=',to)],field)));
+     const legacy=[...new Map(pages.flat().map(t=>[t.id,t])).values()];
+     const eligible=legacy.map(t=>proposePatientPosting(t,accounts,mapping,from,to)).filter(Boolean);
+     const links=[];
+     // Only look up reconciliation links for the eligible source IDs.
+     for(let i=0;i<eligible.length;i+=30){
+       const ids=eligible.slice(i,i+30).map(v=>v.sourceId);
+       links.push(...await all('accounting_voucher_links',[where(documentId(),'in',ids)]));
+     }
      if(JSON.stringify(mapping)!==JSON.stringify(batchMapping())||from!==$('from').value||to!==$('to').value)throw Error('Settings changed. Preview again.');
      const linked=new Set(links.map(l=>l.id));
-     const candidates=legacy.filter(t=>!linked.has(t.id)).map(t=>proposePatientPosting(t,accounts,mapping,from,to)).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId));
+     const candidates=eligible.filter(t=>!linked.has(t.sourceId)).sort((a,b)=>a.date.localeCompare(b.date)||a.sourceId.localeCompare(b.sourceId));
      batchPreview=candidates.slice(0,50);
      const names=new Map(accounts.map(a=>[a.id,a.label]));
      for(const v of batchPreview){const row=$('batch-table').tBodies[0].insertRow();for(const x of [v.sourceId,v.date,v.type,names.get(v.debitId),names.get(v.creditId),currency(v.amountPaise)])row.insertCell().textContent=x;}
@@ -222,9 +236,14 @@ function init(){
      check();const from=$('from').value,to=$('to').value,kind=$('report').value;
      if(!dateOK(from)||!dateOK(to)||from>to)throw Error('Select a valid report period.');
      if(kind==='ledger'&&!$('account').value)throw Error('Select a ledger.');
-     reportStatus('Reading posted vouchers and reconciliation records…');
+     reportStatus('Reading requested accounting records…');
      await loadAccounts();
-     const [vouchers,links,legacy]=await Promise.all([all('accounting_vouchers'),all('accounting_voucher_links'),all('transactions')]);
+     const audit=kind==='unposted'||$('verify-legacy').checked;
+     const periodOnly=!audit&&['day','profit'].includes(kind);
+     // Full legacy validation is intentionally opt-in; routine statements only
+     // read vouchers through the closing date (or just period movements).
+     const voucherRead=audit?all('accounting_vouchers'):all('accounting_vouchers',[where('date','<=',to),...(periodOnly?[where('date','>=',from)]:[])],'date');
+     const [vouchers,links,legacy]=await Promise.all([voucherRead,audit?all('accounting_voucher_links'):Promise.resolve([]),audit?all('transactions'):Promise.resolve([])]);
      const voucherMap=new Map(vouchers.map(v=>[v.id,v]));
      const legacyMap=new Map(legacy.map(t=>[t.id,t]));
      const linked=new Set(), sourceIssues=[];
@@ -279,7 +298,7 @@ function init(){
        table(['Ledger','Group','Closing balance'],[...bs.map(a=>[a.name,a.group,side(a.closing)]),['Total assets','',currency(assets)],['Liabilities / capital','',currency(liabilities)],['Cumulative earnings','',currency(earnings)],['Difference','',currency(assets-liabilities-earnings)]]);
      }
      const unknown=rows.filter(a=>!['Assets','Liability','Income','Expenses'].includes(a.group)&&(a.opening||a.debit||a.credit));
-     const warnings=[unposted.length?unposted.length+' legacy transactions remain unposted through the report end date.':'All loaded legacy transactions through the report end date have links.',result.totals.closing?'Opening or closing balances do not balance.':'Debit and credit balances agree.',unknown.length?unknown.length+' accounts require classification.':'',sourceIssues.length?sourceIssues.length+' linked sources require reconciliation. '+sourceIssues.slice(0,3).join('; '):'',...result.issues.slice(0,5)];
+     const warnings=[audit?(unposted.length?unposted.length+' legacy transactions remain unposted through the report end date.':'All loaded legacy transactions through the report end date have links.'):'Legacy completeness not checked. Run the reconciliation report or enable full legacy verification before financial use.',periodOnly?'Period movement only; opening/closing balances not checked.':result.totals.closing?'Opening or closing balances do not balance.':'Debit and credit balances agree.',unknown.length?unknown.length+' accounts require classification.':'',sourceIssues.length?sourceIssues.length+' linked sources require reconciliation. '+sourceIssues.slice(0,3).join('; '):'',...result.issues.slice(0,5)];
      reportStatus(warnings.filter(Boolean).join(' ')+' Reports include posted vouchers only; opening balances are company-wide. Reconcile before financial use.');
    }catch(e){reportStatus(e.message);$('report-title').textContent='';$('report-output').querySelector('thead').replaceChildren();$('report-output').querySelector('tbody').replaceChildren();}
    finally{busy=false;$('run').disabled=false;}

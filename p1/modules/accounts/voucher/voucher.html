@@ -52,6 +52,7 @@
             <label>Report<select id="ab-report" class="form-input"><option value="day">Day Book / Vouchers</option><option value="ledger">Ledger Statement / Cash or Bank Book</option><option value="trial">Trial Balance</option><option value="profit">Profit &amp; Loss</option><option value="balance">Balance Sheet</option><option value="unposted">Unposted transactions</option></select></label>
             <label id="ab-account-field" hidden>Ledger<select id="ab-account" class="form-input"></select></label>
           </div>
+          <label class="ab-note"><input type="checkbox" id="ab-verify-legacy"> Verify all legacy transactions and links (more Firestore reads)</label>
           <div class="ab-tools"><button type="button" id="ab-run" class="btn btn-primary">Generate report</button><button type="button" id="ab-print" class="btn btn-outline" disabled>Print</button><button type="button" id="ab-export" class="btn btn-outline" disabled>CSV</button></div>
           <p id="ab-report-status" role="status"></p>
           <div class="table-responsive" id="ab-report-output"><h3 id="ab-report-title"></h3><table class="saas-table"><thead></thead><tbody></tbody></table></div>

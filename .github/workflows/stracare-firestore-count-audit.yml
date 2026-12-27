@@ -1,0 +1,35 @@
+name: Stra Care Firestore collection counts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stracare-firestore-count-audit.yml'
+      - 'p1/functions/scripts/firestore-count-audit.cjs'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix p1/functions
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-firebase-deploy@cmp0001-stracare.iam.gserviceaccount.com
+      - name: Count documents using server aggregation only
+        env:
+          GOOGLE_CLOUD_PROJECT: cmp0001-stracare
+        run: node p1/functions/scripts/firestore-count-audit.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firestore-count-report
+          path: firestore-count-report.json
+          retention-days: 3

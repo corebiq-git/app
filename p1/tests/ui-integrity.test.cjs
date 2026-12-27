@@ -269,3 +269,12 @@ test('Gmail opens externally using browser authentication, not an iframe',()=>{
  assert.ok(html.includes("popup.location.replace(url)"));
  for(const file of ['components/sidebar.html','components/header.html'])assert.ok(read(file).includes("window.openCareEmail?.(); window.switchView('view-email', this)"));
 });
+
+test('accounting reports avoid unconditional full legacy downloads',()=>{
+ const source=read('modules/accounts/voucher/accounting-book.js'),html=read('modules/accounts/voucher/voucher.html');
+ assert.ok(html.includes('id="ab-verify-legacy"'));
+ assert.ok(source.includes("kind==='unposted'||$('verify-legacy').checked"));
+ assert.ok(source.includes("where('date','<=',to)")&&source.includes("where('date','>=',from)"));
+ assert.ok(source.includes("where('branch','==',mapping.branch)")&&source.includes("where(documentId(),'in',ids)"));
+ assert.ok(source.includes("Legacy completeness not checked")&&source.includes("Period movement only"));
+});
