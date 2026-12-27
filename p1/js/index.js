@@ -205,7 +205,10 @@ window.canCarePerformAction = function(moduleId, action) {
     if (unavailableCareViews.has(moduleId)) return false;
     const user = window.currentUser;
     if (!user) return false;
-    if (privateDeveloperViews.has(moduleId)) return user.isSuperAdmin === true;
+    if (privateDeveloperViews.has(moduleId)) {
+        return user.isSuperAdmin === true ||
+            (moduleId === 'view-developer' && user.role === 'developer' && action === 'view');
+    }
     if (user.role === 'admin') return true;
     if (user.role === 'developer') return action === 'view' && developerViews.has(moduleId);
     const permissions = user.modulePermissions;
@@ -317,7 +320,7 @@ window.applyRoleVisibility = function() {
     document.querySelectorAll('#sidebar-nav .nav-link, #top-module-nav .top-nav-link').forEach(link => {
         const target = link.dataset.target;
         if (privateDeveloperViews.has(target) || link.getAttribute('onclick')?.includes('usage.html')) {
-            link.style.display = window.currentUser?.isSuperAdmin === true ? '' : 'none';
+            link.style.display = window.currentUser?.isSuperAdmin === true || (target === 'view-developer' && isDeveloper) ? '' : 'none';
         } else if (isDeveloper) {
             const allowed = isDeveloper ? developerViews.has(target) : isAdmin;
             link.style.display = allowed ? '' : 'none';

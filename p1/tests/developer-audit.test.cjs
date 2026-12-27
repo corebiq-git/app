@@ -48,3 +48,10 @@ test('Non-superadmin Developer can audit without account-provisioning or approva
  assert.match(js,/byId\('approval-panel'\)\.hidden = data\.isSuperAdmin !== true/);
  assert.match(html,/id="developer-approval-panel"/);
 });
+
+test('Developer role can open independent Developer menu but not other restricted modules',()=>{
+ const s=read('js/index.js');
+ assert.match(s,/moduleId === 'view-developer' && user\.role === 'developer' && action === 'view'/);
+ assert.match(s,/target === 'view-developer' && isDeveloper/);
+ assert.match(s,/const privateDeveloperViews = new Set/);
+});
