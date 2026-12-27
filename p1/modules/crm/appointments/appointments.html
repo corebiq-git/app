@@ -53,6 +53,7 @@
     <button type="button" class="icon-btn more-actions-btn" title="More Actions" aria-label="More Actions" aria-expanded="false" aria-controls="appointmentActionsPopup" onclick="window.toggleAppointmentActions()"><span class="material-symbols-rounded">more_vert</span></button>
     <div class="dropdown" id="appointmentActionsPopup" aria-label="Appointment actions">
       <div class="drop-title">View &amp; Actions</div>
+      <button type="button" class="drop-item" onclick="window.openAppointmentListForm()"><span class="material-symbols-rounded">view_agenda</span>Form View</button>
       <button class="drop-item" onclick="window.showFilters()"><span class="material-symbols-rounded">tune</span>More Filters</button>
       <button class="drop-item" onclick="window.setFilterToday()"><span class="material-symbols-rounded">today</span>Today</button>
       <button class="drop-item" onclick="window.clearFilters()"><span class="material-symbols-rounded">close</span>Clear All</button>
@@ -75,6 +76,7 @@
   </div>
 </div>
 
+<dialog id="appointmentListForm" class="care-list-form-dialog" aria-labelledby="appointmentListFormTitle"><div class="care-list-form-header"><h2 id="appointmentListFormTitle">Appointments</h2><button type="button" aria-label="Close form view" onclick="window.closeAppointmentListForm()"><span class="material-symbols-rounded">close</span></button></div><div class="care-list-form-body" id="appointmentListFormBody"></div></dialog>
 <section id="therapistWiseReport" class="therapist-report show" aria-label="Therapist-wise appointment report">
   <header class="therapist-report-header">
     <h2>Appointments by Doctor / Therapist</h2>

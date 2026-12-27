@@ -159,6 +159,22 @@ function closeTools() {
   syncAppointmentMenu(false);
 }
 window.closeAppointmentActions = closeTools;
+const listForm=document.getElementById('appointmentListForm');
+const listReport=document.getElementById('therapistWiseReport');
+const listAnchor=document.createComment('appointment list home');
+listReport.before(listAnchor);
+window.openAppointmentListForm=()=>{
+  closeTools();
+  if(listForm.open)return;
+  document.getElementById('appointmentListFormBody').append(listReport);
+  try{listForm.showModal();}catch(error){listAnchor.after(listReport);throw error;}
+};
+window.closeAppointmentListForm=()=>{if(listForm.open)listForm.close();};
+listForm.addEventListener('close',()=>{listAnchor.after(listReport);if(appointmentViewActive())appointmentTrigger.focus();});
+listForm.addEventListener('click',event=>{
+  if(event.target.closest('.act.edit,.act.inv')){listForm.close();listAnchor.after(listReport);}
+},true);
+
 function positionAppointmentMenu() {
   const rect=appointmentTrigger.getBoundingClientRect(), vv=window.visualViewport;
   const left=vv?.offsetLeft||0, top=vv?.offsetTop||0, width=vv?.width||innerWidth, height=vv?.height||innerHeight;
