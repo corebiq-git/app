@@ -128,3 +128,27 @@ test('CSV appointment import reports billing failures without false success',()=
  assert.ok(!section.includes('try{await window.syncTransactions(appointmentId,payload)}catch(tx){console.error(tx)}'),
    'silent CSV billing failures are prohibited');
 });
+
+test('attendance branch saves use day-scoped queries and permission-specific feedback',()=>{
+ const source=read('modules/hr/attendance/attendance.js');
+ const start=source.indexOf('async function getAttendanceForDate(date, branch)');
+ assert.ok(start>0,'missing day-scoped attendance reader');
+ const day=source.slice(start,source.indexOf('function canWriteAttendance(action)',start));
+ assert.ok(day.includes("where('branch', '==', branch)")&&day.includes("where('date', '==', value)"),
+   'attendance date read must use equality filters for the active branch');
+ assert.ok(day.includes('legacyDateValues(dateKey, dateKey)'),'legacy attendance date formats must be checked for duplicate records');
+ const save=source.slice(source.indexOf('window.saveAttendance = async function()'),source.indexOf('window.editAtt = function'));
+ assert.ok(save.includes('getAttendanceForDate(date,branch)'),'attendance save must not scan the whole month');
+ assert.ok(!save.includes('getAttendanceMonth('),'attendance save still scans full month');
+ assert.ok(save.includes('canWriteAttendance(attendanceAction)'),'attendance save must verify Add/Edit permission');
+ assert.ok(save.includes('attendanceSaveFailure(error)'),'attendance save must report specific backend failures');
+ const bulk=source.slice(source.indexOf('window.submitBulkAttendance = async function()'),source.indexOf('window.submitBulkAttendance = async function()')+7800);
+ assert.ok(bulk.includes('getAttendanceForDate(date, branch)'),'bulk attendance duplicate detection must read only the day');
+ assert.ok(bulk.includes("!canWriteAttendance('add')")&&bulk.includes("!canWriteAttendance('edit')"),
+   'bulk attendance must enforce both Add/Edit permission types');
+ const rules=read('firebase/firestore.rules');
+ assert.ok(rules.includes("modulePermission('view-attendance','add')"),
+   'branch attendance creation must require explicit permission');
+ assert.ok(rules.includes("modulePermission('view-attendance','edit')"),
+   'branch attendance updates must require explicit permission');
+});
