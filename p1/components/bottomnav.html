@@ -10,7 +10,7 @@
         padding: 4px max(6px, env(safe-area-inset-right, 0px))
             calc(4px + env(safe-area-inset-bottom, 0px))
             max(6px, env(safe-area-inset-left, 0px));
-        min-height: 68px;
+        min-height: var(--care-bottom-nav-height, calc(73px + env(safe-area-inset-bottom, 0px)));
         border-top: 1px solid var(--md3-outline-variant);
         background: var(--md3-surface-container-low);
     }

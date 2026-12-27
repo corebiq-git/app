@@ -76,24 +76,11 @@
     gap: 18px;
 }
 
-#invoice-container .invoice-panel > section.w-full.max-w-sm {
-    max-width: none;
-    margin: 0 0 12px auto;
-    padding: 10px 0 0;
-    border: 0;
-    border-top: 1px solid #DCE5F0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
 
-#invoice-container .invoice-panel > section.w-full.max-w-sm .h-px {
-    background: #DCE5F0;
-}
 
-#invoice-container .invoice-panel > section.w-full.max-w-sm #total-amount {
-    font-size: var(--font-lg);
-}
+
+
+
 
 /* =========================================
    3. INVOICE HEADER & BRANDING
@@ -191,46 +178,16 @@
     display: contents;
 }
 
-#invoice-container .invoice-header-accent {
-    flex: 0 0 4px;
-    width: 100%;
-    height: 4px;
-    margin: 0 0 20px;
-    background: linear-gradient(
-        to bottom,
-        var(--invoice-brand-green) 0 2px,
-        var(--invoice-brand-blue) 2px 4px
-    );
-    border: 0;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-}
+
 
 /* =========================================
    4. INVOICE CONTENT & REPORTS
    ========================================= */
-#invoice-container .patient-report-title {
-    margin: 0 0 16px;
-    padding: 0 0 12px;
-    border-bottom: 2px solid var(--invoice-brand-blue);
-    color: var(--md-sys-color-primary);
-    font-size: var(--font-size-17pt);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: .3px;
-    text-align: center;
-}
 
-#invoice-container .invoice-content-grid {
-    display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-    gap: clamp(12px, 2vw, 24px);
-    align-items: start;
-}
 
-#invoice-container .patient-report-section,
-#invoice-container .invoice-panel,
-#invoice-container #appointment-details > div {
+
+
+#invoice-container #appointment-details > div{
     min-width: 0;
     padding: 0;
     border: 0;
@@ -238,74 +195,25 @@
     background: transparent;
 }
 
-#invoice-container .patient-report-section .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 16px;
-}
 
-#invoice-container .patient-report-field {
-    min-width: 0;
-    padding: 8px 2px;
-    border: 0;
-    border-bottom: 1px solid #E8EDF3;
-    border-radius: 0;
-    background: transparent;
-    overflow-wrap: anywhere;
-}
+
+
 
 #invoice-container .patient-report-field.col-span-2 {
     grid-column: 1 / -1 !important;
 }
 
-#invoice-container .patient-report-label {
-    margin-bottom: 2px;
-    color: var(--invoice-text-muted);
-    font-size: var(--font-size-7pt);
-    font-weight: 700;
-    letter-spacing: .45px;
-    text-transform: uppercase;
-}
 
-#invoice-container .patient-report-value {
-    min-height: 14px;
-    color: var(--invoice-text-main);
-    font-size: var(--font-size-8p5pt);
-    font-weight: 600;
-    line-height: 1.4;
-}
 
-#invoice-container .patient-report-detail {
-    min-height: 14mm;
-    font-weight: 400;
-    white-space: pre-wrap;
-    line-height: 1.5;
-}
 
-#invoice-container #invoice-meta {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2mm 3mm;
-    margin-bottom: 12px;
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 0;
-    background: #EEF4FC;
-}
 
-#invoice-container #invoice-meta > span:nth-child(odd) {
-    align-self: center;
-    color: #52647B;
-    font-weight: 600;
-}
 
-#invoice-container #invoice-meta > span:nth-child(even) {
-    justify-self: end;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--md-sys-color-primary);
-    font-weight: 700;
-    text-align: right;
-}
+
+
+
+
+
+
 
 #invoice-container #appointment-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -323,50 +231,23 @@
 /* =========================================
    5. TABLES & BANK DETAILS
    ========================================= */
-#invoice-container .invoice-items-section {
-    margin-bottom: 12px;
-}
 
-#invoice-container #invoice-table {
-    width: 100%;
-    table-layout: fixed;
-}
 
-#invoice-container #invoice-table th,
-#invoice-container #invoice-table td {
-    overflow-wrap: anywhere;
-}
 
-#invoice-container #invoice-table th {
-    font-size: var(--font-size-7pt);
-}
 
-#invoice-container #invoice-table td {
-    font-size: var(--font-size-8pt);
-}
 
-#invoice-container #invoice-table th:first-child { width: 43%; }
-#invoice-container #invoice-table th:nth-child(2) { width: 12%; }
-#invoice-container #invoice-table th:nth-child(3),
-#invoice-container #invoice-table th:nth-child(4) { width: 22%; }
 
-#invoice-container .invoice-panel .fee-summary-title {
-    margin-bottom: 8px;
-    color: var(--md-sys-color-primary);
-    font-size: var(--font-size-10pt);
-    font-weight: 700;
-    letter-spacing: .5px;
-    text-transform: uppercase;
-}
 
-#bank-details-container {
-    justify-content: flex-start;
-    gap: 14px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-}
+
+
+
+
+
+
+
+
+
+
 
 #bank-details-container .bank-details-copy {
     min-width: 0;
@@ -830,10 +711,7 @@ input.clean-input:focus {
     padding: 4mm 0 3mm !important;
 }
 
-#invoice-container.pdf-export-mode .invoice-content-grid {
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
-    gap: 5mm !important;
-}
+
 
 #invoice-container.pdf-export-mode .invoice-branch-footer {
     width: 100% !important;
@@ -891,26 +769,19 @@ input.clean-input:focus {
         padding: 4mm 0 3mm !important;
     }
 
-    #invoice-container .invoice-content-grid {
-        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
-    }
+    
 
-    #invoice-container .invoice-header-accent,
     #invoice-container .invoice-branch-footer::before,
-    #invoice-container .invoice-seal-area,
-    #invoice-container .seal-box-company,
-    #invoice-container .seal-box-doctor,
-    #invoice-container .seal-box-sincerely,
-    #invoice-container .seal-box-payment {
+#invoice-container .invoice-seal-area,
+#invoice-container .seal-box-company,
+#invoice-container .seal-box-doctor,
+#invoice-container .seal-box-sincerely,
+#invoice-container .seal-box-payment{
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
 
-    #invoice-container .invoice-header-accent {
-        width: 100% !important;
-        height: 1mm !important;
-        margin: 0 0 4mm !important;
-    }
+    
 
     #invoice-container .invoice-branch-footer {
         width: 100% !important;
@@ -943,10 +814,7 @@ input.clean-input:focus {
         width: 100%;
         padding: 8px 0 14px;
     }
-    #invoice-container .invoice-content-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 18px;
-    }
+    
     #invoice-container:not(.pdf-export-mode) .invoice-company-info {
         width: 100%;
         justify-self: stretch;
@@ -954,8 +822,8 @@ input.clean-input:focus {
     }
     #invoice-container .invoice-company-contact-value { font-size: var(--font-size-10px); }
     #invoice-container .invoice-company-contact .material-symbols-rounded { font-size: var(--font-base); }
-    #invoice-container .invoice-header-accent { width: 100%; margin: 0 0 16px; }
-    #invoice-container .patient-report-title { font-size: var(--font-size-15pt); }
+    
+    
     #invoice-container .invoice-branch-footer {
         width: 100%;
         margin: 16px 0 0;
@@ -1014,92 +882,25 @@ input.clean-input:focus {
 }
 #invoice-container .invoice-logo { object-fit: contain; }
 #invoice-container .invoice-company-info { color: #465A72; }
-#invoice-container .invoice-header-accent {
-    height: 3px;
-    flex-basis: 3px;
-    margin-bottom: 17px;
-    background: linear-gradient(90deg, #18467D 0%, #3E78B9 65%, #A9BED5 100%);
-}
-#invoice-container .patient-report-title {
-    border-bottom: none;
-    text-align: left;
-    color: #1A467A;
-    letter-spacing: -.03em;
-    font-weight: 800;
-    font-size: var(--font-size-19pt);
-    padding: 0 0 9px;
-    margin: 0 0 12px;
-}
-#invoice-container .patient-report-title::after {
-    content: "HEALTHCARE SERVICES  /  PATIENT BILLING";
-    display: block;
-    margin-top: 5px;
-    font-size: var(--font-size-7pt);
-    font-weight: 700;
-    letter-spacing: .16em;
-    color: #7F91A6;
-}
-#invoice-container .patient-report-section {
-    padding: 12px 13px;
-    border: 1px solid #DFE7F0;
-    border-radius: 4px;
-    background: #FBFCFE;
-}
-#invoice-container .patient-report-field {
-    padding: 7px 2px;
-    border-bottom-color: #E7EDF5;
-}
-#invoice-container .patient-report-label {
-    color: #667B92;
-    font-weight: 750;
-    font-size: var(--font-size-7pt);
-}
-#invoice-container .patient-report-value { color: #273A51; }
-#invoice-container #invoice-meta {
-    background: #EDF3FA;
-    border: 1px solid #D7E3F0;
-    border-left: 3px solid #2A619E;
-    border-radius: 4px;
-    padding: 10px 12px;
-}
-#invoice-container #invoice-meta > span:nth-child(odd) { color: #697C91; }
-#invoice-container #invoice-meta > span:nth-child(even) { color: #204A7B; }
-#invoice-container #invoice-table {
-    border: 1px solid #DFE7EF;
-    border-collapse: separate;
-    border-spacing: 0;
-    border-radius: 4px;
-    overflow: hidden;
-}
-#invoice-container #invoice-table thead {
-    background: #214E81;
-    color: #FFFFFF;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-}
-#invoice-container #invoice-table thead th {
-    color: #FFFFFF !important;
-    font-weight: 700;
-    padding-top: 9px;
-    padding-bottom: 9px;
-    border: none;
-}
-#invoice-container #invoice-table tbody tr:nth-child(even) { background: #F6F9FC; }
-#invoice-container #invoice-table tbody td { border-bottom: 1px solid #E8EDF4; }
-#invoice-container .invoice-panel > section.w-full.max-w-sm {
-    border: 1px solid #DCE6F0;
-    border-radius: 4px;
-    padding: 12px 13px;
-    background: #F5F8FC;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #invoice-container #total-amount { color: #174B85 !important; font-weight: 800; }
-#invoice-container .invoice-signature-grid { margin-top: 12px; }
-#bank-details-container {
-    padding: 10px 12px;
-    border: 1px solid #DFE7F0;
-    border-radius: 4px;
-    background: #FBFCFF;
-}
+
+
 #bank-details-container #upi-id { color: #245D96; }
 #invoice-container .invoice-branch-footer::before {
     height: 2px;
@@ -1126,18 +927,15 @@ input.clean-input:focus {
         padding: 12px;
         border-radius: 4px 4px 0 0;
     }
-    #invoice-container:not(.pdf-export-mode) .patient-report-title { font-size: var(--font-size-16pt); }
-    #invoice-container:not(.pdf-export-mode) .patient-report-section { padding: 10px; }
+    
+    
 }
 @media print {
     #invoice-container .invoice-letterhead {
         border-radius: 0 !important;
         padding: 3mm 4mm !important;
     }
-    #invoice-container #invoice-table thead {
-        background: #214E81 !important;
-        color: #fff !important;
-    }
+    
 }
 
 
@@ -1146,26 +944,17 @@ input.clean-input:focus {
  background:#fff; border:0; border-radius:0; box-shadow:none;
  padding-inline:0;
 }
-#invoice-container .invoice-header-accent {background:#254F79;height:1px;flex-basis:1px;}
-#invoice-container .patient-report-title {
- color:#173C63;font-weight:700;letter-spacing:-.025em;font-size:var(--font-size-18pt);
- margin-bottom:12px;padding-bottom:8px;
-}
-#invoice-container .patient-report-title::after {content:none;}
-#invoice-container .patient-report-section,
-#invoice-container #invoice-meta,
-#invoice-container .invoice-panel > section.w-full.max-w-sm,
-#invoice-container #bank-details-container {
- background:#fff; border:1px solid #DDE2E7; border-radius:4px;box-shadow:none;
-}
+
+
+
+
 #invoice-container #appointment-details > div {background:#fff;border:1px solid #DDE2E7;border-radius:3px;box-shadow:none;}
-#invoice-container #invoice-table {border:1px solid #DDE2E7;border-radius:3px;}
-#invoice-container #invoice-table thead {background:#fff !important;color:#254F79 !important;}
-#invoice-container #invoice-table thead th {background:#fff !important;color:#254F79 !important;border-bottom:1px solid #DDE2E7;}
-#invoice-container #invoice-table tbody tr:nth-child(even),
-#invoice-container #invoice-table tbody tr {background:#fff;}
-#invoice-container #invoice-table tbody td {border-bottom:1px solid #E5E8EC;}
-#invoice-container .invoice-panel > section.w-full.max-w-sm > .h-px {background:#DDE2E7;}
+
+
+
+
+
+
 #invoice-container .fee-summary-title {color:#254F79;}
 #invoice-container #total-amount {color:#173C63 !important;}
 #invoice-container #upi-qr-container {box-shadow:none;border:1px solid #E1E5E9;}
@@ -1173,11 +962,11 @@ input.clean-input:focus {
 #invoice-container::before {opacity:.012;}
 @media screen and (max-width:640px) {
  #invoice-container:not(.pdf-export-mode) .invoice-letterhead {border-radius:0;padding-inline:0;}
- #invoice-container:not(.pdf-export-mode) .patient-report-title {font-size:var(--font-size-15pt);}
+ 
 }
 @media print {
  #invoice-container .invoice-letterhead {padding-inline:0 !important;}
- #invoice-container .invoice-header-accent {height:1px !important;}
+ 
 }
 
 
@@ -1189,13 +978,7 @@ input.clean-input:focus {
  flex-direction: column;
  justify-content: flex-start;
 }
-#invoice-container .invoice-signature-grid {
- margin-top: auto;
- padding-top: 8mm;
- flex-shrink: 0;
- break-inside: avoid;
- page-break-inside: avoid;
-}
+
 #invoice-container .invoice-branch-footer {
  flex-shrink: 0;
  margin-top: 4mm !important;
@@ -1206,8 +989,7 @@ input.clean-input:focus {
  background: linear-gradient(105deg,#edf5fc 0%,#fafcfd 48%,#edf8f1 100%);
  padding: 3mm 4mm !important;
 }
-#invoice-container .invoice-header-accent,
-#invoice-container .invoice-branch-footer::before {
+#invoice-container .invoice-branch-footer::before{
  background: linear-gradient(90deg,#4079ad,#69ad98);
 }
 #invoice-container::before {
@@ -1224,11 +1006,9 @@ input.clean-input:focus {
 }
 @media print {
  #invoice-container {height:auto !important;min-height:281mm !important;max-height:none !important;justify-content:flex-start !important;}
- #invoice-container .invoice-signature-grid {break-inside:avoid;}
+ 
 }
-@media screen and (max-width:640px) {
- #invoice-container:not(.pdf-export-mode) .invoice-signature-grid {padding-top:20px;}
-}
+
 
 #invoice-container .invoice-seal-slot{flex-direction:column;align-items:flex-start;gap:2mm;break-inside:avoid}#invoice-container .invoice-seal-slot-right{align-items:flex-end}#invoice-container .seal-box-signature img{display:block;width:25.4mm;max-width:100%;height:25.4mm;object-fit:contain} @media print{#invoice-container .seal-box-signature{break-inside:avoid}}
 
@@ -1249,13 +1029,7 @@ input.clean-input:focus {
 }
 
 /* Centre document heading across the full invoice width, including PDF capture. */
-#invoice-container .patient-report-title {
-    display: block;
-    width: 100%;
-    align-self: stretch;
-    text-align: center !important;
-    margin-inline: 0;
-}
+
 
 /* Match the shared document studio hero, including embedded invoice view. */
 .invoice-template-hero{box-sizing:border-box;width:100%;max-width:210mm;margin:0 auto 14px;padding:18px;background:linear-gradient(120deg,#222725,#303b49);color:#fff;border-radius:4px}
@@ -1285,12 +1059,9 @@ input.clean-input:focus {
         justify-self: end !important;
         font-size: var(--font-size-10px);
     }
-    #invoice-container.care-a4-scaled-page .invoice-content-grid {
-        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
-        gap: 4mm !important;
-    }
-    #invoice-container.care-a4-scaled-page .patient-report-title {font-size: var(--font-size-18pt) !important;}
-    #invoice-container.care-a4-scaled-page .invoice-header-accent {height: 1mm !important;margin: 0 0 4mm !important;}
+    
+    
+    
     #invoice-container.care-a4-scaled-page .invoice-branch-footer {margin: auto 0 0 !important;padding: 3mm 4mm 2mm !important;}
     #invoice-container.care-a4-scaled-page .invoice-seal-area {padding: 0 8mm 5mm !important;gap: 2mm !important;}
 }
@@ -1304,12 +1075,12 @@ input.clean-input:focus {
 .invoice-template-hero .invoice-toolbar>button>span:not(.material-symbols-outlined){display:none!important;}
 .invoice-template-hero #send-invoice-whatsapp-btn{color:#128c4b!important;}
 #invoice-container .invoice-letterhead,#invoice-container .invoice-branch-footer{background:#fff!important;background-image:none!important;}
-#invoice-container .invoice-header-accent{box-sizing:border-box;background:#21864e!important;height:5px!important;min-height:5px;flex-basis:5px!important;border:0;border-bottom:2px solid #254f79;}
+
 #invoice-container .invoice-branch-footer::before{background:#254f79!important;height:1px!important;}
 #invoice-container .invoice-branches{color:#254f79;white-space:normal;overflow-wrap:anywhere;}
 
 /* Separate the two letterhead rules with a minimal white gap. */
-#invoice-container .invoice-header-accent{height:6px!important;min-height:6px;flex-basis:6px!important;background:linear-gradient(to bottom,#21864e 0 2px,#fff 2px 4px,#254f79 4px 6px)!important;border:0!important;}
+
 
 /* Compact A4 document flow: keep bank, seals and signatures together;
    reserve remaining white space below the content, not between sections. */
@@ -1317,18 +1088,13 @@ input.clean-input:focus {
     flex: 0 0 auto !important;
     justify-content: flex-start !important;
 }
-#invoice-container .patient-report-title {margin: 2mm 0 4mm !important;padding: 0 !important;}
-#invoice-container .invoice-content-grid {gap: 4mm !important;}
+
+
 #invoice-container #appointment-details {gap: 2mm !important;margin-bottom: 2mm !important;}
 #invoice-container #appointment-details > div {padding: 2mm 2.5mm !important;}
-#invoice-container .invoice-items-section {margin-bottom: 3mm !important;}
-#invoice-container .invoice-signature-grid {
-    margin-top: 5mm !important;
-    padding-top: 0 !important;
-    gap: 4mm !important;
-    align-items: end;
-}
-#invoice-container #bank-details-container {padding: 2.5mm !important;}
+
+
+
 #invoice-container .invoice-seal-area {padding: 2mm 4mm 3mm !important;gap: 4mm !important;align-items: flex-end;}
 #invoice-container .invoice-seal-slot {gap: 1mm !important;justify-content: flex-end;}
 #invoice-container .seal-box-payment {aspect-ratio: auto;min-height: 9mm;}
@@ -1344,38 +1110,40 @@ input.clean-input:focus {
 #invoice-container {--invoice-seal-color:#102e63;--invoice-paper-panel:#f5f7f9;}
 #invoice-container > .flex-grow {padding:5mm 10mm 0!important;}
 #invoice-container .invoice-letterhead {background:#f5f7f9!important;padding:7mm 10mm!important;}
-#invoice-container .invoice-header-accent {background:#689b43!important;height:1mm!important;min-height:1mm;flex-basis:1mm!important;}
-#invoice-container .invoice-heading-row {display:grid;grid-template-columns:1.45fr 1fr;gap:5mm;align-items:center;margin-bottom:5mm;}
-#invoice-container .invoice-heading-row .patient-report-title {text-align:left!important;text-transform:uppercase;color:#102e63;font-size:18pt!important;line-height:1.15;margin:0!important;}
-#invoice-container #invoice-meta {margin:0!important;padding:3mm!important;background:var(--invoice-paper-panel);border:1px solid #dce2e8;}
-#invoice-container .invoice-content-grid {display:flex!important;flex-direction:column;gap:5mm!important;}
-#invoice-container .patient-panel {display:grid;grid-template-columns:1fr 1fr;gap:4mm;width:100%;align-items:stretch;}
-#invoice-container .patient-report-section {background:var(--invoice-paper-panel);padding:4mm!important;margin:0!important;}
-#invoice-container .patient-report-label,#invoice-container #appointment-details > div > div:first-child,#invoice-container #bank-details-container h3 {color:#527d32!important;font-weight:700;}
+
+
+
+
+
+
+
+#invoice-container #appointment-details > div > div:first-child,
+#invoice-container #bank-details-container h3{color:#527d32!important;font-weight:700;}
 #invoice-container #appointment-details {grid-template-columns:1fr!important;background:var(--invoice-paper-panel);border:1px solid #dce2e8;border-radius:4px;padding:3mm!important;gap:0!important;margin:0!important;}
 #invoice-container #appointment-details > div {border:0;border-bottom:1px solid #dce2e8;border-radius:0;background:transparent;padding:2mm!important;}
 #invoice-container #appointment-details > div:last-child {border-bottom:0;}
-#invoice-container .invoice-panel {width:100%;}
-#invoice-container #invoice-table {border-radius:5px;overflow:hidden;}
-#invoice-container #invoice-table thead th {background:#102e63!important;color:#fff!important;padding:3mm 2mm!important;}
-#invoice-container #invoice-table tbody td {padding:3mm 2mm!important;}
-#invoice-container .invoice-financial-grid {display:grid;grid-template-columns:1.1fr 1fr;gap:4mm;align-items:stretch;}
-#invoice-container .invoice-financial-grid > section,#invoice-container #bank-details-container {width:100%;max-width:none!important;margin:0!important;background:var(--invoice-paper-panel);padding:4mm!important;border:1px solid #dce2e8;border-radius:5px;}
-#invoice-container #bank-details-container {flex-direction:row-reverse;justify-content:flex-end;}
+
+
+
+
+
+
+
 #invoice-container #upi-qr-container {width:26mm;height:26mm;}
 #invoice-container .fee-summary-title {color:#102e63;font-weight:800;text-transform:uppercase;}
-#invoice-container .invoice-financial-grid > section > div:last-child {background:#102e63;margin:2mm -4mm -4mm;padding:3mm 4mm;border-radius:0 0 4px 4px;}
+
 #invoice-container #total-label {color:#fff!important;}
 #invoice-container #total-amount:not([style*="important"]) {color:#fff!important;}
-#invoice-container .invoice-signature-grid {display:flex;justify-content:flex-end;margin-top:5mm!important;}
-#invoice-container .invoice-signature-grid > div:first-child {display:none;}
+
+
 #invoice-container .invoice-seal-area {padding:2mm 10mm 5mm!important;}
 #invoice-container .seal-box-doctor,#invoice-container .seal-box-payment {border:3px double currentColor;border-radius:3px;padding:2mm 3mm;}
 #invoice-container .invoice-branch-footer {background:#102e63!important;border-top:1mm solid #689b43;padding:4mm 8mm!important;}
 #invoice-container .invoice-branch-footer::before {display:none;}
 #invoice-container .invoice-branches-label {color:#a6d478!important;}
 #invoice-container .invoice-branches {color:#fff!important;}
-@media print {#invoice-container .invoice-letterhead,#invoice-container .invoice-branch-footer,#invoice-container #invoice-table th {print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+@media print {#invoice-container .invoice-letterhead,
+#invoice-container .invoice-branch-footer{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
 
 /* Match the transparent original Stra Care emblem used in the hero watermark. */
 #invoice-container .invoice-logo{
@@ -1387,3 +1155,122 @@ input.clean-input:focus {
 #invoice-container .seal-box-company .signature-line{border-color:#254F79!important;}
 #invoice-container .seal-box-company .seal-role{color:#254F79!important;}
 #invoice-container .seal-box-payment{color:#007A59!important;border-color:#007A59!important;}
+
+/* Current STRA CARE invoice layout — one source for preview, print and export. */
+#invoice-container .invoice-header-accent {
+    display:block;width:100%;height:10px;min-height:10px;flex:0 0 10px;margin:0;
+    background:linear-gradient(to bottom,#61913C 0 3px,transparent 3px 7px,#164683 7px 10px);
+    border:0;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+}
+#invoice-container .invoice-heading-row {display:block;margin-bottom:3mm}
+#invoice-container .patient-report-title {
+    display:block;width:100%;align-self:stretch;text-align:center;
+    text-transform:uppercase;color:#102e63;font-size:17pt;font-weight:700;
+    letter-spacing:-.025em;line-height:1.2;margin:0;padding:0;border:0;
+}
+#invoice-container .invoice-content-grid {
+    display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);
+    gap:4mm;align-items:stretch;
+}
+#invoice-container .patient-panel,
+#invoice-container .invoice-panel {
+    display:flex;flex-direction:column;align-items:stretch;gap:3mm;
+    width:100%;min-width:0;background:#f5f7fa;border:1px solid #e0e5eb;
+    border-radius:7px;padding:3mm;
+}
+#invoice-container .patient-report-section {
+    min-width:0;background:transparent;border:0;padding:0;margin:0;
+    box-shadow:none;flex:1;
+}
+#invoice-container .patient-report-section>.grid {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5mm;align-items:stretch;
+}
+#invoice-container .patient-report-field {
+    background:#fff;border:1px solid #e5e9ee;border-radius:5px;
+    padding:2.5mm;min-width:0;overflow-wrap:anywhere;
+}
+#invoice-container .patient-report-label {
+    color:#647180;font-size:7.5pt;line-height:1.35;letter-spacing:.35px;
+    margin-bottom:1.5mm;font-weight:700;text-transform:uppercase;
+}
+#invoice-container .patient-report-value {
+    display:block;width:100%;min-width:0;min-height:14px;color:#27313c;
+    font-size:9pt;font-weight:600;line-height:1.45;overflow-wrap:anywhere;
+}
+#invoice-container .patient-report-detail {min-height:27mm;font-weight:400;white-space:pre-wrap;line-height:1.5}
+#invoice-container .patient-report-field:last-child {gap:1.5mm 3mm;align-items:center}
+#invoice-container #client-address {width:100%;overflow-wrap:anywhere}
+#invoice-container #client-phone-row,#invoice-container #client-email-row {min-width:0;max-width:100%;overflow-wrap:anywhere;font-size:8pt}
+#invoice-container #client-phone,#invoice-container #client-email {min-width:0;overflow-wrap:anywhere}
+#invoice-container #invoice-meta {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:2mm;
+    padding:3mm;margin:0;background:#eaf2fc;border:1px solid #d6e2ef;border-radius:6px;font-size:9pt;box-shadow:none;
+}
+#invoice-container #invoice-meta>span {min-width:0;max-width:100%;overflow-wrap:anywhere}
+#invoice-container #invoice-meta>span:nth-child(odd) {align-self:center;color:#526477;font-weight:650}
+#invoice-container #invoice-meta>span:nth-child(even) {
+    justify-self:end;text-align:right;padding:1mm 1.8mm;margin:0;background:#fff;
+    border-radius:4px;color:#1c2e45;font-weight:750;
+}
+#invoice-container #appointment-details {margin:0!important}
+#invoice-container .invoice-items-section {min-width:0;margin:0;overflow:visible}
+#invoice-container #invoice-table {
+    width:100%;table-layout:fixed;border:0;border-radius:0;background:transparent;
+    border-collapse:collapse;border-spacing:0;overflow:visible;
+}
+#invoice-container #invoice-table th,#invoice-container #invoice-table td {overflow-wrap:anywhere;min-width:0}
+#invoice-container #invoice-table th:nth-child(1){width:40%}
+#invoice-container #invoice-table th:nth-child(2){width:11%}
+#invoice-container #invoice-table th:nth-child(3){width:20%}
+#invoice-container #invoice-table th:nth-child(4){width:23%}
+#invoice-container #invoice-table th:nth-child(5){width:6%}
+#invoice-container #invoice-table thead {background:transparent;color:#687584;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#invoice-container #invoice-table thead th {
+    background:transparent;color:#687584;border:0;border-bottom:1px solid #d9e0e8;
+    padding:2.5mm 1mm;font-size:7pt;font-weight:750;letter-spacing:.25px;
+}
+#invoice-container #invoice-table tbody tr {background:transparent}
+#invoice-container #invoice-table tbody td {padding:2mm 1mm;font-size:8pt;border-bottom:1px solid #e2e7ed;color:#27313c}
+#invoice-container #invoice-table tbody tr:last-child td {border-bottom:0}
+#invoice-container #invoice-table td:first-child input:first-child {font-weight:650}
+#invoice-container #invoice-table input {min-width:0;padding-inline:0}
+#invoice-container #invoice-table input[type=number] {appearance:textfield;-moz-appearance:textfield}
+#invoice-container #invoice-table input[type=number]::-webkit-inner-spin-button,
+#invoice-container #invoice-table input[type=number]::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+#invoice-container .invoice-financial-grid {display:block;min-width:0}
+#invoice-container .invoice-financial-grid>section {
+    width:100%;max-width:none;margin:0;min-width:0;background:#fff;
+    border:1px solid #e1e6ec;border-radius:7px;padding:3mm;
+}
+#invoice-container .invoice-panel .fee-summary-title {
+    color:#233247;font-size:10pt;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin:0 0 2.5mm;
+}
+#invoice-container .invoice-financial-grid>section>div:last-child {background:transparent;margin:0;padding:1mm 0 0;border-radius:0}
+#invoice-container #total-label {color:#233247!important;font-size:9pt}
+#invoice-container #total-amount:not([style*="important"]) {color:#172c47!important;font-size:12pt}
+#invoice-container .invoice-financial-grid>section>.h-px {background:#e2e7ee}
+#invoice-container .invoice-signature-grid {
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4mm;
+    margin-top:5mm;padding-top:0;align-items:end;flex-shrink:0;break-inside:avoid;page-break-inside:avoid;
+}
+#invoice-container .invoice-signature-grid>div:first-child {display:flex;grid-column:auto;min-width:0}
+#invoice-container .invoice-signature-grid>div:last-child {grid-column:auto;min-width:0}
+#invoice-container #bank-details-container {
+    display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:2mm;
+    width:100%;max-width:none;margin:0;min-width:0;background:#f5f7fa;
+    border:1px solid #dce2e8;border-radius:5px;box-shadow:none;padding:2.5mm;
+}
+#invoice-container #bank-details-container .bank-details-copy {flex:1 1 0;width:auto;min-width:0;overflow-wrap:anywhere}
+#invoice-container #upi-qr-container {width:23mm;height:23mm;align-self:center}
+@media screen and (max-width:520px) {
+    #invoice-container:not(.care-a4-scaled-page):not(.pdf-export-mode) .invoice-content-grid,
+    #invoice-container:not(.care-a4-scaled-page):not(.pdf-export-mode) .invoice-signature-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media print {
+    /* Native browser printing can flow instead of silently clipping longer reports.
+       The application PDF/JPEG export retains its explicit one-page size guard. */
+    html,body {height:auto!important;min-height:297mm!important;overflow:visible!important}
+    #invoice-container,#invoice-container.pdf-export-mode {
+        height:auto!important;min-height:297mm!important;max-height:none!important;overflow:visible!important;
+    }
+}

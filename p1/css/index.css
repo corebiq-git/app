@@ -12,6 +12,8 @@ body{
     color:var(--text-main);
 }
 #app-container{
+    --care-bottom-nav-height:calc(73px + env(safe-area-inset-bottom, 0px));
+    --care-bottom-nav-content-gap:9px;
     display:flex;
     height:100%;
     height:100dvh;
@@ -245,7 +247,7 @@ body{
         background:rgba(32,33,36,.32);
     }
     #mobile-nav-backdrop.visible{display:block}
-    #main-content{padding:12px 12px calc(82px + env(safe-area-inset-bottom, 0px));scroll-padding-top:12px;scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom, 0px))}
+    #main-content{padding:12px 12px calc(var(--care-bottom-nav-height) + var(--care-bottom-nav-content-gap));scroll-padding-top:12px;scroll-padding-bottom:calc(var(--care-bottom-nav-height) + var(--care-bottom-nav-content-gap))}
     #calc-popup-container{
         top:50%;
         left:50%;

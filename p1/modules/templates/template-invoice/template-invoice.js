@@ -457,7 +457,7 @@
         };
 
         const ensureInvoiceFitsA4 = element => {
-            if (element.scrollHeight > element.clientHeight + 2) {
+            if (element.scrollHeight > element.clientHeight + 2 || element.scrollWidth > element.clientWidth + 2) {
                 throw new Error('Invoice content exceeds one A4 page. Shorten the report or remove line items before exporting.');
             }
         };

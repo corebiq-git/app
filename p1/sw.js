@@ -1,9 +1,9 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v148-single-ecg-welcome`;
+const CACHE = `${CACHE_PREFIX}v149-css-audit`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
-    "./components/splash-screen.html", "./components/header.html", "./js/index.js", "./manifest.webmanifest",
+    "./components/splash-screen.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
     "./assets/app-icon.png?v=1.002", "./assets/header-square-logo.svg", "./assets/logo-client.png",
     "./assets/logo-client-display.png", "./assets/document-logo.webp",
     "./assets/name-client-display.png", "./assets/logo.png",
@@ -11,7 +11,7 @@ const CORE = [
     "./assets/card-bg3.webp", "./assets/card-bg4.webp",
     "./assets/card-bg5.webp", "./assets/header-brand.png",
     "./assets/sidebar-brand.webp", "./assets/poweredby.png", "./assets/corebiq-footer-blue.webp", "./components/sidebar.html",
-    "./assets/name.png", "./css/index.css", "./css/corebiq.css",
+    "./assets/name.png", "./css/index.css", "./css/corebiq.css", "./css/corebiq.css?v=20261227-css-audit1",
     "./css/care-theme.css", "./css/care-ui-standards.css", "./css/week-calendar.css",
     "./css/sign-in.css", "./css/care-loader.css", "./css/app-lock.css",
     "./js/care-loader.js",
@@ -32,8 +32,8 @@ const CORE = [
     "./modules/templates/template-invoice/template-invoice.js",
     "./modules/templates/template-invoice/template-invoice-2.js",
     "./assets/image-welcome.png", "./assets/sign-shyn.png", "./assets/app-icon.png",
-    "./manifest.webmanifest?v=1.002", "./css/index.css?v=20261227-ecg3",
-    "./css/care-dialogs.css?v=20261226-minimal1", "./css/care-loader.css?v=20261227-ecg3",
+    "./manifest.webmanifest?v=1.002", "./css/index.css?v=20261227-css-audit1",
+    "./css/care-dialogs.css?v=20261226-minimal1", "./css/care-loader.css?v=20261227-css-audit1",
     "./css/app-lock.css?v=20261227-1", "./css/sign-in.css?v=20261226-standard2",
     "./js/index.js?v=20261227-ecg3", "./js/care-loader.js?v=20261227-ecg3", "./js/pull-to-refresh.mjs?v=20261227-ecg3"
 ];

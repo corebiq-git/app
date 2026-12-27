@@ -27,8 +27,8 @@
 @media (max-width:768px) {
     #main-content:has(> .view-section.active[data-loading="true"]) {
         padding-top: 0;
-        /* Fixed bottom nav: 64px item + 8px padding + 1px border. */
-        padding-bottom: calc(73px + env(safe-area-inset-bottom, 0px));
+        /* The same navigation height used by the application shell. */
+        padding-bottom: var(--care-bottom-nav-height, calc(73px + env(safe-area-inset-bottom, 0px)));
     }
 }
 #main-content .view-section[data-loading="true"] > :not(.care-loading[data-variant="module"]) {

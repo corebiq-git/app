@@ -201,3 +201,32 @@ test('document exports have functioning QR and correct seal/signature assets',()
  const exportHelper=read('js/a4-word-export.js');
  assert.ok(exportHelper.includes('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/')&&exportHelper.includes('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/'),'A4 export library fallbacks missing');
 });
+
+test('invoice layout has a single stylesheet and one header rule',()=>{
+ const dir='modules/templates/template-invoice/';
+ const html=read(dir+'template-invoice.html'), css=read(dir+'template-invoice.css');
+ assert.ok(!/<style(?:\s|>)/i.test(html),'Invoice design belongs in its stylesheet');
+ assert.equal((css.match(/#invoice-container \.invoice-header-accent\s*\{/g)||[]).length,1);
+ assert.ok(css.includes('#61913C 0 3px,transparent 3px 7px,#164683 7px 10px'));
+ assert.ok(css.includes('grid-template-columns:minmax(0,45fr) minmax(0,55fr)'));
+ assert.ok(css.includes('text-align:center;'));
+ assert.ok(read(dir+'template-invoice.js').includes('element.scrollWidth > element.clientWidth + 2'));
+});
+test('shared bottom navigation height and CSS cache versions stay synchronized',()=>{
+ const shell=read('css/index.css'),loader=read('css/care-loader.css'),nav=read('components/bottomnav.html'),sw=read('sw.js');
+ assert.ok(shell.includes('--care-bottom-nav-height:calc(73px'));
+ assert.ok(loader.includes('var(--care-bottom-nav-height'));
+ assert.ok(nav.includes('var(--care-bottom-nav-height'));
+ assert.ok(sw.includes('"./components/bottomnav.html"'));
+ for(const name of ['index.html','login.html']){
+   const styles=[...read(name).matchAll(/href="(css\/[^"]+\.css\?[^"]+)"/g)].map(m=>m[1]);
+   for(const style of styles)assert.ok(sw.includes('"./'+style+'"'),'Missing versioned offline style: '+style);
+ }
+});
+test('receipt styles are isolated and touch zoom is enabled',()=>{
+ const dir='modules/templates/template-receipt/';
+ const css=read(dir+'template-receipt.css');
+ assert.ok(read(dir+'template-receipt.html').includes('class="page receipt-template-page"'));
+ assert.ok(!/^\s*(?:body|:root|\*)\s*\{/m.test(css));
+ assert.ok(read('css/corebiq.css').includes('touch-action: pan-x pan-y pinch-zoom'));
+});

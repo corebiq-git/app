@@ -1,7 +1,7 @@
-:root { color-scheme: light; --ink: #172033; --muted: #64748B; --line: #DCE3ED; --brand: #0B1F4B; }
-        * { box-sizing: border-box; }
-        body { margin: 0; padding: 24px; background: var(--care-panel-surface); color: var(--ink); font-family:var(--font-family); }
-        .page { width: min(100%, 1120px); margin: 0 auto; }
+body.receipt-template-document, .receipt-template-page, #receipt{ color-scheme: light; --ink: #172033; --muted: #64748B; --line: #DCE3ED; --brand: #0B1F4B; }
+        :where(.receipt-template-page), :where(.receipt-template-page) *, #receipt, #receipt *{ box-sizing: border-box; }
+        body.receipt-template-document{ margin: 0; padding: 24px; background: var(--care-panel-surface); color: var(--ink); font-family:var(--font-family); }
+        .receipt-template-page.page{ width: min(100%, 1120px); margin: 0 auto; }
         .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
         .heading h1 { margin: 0; color: var(--brand); font-size: var(--font-size-23px); }
         .heading p { margin: 5px 0 0; color: var(--muted); font-size: var(--font-sm); }
@@ -33,7 +33,7 @@
         #receipt .footer { margin: 5px 0 0; color: #64748B; font-size: var(--font-size-9px); text-align: center; }
         .status { min-height: 18px; margin: 10px 0 0; color: var(--muted); font-size: var(--font-xs); }
         @media (max-width: 760px) {
-            body { padding: 14px; }
+            body.receipt-template-document{ padding: 14px; }
             .layout { grid-template-columns: 1fr; }
             .receipt-wrap { padding: 12px; }
             .toolbar { align-items: flex-start; flex-direction: column; }
@@ -42,8 +42,8 @@
         }
         @media print {
             @page { size: A4 portrait; margin: 0; }
-            html, body { width: 210mm !important; min-width: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
-            body * { visibility: hidden !important; }
+            html:has(> body.receipt-template-document), body.receipt-template-document{ width: 210mm !important; min-width: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            body.receipt-template-document *{ visibility: hidden !important; }
             #receipt, #receipt * { visibility: visible !important; }
             #receipt { position: absolute !important; inset: 0 auto auto 0 !important; width: 210mm !important; max-width: none !important; min-height: 296mm !important; padding: 12mm !important; box-shadow: none !important; }
         }

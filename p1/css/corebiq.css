@@ -262,9 +262,9 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 #main-content .module-container .care-form-actions > :is(button,.btn){min-width:0;white-space:normal;}
 }
 
-/* Allow one-finger scrolling while disabling browser touch zoom. */
+/* Preserve normal scrolling and accessible pinch zoom on touch devices. */
 @media (pointer: coarse) {
-    html, body { touch-action: pan-x pan-y; }
+    html, body { touch-action: pan-x pan-y pinch-zoom; }
 }
 
 /* iOS Safari zooms when focusing editable controls below 16px. */
