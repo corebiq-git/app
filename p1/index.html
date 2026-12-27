@@ -12,7 +12,7 @@
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
 <link rel="stylesheet" href="css/corebiq.css?v=20261227-css-audit1">
-<link rel="stylesheet" href="css/index.css?v=20261227-css-audit1">
+<link rel="stylesheet" href="css/index.css?v=20261227-email1">
 <link rel="stylesheet" href="css/module-page.css">
 <link rel="stylesheet" href="css/care-dialogs.css?v=20261227-compact1">
 <link rel="stylesheet" href="css/care-loader.css?v=20261227-css-audit1">
@@ -44,6 +44,24 @@
 })();
 </script>
 <style>html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}</style>
+<script>
+window.openCareEmail = function () {
+    const url = 'https://mail.google.com/mail/';
+    let popup;
+    try {
+        popup = window.open('about:blank', '_blank', 'popup,width=1100,height=800,resizable=yes,scrollbars=yes');
+        if (!popup) return false;
+        // Never allow the external mail site to access this application's window.
+        popup.opener = null;
+        popup.location.replace(url);
+        try { popup.focus(); } catch (_) {}
+        return true;
+    } catch (_) {
+        try { popup?.close(); } catch (_) {}
+        return false;
+    }
+};
+</script>
 </head>
 
 <body>
@@ -85,19 +103,14 @@
                 <section class="email-module-container" aria-label="Email">
                     <div class="email-module-toolbar">
                         <div>
-                            <h1>Email</h1>
-                            <p>If Gmail does not load here, open it in a new tab.</p>
+                            <h1>Gmail</h1>
+                            <p>Open your inbox securely using your existing Google browser session. If you are signed out, sign in directly with Google.</p>
                         </div>
-                        <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">
+                        <a href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer" onclick="if(window.openCareEmail()) event.preventDefault()">
                             <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
                             Open Gmail
                         </a>
                     </div>
-                    <iframe
-                        loading="lazy" src="https://mail.google.com/"
-                        title="Gmail"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                    ></iframe>
                 </section>
             </div>
             <div id="view-my-tasks" class="view-section"></div>

@@ -255,3 +255,14 @@ test('first-open logo reveal is independent of onboarding and never loops on ref
  assert.ok(read('sw.js').includes('./components/logo-reveal.html'));
  assert.ok(read('sw.js').includes("url.pathname.endsWith('/assets/logo-video.mp4')"));
 });
+
+
+test('Gmail opens externally using browser authentication, not an iframe',()=>{
+ const html=read('index.html');
+ const section=html.slice(html.indexOf('id="view-email"'),html.indexOf('id="view-my-tasks"'));
+ assert.ok(!section.includes('<iframe'));
+ assert.match(section,/href="https:\/\/mail\.google\.com\/mail\/" target="_blank" rel="noopener noreferrer"/);
+ assert.ok(html.includes('popup.opener = null'));
+ assert.ok(html.includes("popup.location.replace(url)"));
+ for(const file of ['components/sidebar.html','components/header.html'])assert.ok(read(file).includes("window.openCareEmail?.(); window.switchView('view-email', this)"));
+});
