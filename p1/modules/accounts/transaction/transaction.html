@@ -218,9 +218,9 @@
                     <h3 id="patientReportTitle">Patient-wise Report</h3>
                     <div style="margin-top:3px;color:var(--text-muted);font-size:var(--font-xs)">Bills, receipts, and outstanding balance by patient for the selected date range</div>
                 </div>
-                <button type="button" class="txn-close-btn" onclick="window.closePatientTxnReport()" aria-label="Close patient-wise report" title="Close">
+                <div class="report-header-actions"><button type="button" class="report-icon-btn" data-summary-export onclick="window.exportPatientSummary('pdf')" title="Download report PDF" aria-label="Download report PDF" disabled><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#ef4444"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">PDF</text></svg></button><button type="button" class="report-icon-btn" data-summary-export onclick="window.exportPatientSummary('csv')" title="Download report CSV" aria-label="Download report CSV" disabled><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#188038"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">CSV</text></svg></button><button type="button" class="txn-close-btn" onclick="window.closePatientTxnReport()" aria-label="Close patient-wise report" title="Close">
                     <span class="material-symbols-rounded">close</span>
-                </button>
+                </button></div>
             </header>
             <div class="patient-report-body">
                 <div class="report-date-range">

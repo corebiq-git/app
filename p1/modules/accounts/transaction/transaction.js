@@ -641,8 +641,9 @@ window.transactionDateFilterChanged=()=>{
             const status = reportStatus || (from && to && from > to ? 'From date must be on or before To date.' : '');
             document.getElementById('patientReportStatus').textContent = status;
             reportPatients = status ? [] : getPatientTxnReports(from, to);
-            const patients = reportPatients;
             const search = document.getElementById('patientReportSearch').value.toLowerCase().trim();
+            const patients = reportPatients.filter(patient => `${patient.name} ${patient.mobile}`.toLowerCase().includes(search));
+            document.querySelectorAll('[data-summary-export]').forEach(button => button.disabled = !patients.length);
             const body = document.getElementById('patientReportBody');
             const totalBilled = patients.reduce((sum, patient) => sum + patient.billed, 0);
             const totalReceived = patients.reduce((sum, patient) => sum + patient.received, 0);
@@ -674,7 +675,7 @@ window.transactionDateFilterChanged=()=>{
                     <td><div class="report-actions">
                         <button type="button" class="report-icon-btn" data-report-action="details" data-patient="${encodedKey}" title="View bills and receipts" aria-label="View bills and receipts for ${escapeReportHtml(patient.name)}"><span class="material-symbols-rounded">expand_more</span></button>
                         <button type="button" class="report-icon-btn whatsapp" data-report-action="whatsapp" data-patient="${encodedKey}" ${patient.mobile ? '' : 'disabled'} title="Send report via WhatsApp" aria-label="Send report via WhatsApp"><span class="material-symbols-rounded">chat</span></button>
-                        <button type="button" class="report-icon-btn download" data-report-action="download" data-patient="${encodedKey}" title="Download patient ledger" aria-label="Download patient ledger"><span class="material-symbols-rounded">download</span></button>
+                        <button type="button" class="report-icon-btn download" data-report-action="download" data-patient="${encodedKey}" title="Download patient CSV" aria-label="Download patient CSV"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#188038"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">CSV</text></svg></button><button type="button" class="report-icon-btn" data-report-action="pdf" data-patient="${encodedKey}" title="Download patient PDF" aria-label="Download patient PDF"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#ef4444"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">PDF</text></svg></button>
                     </div></td>
                 </tr>`;
             }).join('');
@@ -743,8 +744,45 @@ window.transactionDateFilterChanged=()=>{
             detail.classList.add('show');
         }
 
+
+        function visibleReportPatients(){
+            const search=document.getElementById('patientReportSearch').value.toLowerCase().trim();
+            return reportPatients.filter(p=>`${p.name} ${p.mobile}`.toLowerCase().includes(search));
+        }
+        const reportAmount=n=>Number(n||0).toFixed(2);
+        function reportExportRows(patient){
+            if(patient)return {title:'Patient Account Statement',meta:[patient.name,'Mobile: '+(patient.mobile||'-'),patient.period,'Opening balance: INR '+reportAmount(patient.opening)],headers:['Date','Particulars','Sales','Cash receipt','Bank receipt','Balance'],rows:patient.days.map(d=>[d.date,d.particulars.join('; '),reportAmount(d.sales),reportAmount(d.cashReceipts),reportAmount(d.bankReceipts),reportAmount(d.due)]),totals:['Closing balance','',reportAmount(patient.billed),reportAmount(patient.days.reduce((a,d)=>a+d.cashReceipts,0)),reportAmount(patient.days.reduce((a,d)=>a+d.bankReceipts,0)),reportAmount(patient.balance)]};
+            const p=visibleReportPatients();
+            return {title:'Patient-wise Transaction Report',meta:['From: '+(document.getElementById('patientReportFrom').value||'All dates')+' To: '+(document.getElementById('patientReportTo').value||'All dates')],headers:['Patient','Mobile','Billed','Received','Closing balance'],rows:p.map(x=>[x.name,x.mobile,reportAmount(x.billed),reportAmount(x.received),reportAmount(x.balance)]),totals:['Total','',...['billed','received','balance'].map(k=>reportAmount(p.reduce((a,x)=>a+x[k],0)))]};
+        }
+        let reportPdfLib;
+        async function exportReportPdf(patient){
+            const data=reportExportRows(patient);
+            try{
+                if(!reportPdfLib)reportPdfLib=(async()=>{
+                    for(const src of ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js'])await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=reject;document.head.append(el);});
+                })().catch(e=>{reportPdfLib=null;throw e;});
+                await reportPdfLib;
+                const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+                doc.setFontSize(16);doc.text(data.title,14,15);doc.setFontSize(10);
+                const meta=doc.splitTextToSize(data.meta.join(' | '),265);doc.text(meta,14,23);
+                doc.autoTable({startY:27+meta.length*5,head:[data.headers],body:data.rows,foot:[data.totals],showFoot:'lastPage',styles:{fontSize:9,overflow:'linebreak'},headStyles:{fillColor:[11,31,75]},footStyles:{fillColor:[235,240,245],textColor:[20,30,40]}});
+                doc.save(patient?'patient-account-statement.pdf':'patient-wise-report.pdf');
+            }catch(e){console.error(e);alert('Unable to generate PDF. Please retry or download CSV.');}
+        }
+        window.exportPatientSummary=function(format){
+            if(!visibleReportPatients().length)return;
+            if(format==='pdf')return exportReportPdf();
+            const d=reportExportRows(),rows=[[d.title],...d.meta.map(x=>[x]),d.headers,...d.rows,d.totals];
+            const csv='\uFEFF'+rows.map(r=>r.map(reportCsvCell).join(',')).join('\r\n');
+            const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+            const a=document.createElement('a');a.href=url;a.download='patient-wise-report.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        };
+
         function reportCsvCell(value) {
-            return `"${String(value ?? '').replace(/"/g, '""')}"`;
+            const raw=String(value ?? '');
+            const safe=/^[\s]*[=+@-]/.test(raw)&&!/^[-+]?\d+(\.\d+)?$/.test(raw)?"'"+raw:raw;
+            return `"${safe.replace(/"/g, '""')}"`;
         }
 
         function downloadPatientTxnReport(patient) {
@@ -824,6 +862,7 @@ window.transactionDateFilterChanged=()=>{
             if (!patient) return;
             if (button.dataset.reportAction === 'details') renderPatientReportDetails(patient);
             if (button.dataset.reportAction === 'download') downloadPatientTxnReport(patient);
+            if (button.dataset.reportAction === 'pdf') exportReportPdf(patient);
             if (button.dataset.reportAction === 'whatsapp') sendPatientTxnReport(patient);
         });
 
