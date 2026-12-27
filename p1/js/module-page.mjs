@@ -12,6 +12,7 @@ const addTargets = {
     'view-bank-ledger': '.ledger-head .ledger-btn.primary',
     'view-attendance': 'button[onclick*="openAttModal"]',
     'view-my-tasks': '#task-new-button',
+    'view-updates': '#add-app-update',
     'view-staff': '#staff-add-popup',
     'view-payroll': '#payroll-add',
     'view-therapist': '#therapist-add-popup',
@@ -40,7 +41,7 @@ const legacyHeadings = {
     'view-seal': '#seal-module > .section-title',
     'view-aboutapp': '.about-heading',
     'view-privacy': '#privacy-module > .section-title',
-    'view-updates': '#updates-module .section-title',
+    'view-updates': '#updates-module .section-title, #care-app-updates .update-toolbar h1',
     'view-backup': 'div.module-container > .section-title'
 };
 

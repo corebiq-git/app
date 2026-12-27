@@ -415,3 +415,18 @@
     white-space: normal;
   }
 }
+
+/* Canonical module hero: shared across dynamically mounted pages. */
+@media screen {
+#main-content .view-section > .care-module-card {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:min(100%,1200px);min-height:112px;padding:16px;gap:12px;margin:0 auto 12px;border:1px solid transparent;border-radius:4px;background:linear-gradient(110deg,#f1f7fc,#f1faf5) padding-box,linear-gradient(110deg,#1261a6,#08765c) border-box;}
+#main-content .care-module-card > div:first-child {flex:1 1 0;min-width:0;}
+#main-content .care-module-card h1 {display:flex;align-items:center;gap:8px;font-size:clamp(19px,4vw,26px);line-height:1.2;margin:0 0 6px;}
+#main-content .care-module-card h1 > span {min-width:0;overflow-wrap:anywhere;}
+#main-content .care-module-card .care-module-title-icon {width:24px;height:24px;flex:0 0 24px;}
+#main-content .care-module-card .care-module-path {font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+#main-content .care-module-card .care-module-actions {flex:0 1 auto;justify-content:flex-end;align-items:center;gap:6px;margin-left:auto;}
+#main-content .care-module-card button.care-module-add {flex:0 0 auto;min-width:76px;min-height:44px!important;height:44px!important;padding:0 12px!important;margin:0!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:14px!important;font-weight:600;line-height:1;border:1px solid var(--care-line,#ccd3da)!important;background:#fff!important;color:var(--care-charcoal,#17212b)!important;box-shadow:none!important;}
+#main-content .care-module-card button.care-module-add:is([hidden],.care-permission-hidden) {display:none!important;}
+#main-content .care-module-card button.care-module-add:disabled {opacity:.5;cursor:not-allowed;}
+@media(max-width:390px){#main-content .view-section > .care-module-card{padding:12px;gap:8px;}#main-content .care-module-card h1{font-size:19px;}#main-content .care-module-card button.care-module-add{min-width:68px;padding:0 8px!important;}}
+}
