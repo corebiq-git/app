@@ -63,3 +63,20 @@
 @media print{
  .care-ui-card{box-shadow:none!important}
 }
+
+/* Shared workspace layout and controls */
+.care-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.care-workspace-grid > section{min-width:0;padding:clamp(14px,2vw,22px);border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:var(--care-ui-white);box-shadow:var(--care-ui-shadow);overflow-wrap:anywhere}
+.care-workspace-grid h2{font-size:18px;line-height:1.35;margin:0 0 12px;color:var(--care-ui-ink)}
+.care-workspace-grid h3{font-size:15px;margin:16px 0 8px;color:var(--care-ui-ink)}
+.care-workspace-grid p{font-size:14px;line-height:1.55;margin:0 0 12px;color:var(--care-ui-muted)}
+.care-workspace-grid p:empty{display:none}
+.care-workspace-grid .developer-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:var(--care-ui-primary-soft);color:var(--care-ui-primary);font:600 14px/1.4 var(--care-ui-font);text-align:center;cursor:pointer}
+.care-workspace-grid .developer-action:disabled{opacity:.6;cursor:not-allowed}
+.care-workspace-grid :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:var(--care-ui-field);font:inherit}
+.care-workspace-grid :is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--care-ui-focus);outline-offset:2px}
+.care-workspace-grid .care-link-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:12px 0}
+.care-link-actions li{margin:0;min-width:0}.care-link-actions li:last-child{grid-column:1/-1}.care-link-actions button{width:100%}
+.care-support-links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.care-qr-hero-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.care-qr-hero-actions button{display:grid;place-items:center;width:44px;height:44px;padding:8px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:white;color:var(--care-ui-success)}.care-qr-hero-actions svg{width:22px;height:24px}.care-qr-hero-actions button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:700px){.care-workspace-grid{grid-template-columns:minmax(0,1fr)}}

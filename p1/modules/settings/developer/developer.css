@@ -1,20 +1,8 @@
 #developer-module { width: min(100%, 1200px); margin-inline: auto; }
 #developer-module [hidden] { display: none !important; }
-.developer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.developer-card {
-    min-width: 0;
-    padding: clamp(14px, 3vw, 22px);
-    border: 1px solid var(--care-line);
-    border-radius: 4px;
-    background: var(--care-white);
-    overflow-wrap: anywhere;
-}
+
 .developer-wide { grid-column: 1 / -1; }
-.developer-card h2, .developer-card h3 { margin-bottom: 8px; }
-.developer-card h3 { margin-top: 14px; }
-.developer-card p, .developer-card ul { margin-bottom: 10px; }
 .developer-card a { color: #17488d; text-underline-offset: 3px; }
-.developer-card ul { padding-inline-start: 20px; }
 .developer-card dl { display: grid; gap: 8px; }
 .developer-card dl > div { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
 .developer-card dd { font-weight: var(--weight-bold); }
@@ -22,9 +10,6 @@
 .developer-card legend { margin-bottom: 6px; font-weight: var(--weight-semibold); }
 .developer-notice-field { display: grid; gap: 5px; margin-bottom: 10px; }
 .developer-notice-field textarea { width: 100%; }
-.developer-action { min-height: 44px; padding: 7px 12px; border-radius: 4px; background: var(--care-icon-surface); cursor: pointer; }
-.developer-action:disabled { opacity: .6; }
-@media (max-width: 700px) { .developer-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .developer-approval-row { border-top: 1px solid var(--care-line); margin-top: 10px; padding: 10px 0; }
 .developer-approval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -48,3 +33,5 @@
 @media (max-width: 700px) {
     .developer-provisioning-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+#developer-module .developer-card dl{margin:0;gap:0} #developer-module .developer-card dl>div{padding:9px 0;border-bottom:1px solid var(--care-ui-border);align-items:baseline} #developer-module .developer-card dl>div:last-child{border-bottom:0} #developer-module dd{margin:0;text-align:right} #developer-module fieldset{padding:0;min-width:0} #developer-module fieldset label{display:flex;align-items:center;gap:8px} #developer-module .developer-approval-actions>*{max-width:100%}

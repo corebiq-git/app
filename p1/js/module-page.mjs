@@ -345,6 +345,10 @@ export function mountModuleCard(view, title, home) {
         refresh.classList.add('care-module-secondary');
         actions.prepend(refresh);
     }
+    if (view.id === 'view-qr') {
+        const exports = view.querySelector('.qr-hero-actions');
+        if (exports) actions.prepend(exports);
+    }
     if (actions.childElementCount) header.append(actions);
     const legacyHeading = legacyHeadings[view.id];
     if (legacyHeading) view.querySelector(legacyHeading)?.setAttribute('data-care-legacy-heading', '');

@@ -148,8 +148,8 @@ import { auth, db } from '../../../js/firebase-config.js';
 
         // --- PREMIUM CANVAS GENERATION ---
         window.generateUPIQR = async function() {
-            generatedRequest=null;document.querySelectorAll('#upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=true);
-            generatedRequest=null;document.querySelectorAll('#upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=true);
+            generatedRequest=null;document.querySelectorAll('#view-qr .qr-hero-actions button, #upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=true);
+            generatedRequest=null;document.querySelectorAll('#view-qr .qr-hero-actions button, #upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=true);
             document.getElementById('qrActionButtons').style.display='none';
             const amount = parseFloat(document.getElementById('qrAmount').value);
             const upiId = document.getElementById('qrUpiId').value.trim();
@@ -284,7 +284,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 document.getElementById('preview-placeholder').style.display = 'none';
                 cvs.style.display = 'block';
                 document.getElementById('qrActionButtons').style.display = 'grid';
-                document.querySelectorAll('#upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=false);
+                document.querySelectorAll('#view-qr .qr-hero-actions button, #upi-qr-module .qr-hero-actions button').forEach(b=>b.disabled=false);
 
             } catch (err) {
                 console.error("Canvas Drawing Error:", err);
@@ -396,7 +396,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             document.getElementById('qrActionButtons').style.display='none';
             document.getElementById('preview-placeholder').style.display='';
         };
-        window.closeQRForm=()=>{++searchVersion; ++balanceVersion; clearTimeout(searchTimer); window.qrPatientsCache = Object.create(null);document.getElementById('qrEditor').hidden=true;generatedRequest=null;};
+        window.closeQRForm=()=>{++searchVersion; ++balanceVersion; clearTimeout(searchTimer); window.qrPatientsCache = Object.create(null);document.getElementById('qrEditor').hidden=true;generatedRequest=null;document.querySelectorAll('.qr-hero-actions button').forEach(b=>b.disabled=true);};
         window.saveGeneratedQR=()=>{
             if(!generatedRequest)return alert('Generate a QR first.');
             try{
