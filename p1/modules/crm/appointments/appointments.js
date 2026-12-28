@@ -64,6 +64,7 @@ const setAppointmentDateBounds=()=>{
 document.getElementById('filterDateFrom').value=todayISO();
 document.getElementById('filterDateTo').value=todayISO();
 let selectedAppointmentDate=todayISO();
+let therapistWiseMode=false;
 setAppointmentDateBounds();
 function appointmentDateFromKey(dateKey){
   const [year,month,day]=dateKey.split('-').map(Number);
@@ -657,14 +658,14 @@ function updateKPIs(appointments=allAppointments){
   document.getElementById('kpiCompleted').textContent=done;document.getElementById('kpiPending').textContent=pending;
 }
 function filteredAppointments(){
-  const fr=document.getElementById('filterDateFrom').value,to=document.getElementById('filterDateTo').value,st=document.getElementById('filterStatus').value.toLowerCase(),cat=document.getElementById('filterCategory').value.toLowerCase(),pay=document.getElementById('filterPayment').value,br=document.getElementById('filterBranch').value.toLowerCase(),term=document.getElementById('aptSearchInput').value.toLowerCase().trim();
+  const fr=therapistWiseMode?selectedAppointmentDate:document.getElementById('filterDateFrom').value,to=therapistWiseMode?selectedAppointmentDate:document.getElementById('filterDateTo').value,st=document.getElementById('filterStatus').value.toLowerCase(),cat=document.getElementById('filterCategory').value.toLowerCase(),pay=document.getElementById('filterPayment').value,br=document.getElementById('filterBranch').value.toLowerCase(),term=document.getElementById('aptSearchInput').value.toLowerCase().trim();
   let a=allAppointments.filter(x=>{const d=x.data,date=normalizeDateKey(d.date),b=(d.branch||'').toLowerCase(),s=(d.status||'Pending').toLowerCase(),c=(d.category||'Normal').toLowerCase(),bal=parseFloat(d.balance)||0,text=`${d.name||''} ${d.mobile||''} ${d.therapist||''} ${d.branch||''} ${d.date||''}`.toLowerCase();return(!fr||date>=fr)&&(!to||date<=to)&&(!st||s===st)&&(!cat||c===cat)&&(!br||b===br)&&(!term||text.includes(term))&&(!pay||(pay==='pending'&&bal>0)||(pay==='paid'&&bal<=0))});
   a.sort((x,y)=>{const A=x.data,B=y.data;switch(sortMode){case'nameAsc':return String(A.name||'').localeCompare(String(B.name||''));case'doctorAsc':return String(A.therapist||'').localeCompare(String(B.therapist||''));case'balanceDesc':return (parseFloat(B.balance)||0)-(parseFloat(A.balance)||0);case'balanceAsc':return (parseFloat(A.balance)||0)-(parseFloat(B.balance)||0);case'dateAsc':return String(A.date||'').localeCompare(String(B.date||''))||String(A.time||'').localeCompare(String(B.time||''));default:return compareRecordIdsDescending(x.id, y.id)}});
   return a;
 }
 function groupAppointmentRows(appointments) {
   const therapistOf = ({ data }) => String(data.therapist || '').trim() || 'Unassigned';
-  if (sortMode === 'dateDesc') {
+  if (!therapistWiseMode && sortMode === 'dateDesc') {
     // In ID order, a therapist can reappear later. Keep each run in sequence.
     const runs = [];
     for (const appointment of appointments) {
@@ -727,8 +728,9 @@ function renderMobileAppointmentList(appointments) {
     root.innerHTML = '<p class="appointment-mobile-empty">No appointments match the selected filters.</p>';
     return;
   }
-  root.innerHTML = `<section class="apt-mobile-group" aria-label="Saved appointments"><div class="apt-mobile-group-rows">
-    ${appointments.map(({id, data:item}) => {
+  const groups=therapistWiseMode?groupAppointmentRows(appointments):[[null,appointments]];
+  root.innerHTML = groups.map(([therapist,items])=>`<section class="apt-mobile-group" aria-label="Saved appointments">${therapist!==null?`<h3 class="apt-mobile-therapist-heading">${esc(therapist)} <small>${items.length} bookings</small></h3>`:""}<div class="apt-mobile-group-rows">
+    ${items.map(({id, data:item}) => {
       const status = String(item.status || 'Pending');
       const payment = paymentStatusDisplay(item.balance);
       const balance = balanceDisplay(item.balance);
@@ -751,13 +753,15 @@ function renderMobileAppointmentList(appointments) {
         </div>
       </article>`;
     }).join('')}
-  </div></section>`;
+  </div></section>`).join("");
 }
 
 function actionHTML(id){
   return `<div class="actions"><button class="act edit" title="Edit Appointment" aria-label="Edit Appointment" onclick="window.editAppointment('${id}')"><span class="material-symbols-rounded">edit</span></button><button class="act inv" title="View Invoice" aria-label="View Invoice" onclick="window.printInvoice('${id}')"><span class="material-symbols-rounded">visibility</span></button></div>`;
 }
 function renderAppointments(){
+  document.getElementById('aptTodayMode')?.setAttribute('aria-pressed',String(!therapistWiseMode));
+  document.getElementById('aptTherapistMode')?.setAttribute('aria-pressed',String(therapistWiseMode));
   const appointments = filteredAppointments();
   renderTherapistWiseReport(appointments);
   renderMobileAppointmentList(appointments);
@@ -765,21 +769,17 @@ function renderAppointments(){
   updateSelectionBar();
 }
 window.filterTable=renderAppointments;
-window.setFilterToday=()=>{const s=todayISO();selectedAppointmentDate=s;document.getElementById('filterDateFrom').value=s;document.getElementById('filterDateTo').value=s;renderAppointmentWeek();return window.loadAppointments()};
-window.showPreviousAppointments=()=>{
-  const end=new Date(todayISO()+'T12:00:00');
-  end.setDate(end.getDate()-1);
-  const start=new Date(end);
-  start.setDate(start.getDate()-29);
-  const toKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
-  document.getElementById('filterDateFrom').value=toKey(start);
-  document.getElementById('filterDateTo').value=toKey(end);
-  document.getElementById('filtersBar').classList.add('show');
+window.setFilterToday=()=>{therapistWiseMode=false;const s=todayISO();selectedAppointmentDate=s;document.getElementById('filterDateFrom').value=s;document.getElementById('filterDateTo').value=s;renderAppointmentWeek();return window.loadAppointments()};
+window.showTherapistWise=()=>{
+  therapistWiseMode=true;
+  document.getElementById('filterDateFrom').value=selectedAppointmentDate;
+  document.getElementById('filterDateTo').value=selectedAppointmentDate;
   return window.loadAppointments();
 };
 window.clearFilters=()=>{document.getElementById('filterStatus').value='';document.getElementById('filterCategory').value='';document.getElementById('filterPayment').value='';if(!window.currentUser||window.currentUser.role==='admin')document.getElementById('filterBranch').value='';document.getElementById('aptSearchInput').value='';return window.setFilterToday()};
 window.showFilters=()=>{closeTools();document.getElementById('filtersBar').classList.add('show')};
 window.showPendingDues=async()=>{
+  therapistWiseMode=false;
   if(window.appointmentsLoadPromise)await window.appointmentsLoadPromise;
   document.getElementById('filterDateFrom').value='';
   document.getElementById('filterDateTo').value='';

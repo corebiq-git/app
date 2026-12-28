@@ -770,3 +770,5 @@
 #appointment-module .public-booking-actions .btn.primary,#appointment-module .public-booking-actions .btn.primary .material-symbols-rounded{color:#fff!important}
 #appointment-module .public-booking-actions .btn .material-symbols-rounded{flex-shrink:0;font-size:18px!important}
 @media(max-width:480px){#appointment-module .public-booking-head{padding:10px;gap:6px}#appointment-module .public-booking-title{font-size:14px}#appointment-module .public-booking-list{padding:8px}#appointment-module .public-booking-request{padding:10px}}
+
+#appointment-module .apt-mobile-therapist-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin:8px 0;color:var(--brand-primary);font-size:15px;background:var(--care-ui-field,#f8fafc);border-radius:4px}#appointment-module .apt-mobile-therapist-heading small{font-size:12px;font-weight:500;color:var(--care-ui-muted,#64748b)}#appointment-module #filtersBar button[aria-pressed="true"]{background:#dceafa;border-color:var(--brand-primary);color:var(--brand-primary)}
