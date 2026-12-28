@@ -14,8 +14,21 @@ function summary(base, fee, gateway) {
 function creator(auth, sdk, create) {
   const form = document.querySelector('form');
   el('login').disabled = false;
-  el('login').onclick = () => sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider())
-    .catch(() => message('Sign-in failed. Allow pop-ups and try again.'));
+  const authError = e => {
+    const code = e.code || 'unknown';
+    const hints = {'auth/unauthorized-domain':'Add app.corebiq.com to Firebase Authentication authorized domains.', 'auth/operation-not-allowed':'Enable Google provider in Firebase Authentication.', 'auth/popup-closed-by-user':'Sign-in window closed. Try again.', 'auth/network-request-failed':'Check your internet connection.'};
+    message('Sign-in failed ('+code+'). '+(hints[code] || 'Try again or contact the administrator.'));
+  };
+  el('login').onclick = async () => {
+    el('login').disabled = true;
+    try { await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider()); }
+    catch(e) {
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+        try { await sdk.signInWithRedirect(auth,new sdk.GoogleAuthProvider()); } catch(err) { authError(err); }
+      } else authError(e);
+    } finally { el('login').disabled = false; }
+  };
+  sdk.getRedirectResult(auth).catch(authError);
   sdk.onAuthStateChanged(auth, user => {
     el('login').hidden = !!user;
     form.hidden = !user;
