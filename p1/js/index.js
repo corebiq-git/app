@@ -202,6 +202,7 @@ const privateDeveloperViews = new Set(['view-developer','view-updates','view-lic
 const developerViews = new Set(['view-developer', 'view-privacy', 'view-licenceinfo', 'view-usage']);
 
 window.canCarePerformAction = function(moduleId, action) {
+    if(moduleId==='view-leave-requests')moduleId='view-attendance';
     if (unavailableCareViews.has(moduleId)) return false;
     const user = window.currentUser;
     if (!user) return false;
@@ -395,6 +396,7 @@ window.buildSidebarNavigation = function() {
         'view-therapist': 'HR',
         'view-staff': 'HR',
         'view-attendance': 'HR',
+        'view-leave-requests': 'HR',
         'view-payroll': 'HR',
         'view-calc': 'Tools',
         'view-corebiq-ai': 'Tools',
@@ -526,6 +528,7 @@ window.buildTopNavigation = function() {
         'view-therapist': 'HR',
         'view-staff': 'HR',
         'view-attendance': 'HR',
+        'view-leave-requests': 'HR',
         'view-payroll': 'HR',
         'view-email': 'Email',
         'view-calc': 'Tools',
@@ -1370,6 +1373,13 @@ window.openBlankInvoiceTemplate = function(navElement) {
 };
 
 window.switchView = async function(targetId, navElement) {
+    if(targetId==='view-leave-requests'){
+        if(!window.canCarePerformAction(targetId,'view'))return;
+        await window.switchView('view-attendance',navElement);
+        if(document.getElementById('view-attendance')?.classList.contains('active'))window.setAttendanceWorkspaceMode?.('leave');
+        return;
+    }
+    if(targetId==='view-attendance')window.setAttendanceWorkspaceMode?.('attendance');
     document.querySelector('#payroll-template-module')?.clearPayrollRecord?.();
     if (unavailableCareViews.has(targetId)) {
         window.careNotice?.('This feature is not configured yet.', 'warning');

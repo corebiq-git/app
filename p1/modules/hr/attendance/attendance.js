@@ -209,6 +209,16 @@ import { auth, db } from "../../../js/firebase-config.js";
         // Set Default Date to Today
         const now = new Date();
         const todayString = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        let selectedAttendanceDate=todayString;
+        function renderAttendanceWeek(){
+          const start=new Date(selectedAttendanceDate+'T12:00:00');start.setDate(start.getDate()-((start.getDay()+6)%7));const end=new Date(start);end.setDate(end.getDate()+6);
+          document.getElementById('attWeekLabel').textContent=formatDisplayDate(window.getLocalDateString(start))+' – '+formatDisplayDate(window.getLocalDateString(end));
+          const days=document.getElementById('attWeekDays');days.replaceChildren();
+          for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const key=window.getLocalDateString(d),btn=document.createElement('button');btn.type='button';btn.className='dashboard-week-day';btn.setAttribute('aria-pressed',String(key===selectedAttendanceDate));btn.setAttribute('aria-label',key);if(key===todayString)btn.classList.add('dashboard-week-day-today');for(const [cls,value] of [['name',d.toLocaleDateString('en-IN',{weekday:'short'})],['number',String(d.getDate()).padStart(2,'0')],['year',"'"+String(d.getFullYear()).slice(-2)]]){const span=document.createElement('span');span.className='dashboard-week-day-'+cls;span.textContent=value;btn.append(span);}btn.onclick=()=>window.selectAttendanceDate(key);days.append(btn);}
+        }
+        window.selectAttendanceDate=key=>{selectedAttendanceDate=key;renderAttendanceWeek();window.setAttendanceView('today');};
+        window.shiftAttendanceWeek=offset=>{const d=new Date(selectedAttendanceDate+'T12:00:00');d.setDate(d.getDate()+offset);window.selectAttendanceDate(window.getLocalDateString(d));};
+        renderAttendanceWeek();
         document.getElementById("attDate").value = todayString;
         document.getElementById("filterAttMonth").value = todayString.slice(0, 7);
 
@@ -784,7 +794,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             });
             const hint = document.getElementById('attendanceViewHint');
             if (hint) hint.textContent = {
-                today:"Today's attendance records",
+                today:"Attendance records for "+formatDisplayDate(selectedAttendanceDate),
                 week:"Monday to Sunday attendance records",
                 month:"Full month attendance matrix"
             }[period];
@@ -960,7 +970,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 const monthValue = period === 'selected-month'
                     ? document.getElementById("filterAttMonth").value
                     : todayString.slice(0, 7);
-                const firstOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const firstOfWeek = new Date(selectedAttendanceDate+"T12:00:00");
                 firstOfWeek.setDate(firstOfWeek.getDate() - ((firstOfWeek.getDay() + 6) % 7));
                 const lastOfWeek = new Date(firstOfWeek);
                 lastOfWeek.setDate(firstOfWeek.getDate() + 6);
@@ -971,7 +981,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 // Today view needs only three equality queries, not a full-month
                 // range scan. Administrators may view all clinics for the day.
                 const attList = period === 'today'
-                    ? await getAttendanceForDate(todayString, isAdmin ? '' : currentUserBranch)
+                    ? await getAttendanceForDate(selectedAttendanceDate, isAdmin ? '' : currentUserBranch)
                     : period === 'this-week'
                         ? (await Promise.all(weekMonths.map(getAttendanceMonth))).flat()
                         : monthValue ? await getAttendanceMonth(monthValue) : [];
@@ -1040,7 +1050,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         // --- 5. DYNAMIC FILTERING & COUNT CALCULATION ---
         window.filterAttTable = function() {
             const period = document.getElementById("filterAttPeriod").value;
-            const dateQuery = todayString;
+            const dateQuery = selectedAttendanceDate;
             const monthQuery = document.getElementById("filterAttMonth").value;
             const branchQuery = document.getElementById("filterAttBranch").value.toLowerCase();
             const statusQuery = document.getElementById("filterAttStatus").value.toLowerCase();
@@ -1060,7 +1070,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 const normalizedDate = normalizeDateKey(rowDate);
                 if (period === 'today' && normalizedDate !== dateQuery) show = false;
                 if (period === 'this-week') {
-                    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    const date = new Date(selectedAttendanceDate+"T12:00:00");
                     date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
                     const start = window.getLocalDateString(date);
                     date.setDate(date.getDate() + 6);
@@ -1249,7 +1259,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             employeeType.value = '';
             renderAttendanceEmployees();
             document.getElementById('attDocId').value = '';
-            document.getElementById('attDate').value = window.getLocalDateString(new Date());
+            document.getElementById('attDate').value = selectedAttendanceDate;
             document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: var(--font-lg);">how_to_reg</span> Save Attendance';
             
             if (!isAdmin && canAccessAttendance) {
@@ -1292,7 +1302,6 @@ import { auth, db } from "../../../js/firebase-config.js";
         document.getElementById('bulkAttendanceBranch').addEventListener('change', window.renderBulkAttendance);
 
         // Leave requests are independent of staff directory initialization.
-        window.loadLeaveRequests();
         Promise.resolve()
             .then(() => window.loadDropdowns())
             .then(() => {
@@ -1305,3 +1314,5 @@ import { auth, db } from "../../../js/firebase-config.js";
                 document.getElementById('attTableBody').innerHTML =
                     `<tr><td colspan="6" role="alert" style="text-align:center; padding:20px; color:var(--danger);">Attendance could not be loaded: ${escapeAttendanceText(error?.message || error?.code || 'Unknown error')}</td></tr>`;
             });
+
+window.setAttendanceWorkspaceMode=function(mode){const root=document.getElementById('attendance-module');if(!root)return;root.dataset.mode=mode;const header=root.closest('.view-section')?.querySelector('.care-module-card');if(header){const title=mode==='leave'?'Leave Requests':'Attendance';const heading=header.querySelector('h1 span:last-child');if(heading)heading.textContent=title;const path=header.querySelector('.care-module-path');if(path?.lastChild)path.lastChild.textContent=' / '+title;const add=header.querySelector('.care-module-add');if(add){add.onclick=()=>mode==='leave'?window.openLeaveModal():window.openAttModal();add.setAttribute('aria-label',mode==='leave'?'Request leave':'Mark attendance');}}if(mode==='leave')window.loadLeaveRequests();};

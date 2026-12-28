@@ -473,3 +473,5 @@
 #bulkAttendanceModal .care-form-actions{position:sticky;bottom:0;z-index:6;background:var(--surface,#fff)}
 @media(max-width:768px){#bulkAttendanceModal .saas-table th:first-child,#bulkAttendanceModal .saas-table td:first-child:not([colspan]){width:120px;min-width:120px;max-width:120px;padding-inline:8px}}
 }
+
+#attendance-module .attendance-calendar{margin-bottom:12px}#attendance-module .summary-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:transparent;border:0;padding:0}#attendance-module .summary-card{min-width:0;align-items:flex-start;text-align:left;padding:12px}#attendance-module .summary-card span{text-transform:none}#attendance-module:not([data-mode="leave"]) #leave-requests-container,#attendance-module #attendanceLeaveAction{display:none!important}#attendance-module[data-mode="leave"] :is(.attendance-calendar,.attendance-view-toolbar,#daily-log-container,#monthlyReportContainer,.section-title){display:none!important} @media(max-width:768px){#attendance-module .summary-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}

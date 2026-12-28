@@ -16,7 +16,7 @@
     <div class="section-title">
         <h2 style="margin: 0;">Attendance Management</h2>
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <button class="btn-outline no-print" onclick="window.openLeaveModal()">
+            <button id="attendanceLeaveAction" data-care-action="add" class="btn-outline no-print" onclick="window.openLeaveModal()">
                 <span class="material-symbols-rounded" style="font-size: var(--font-lg);">event_busy</span> Request Leave
             </button>
             <button class="btn-primary no-print" onclick="window.openAttModal()">
@@ -26,12 +26,12 @@
                 <span class="material-symbols-rounded" style="font-size: var(--font-lg);">checklist</span> Bulk Post Attendance
             </button>
             <button id="repairAttendanceCounterBtn" type="button" class="btn-outline no-print" hidden onclick="window.repairAttendanceCounter()" title="Administrator only: initialize missing attendance record IDs">
-                <span class="material-symbols-rounded" style="font-size: var(--font-lg);" aria-hidden="true">wrench</span> Repair Attendance IDs
+                <span class="material-symbols-rounded" style="font-size: var(--font-lg);" aria-hidden="true">build</span> Repair Attendance IDs
             </button>
         </div>
     </div>
 
-    <div class="attendance-view-toolbar no-print" role="group" aria-label="View attendance by period">
+    <section class="dashboard-week-card attendance-calendar no-print"><div class="dashboard-week-header"><h3 class="dashboard-week-title"><span class="dashboard-week-title-copy">Calendar<span class="dashboard-week-range" id="attWeekLabel"></span></span></h3><div class="dashboard-week-days" id="attWeekDays"></div><div class="dashboard-week-controls"><button class="dashboard-week-control" onclick="window.shiftAttendanceWeek(-7)" aria-label="Previous week">‹</button><button class="dashboard-week-control" onclick="window.selectAttendanceDate(window.getLocalDateString(new Date()))">This week</button><button class="dashboard-week-control" onclick="window.shiftAttendanceWeek(7)" aria-label="Next week">›</button></div></div></section><div class="attendance-view-toolbar no-print" role="group" aria-label="View attendance by period">
         <span class="attendance-view-caption">View by</span>
         <div class="attendance-view-toggle">
             <button type="button" class="attendance-view-button active" id="attTodayViewBtn" aria-pressed="true" onclick="window.setAttendanceView('today')"><span class="material-symbols-rounded" aria-hidden="true">today</span> Today</button>
@@ -102,7 +102,7 @@
         <div class="table-header">
             
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                <h4 style="margin: 0;">Daily Attendance Log</h4>
+                <h4 style="margin: 0;">Saved Attendance</h4>
                 <div style="display: flex; gap: 8px;">
                     <button class="btn-outline no-print" onclick="window.exportDailyAttCSV()" style="padding: 6px 12px; font-size: var(--font-xs);">
                         <span class="material-symbols-rounded" style="font-size: var(--font-button); color: var(--success);">description</span> CSV
@@ -151,7 +151,7 @@
 
                 <div style="display: flex; align-items: center; border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; flex: 1; min-width: 150px;">
                     <span class="material-symbols-rounded" style="font-size: var(--font-md); color: var(--text-muted);">search</span>
-                    <input type="text" id="attSearchInput" onkeyup="window.filterAttTable()" placeholder="Search Employee..." style="border: none; background: transparent; outline: none; font-size: var(--font-xs); width: 100%; margin-left: 6px;">
+                    <input type="text" id="attSearchInput" oninput="window.filterAttTable()" placeholder="Search Employee..." style="border: none; background: transparent; outline: none; font-size: var(--font-xs); width: 100%; margin-left: 6px;">
                 </div>
                 
                 <button class="btn-outline" onclick="window.clearAttFilters()" style="padding: 8px; font-size: var(--font-xs);" title="Clear Filters">
