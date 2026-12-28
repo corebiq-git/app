@@ -772,3 +772,17 @@
 @media(max-width:480px){#appointment-module .public-booking-head{padding:10px;gap:6px}#appointment-module .public-booking-title{font-size:14px}#appointment-module .public-booking-list{padding:8px}#appointment-module .public-booking-request{padding:10px}}
 
 #appointment-module .apt-mobile-therapist-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin:8px 0;color:var(--brand-primary);font-size:15px;background:var(--care-ui-field,#f8fafc);border-radius:4px}#appointment-module .apt-mobile-therapist-heading small{font-size:12px;font-weight:500;color:var(--care-ui-muted,#64748b)}#appointment-module #filtersBar button[aria-pressed="true"]{background:#dceafa;border-color:var(--brand-primary);color:var(--brand-primary)}
+
+/* Compact action menu, scoped to the appointment module. */
+#appointment-module #appointmentActionsPopup{padding:4px 6px 6px;border-radius:var(--radius-button);scrollbar-width:none;box-shadow:0 8px 28px rgba(15,23,42,.15);animation:care-action-enter .14s ease-out}
+#appointment-module #appointmentActionsPopup::-webkit-scrollbar{display:none}
+#appointment-module #appointmentActionsPopup .care-action-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 6px;border-bottom:1px solid var(--border);position:sticky;top:-4px;background:var(--care-white);z-index:1;font-size:14px}
+#appointment-module #appointmentActionsPopup .care-action-heading button{display:grid;place-items:center;width:32px;height:32px;border:0;background:transparent;color:var(--muted);border-radius:var(--radius-button);cursor:pointer}
+#appointment-module #appointmentActionsPopup .drop-title{font-size:10px;letter-spacing:.04em;padding:8px 8px 3px;color:var(--muted);border-top:1px solid var(--border);margin-top:3px}
+#appointment-module #appointmentActionsPopup .care-action-heading+.drop-title{border-top:0;margin-top:0}
+#appointment-module #appointmentActionsPopup .drop-item{min-height:40px;height:auto;padding:7px 8px;gap:9px;font-size:14px;font-weight:400;line-height:1.25;border-radius:var(--radius-button)}
+#appointment-module #appointmentActionsPopup .drop-item :is(svg,.material-symbols-rounded){width:16px;height:16px;font-size:16px;flex:0 0 16px;color:var(--muted)}
+#appointment-module #appointmentActionsPopup .drop-item[onclick*="executeBulkDelete"]{color:var(--danger)}
+#appointment-module #appointmentActionsPopup button:focus-visible{outline:2px solid var(--brand-primary);outline-offset:-2px}
+@keyframes care-action-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#appointment-module #appointmentActionsPopup{animation:none}}

@@ -184,11 +184,11 @@ function positionAppointmentMenu() {
   const header=document.querySelector('.dashboard-header')?.getBoundingClientRect();
   const minTop=Math.max(top+8,header?.bottom||0)+4;
   const maxBottom=Math.min(top+height-8,footerRect?.height?footerRect.top-8:top+height-8);
-  const menuWidth=Math.min(290,width-24), gap=6;
+  const menuWidth=Math.min(250,width-24), gap=6;
   const roomBelow=maxBottom-rect.bottom-gap,roomAbove=rect.top-minTop-gap;
   const useBelow=roomBelow>=Math.min(320,appointmentPopup.scrollHeight)||roomBelow>=roomAbove;
   const available=Math.max(120,useBelow?roomBelow:roomAbove);
-  const menuHeight=Math.min(appointmentPopup.scrollHeight,available,480,Math.max(120,maxBottom-minTop));
+  const menuHeight=Math.min(appointmentPopup.scrollHeight,available,420,Math.max(120,maxBottom-minTop));
   Object.assign(appointmentPopup.style,{
     width:menuWidth+'px',maxHeight:menuHeight+'px',
     left:Math.max(left+12,Math.min(rect.right-menuWidth,left+width-menuWidth-12))+'px',

@@ -52,18 +52,18 @@
   <div class="tool" id="moreTool">
     <button type="button" class="icon-btn more-actions-btn" title="More Actions" aria-label="More Actions" aria-expanded="false" aria-controls="appointmentActionsPopup" onclick="window.toggleAppointmentActions()"><span class="material-symbols-rounded">more_vert</span></button>
     <div class="dropdown" id="appointmentActionsPopup" aria-label="Appointment actions">
-      <div class="drop-title">View &amp; Actions</div>
+      <div class="care-action-heading"><strong>Appointment Actions</strong><button type="button" aria-label="Close actions" onclick="window.closeAppointmentActions()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="drop-title">View &amp; Filters</div>
       <button type="button" class="drop-item" onclick="window.openAppointmentListForm()"><span class="material-symbols-rounded">view_agenda</span>Form View</button>
       <button class="drop-item" onclick="window.showFilters()"><span class="material-symbols-rounded">tune</span>More Filters</button>
       <button class="drop-item" onclick="window.setFilterToday()"><span class="material-symbols-rounded">today</span>Today</button>
       <button class="drop-item" onclick="window.clearFilters()"><span class="material-symbols-rounded">close</span>Clear All</button>
-      <button class="drop-item" onclick="document.getElementById('aptCsvInput').click()"><span class="material-symbols-rounded">upload</span>Import CSV</button>
+      <div class="drop-title">Data Management</div><button class="drop-item" onclick="document.getElementById('aptCsvInput').click()"><span class="material-symbols-rounded">upload</span>Import CSV</button>
       <button class="drop-item" onclick="window.downloadAppointmentSampleCSV()"><span class="material-symbols-rounded">download</span>Sample Format CSV</button>
       <button class="drop-item" onclick="window.exportAppointmentsCSV()"><span class="material-symbols-rounded">file_download</span>Export CSV</button>
       <div class="drop-title">Selected Appointments</div>
-      <button class="drop-item" onclick="window.editSelectedAppointment()"><span class="material-symbols-rounded">edit</span>Edit Selected Appointment</button>
+      <button class="drop-item" onclick="window.editSelectedAppointment()"><span class="material-symbols-rounded">edit</span>Edit Selected</button>
       <button class="drop-item" onclick="window.openSelectedNew()"><span class="material-symbols-rounded">content_copy</span>New from Selected</button>
-      <button class="drop-item" data-keep-open onclick="window.executeBulkCopy()"><span class="material-symbols-rounded">content_copy</span>Copy Selected to Date</button>
+      <button class="drop-item" data-keep-open onclick="window.executeBulkCopy()"><span class="material-symbols-rounded">content_copy</span>Copy to Date</button>
       <button class="drop-item" onclick="window.executeBulkDelete()"><span class="material-symbols-rounded">delete</span>Bulk Delete</button>
       <div id="bulkDateArea" class="bulk-date-menu">
         <input type="date" id="bulkDateInput" class="form-input" aria-label="New date for copied appointments">
