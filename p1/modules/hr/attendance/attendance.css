@@ -475,3 +475,20 @@
 }
 
 #attendance-module .attendance-calendar{margin-bottom:12px}#attendance-module .summary-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:transparent;border:0;padding:0}#attendance-module .summary-card{min-width:0;align-items:flex-start;text-align:left;padding:12px}#attendance-module .summary-card span{text-transform:none}#attendance-module:not([data-mode="leave"]) #leave-requests-container,#attendance-module #attendanceLeaveAction{display:none!important}#attendance-module[data-mode="leave"] :is(.attendance-calendar,.attendance-view-toolbar,#daily-log-container,#monthlyReportContainer,.section-title){display:none!important} @media(max-width:768px){#attendance-module .summary-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact saved attendance cards; desktop tables and print remain unchanged. */
+@media screen and (max-width:768px){
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 8px!important;padding:8px 10px!important;margin:0 6px 6px!important;border:1px solid var(--care-outline-soft)!important;border-radius:var(--radius-button);min-height:0!important}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id][style*="display: none"]{display:none!important}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td{padding:2px 0!important;min-height:0!important;line-height:1.25!important;font-size:12px!important;gap:5px!important;border:0!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;overflow-wrap:anywhere}
+#main-content #attendance-module #attendanceTable #attTableBody td strong{font-size:13px!important}
+#main-content #attendance-module #attendanceTable #attTableBody td[data-label="Employee"]{grid-column:1;grid-row:1;flex-wrap:wrap}
+#main-content #attendance-module #attendanceTable #attTableBody td[data-label="Date"]{grid-column:2;grid-row:1}
+#main-content #attendance-module #attendanceTable #attTableBody td[data-label="Branch"]{grid-column:1;grid-row:2}
+#main-content #attendance-module #attendanceTable #attTableBody td[data-label="Status"]{grid-column:2;grid-row:2}
+#main-content #attendance-module #attendanceTable #attTableBody td[data-label="Notes"]{grid-column:1/-1}
+#main-content #attendance-module #attendanceTable #attTableBody .attendance-no-notes td[data-label="Notes"]{display:none!important}
+#main-content #attendance-module #attendanceTable #attTableBody td[data-label="Actions"]{grid-column:1/-1;justify-content:flex-end!important;padding:0!important}
+#main-content #attendance-module #attendanceTable #attTableBody td[data-label="Actions"] :is(svg,span){margin:0!important}
+#main-content #attendance-module #attendanceTable #attTableBody .badge{padding:3px 7px!important;font-size:11px!important;line-height:1.2!important}
+}

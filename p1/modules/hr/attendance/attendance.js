@@ -1007,6 +1007,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                     const tr = document.createElement('tr');
                     tr.dataset.recordId = data.attId || data.attendanceId || docId;
+                    tr.classList.toggle("attendance-no-notes", !String(data.notes || "").trim() || String(data.notes).trim() === "--");
                     tr.setAttribute("data-date", normalizeDateKey(data.date) || data.date);
                     tr.setAttribute("data-branch", (data.branch || '').toLowerCase());
                     tr.setAttribute("data-status", data.status.toLowerCase());
