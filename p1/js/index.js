@@ -1372,6 +1372,11 @@ window.openBlankInvoiceTemplate = function(navElement) {
     return window.switchView('view-invoice',navElement);
 };
 
+function syncCareModuleStyles(view) {
+    const active = view.classList.contains('active');
+    view.querySelectorAll('link[data-module-style]').forEach(link => { link.disabled = !active; });
+    view.querySelectorAll('style[data-module-inline]').forEach(style => { style.media = active ? (style.dataset.moduleOriginalMedia || 'all') : 'not all'; });
+}
 window.switchView = async function(targetId, navElement) {
     if(targetId==='view-leave-requests'){
         if(!window.canCarePerformAction(targetId,'view'))return;
@@ -1459,13 +1464,11 @@ window.switchView = async function(targetId, navElement) {
     window.applyLucideIcons(document.getElementById('bottomnav-container'));
 
     document
-        .querySelectorAll('.view-section.active')
+        .querySelectorAll('.view-section')
         .forEach(el => {
             el.classList.remove('active');
-            if (el.dataset.loaded === 'true') {
-                el.querySelectorAll('link[data-module-style]').forEach(link => { link.disabled = true; });
-                el.querySelectorAll('style[data-module-inline]').forEach(style => { style.media = 'not all'; });
-            }
+            el.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+            syncCareModuleStyles(el);
         });
 
     const targetDiv = document.getElementById(targetId);
@@ -1553,7 +1556,7 @@ window.switchView = async function(targetId, navElement) {
                             stylesheet.removeEventListener('load', onLoad);
                             stylesheet.removeEventListener('error', onError);
                         };
-                        const onLoad = () => { cleanup(); resolve(); };
+                        const onLoad = () => { cleanup(); stylesheet.media = 'all'; syncCareModuleStyles(targetDiv); resolve(); };
                         const onError = () => { cleanup(); reject(new Error('Module stylesheet failed: ' + href)); };
                         const timer = setTimeout(() => {
                             cleanup();
@@ -1562,6 +1565,7 @@ window.switchView = async function(targetId, navElement) {
                         stylesheet.addEventListener('load', onLoad);
                         stylesheet.addEventListener('error', onError);
                         targetDiv.appendChild(stylesheet);
+                        if (!targetDiv.classList.contains('active')) stylesheet.media = 'not all';
                     }));
                 } else {
                     stylesheet.remove();
@@ -1585,9 +1589,12 @@ window.switchView = async function(targetId, navElement) {
                 const clone = style.cloneNode(true);
                 clone.dataset.moduleInline = 'true';
                 clone.dataset.moduleOriginalMedia = clone.media || 'all';
+                if (!targetDiv.classList.contains('active')) clone.media = 'not all';
                 targetDiv.prepend(clone);
             });
 
+            targetDiv.querySelectorAll('style:not([data-module-inline])').forEach(style => { style.dataset.moduleInline = 'true'; style.dataset.moduleOriginalMedia = style.media || 'all'; });
+            syncCareModuleStyles(targetDiv);
             const moduleRoot = targetDiv.querySelector('.module-container');
             const isInteractiveDataModule = /\/modules\/(?:accounts|crm|hr|settings)\//i.test(moduleUrl.pathname);
             const formViewRoot = moduleRoot || targetDiv;
@@ -1599,6 +1606,7 @@ window.switchView = async function(targetId, navElement) {
             for (const oldScript of targetDiv.querySelectorAll('script')) {
                 if (oldScript.type === 'module' && oldScript.src) {
                     await import(oldScript.src);
+                    syncCareModuleStyles(targetDiv);
                     oldScript.remove();
                     continue;
                 }
@@ -1673,7 +1681,8 @@ window.switchView = async function(targetId, navElement) {
     if (targetId === 'view-dashboard' && targetDiv.dataset.loaded === 'true' && targetDiv.classList.contains('active')) {
         window.fetchDashboardData?.();
     }
-    window.applyCareModulePermissions(targetDiv);
+    syncCareModuleStyles(targetDiv);
+    if (targetDiv.classList.contains('active')) window.applyCareModulePermissions(targetDiv);
 };
 
 /* -------------------------------------------------------
