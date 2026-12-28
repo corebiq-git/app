@@ -147,8 +147,8 @@ test('attendance branch saves use day-scoped queries and permission-specific fee
  assert.ok(save.includes('getAttendanceForDate(date,branch)'),'attendance save must not scan the whole month');
  assert.ok(!save.includes('getAttendanceMonth('),'attendance save still scans full month');
  const dailyLog=source.slice(source.indexOf('window.loadAttendanceLog = async function()'),source.indexOf('window.filterAttTable = function'));
- assert.ok(dailyLog.includes("period === 'today'")&&dailyLog.includes("getAttendanceForDate(todayString, isAdmin ? '' : currentUserBranch)"),
-   'today attendance view must use a day-scoped query rather than month-scoped reads');
+ assert.ok(dailyLog.includes("period === 'today'")&&dailyLog.includes("getAttendanceForDate(selectedAttendanceDate, isAdmin ? '' : currentUserBranch)"),
+   'selected attendance calendar day must use a branch-scoped equality query, not month-wide reads');
  assert.ok(save.includes('canWriteAttendance(attendanceAction)'),'attendance save must verify Add/Edit permission');
  assert.ok(save.includes('attendanceSaveFailure(error)'),'attendance save must report specific backend failures');
  const bulk=source.slice(source.indexOf('window.submitBulkAttendance = async function()'),source.indexOf('window.submitBulkAttendance = async function()')+7800);
@@ -183,7 +183,7 @@ test('clinic critical modules stay connected and branch data reads remain scoped
  const ledger=read('js/ledger-view.js');
  assert.ok(ledger.includes("elements.from.value = '';")&&ledger.includes("elements.to.value = '';"),'Cash and bank ledger must load history without forcing migration');
  const appointments=read('modules/crm/appointments/appointments.js');
- assert.ok(appointments.includes('window.showPreviousAppointments=')&&appointments.includes('window.editAppointment=async id=>'),'Appointment history and edit controls missing');
+ assert.ok(appointments.includes('window.showTherapistWise=')&&appointments.includes('window.editAppointment=async id=>')&&appointments.includes('selectedAppointmentDate')&&appointments.includes('groupAppointmentRows(appointments)'),'Selected-date therapist grouping and edit controls missing');
  const transaction=read('modules/accounts/transaction/transaction.js');
  assert.ok(transaction.includes('window.showRecentTransactions = function()'),'Recent transaction history missing');
 });
