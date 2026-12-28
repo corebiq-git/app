@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v192-navigation-style-isolation`;
+const CACHE = `${CACHE_PREFIX}v193-patient-diagnosis-category`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/logo-reveal.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",

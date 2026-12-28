@@ -66,6 +66,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     ['Mobile', row.dataset.mobile],
                     ['Age', row.dataset.age ? `${row.dataset.age} years` : '—'],
                     ['Category', row.dataset.category],
+                    ['Diagnosis Category', row.dataset.diagnosisCategory],
                     ['Gender', row.dataset.gender],
                     ['Branch', row.dataset.branch],
                     ['Address', row.dataset.address],
@@ -93,6 +94,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 document.getElementById('patientName').value = row.dataset.name || '';
                 document.getElementById('patientAge').value = row.dataset.age || '';
                 document.getElementById('patientCategory').value = row.dataset.category || 'Normal';
+                document.getElementById('patientDiagnosisCategory').value = row.dataset.diagnosisCategory || '';
                 document.getElementById('patientGender').value = row.dataset.gender || '';
                 document.getElementById('patientBranch').value = row.dataset.branch || '';
                 document.getElementById('patientAddress').value = row.dataset.address || '';
@@ -374,6 +376,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     tr.dataset.patientId = data.patientId || '';
                     tr.setAttribute("data-branch", data.branch || '');
                     tr.setAttribute("data-category", data.category || 'Normal');
+                    tr.dataset.diagnosisCategory = data.diagnosisCategory || '';
                     tr.setAttribute("data-name", data.name || '');
                     tr.setAttribute("data-mobile", data.mobile || '');
                     tr.dataset.age = data.age || '';
@@ -518,6 +521,11 @@ import { auth, db } from "../../../js/firebase-config.js";
             const name = document.getElementById('patientName').value;
             const age = document.getElementById('patientAge').value;
             const category = document.getElementById('patientCategory').value;
+            const diagnosisCategory = document.getElementById('patientDiagnosisCategory').value;
+            if (!['', 'Orthopedics', 'Neurology', 'Paediatrics', 'Geriatrics'].includes(diagnosisCategory)) {
+                alert('Select a valid diagnosis category.');
+                return;
+            }
             const gender = document.getElementById('patientGender').value;
             const branch = document.getElementById('patientBranch').value;
             const address = document.getElementById('patientAddress').value;
@@ -541,6 +549,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     nameSearch: normalizePatientName(name),
                     age: age,
                     category: category,
+                    diagnosisCategory,
                     gender: gender,
                     branch: branch,
                     branchId,
