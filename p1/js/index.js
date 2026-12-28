@@ -53,7 +53,7 @@ window.getLocalDateString = function(date = new Date()) {
 document.title = `${APP_METADATA.name} | Clinic Management Dashboard`;
 window.cmAppFileMap = APP_METADATA.moduleRoutes;
 // Unconfigured integrations are hidden until their backend and privacy review are complete.
-const unavailableCareViews = new Set(['view-corebiq-ai', 'view-razorpay']);
+const unavailableCareViews = new Set(['view-razorpay']);
 
 /* -------------------------------------------------------
    ERROR BANNER
@@ -399,7 +399,6 @@ window.buildSidebarNavigation = function() {
         'view-leave-requests': 'HR',
         'view-payroll': 'HR',
         'view-calc': 'Tools',
-        'view-corebiq-ai': 'Tools',
         'view-invoice': 'Templates',
         'view-letterhead': 'Templates',
         'view-bank-card': 'Templates',
@@ -532,7 +531,6 @@ window.buildTopNavigation = function() {
         'view-payroll': 'HR',
         'view-email': 'Email',
         'view-calc': 'Tools',
-        'view-corebiq-ai': 'Tools',
         'view-invoice': 'Templates',
         'view-letterhead': 'Templates',
         'view-bank-card': 'Templates',

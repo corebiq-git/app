@@ -53,7 +53,7 @@ test('every registered module exists and unavailable services stay hidden',()=>{
  for(const route of routes)assert.ok(exists(route[2]),'Missing module: '+route[1]+' -> '+route[2]);
  const nav=read('components/sidebar.html');
  const code=read('js/index.js');
- for(const blocked of ['view-corebiq-ai','view-razorpay']){
+ for(const blocked of ['view-razorpay']){
    assert.ok(!nav.includes('data-target="'+blocked+'"'),'Unconfigured integration still in sidebar: '+blocked);
    assert.ok(!routes.some(m=>m[1]===blocked),'Unconfigured integration mapped: '+blocked);
    assert.ok(code.includes("'"+blocked+"'"),'Unconfigured navigation not guarded: '+blocked);
@@ -284,3 +284,6 @@ test('updates do not maintain a permanent Firestore listener and duplicate patie
  assert.ok(!updates.includes('onSnapshot(')&&updates.includes('getDocsFromServer(query(')&&updates.includes('await loadUpdates()'));
  assert.ok(ledger.includes('const pageReceivables = new Map()')&&ledger.includes('pageReceivables.get(balanceKey)'));
 });
+
+// Removed integration must not be shipped or registered.
+require('node:test')('BIQ AI removed from application',()=>{for(const p of ['index.html','js/index.js','js/module-page.mjs','functions/index.js','modules/settings/users/users.js','sw.js','components/sidebar.html','js/app-metadata.js'])assert.ok(!/biq-ai/i.test(read(p)),p);assert.ok(!exists('assets/biq-ai-logo.svg'));});

@@ -110,7 +110,6 @@ const titleOverrides = {
     'view-usage': 'Firestore Usage',
     'view-invoice': 'Invoice',
     'view-calender': 'Calendar',
-    'view-corebiq-ai': 'BIQ AI',
     'view-qr': 'UPI QR',
     'view-licenceinfo': 'Licence Information',
     'view-aboutapp': 'About Care'
@@ -238,7 +237,6 @@ const moduleHeroIcons = {
     "aboutapp": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 11v5M12 8h.01\"/>",
     "privacy": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>",
     "backup": "<path d=\"M20 16a4.5 4.5 0 0 0-2-8.5 6 6 0 0 0-11.5 1.5 4 4 0 0 0 0 8H9m3-8v12m-4-4 4 4 4-4\"/>",
-    "corebiq-ai": "<path d=\"m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3zM19 14l1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14z\"/>",
     "calc": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01\"/>"
 };
 function heroIcon(viewId) {

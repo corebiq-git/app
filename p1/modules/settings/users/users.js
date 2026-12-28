@@ -37,7 +37,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         'view-ledgers','view-payroll','view-attendance'
     ]);
     const moduleLabels = {
-        'view-calender': 'Calendar', 'view-corebiq-ai': 'COREBIQ AI', 'view-my-tasks': 'My Tasks',
+        'view-calender': 'Calendar', 'view-my-tasks': 'My Tasks',
         'view-bank-ledger': 'Bank Ledger', 'view-cash-ledger': 'Cash Ledger', 'view-ledger-master': 'Ledger Master',
         'view-licenceinfo': 'Licence Information', 'view-payroll-template': 'Payroll Template',
         'view-public-booking': 'Public Booking Requests',

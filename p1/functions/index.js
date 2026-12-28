@@ -99,7 +99,7 @@ async function careProfile(request) {
 
 const SUPER_ADMIN_EMAIL = 'corebiq@gmail.com';
 const CARE_MODULE_KEYS = Object.freeze([
-  'view-dashboard','view-patients','view-corebiq-ai','view-contacts','view-appointments','view-public-booking',
+  'view-dashboard','view-patients','view-contacts','view-appointments','view-public-booking',
   'view-my-tasks','view-razorpay','view-voucher','view-transaction','view-cash-ledger',
   'view-bank-ledger','view-ledger-master','view-ledgers','view-branches','view-therapist',
   'view-calender','view-staff','view-attendance','view-payroll','view-users','view-developer',

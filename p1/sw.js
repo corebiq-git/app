@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v193-patient-diagnosis-category`;
+const CACHE = `${CACHE_PREFIX}v194-remove-biq-ai`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/logo-reveal.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
@@ -16,7 +16,7 @@ const CORE = [
     "./css/care-theme.css", "./css/care-ui-standards.css", "./css/care-responsive.css", "./css/week-calendar.css",
     "./css/sign-in.css", "./css/care-loader.css", "./css/app-lock.css",
     "./js/care-loader.js",
-    "./assets/biq-ai-logo.svg", "./js/sign-in.js",
+    "./js/sign-in.js",
     "./js/care-access.js", "./js/care-exit.mjs", "./js/care-exit.mjs?v=20261228-exit1", "./js/sign-in.js?v=20261228-exit1", "./js/app-lock.js", "./js/indian-phone.mjs",
     "./css/ledger-shared.css", "./css/module-page.css", "./css/care-dialogs.css",
     "./js/care-dialogs.js", "./js/module-page.mjs",
