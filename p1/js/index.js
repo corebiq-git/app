@@ -1342,6 +1342,33 @@ window.addEventListener('popstate', async event => {
     } finally { careRestoringHistory = false; }
 });
 
+// Invoice navigation belongs to the shell, not the lazy appointment module.
+window.dispatchInvoicePayload = function() {
+    const frame = document.getElementById('invoice-frame');
+    const pending = window.pendingInvoicePayload;
+    if (!frame?.contentWindow || frame.dataset.ready !== 'true' || !pending) return;
+    frame.contentWindow.postMessage({type:'corebiq:invoice',payload:pending.payload,action:pending.action},location.origin);
+    window.pendingInvoicePayload = null;
+};
+window.addEventListener('message', event => {
+    const frame = document.getElementById('invoice-frame');
+    if (event.origin !== location.origin || event.source !== frame?.contentWindow || event.data?.type !== 'corebiq:invoice:ready') return;
+    frame.dataset.ready = 'true';
+    window.dispatchInvoicePayload();
+});
+window.openBlankInvoiceTemplate = function(navElement) {
+    if (!window.currentUser || !window.canCarePerformAction('view-invoice','view')) return;
+    const frame = document.getElementById('invoice-frame');
+    if (!frame) return;
+    window.pendingInvoicePayload = null;
+    try { sessionStorage.removeItem('bizodit.invoicePayload'); } catch {}
+    const url = new URL('../modules/templates/template-invoice/template-invoice.html',import.meta.url);
+    url.searchParams.set('blank',String(Date.now()));
+    frame.dataset.ready = 'false';
+    frame.src = url.href;
+    return window.switchView('view-invoice',navElement);
+};
+
 window.switchView = async function(targetId, navElement) {
     document.querySelector('#payroll-template-module')?.clearPayrollRecord?.();
     if (unavailableCareViews.has(targetId)) {
