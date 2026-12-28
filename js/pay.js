@@ -20,7 +20,7 @@ function creator(auth, sdk, create) {
     el('login').hidden = !!user;
     form.hidden = !user;
     el('result').hidden = true;
-    message(user ? 'UPI goes to corebiq@ybl. Test checkout collects no funds.' : 'For CM Filings administrators');
+    message(user ? 'Create a QR payment request. Verify receipts manually.' : 'For CM Filings administrators');
   });
   const base = () => Math.round(el('amount').valueAsNumber * 100);
   form.oninput = () => {
@@ -36,7 +36,7 @@ function creator(auth, sdk, create) {
     try {
       const service = el('service').value.trim();
       if (!service) return message('Enter an invoice reference.');
-      const gateway = el('gateway').checked;
+      const gateway = false;
       const token = gateway
         ? (await create({base:base(),service,gateway})).data.id
         : 'upi?' + new URLSearchParams({amount:base(),ref:service});
@@ -67,7 +67,7 @@ function checkout({base,fee,service,link,status,test,direct=false}) {
     el('upi').hidden = true;
   }
   el('methods').hidden = false;
-  const upi = 'upi://pay?pa=corebiq%40ybl&pn=CMFILINGS&cu=INR&am='+(base/100).toFixed(2)+'&tn='+encodeURIComponent(direct ? Array.from(service).slice(0,35).join('') : id);
+  const upi = 'upi://pay?pa=6235470148-1@okbizaxis&pn=CMFilings&mc=8931&aid=uGICAgOCz0anvMg&tr=BCR2DN5TRP5YXQIJ&ver=01&mode=01';
   el('razor').hidden = !link || !/^https:\/\/(rzp\.io|rzp\.to|razorpay\.com)\//.test(link);
   if (test) el('razor').textContent += ' · Test only';
   function select(gateway) {
@@ -82,10 +82,13 @@ function checkout({base,fee,service,link,status,test,direct=false}) {
   el('upi').onclick = () => select(false);
   el('razor').onclick = () => select(true);
   select(false);
+  el('upi').hidden = true;
+  el('razor').hidden = true;
+  el('pay').hidden = true;
   const canvas = document.querySelector('canvas');
   import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')
     .then(q => q.default.toCanvas(canvas,upi,{width:448}))
-    .then(() => canvas.hidden = false).catch(() => canvas.hidden = true);
+    .then(() => { canvas.hidden = false; const save = el('saveqr'); if(save) { save.disabled = false; save.onclick = () => { const a = document.createElement('a'); a.download = 'CM-FILINGS-UPI.png'; a.href = canvas.toDataURL('image/png'); a.click(); }; } }).catch(() => canvas.hidden = true);
 }
 async function start() {
   if (!admin && id.startsWith('upi?')) {
