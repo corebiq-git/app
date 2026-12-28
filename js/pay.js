@@ -99,9 +99,17 @@ function checkout({base,fee,service,link,status,test,direct=false}) {
   el('razor').hidden = true;
   el('pay').hidden = true;
   const canvas = document.querySelector('canvas');
-  import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')
-    .then(q => q.default.toCanvas(canvas,upi,{width:448}))
-    .then(() => { canvas.hidden = false; const save = el('saveqr'); if(save) { save.disabled = false; save.onclick = () => { const a = document.createElement('a'); a.download = 'CM-FILINGS-UPI.png'; a.href = canvas.toDataURL('image/png'); a.click(); }; } }).catch(() => canvas.hidden = true);
+  // Original merchant QR module matrix, extracted from the supplied printed QR.
+  const rows='1fc39e79a7f,1059f95b841,174caee055d,17587178c5d,1743a42315d,105c39cb841,1fd5555557f,464c2100,1f71e9fcdaa,c9a17a1275,85d25df12a,19a953911a3,449245c02f,b9479af173,6d34213480,1e1e13e66ba,1a4f8aced26,170ecfa52d5,3ecf8de1b4,35afe26c1,5e4731f186,b15a47b251,3f47dca4a8,a9960d2238,bf5fcdcda4,1dbc433327e,cfc35c7c7c,1cbb40f6611,6d260f105,102479f71bd,176f4253174,17aa5396629,17cb5e4ddfd,1c8ba431e,1fd8f88b75c,1045ad93519,17525229dfc,175d2c7f98b,1754f583674,105d64c349a,1fd17c7eed0'.split(',');
+  canvas.width=canvas.height=490;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,490,490);
+  ctx.fillStyle='#000';
+  rows.forEach((r,y)=>Array.from(BigInt('0x'+r).toString(2).padStart(41,'0')).forEach((b,x)=>{if(b==='1')ctx.fillRect((x+4)*10,(y+4)*10,10,10);}));
+  canvas.style.maxWidth='100%'; canvas.style.height='auto'; canvas.hidden=false;
+  const save=el('saveqr');
+  if(save){save.disabled=false;save.onclick=()=>{const a=document.createElement('a');a.download='CM-FILINGS-UPI.png';a.href=canvas.toDataURL('image/png');a.click();};}
+
 }
 async function start() {
   if (!admin && id.startsWith('upi?')) {
