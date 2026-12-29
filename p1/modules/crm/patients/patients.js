@@ -518,6 +518,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         window.savePatient = async function() {
             const saveBtn = document.getElementById('saveBtn');
             const mobile = document.getElementById('mobileInput').value;
+            if(!/^[0-9]{10}$/.test(mobile))return alert('Enter exactly 10 digits for mobile number.');
             const name = document.getElementById('patientName').value;
             const age = document.getElementById('patientAge').value;
             const category = document.getElementById('patientCategory').value;
