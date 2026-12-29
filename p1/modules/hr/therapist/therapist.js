@@ -216,6 +216,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
             const spec = document.getElementById('therapistSpec').value;
             const branch = document.getElementById('therapistBranch').value;
             const contact = document.getElementById('therapistContact').value;
+            if(!/^[0-9]{10}$/.test(contact))return alert('Enter exactly 10 digits for mobile number.');
 
             if(!name || !spec || !branch || !contact) {
                 return alert("Please fill all required fields!");
