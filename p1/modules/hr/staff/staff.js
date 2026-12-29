@@ -186,6 +186,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             const role = document.getElementById('staffRole').value;
             const branch = document.getElementById('staffBranch').value;
             const contact = document.getElementById('staffContact').value;
+            if(!/^[0-9]{10}$/.test(contact))return alert('Enter exactly 10 digits for mobile number.');
 
             if(!name || !role || !branch || !contact) {
                 return alert("Please fill all required fields!");
