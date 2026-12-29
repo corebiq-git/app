@@ -807,3 +807,16 @@
 #appointment-module[data-saved-view="form"] .apt-mobile-divider{border-top:1px solid var(--care-outline);margin:10px 0;}
 #appointment-module[data-saved-view="form"] .apt-mobile-amount{display:flex;flex-direction:column;text-align:right;}
 }
+
+/* Premium action menu: shared visual language, comfortable touch targets. */
+#appointment-module #appointmentActionsPopup{padding:12px;border:1px solid #e1e7ed;border-radius:12px;background:#fff;box-shadow:0 18px 48px #0f172a26;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;scroll-padding-top:64px}
+#appointment-module #appointmentActionsPopup::-webkit-scrollbar{display:block;width:4px}
+#appointment-module #appointmentActionsPopup::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+#appointment-module #appointmentActionsPopup .care-action-heading{top:-12px;padding:8px 6px 12px;gap:12px;background:#fff;font-size:16px;color:#172b40}
+#appointment-module #appointmentActionsPopup .care-action-heading button{width:36px;height:36px;min-height:36px;border:0;box-shadow:none;background:#f3f5f7;color:#475569}
+#appointment-module #appointmentActionsPopup .drop-title{padding:14px 10px 7px;margin-top:8px;font-size:11px;letter-spacing:.06em;color:#64748b}
+#appointment-module #appointmentActionsPopup .drop-item{min-height:44px;padding:10px 12px;gap:12px;font-size:14px;line-height:1.4;border-radius:4px;margin:2px 0;background:#fff}
+#appointment-module #appointmentActionsPopup .drop-item :is(svg,.material-symbols-rounded){width:19px;height:19px;font-size:19px;flex:0 0 19px}
+#appointment-module #appointmentActionsPopup .drop-item:hover{background:#f4f6f8}
+#appointment-module #appointmentActionsPopup .apt-view-option[aria-pressed="true"]{background:#eaf3fb;color:#1565a8;font-weight:600}
+#appointment-module #appointmentActionsPopup .drop-item[onclick*="executeBulkDelete"]{color:#b42335}
