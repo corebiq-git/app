@@ -75,7 +75,14 @@ service cloud.firestore {
         && docBranch is string && profile.get('branch', '') == docBranch
         && (permissions.get('view-payroll', {}).get('view', false) == true
           || permissions.get(directoryModule, {}).get('view', false) == true
-          || permissions.get('view-attendance', {}).get('view', false) == true);
+          || permissions.get('view-attendance', {}).get('view', false) == true
+          || (directoryModule == 'view-therapist'
+            && (permissions.get('view-appointments', {}).get('view', false) == true
+              || permissions.get('view-appointments', {}).get('add', false) == true
+              || permissions.get('view-appointments', {}).get('edit', false) == true
+              || permissions.get('view-calender', {}).get('view', false) == true
+              || permissions.get('view-calender', {}).get('add', false) == true
+              || permissions.get('view-calender', {}).get('edit', false) == true)));
     }
 
     function transactionPermission(action) {
