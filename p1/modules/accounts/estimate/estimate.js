@@ -78,6 +78,7 @@ import { doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/f
             if (btn.disabled) return;
             const name = document.getElementById('estName').value;
             const mobile = document.getElementById('estMobile').value;
+            if(!/^[0-9]{10}$/.test(mobile))return alert('Enter exactly 10 digits for mobile number.');
             const date = document.getElementById('estDate').value;
             const fee = document.getElementById('estFee').value;
             const branch = document.getElementById('estBranch').value;
