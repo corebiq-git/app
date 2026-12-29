@@ -93,7 +93,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 document.getElementById('mobileInput').value = row.dataset.mobile || '';
                 document.getElementById('patientName').value = row.dataset.name || '';
                 document.getElementById('patientAge').value = row.dataset.age || '';
-                document.getElementById('patientCategory').value = row.dataset.category || 'Normal';
+                document.getElementById('patientCategory').value = row.dataset.category || 'Unclassified';
                 document.getElementById('patientDiagnosisCategory').value = row.dataset.diagnosisCategory || '';
                 document.getElementById('patientGender').value = row.dataset.gender || '';
                 document.getElementById('patientBranch').value = row.dataset.branch || '';
@@ -364,7 +364,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                 pList.forEach((item) => {
                     const data = item.data;
-                    const catLower = (data.category || 'Normal').toLowerCase();
+                    const catLower = (data.category || 'Unclassified').toLowerCase();
                     const createdAtTime = data.createdAt ? (data.createdAt.toMillis ? data.createdAt.toMillis() : new Date(data.createdAt).getTime()) : 0;
                     
                     let badgeClass = 'badge-normal';
@@ -375,7 +375,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     tr.dataset.id = item.id;
                     tr.dataset.patientId = data.patientId || '';
                     tr.setAttribute("data-branch", data.branch || '');
-                    tr.setAttribute("data-category", data.category || 'Normal');
+                    tr.setAttribute("data-category", data.category || 'Unclassified');
                     tr.dataset.diagnosisCategory = data.diagnosisCategory || '';
                     tr.setAttribute("data-name", data.name || '');
                     tr.setAttribute("data-mobile", data.mobile || '');
@@ -397,7 +397,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                             </div>
                         </td>
                         <td data-label="Demographics">
-                            <span class="badge ${badgeClass}">${escapeHtml(data.category || 'Normal')}</span>
+                            <span class="badge ${badgeClass}">${escapeHtml(data.category || 'Unclassified')}</span>
                             <div class="patient-demographic">${escapeHtml(data.age || '--')} Yrs · ${escapeHtml(data.gender || '--')}</div>
                             <span class="patient-branch">${escapeHtml(data.branch || 'Unassigned')}</span>
                         </td>
@@ -597,7 +597,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.getElementById('mobileValidationMsg').className = 'validation-msg';
             document.getElementById('mobileValidationMsg').innerText = '';
             document.getElementById('patientDetailsFieldset').disabled = true;
-            document.getElementById('patientCategory').value = 'Normal';
+            document.getElementById('patientCategory').value = '';
             document.getElementById('patientFormTitle').textContent = 'Register New Patient';
             document.getElementById('saveBtn').textContent = 'Save Patient';
             
