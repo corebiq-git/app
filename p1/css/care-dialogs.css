@@ -143,3 +143,21 @@
 /* Minimal single-border cancel action; retain keyboard focus indication without a double ring. */
 .care-dialog .care-dialog-actions [data-care-cancel]{border:1px solid var(--care-ui-danger);box-shadow:none;background:var(--care-ui-white);color:var(--care-ui-danger);outline:none}
 .care-dialog .care-dialog-actions [data-care-cancel]:focus-visible{outline:2px solid var(--care-ui-danger);outline-offset:2px;box-shadow:none;background:#fff0f1;text-decoration:underline;text-underline-offset:3px}
+
+/* Spacious shared confirmation layout; neutral cancellation and accessible focus. */
+dialog.care-dialog{width:min(400px,calc(100vw - 32px));padding:26px;max-width:calc(100vw - 32px);border:1px solid #e1e7ed;border-radius:12px;background:#fff;box-shadow:0 18px 64px rgba(15,23,42,.20);}
+dialog.care-dialog .care-dialog-heading{flex-direction:column;align-items:flex-start;gap:16px;margin:0 0 12px}
+dialog.care-dialog .care-dialog-result{width:44px;height:44px;flex:0 0 44px;border-radius:10px}
+dialog.care-dialog .care-dialog-result svg{width:23px;height:23px}
+dialog.care-dialog header{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.02em}
+dialog.care-dialog p{font-size:14px;line-height:1.65;color:#526173}
+dialog.care-dialog .care-dialog-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:nowrap}
+dialog.care-dialog .care-dialog-actions button{flex:1 1 0;min-width:0;min-height:46px;padding:10px 12px;border-radius:4px;font-size:14px;text-decoration:none!important;box-shadow:none!important}
+dialog.care-dialog .care-dialog-actions [data-care-cancel]{background:#fff;border:1px solid #d5dde5;color:#344256}
+dialog.care-dialog .care-dialog-actions [data-care-cancel]:hover{background:#f4f6f8}
+dialog.care-dialog .care-dialog-actions [data-care-accept]{background:#171717;border-color:#171717;color:#fff}
+dialog.care-dialog[data-tone="danger"] .care-dialog-actions [data-care-accept]{background:#b42335;border-color:#b42335}
+dialog.care-dialog .care-dialog-actions button:focus-visible{outline:2px solid #527ba5!important;outline-offset:2px;background-clip:padding-box;text-decoration:none!important}
+dialog.care-dialog .care-dialog-actions [data-care-cancel]:focus-visible{background:#f4f7fa;color:#344256}
+dialog.care-dialog .care-dialog-actions [data-care-cancel][hidden]+[data-care-accept]{flex:1}
+@media(max-width:480px){dialog.care-dialog{padding:24px;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}}
