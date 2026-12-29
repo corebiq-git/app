@@ -55,10 +55,9 @@ function paymentStatusDisplay(v){
 const todayISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const currentIndiaTime=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 const setAppointmentDateBounds=()=>{
-  const today=todayISO();
   for(const id of ['aptDate','aptRescheduleDate']){
     const input=document.getElementById(id);
-    if(input) input.min=today;
+    if(input) input.removeAttribute('min');
   }
 };
 document.getElementById('filterDateFrom').value=todayISO();
@@ -597,7 +596,7 @@ function deduplicateAppointments(records){
   return [...unique.values()];
 }
 async function createAppointmentIfMissing(appointment,{checkLegacyDuplicates=true,id:requestedId,allowCancelledIdReuse=true}={}){
-  if(String(appointment.date||'')<todayISO())throw new Error('Previous-day appointments are not allowed. Choose today or a future date.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(appointment.date||'')))throw new Error('Choose a valid appointment date.');
   const [generatedId]=requestedId
     ?[requestedId]
     :await reserveNextDocumentIds(db,'appointments','APT',1,window.currentUser?.role==='admin');
@@ -868,12 +867,10 @@ window.saveAppointment=async()=>{
   const btn=document.getElementById('saveAptBtn'),id=document.getElementById('aptDocId').value,get=x=>document.getElementById(x).value.trim(),fee=parseFloat(get('aptFee'))||0,advance=parseFloat(get('aptAdvance'))||0,prev=parseFloat(get('aptPrevDues'))||0;
   if(btn.disabled)return;
   let status=get('aptStatus'),date=get('aptDate'),notes=get('aptNotes'),res=get('aptRescheduleDate');const req=['aptMobile','aptName','aptBranch','aptDate','aptTime','aptTherapist','aptCategory'];if(req.some(x=>!get(x)))return alert('Please fill all required (*) fields.');
-  const today=todayISO();
-  if(!id && date<today)return alert('New appointments must be scheduled for today or a future date. Existing appointments can be corrected.');
   const therapist=get('aptTherapist');
   if(!appointmentTherapistNames.has(therapist.toLowerCase()))return alert('Select a saved therapist from the selected branch.');
   const appointmentTime=get('aptTime');if(!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(appointmentTime))return alert('Appointment time must be between 9:00 AM and 9:00 PM.');
-  if(status==='Rescheduled'){if(!res)return alert('Please pick a new reschedule date.');if(res<today)return alert('Previous-day appointments are not allowed. Choose today or a future date.');notes=notes.replace(/\[Moved from: .*?\]/g,'').trim()+(notes.trim()?'\n':'')+`[Moved from: ${window.formatIndianDate(date)}]`;date=res}
+  if(status==='Rescheduled'){if(!res)return alert('Please pick a new reschedule date.');notes=notes.replace(/\[Moved from: .*?\]/g,'').trim()+(notes.trim()?'\n':'')+`[Moved from: ${window.formatIndianDate(date)}]`;date=res}
   const payload={mobile:get('aptMobile'),name:get('aptName'),age:get('aptAge'),gender:get('aptGender'),category:get('aptCategory'),location:get('aptLocation'),patientNotes:get('aptPatientNotes'),branch:get('aptBranch'),date,time:appointmentTime,previousDate:get('aptPreviousDate'),previousTime:get('aptPreviousTime'),duration:get('aptDuration'),sessionsPerDay:get('aptSessionsPerDay'),therapist,status,statusKey:String(status||'').trim().toLowerCase(),fee,advance,balance:fee+prev-advance,prevDues:prev,notes,paymentMode:get('aptPaymentMode'),paymentReference:get('aptPaymentReference'),paymentRemarks:get('aptPaymentRemarks'),updatedAt:new Date()};
   btn.disabled=true;btn.textContent='Saving...';
   let savedAppointmentId = null;
@@ -1289,7 +1286,6 @@ window.importAppointmentsCSV=async file=>{
         const mobile=r.mobile.replace(/\D/g,'');
         if(!/^\d{10}$/.test(mobile))throw Error('Mobile must be 10 digits');
         if(!r.name||!r.branch||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(r.time)||!r.therapist)throw Error('Required value missing or invalid date/time (time must be 9:00 AM–9:00 PM)');
-        if(r.date<todayISO())throw Error('Previous-day bookings are not allowed.');
         if(!window.currentUser||window.currentUser.role!=='admin'){if(r.branch!==window.currentUser.branch)throw Error('Branch mismatch')}
         const branchId=await resolveRegisteredBranchId(r.branch);
         const fee=parseFloat(r.fee)||0,adv=parseFloat(r.advance)||0,prev=parseFloat(r.prevDues)||0;
