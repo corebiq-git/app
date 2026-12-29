@@ -45,9 +45,10 @@
         <label class="patient-filter" aria-label="Filter by category">
             <select id="filterCategory" onchange="window.filterAndSortTable()">
                 <option value="">All Categories</option>
-                <option value="normal">Normal</option>
-                <option value="regular">Regular</option>
-                <option value="both">Both</option>
+                <option value="orthopedics">Orthopedics</option>
+<option value="neurology">Neurology</option>
+<option value="paediatrics">Paediatrics</option>
+<option value="geriatrics">Geriatrics</option>
             </select>
             <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
         </label>
@@ -141,9 +142,7 @@
                     <div>
                         <label class="form-label">Category *</label>
                         <select id="patientCategory" class="form-input" required>
-                            <option value="Normal">Normal</option>
-                            <option value="Regular">Regular</option>
-                            <option value="Both">Both (Admin Mark)</option>
+                            <option value="">Select Category</option><option>Orthopedics</option><option>Neurology</option><option>Paediatrics</option><option>Geriatrics</option>
                         </select>
                     </div>
                 </div>
