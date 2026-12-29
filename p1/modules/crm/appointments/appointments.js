@@ -867,6 +867,7 @@ window.saveAppointment=async()=>{
   const btn=document.getElementById('saveAptBtn'),id=document.getElementById('aptDocId').value,get=x=>document.getElementById(x).value.trim(),fee=parseFloat(get('aptFee'))||0,advance=parseFloat(get('aptAdvance'))||0,prev=parseFloat(get('aptPrevDues'))||0;
   if(btn.disabled)return;
   let status=get('aptStatus'),date=get('aptDate'),notes=get('aptNotes'),res=get('aptRescheduleDate');const req=['aptMobile','aptName','aptBranch','aptDate','aptTime','aptTherapist','aptCategory'];if(req.some(x=>!get(x)))return alert('Please fill all required (*) fields.');
+  if(!/^[0-9]{10}$/.test(get('aptMobile')))return alert('Enter exactly 10 digits for mobile number.');
   const therapist=get('aptTherapist');
   if(!appointmentTherapistNames.has(therapist.toLowerCase()))return alert('Select a saved therapist from the selected branch.');
   const appointmentTime=get('aptTime');if(!/^(0[9]|1\d|20):[0-5]\d$|^21:00$/.test(appointmentTime))return alert('Appointment time must be between 9:00 AM and 9:00 PM.');
