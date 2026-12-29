@@ -727,7 +727,7 @@ function renderMobileAppointmentList(appointments) {
       const payment = paymentStatusDisplay(item.balance);
       const balance = balanceDisplay(item.balance);
       const statusClass = {Completed:'completed',Reported:'reported',Rescheduled:'rescheduled',Cancelled:'cancelled',Pending:'pending'}[status] || 'pending';
-      const subtitle = [item.therapist || 'Unassigned', item.branch, item.mobile].filter(Boolean).join(' · ');
+      const subtitle = [item.branch, item.mobile].filter(Boolean).join(' · ');
       const schedule = [window.formatIndianDate(item.date), formatTime12Hour(item.time)].filter(Boolean).join(' · ');
       return `<article class="apt-mobile-row">
         <div class="apt-mobile-card-top">
@@ -737,7 +737,7 @@ function renderMobileAppointmentList(appointments) {
           <div class="apt-mobile-row-actions">${actionHTML(id)}</div>
         </div>
         <div class="apt-mobile-patient">${esc(item.name || 'Unnamed patient')}</div>
-        <div class="apt-mobile-subtitle">${esc(subtitle || 'Therapist not assigned')}</div>
+        <div class="apt-mobile-subtitle">${esc(subtitle || 'No contact details')}</div>
         <div class="apt-mobile-divider"></div>
         <div class="apt-mobile-card-footer">
           <span class="apt-mobile-schedule"><span class="material-symbols-rounded" aria-hidden="true">event</span><span>${esc(schedule || 'Date not set')}</span></span>
