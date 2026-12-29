@@ -63,7 +63,9 @@ const setAppointmentDateBounds=()=>{
 document.getElementById('filterDateFrom').value=todayISO();
 document.getElementById('filterDateTo').value=todayISO();
 let selectedAppointmentDate=todayISO();
-let therapistWiseMode=false;
+let therapistWiseMode=true;
+let appointmentView='form';
+try { if(localStorage.getItem('care.appointmentView')==='grid') appointmentView='grid'; } catch {}
 setAppointmentDateBounds();
 function appointmentDateFromKey(dateKey){
   const [year,month,day]=dateKey.split('-').map(Number);
@@ -664,16 +666,6 @@ function filteredAppointments(){
 }
 function groupAppointmentRows(appointments) {
   const therapistOf = ({ data }) => String(data.therapist || '').trim() || 'Unassigned';
-  if (!therapistWiseMode && sortMode === 'dateDesc') {
-    // In ID order, a therapist can reappear later. Keep each run in sequence.
-    const runs = [];
-    for (const appointment of appointments) {
-      const therapist = therapistOf(appointment);
-      if (runs.at(-1)?.[0] !== therapist) runs.push([therapist, []]);
-      runs.at(-1)[1].push(appointment);
-    }
-    return runs;
-  }
   const grouped = new Map();
   for (const appointment of appointments) {
     const therapist = therapistOf(appointment);
@@ -727,7 +719,7 @@ function renderMobileAppointmentList(appointments) {
     root.innerHTML = '<p class="appointment-mobile-empty">No appointments match the selected filters.</p>';
     return;
   }
-  const groups=therapistWiseMode?groupAppointmentRows(appointments):[[null,appointments]];
+  const groups=groupAppointmentRows(appointments);
   root.innerHTML = groups.map(([therapist,items])=>`<section class="apt-mobile-group" aria-label="Saved appointments">${therapist!==null?`<h3 class="apt-mobile-therapist-heading">${esc(therapist)} <small>${items.length} bookings</small></h3>`:""}<div class="apt-mobile-group-rows">
     ${items.map(({id, data:item}) => {
       const status = String(item.status || 'Pending');
@@ -758,7 +750,11 @@ function renderMobileAppointmentList(appointments) {
 function actionHTML(id){
   return `<div class="actions"><button class="act edit" title="Edit Appointment" aria-label="Edit Appointment" onclick="window.editAppointment('${id}')"><span class="material-symbols-rounded">edit</span></button><button class="act inv" title="View Invoice" aria-label="View Invoice" onclick="window.printInvoice('${id}')"><span class="material-symbols-rounded">visibility</span></button></div>`;
 }
+window.setAppointmentView=mode=>{if(!['form','grid'].includes(mode))return;appointmentView=mode;try{localStorage.setItem('care.appointmentView',mode)}catch{}renderAppointments();closeTools()};
 function renderAppointments(){
+  document.getElementById('appointment-module')?.setAttribute('data-saved-view',appointmentView);
+  document.getElementById('aptFormViewOption')?.setAttribute('aria-pressed',String(appointmentView==='form'));
+  document.getElementById('aptGridViewOption')?.setAttribute('aria-pressed',String(appointmentView==='grid'));
   document.getElementById('aptTodayMode')?.setAttribute('aria-pressed',String(!therapistWiseMode));
   document.getElementById('aptTherapistMode')?.setAttribute('aria-pressed',String(therapistWiseMode));
   const appointments = filteredAppointments();
@@ -794,7 +790,7 @@ window.updateSelectionBar=()=>{
   const ids=selectedIds();document.getElementById('selectedCount').textContent=ids.length;document.getElementById('bulkBar').classList.toggle('show',ids.length>0);
 };
 window.clearSelection=()=>{document.querySelectorAll('.apt-checkbox').forEach(x=>x.checked=false);window.updateSelectionBar()};
-function selectedIds(){const root=matchMedia('(max-width:700px)').matches?document.getElementById('appointmentMobileList'):document.getElementById('therapistWiseReportContent');return [...new Set([...root.querySelectorAll('.apt-checkbox:checked')].map(x=>x.value))]}
+function selectedIds(){const root=appointmentView==='form'?document.getElementById('appointmentMobileList'):document.getElementById('therapistWiseReportContent');return [...new Set([...root.querySelectorAll('.apt-checkbox:checked')].map(x=>x.value))]}
 window.editSelectedAppointment=()=>{
   const ids=selectedIds();closeTools();
   if(ids.length!==1)return alert('Please select exactly one appointment to edit.');
