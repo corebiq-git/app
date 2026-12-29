@@ -313,7 +313,7 @@ import { resolveCareAccess } from '../../../js/care-access.js';
             document.getElementById('branchIdDisplay').value = branchDisplayId(data, docId);
             document.getElementById('branchName').value = data.name || '';
             document.getElementById('branchAddress').value = data.address || '';
-            document.getElementById('branchContact').value = data.contact || '';
+            document.getElementById('branchContact').value = String(data.contact || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
             document.getElementById('branchEmail').value = data.email || '';
             document.getElementById('branchMap').value = data.mapLink || '';
 
@@ -336,6 +336,7 @@ import { resolveCareAccess } from '../../../js/care-access.js';
             const name = document.getElementById('branchName').value;
             const address = document.getElementById('branchAddress').value;
             const contact = document.getElementById('branchContact').value;
+            if(!/^[0-9]{10}$/.test(contact))return alert('Enter exactly 10 digits for branch mobile number.');
             const email = document.getElementById('branchEmail').value;
             const mapLink = document.getElementById('branchMap').value;
 
@@ -360,7 +361,7 @@ import { resolveCareAccess } from '../../../js/care-access.js';
             const payload = {
                 name: name,
                 address: address,
-                contact: contact,
+                contact: '+91 ' + contact,
                 email: email,
                 mapLink: mapLink,
                 updatedAt: new Date()
