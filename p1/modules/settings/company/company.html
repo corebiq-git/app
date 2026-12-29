@@ -156,11 +156,11 @@
                 <div class="input-group">
                     <div>
                         <label class="form-label" for="compPhone1">Primary contact number</label>
-                        <input type="tel" id="compPhone1" class="form-input readonly-input" value="+91 97449 02555" readonly>
+                        <span class="care-field-phone"><span aria-hidden="true">+91</span><input type="tel" id="compPhone1" class="form-input readonly-input" value="9744902555" readonly inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" required oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^91(?=[0-9]{10}$)/,'').slice(0,10);"></span>
                     </div>
                     <div>
                         <label class="form-label" for="compPhone2">Secondary contact number</label>
-                        <input type="tel" id="compPhone2" class="form-input readonly-input" value="+91 90612 07871" readonly>
+                        <span class="care-field-phone"><span aria-hidden="true">+91</span><input type="tel" id="compPhone2" class="form-input readonly-input" value="9061207871" readonly inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" required oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^91(?=[0-9]{10}$)/,'').slice(0,10);"></span>
                     </div>
                     <div>
                         <label class="form-label" for="compEmail">Email address</label>
