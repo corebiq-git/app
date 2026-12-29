@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CM FILINGS | Quotation — CMF/QTN/2026/1229</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Official Google Sans variable typeface (covers both Text 17pt and Display 18pt optical sizes) -->
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Authentic Gemini / Material 3 light-mode tonal palette */
+      --gem-bg: #f0f4f9;
+      --gem-surface: #ffffff;
+      --gem-surface-low: #f8fafd;
+      --gem-surface-high: #e9eef6;
+      --gem-surface-container: #f0f4f9;
+      --gem-primary: #0b57d0;
+      --gem-primary-hover: #0842a0;
+      --gem-primary-container: #d3e3fd;
+      --gem-on-primary-container: #041e49;
+      --gem-ink: #1f1f1f;
+      --gem-ink-2: #444746;
+      --gem-ink-3: #5f6368;
+      --gem-outline: #e0e3e7;
+      --gem-outline-strong: #c4c7c5;
+      --gem-green: #137333;
+      --gem-green-bg: #e6f4ea;
+      --gem-amber: #a55600;
+      --gem-amber-bg: #fef7e0;
+      --gem-red: #b3261e;
+      --gem-red-bg: #fce8e6;
+      --gem-blue-bg: #e8f0fe;
+      --gem-font: "Google Sans", "Google Sans Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      padding: clamp(16px, 4vw, 40px) clamp(12px, 3vw, 24px);
+      background: var(--gem-bg);
+      color: var(--gem-ink);
+      font-family: var(--gem-font);
+      font-optical-sizing: auto;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    /* Rounded floating Gemini canvas sheet */
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--gem-surface);
+      border-radius: 28px;
+      padding: clamp(24px, 5vw, 52px) clamp(20px, 5vw, 52px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Tabular numerals in Google Sans */
+    .num {
+      font-variant-numeric: tabular-nums lining-nums;
+      white-space: nowrap;
+    }
+
+    .icon {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--gem-surface-high);
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--gem-ink-3);
+      margin-bottom: 10px;
+    }
+
+    .sparkle-mark {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .wordmark {
+      margin: 0;
+      font-size: clamp(1.8rem, 4.5vw, 2.35rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--gem-ink);
+    }
+
+    .tagline {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--gem-ink-3);
+    }
+
+    /* Soft pill metadata chips */
+    .doc-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: var(--gem-surface-container);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gem-ink-2);
+      white-space: nowrap;
+    }
+
+    .meta-pill .meta-key {
+      color: var(--gem-ink-3);
+      font-weight: 400;
+    }
+
+    .meta-pill.is-ref {
+      background: var(--gem-blue-bg);
+      color: var(--gem-primary);
+    }
+
+    /* Document intro */
+    .intro {
+      padding: 26px 0 22px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px 28px;
+      align-items: center;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.6vw, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      color: var(--gem-ink);
+    }
+
+    /* Borderless tonal client card */
+    .prepared-for {
+      background: var(--gem-surface-container);
+      border-radius: 20px;
+      padding: 14px 18px;
+    }
+
+    .field-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gem-ink-3);
+      margin-bottom: 3px;
+    }
+
+    .client-name {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--gem-ink);
+    }
+
+    .client-ref {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--gem-ink-3);
+    }
+
+    /* Three rounded tonal financial summary cards */
+    .snapshot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .snap-item {
+      background: var(--gem-surface-container);
+      border-radius: 20px;
+      padding: 16px 18px;
+    }
+
+    .snap-item.is-green {
+      background: var(--gem-green-bg);
+    }
+
+    .snap-item.is-primary {
+      background: var(--gem-blue-bg);
+    }
+
+    .snap-item .snap-val {
+      display: block;
+      margin-top: 4px;
+      font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--gem-ink);
+      font-variant-numeric: tabular-nums lining-nums;
+      white-space: nowrap;
+    }
+
+    .snap-item.is-green .field-kicker {
+      color: var(--gem-green);
+      opacity: 0.9;
+    }
+
+    .snap-item.is-green .snap-val {
+      color: var(--gem-green);
+    }
+
+    .snap-item.is-primary .field-kicker {
+      color: var(--gem-primary);
+      opacity: 0.9;
+    }
+
+    .snap-item.is-primary .snap-val {
+      color: var(--gem-primary);
+    }
+
+    /* Section structure */
+    .section {
+      margin-top: 38px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      break-after: avoid;
+    }
+
+    .section-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 9999px;
+      background: var(--gem-surface-container);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--gem-primary);
+      flex-shrink: 0;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.28;
+      color: var(--gem-ink);
+    }
+
+    /* Schedule of services table */
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .ledger-table thead th {
+      padding: 0 0 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gem-ink-3);
+      text-align: left;
+      border-bottom: 1px solid var(--gem-surface-high);
+    }
+
+    .ledger-table thead th:nth-child(2) {
+      width: 140px;
+    }
+
+    .ledger-table thead th:last-child,
+    .ledger-table tbody td:last-child,
+    .ledger-table tfoot td:last-child {
+      text-align: right;
+    }
+
+    .ledger-table tbody tr {
+      break-inside: avoid;
+    }
+
+    .ledger-table tbody td {
+      padding: 13px 12px 13px 0;
+      border-bottom: 1px solid var(--gem-surface-container);
+      vertical-align: middle;
+      color: var(--gem-ink);
+      font-size: 14px;
+    }
+
+    .ledger-table tbody td:last-child {
+      padding-right: 0;
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--gem-ink);
+    }
+
+    .ledger-table tfoot td {
+      padding: 14px 16px;
+      background: var(--gem-surface-low);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gem-ink-2);
+      border-bottom: 0;
+    }
+
+    .ledger-table tfoot td:first-child {
+      border-radius: 14px 0 0 14px;
+    }
+
+    .ledger-table tfoot td:last-child {
+      border-radius: 0 14px 14px 0;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--gem-ink);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* Pure Material 3 tonal pill status chips */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .status-completed {
+      color: var(--gem-green);
+      background: var(--gem-green-bg);
+    }
+
+    .status-pending {
+      color: var(--gem-amber);
+      background: var(--gem-amber-bg);
+    }
+
+    .status-reinitiation {
+      color: var(--gem-red);
+      background: var(--gem-red-bg);
+    }
+
+    .status-ongoing {
+      color: var(--gem-primary);
+      background: var(--gem-blue-bg);
+    }
+
+    .status-new {
+      color: var(--gem-ink-2);
+      background: var(--gem-surface-high);
+    }
+
+    /* Payment statement */
+    .statement {
+      break-inside: avoid;
+    }
+
+    .stmt-rows {
+      background: var(--gem-surface-low);
+      border-radius: 22px;
+      padding: 6px 20px;
+    }
+
+    .stmt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gem-surface-high);
+      font-size: 14px;
+      color: var(--gem-ink-2);
+    }
+
+    .stmt-row:last-child {
+      border-bottom: 0;
+    }
+
+    .stmt-row .stmt-val {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gem-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .stmt-row.is-subtotal {
+      color: var(--gem-ink);
+      font-weight: 500;
+    }
+
+    .stmt-row.is-credit .stmt-val {
+      color: var(--gem-green);
+      font-weight: 500;
+    }
+
+    .stmt-note {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--gem-ink-3);
+    }
+
+    /* Total payable rounded highlight container */
+    .payable-band {
+      margin-top: 12px;
+      background: var(--gem-blue-bg);
+      border-radius: 24px;
+      padding: 22px 24px;
+    }
+
+    .payable-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+
+    .payable-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--gem-on-primary-container);
+    }
+
+    .payable-amount {
+      font-size: clamp(1.85rem, 4.4vw, 2.35rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--gem-on-primary-container);
+      font-variant-numeric: tabular-nums lining-nums;
+      white-space: nowrap;
+    }
+
+    .payable-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .disclaimer {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--gem-ink-3);
+    }
+
+    /* Gemini full pill buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      border: 0;
+      background: var(--gem-primary);
+      color: #ffffff;
+      font-family: var(--gem-font);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--gem-primary-hover);
+      box-shadow: 0 2px 6px rgba(11, 87, 208, 0.24);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--gem-primary);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      background: var(--gem-surface-high);
+      color: var(--gem-ink-3);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-dark {
+      background: var(--gem-ink);
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: #303134;
+      box-shadow: 0 2px 6px rgba(31, 31, 31, 0.2);
+    }
+
+    .btn-secondary {
+      width: auto;
+      min-height: 36px;
+      padding: 7px 16px;
+      background: var(--gem-surface-high);
+      color: var(--gem-ink);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #dce3ee;
+      box-shadow: none;
+    }
+
+    /* Scope of engagement */
+    .scope-list {
+      margin: 0;
+      padding: 0;
+    }
+
+    .scope-row {
+      display: grid;
+      grid-template-columns: 152px 1fr;
+      gap: 6px 24px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--gem-surface-container);
+      break-inside: avoid;
+    }
+
+    .scope-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .scope-row dt {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--gem-ink);
+    }
+
+    .scope-row dd {
+      margin: 0;
+      color: var(--gem-ink-2);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 66ch;
+    }
+
+    /* Recurring compliance interactive tonal cards */
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+      break-inside: avoid;
+    }
+
+    .rate-card {
+      position: relative;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: var(--gem-surface-container);
+      cursor: pointer;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .rate-card:hover {
+      background: var(--gem-surface-high);
+    }
+
+    .rate-card:focus-visible {
+      outline: 2px solid var(--gem-primary);
+      outline-offset: 2px;
+    }
+
+    .rate-card.is-selected {
+      background: var(--gem-primary-container);
+      box-shadow: inset 0 0 0 1.5px var(--gem-primary);
+    }
+
+    .rate-card.is-selected::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: var(--gem-primary);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .rate-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--gem-ink-2);
+      padding-right: 22px;
+    }
+
+    .rate-card.is-selected .rate-name {
+      color: var(--gem-on-primary-container);
+    }
+
+    .rate-price {
+      margin-top: 8px;
+      font-size: 1.38rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--gem-ink);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums lining-nums;
+      white-space: nowrap;
+    }
+
+    .rate-card.is-selected .rate-price {
+      color: var(--gem-on-primary-container);
+    }
+
+    .rate-unit {
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--gem-ink-3);
+    }
+
+    .rate-card.is-selected .rate-unit {
+      color: var(--gem-on-primary-container);
+      opacity: 0.78;
+    }
+
+    .prose {
+      margin: 0 0 18px;
+      color: var(--gem-ink-2);
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 70ch;
+    }
+
+    .package-field {
+      max-width: 300px;
+    }
+
+    /* Terms & conditions with circular tonal indices */
+    .terms-list {
+      list-style: none;
+      counter-reset: term;
+      margin: 0;
+      padding: 0;
+    }
+
+    .terms-list li {
+      counter-increment: term;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gem-surface-container);
+      font-size: 14px;
+      line-height: 1.62;
+      color: var(--gem-ink-2);
+      break-inside: avoid;
+    }
+
+    .terms-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .terms-list li::before {
+      content: counter(term);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      margin-top: 1px;
+      border-radius: 9999px;
+      background: var(--gem-surface-container);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gem-ink-2);
+    }
+
+    /* Acceptance & signature tonal card */
+    .sign-panel {
+      margin-top: 40px;
+      background: var(--gem-surface-low);
+      border-radius: 26px;
+      padding: clamp(22px, 4vw, 34px);
+      break-inside: avoid;
+    }
+
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: var(--gem-blue-bg);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gem-primary);
+      margin-bottom: 10px;
+    }
+
+    .sign-panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.38rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--gem-ink);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 16px;
+      margin: 20px 0 18px;
+    }
+
+    .field {
+      display: block;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--gem-ink-2);
+      margin-bottom: 6px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--gem-outline);
+      border-radius: 16px;
+      background: var(--gem-surface);
+      color: var(--gem-ink);
+      font-family: var(--gem-font);
+      font-size: 14.5px;
+      line-height: 1.4;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input::placeholder {
+      color: #80868b;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--gem-primary);
+      box-shadow: 0 0 0 3px var(--gem-primary-container);
+    }
+
+    .select {
+      appearance: none;
+      padding-right: 38px;
+      background-color: var(--gem-surface-container);
+      border-color: transparent;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23444746' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 24px;
+      font-size: 14px;
+      color: var(--gem-ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--gem-primary);
+      cursor: pointer;
+    }
+
+    /* Rounded signature pad */
+    .sig-wrap {
+      position: relative;
+      margin: 8px 0 12px;
+      border: 1.5px dashed var(--gem-outline-strong);
+      border-radius: 20px;
+      background: var(--gem-surface);
+      transition: border-color 0.15s ease;
+    }
+
+    .sig-wrap:hover {
+      border-color: var(--gem-primary);
+    }
+
+    .sig-wrap::after {
+      content: "";
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 32px;
+      border-bottom: 1px solid var(--gem-surface-high);
+      pointer-events: none;
+    }
+
+    .sig-placeholder {
+      position: absolute;
+      left: 20px;
+      bottom: 40px;
+      font-size: 14px;
+      color: #9aa0a6;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .sig-wrap.has-ink .sig-placeholder {
+      opacity: 0;
+    }
+
+    canvas#sig {
+      display: block;
+      width: 100%;
+      height: 144px;
+      touch-action: none;
+      cursor: crosshair;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sig-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sig-caption {
+      font-size: 12.5px;
+      color: var(--gem-ink-3);
+    }
+
+    .signatory-block {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px 0 22px;
+      border-top: 1px solid var(--gem-surface-high);
+    }
+
+    .sig-firm {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gem-ink-3);
+      margin-bottom: 4px;
+    }
+
+    .sig-person {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--gem-ink);
+      margin: 0;
+    }
+
+    .sig-role {
+      font-size: 13px;
+      color: var(--gem-ink-3);
+      margin: 2px 0 0;
+    }
+
+    .sig-line-auth {
+      min-width: 210px;
+      padding-top: 26px;
+      border-bottom: 1px solid var(--gem-outline-strong);
+      font-size: 12px;
+      color: var(--gem-ink-3);
+      padding-bottom: 6px;
+      text-align: center;
+    }
+
+    .form-error {
+      margin: 0 0 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--gem-red-bg);
+      color: var(--gem-red);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--gem-surface-high);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 12.5px;
+      color: var(--gem-ink-3);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 680px) {
+      body {
+        padding: 0;
+        background: var(--gem-surface);
+      }
+
+      .sheet {
+        border-radius: 0;
+        box-shadow: none;
+        padding: 22px 18px 40px;
+      }
+
+      .masthead {
+        flex-direction: column;
+        gap: 14px;
+        padding-bottom: 18px;
+      }
+
+      .doc-meta {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .intro {
+        padding: 20px 0 16px;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      /* Compact 2+1 snapshot layout keeps all 3 numbers visible above the fold on mobile */
+      .snapshot {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .snap-item {
+        padding: 13px 15px;
+        border-radius: 18px;
+      }
+
+      .snap-item.is-primary {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .snap-item.is-primary .field-kicker {
+        margin-bottom: 0;
+      }
+
+      .snap-item.is-primary .snap-val {
+        margin-top: 0;
+      }
+
+      .scope-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+
+      .rate-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .payable-band {
+        padding: 20px 18px;
+      }
+
+      .sig-line-auth {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .ledger-table thead {
+        display: none;
+      }
+
+      .ledger-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "service fee"
+          "status fee";
+        gap: 6px 14px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--gem-surface-container);
+        align-items: start;
+      }
+
+      .ledger-table tbody td {
+        padding: 0;
+        border: 0;
+      }
+
+      .ledger-table tbody td:nth-child(1) {
+        grid-area: service;
+        line-height: 1.4;
+      }
+
+      .ledger-table tbody td:nth-child(2) {
+        grid-area: status;
+      }
+
+      .ledger-table tbody td:nth-child(3) {
+        grid-area: fee;
+        align-self: center;
+      }
+
+      .ledger-table tfoot tr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--gem-surface-low);
+        border-radius: 16px;
+        margin-top: 8px;
+      }
+
+      .ledger-table tfoot td {
+        background: transparent;
+      }
+    }
+
+    /* A4 print rules */
+    @page {
+      size: A4;
+      margin: 12mm 14mm;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #ffffff;
+      }
+
+      .sheet {
+        max-width: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 6px 0 0;
+      }
+
+      .meta-pill,
+      .prepared-for,
+      .snap-item,
+      .section-index,
+      .status,
+      .stmt-rows,
+      .payable-band,
+      .rate-card,
+      .terms-list li::before,
+      .sign-panel,
+      .step-label,
+      .ledger-table tfoot td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .btn,
+      .form-error,
+      .sig-placeholder,
+      .payable-disclaimer-print-hide {
+        display: none !important;
+      }
+
+      .payable-actions {
+        margin-top: 6px;
+      }
+
+      .sig-wrap {
+        background: #ffffff;
+      }
+
+      .select {
+        background-image: none;
+      }
+
+      .section {
+        margin-top: 26px;
+      }
+
+      .sign-panel {
+        margin-top: 28px;
+      }
+
+      h2, .section-head {
+        break-after: avoid;
+      }
+
+      tr, .statement, .snapshot, .rate-grid, .scope-row, .terms-list li, .sign-panel {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div>
+        <div class="brand-eyebrow">
+          <svg class="sparkle-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="gem-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4285f4"></stop>
+                <stop offset="45%" stop-color="#34a853"></stop>
+                <stop offset="72%" stop-color="#fbbc04"></stop>
+                <stop offset="100%" stop-color="#ea4335"></stop>
+              </linearGradient>
+            </defs>
+            <path fill="url(#gem-spark)" d="M12 2c.5 5.4 4.6 9.5 10 10-5.4.5-9.5 4.6-10 10-.5-5.4-4.6-9.5-10-10 5.4-.5 9.5-4.6 10-10Z"></path>
+          </svg>
+          <span>Professional services · Private &amp; confidential</span>
+        </div>
+        <h1 class="wordmark">CM FILINGS</h1>
+        <p class="tagline">Tax · Compliance · Innovations</p>
+      </div>
+      <div class="doc-meta">
+        <span class="meta-pill is-ref">CMF/QTN/2026/1229</span>
+        <span class="meta-pill"><span class="meta-key">Issued</span> 2026-Dec-29</span>
+        <span class="meta-pill"><span class="meta-key">Valid</span> 15 days</span>
+      </div>
+    </header>
+
+    <!-- Document intro -->
+    <section class="intro" aria-label="Document summary">
+      <h2 class="doc-title">Quotation cum Professional Service Agreement</h2>
+      <div class="prepared-for">
+        <div class="field-kicker">Prepared for</div>
+        <p class="client-name">SABIZ INSPIRE GROUP OF COMPANIES</p>
+        <p class="client-ref">CMF/QTN/2026/1229 · 2026-Dec-29</p>
+      </div>
+    </section>
+
+    <!-- Financial snapshot strip -->
+    <section class="snapshot" aria-label="Financial overview">
+      <div class="snap-item">
+        <span class="field-kicker">Revised total</span>
+        <span class="snap-val" id="snap-grand"></span>
+      </div>
+      <div class="snap-item is-green">
+        <span class="field-kicker">Advance · 2026-Oct-19</span>
+        <span class="snap-val">₹20,000.00</span>
+      </div>
+      <div class="snap-item is-primary">
+        <span class="field-kicker">Balance payable</span>
+        <span class="snap-val" id="snap-payable"></span>
+      </div>
+    </section>
+
+    <!-- Section 01: Schedule of services -->
+    <section class="section" aria-labelledby="sec-services">
+      <div class="section-head">
+        <span class="section-index">1</span>
+        <h2 id="sec-services">Schedule of services</h2>
+      </div>
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col">Status</th>
+            <th scope="col">Fee (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="items"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Total professional fees</td>
+            <td id="table-total"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- Section 02: Payment statement -->
+    <section class="section" aria-labelledby="sec-payment">
+      <div class="section-head">
+        <span class="section-index">2</span>
+        <h2 id="sec-payment">Payment statement</h2>
+      </div>
+      <div class="statement">
+        <div class="stmt-rows">
+          <div class="stmt-row">
+            <span>Professional fees</span>
+            <span class="stmt-val" id="total"></span>
+          </div>
+          <div class="stmt-row">
+            <span>LLP stamp paper / government fee</span>
+            <span class="stmt-val">₹10,000.00</span>
+          </div>
+          <div class="stmt-row is-subtotal">
+            <span>Revised quotation total</span>
+            <span class="stmt-val" id="grand"></span>
+          </div>
+          <div class="stmt-row is-credit">
+            <span>
+              Advance received · 2026-Oct-19
+              <span class="stmt-note">Transaction successful as reported by service provider.</span>
+            </span>
+            <span class="stmt-val">₹20,000.00</span>
+          </div>
+          <div class="stmt-row">
+            <span>Balance outstanding</span>
+            <span class="stmt-val" id="balance"></span>
+          </div>
+          <div class="stmt-row">
+            <span>GST / Discount</span>
+            <span class="stmt-val">₹0.00 / ₹0.00</span>
+          </div>
+          <div class="stmt-row">
+            <span>Online payment charge</span>
+            <span class="stmt-val" id="fee"></span>
+          </div>
+        </div>
+
+        <div class="payable-band">
+          <div class="payable-top">
+            <span class="payable-label">Total payable</span>
+            <span class="payable-amount" id="payable"></span>
+          </div>
+          <div class="payable-actions">
+            <button type="button" class="btn" id="pay">
+              <span>Pay balance via UPI</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </button>
+            <p class="disclaimer payable-disclaimer-print-hide">Payment opens a compatible UPI app. No automatic bank verification or receipt is provided. Confirm payment with CM FILINGS.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Scope of engagement -->
+    <section class="section" aria-labelledby="sec-scope">
+      <div class="section-head">
+        <span class="section-index">3</span>
+        <h2 id="sec-scope">Scope of engagement</h2>
+      </div>
+      <dl class="scope-list">
+        <div class="scope-row">
+          <dt>GST</dt>
+          <dd>Review two previously rejected applications, rectify identified internal issues, prepare fresh application for the relevant legal entity with InspireGo as trade name and assist with clarification.</dd>
+        </div>
+        <div class="scope-row">
+          <dt>LLP</dt>
+          <dd>Name reservation, incorporation for two partners, agreement drafting and Form 3, PAN/TAN assistance.</dd>
+        </div>
+        <div class="scope-row">
+          <dt>Licences &amp; codes</dt>
+          <dd>Trade licence (three years), Udyam and IEC services are recorded as completed.</dd>
+        </div>
+        <div class="scope-row">
+          <dt>DSC</dt>
+          <dd>One partner, KYC and issuance assistance.</dd>
+        </div>
+        <div class="scope-row">
+          <dt>Trademarks</dt>
+          <dd>Preliminary search, class selection, application and acknowledgement for the listed brands; completed SABIZ FRAGRANCE service does not imply final registration.</dd>
+        </div>
+        <div class="scope-row">
+          <dt>Initial advisory</dt>
+          <dd>Initial advisory covers LLP, GST and statutory compliance planning.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Section 04: Recurring compliance (separate) -->
+    <section class="section" aria-labelledby="sec-recurring">
+      <div class="section-head">
+        <span class="section-index">4</span>
+        <h2 id="sec-recurring">Recurring compliance (separate)</h2>
+      </div>
+      <div class="rate-grid" aria-label="Recurring compliance fees">
+        <div class="rate-card" data-plan="GST monthly" role="button" tabindex="0">
+          <div class="rate-name">GST returns</div>
+          <div class="rate-price">₹2,500 <span class="rate-unit">/ month</span></div>
+        </div>
+        <div class="rate-card" data-plan="LLP annual" role="button" tabindex="0">
+          <div class="rate-name">Annual LLP compliance</div>
+          <div class="rate-price">₹12,000 <span class="rate-unit">/ year</span></div>
+        </div>
+        <div class="rate-card" data-plan="Combined annual" role="button" tabindex="0">
+          <div class="rate-name">Combined annual</div>
+          <div class="rate-price">₹42,000 <span class="rate-unit">/ year</span></div>
+        </div>
+      </div>
+      <p class="prose">GST returns: ₹2,500/month. Annual LLP compliance: ₹12,000/year. Combined annual cost: ₹42,000/year if both services are selected. Includes agreed GSTR-1, GSTR-3B, Form 8, Form 11, income tax return and routine advisory, subject to agreed volume and applicability. Annual return, audit, accounting, notices, TDS filings and specialised representation are excluded unless separately agreed. IEC annual confirmation, licence renewal and trademark renewal advisory may be agreed separately.</p>
+      <div class="package-field">
+        <label class="field-label" for="package">Selected package</label>
+        <select class="select" id="package">
+          <option>Not yet selected</option>
+          <option>GST monthly</option>
+          <option>LLP annual</option>
+          <option>Combined annual</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Section 05: Terms and conditions -->
+    <section class="section" aria-labelledby="sec-terms">
+      <div class="section-head">
+        <span class="section-index">5</span>
+        <h2 id="sec-terms">Terms and conditions</h2>
+      </div>
+      <ol class="terms-list">
+        <li>Quotation valid for 15 days. Fees are agreed as listed. A provision of ₹10,000 for LLP stamp paper and government fees is included, subject to actual statutory requirements and reconciliation. No separate GST or discount is charged in this quotation. Any future additional statutory charges or applicable taxes require prior communication.</li>
+        <li>Client shall provide accurate documents, authorisations, timely records and statutory payments. Approvals and processing times depend on the authorities.</li>
+        <li>Additional work, objections, hearings, audits, litigation and client-caused resubmissions require separate approval and fees.</li>
+        <li>Fees for work already rendered are payable; unused advances are adjusted or refunded after settlement. Client-caused penalties and interest are borne by the client.</li>
+        <li>Both parties maintain confidentiality except where disclosure is authorised or legally required. Recurring engagement may be terminated on 30 days written notice subject to settlement and handover.</li>
+        <li>No additional online payment charge applies to this quotation. Payment is subject to actual bank confirmation.</li>
+      </ol>
+    </section>
+
+    <!-- Acceptance & signature panel -->
+    <section class="sign-panel" aria-labelledby="sec-accept">
+      <div class="step-label">Step 1 · Acceptance</div>
+      <h2 id="sec-accept">Acceptance and authorisation</h2>
+      <p class="prose">We accept the agreed scope, fees and terms and authorise CM FILINGS to undertake the services subject to necessary statutory authorisations.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="entity">Legal entity name</label>
+          <input class="input" id="entity" type="text" placeholder="Legal entity name" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label class="field-label" for="name">Authorised signatory</label>
+          <input class="input" id="name" type="text" placeholder="Full name" autocomplete="name">
+        </div>
+        <div class="field">
+          <label class="field-label" for="designation">Designation</label>
+          <input class="input" id="designation" type="text" placeholder="Designation" autocomplete="organization-title">
+        </div>
+        <div class="field">
+          <label class="field-label" for="date">Date</label>
+          <input class="input" id="date" type="date">
+        </div>
+      </div>
+
+      <label class="checkbox-row" for="accept">
+        <input type="checkbox" id="accept">
+        <span>I accept the quotation and terms.</span>
+      </label>
+
+      <div class="step-label">Step 2 · Sign the agreement</div>
+      <div class="sig-wrap" id="sig-wrap">
+        <span class="sig-placeholder" aria-hidden="true">Sign here</span>
+        <canvas id="sig" aria-label="Client signature pad"></canvas>
+      </div>
+      <div class="sig-toolbar">
+        <span class="sig-caption">Client signature</span>
+        <button type="button" class="btn btn-secondary" id="clear">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Clear signature</span>
+        </button>
+      </div>
+
+      <div class="signatory-block">
+        <div>
+          <div class="sig-firm">For CM FILINGS</div>
+          <p class="sig-person">Mohammed Shanid C M</p>
+          <p class="sig-role">Founder &amp; Proprietor</p>
+        </div>
+        <div class="sig-line-auth">Authorised signature</div>
+      </div>
+
+      <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+      <button type="button" class="btn btn-dark" id="save">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path>
+          <rect x="6" y="14" width="12" height="8" rx="1"></rect>
+        </svg>
+        <span>Print / Save signed agreement as PDF</span>
+      </button>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>CM FILINGS · Professional registration and compliance services</span>
+      <span>CMF/QTN/2026/1229</span>
+    </footer>
+  </main>
+
+  <script>
+    // Schedule of services: [Service, Status, Fee in INR]
+    const data = [
+      ['GST Registration – InspireGo', 'Re-initiation', 4500],
+      ['LLP Registration – SABIZ GROUP OF CONCERNS (2 Partners)', 'Pending', 19500],
+      ['Trade Licence – 3 years', 'Completed', 4500],
+      ['Udyam Registration assistance', 'Completed', 1000],
+      ['Import Export Code', 'Completed', 4500],
+      ['Digital Signature – 1 partner', 'Pending', 2450],
+      ['Trademark – SABIZ FRAGRANCE', 'Completed', 13890],
+      ['Trademark – InspireGo', 'New', 13890],
+      ['Trademark – INSPIRE GROUP OF COMPANIES', 'New', 13890],
+      ['Initial Compliance & Advisory', 'Ongoing', 3000]
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => n.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
+    const statusClass = (s) => 'status-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+    // Render schedule rows
+    $('items').innerHTML = data.map(([service, status, fee]) => `
+      <tr>
+        <td>${service}</td>
+        <td><span class="status ${statusClass(status)}">${status}</span></td>
+        <td class="num">${fmt(fee)}</td>
+      </tr>
+    `).join('');
+
+    // Calculate totals dynamically
+    let due = 0;
+    function calc() {
+      const t = data.reduce((sum, item) => sum + item[2], 0);
+      const g = t + 10000;
+      const b = Math.max(0, g - 20000);
+      const f = 0;
+      due = b + f;
+
+      $('total').textContent = fmt(t);
+      $('table-total').textContent = fmt(t);
+      $('grand').textContent = fmt(g);
+      $('snap-grand').textContent = fmt(g);
+      $('balance').textContent = fmt(b);
+      $('fee').textContent = fmt(f);
+      $('payable').textContent = fmt(due);
+      $('snap-payable').textContent = fmt(due);
+      $('pay').disabled = due <= 0;
+    }
+
+    calc();
+
+    // UPI deep link handler
+    $('pay').addEventListener('click', () => {
+      if (due <= 0) return;
+      location.href = 'upi://pay?pa=corebiq%40ybl&pn=CMFILINGS&cu=INR&am=' +
+        due.toFixed(2) + '&tn=' + encodeURIComponent('SABIZ CMF QTN 2026 1229');
+    });
+
+    // Bidirectional sync between recurring plan cards and dropdown
+    const pkgSelect = $('package');
+    const rateCards = document.querySelectorAll('.rate-card');
+
+    function syncPlanHighlight() {
+      const val = pkgSelect.value;
+      rateCards.forEach((card) => {
+        card.classList.toggle('is-selected', card.dataset.plan === val);
+      });
+    }
+
+    pkgSelect.addEventListener('change', syncPlanHighlight);
+
+    rateCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        pkgSelect.value = card.dataset.plan;
+        syncPlanHighlight();
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pkgSelect.value = card.dataset.plan;
+          syncPlanHighlight();
+        }
+      });
+    });
+
+    // Inline error alert helper
+    const errEl = $('form-error');
+    function showError(msg, target) {
+      errEl.textContent = msg;
+      errEl.classList.add('is-visible');
+      if (target && typeof target.focus === 'function') {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.focus({ preventScroll: true });
+      }
+    }
+
+    function clearError() {
+      errEl.textContent = '';
+      errEl.classList.remove('is-visible');
+    }
+
+    ['entity', 'name', 'accept'].forEach((id) => {
+      $(id).addEventListener('input', clearError);
+      $(id).addEventListener('change', clearError);
+    });
+
+    // HiDPI signature pad with normalized [0..1] stroke coordinates
+    const canvas = $('sig');
+    const sigWrap = $('sig-wrap');
+    const ctx = canvas.getContext('2d');
+    let strokes = [];
+    let currentStroke = null;
+    let drawing = false;
+    let signed = false;
+
+    function normPoint(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+        y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))
+      };
+    }
+
+    function applyStrokeStyle() {
+      ctx.strokeStyle = '#1f1f1f';
+      ctx.lineWidth = 1.85;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+
+    function redrawAll() {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      ctx.clearRect(0, 0, r.width, r.height);
+      applyStrokeStyle();
+      for (const stroke of strokes) {
+        if (!stroke.length) continue;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x * r.width, stroke[0].y * r.height);
+        if (stroke.length === 1) {
+          ctx.lineTo(stroke[0].x * r.width + 0.01, stroke[0].y * r.height + 0.01);
+        } else {
+          for (let i = 1; i < stroke.length; i++) {
+            ctx.lineTo(stroke[i].x * r.width, stroke[i].y * r.height);
+          }
+        }
+        ctx.stroke();
+      }
+    }
+
+    function resizeCanvas() {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawAll();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drawing = true;
+      signed = true;
+      sigWrap.classList.add('has-ink');
+      clearError();
+      canvas.setPointerCapture(e.pointerId);
+      const pt = normPoint(e);
+      currentStroke = [pt];
+      strokes.push(currentStroke);
+      const r = canvas.getBoundingClientRect();
+      applyStrokeStyle();
+      ctx.beginPath();
+      ctx.moveTo(pt.x * r.width, pt.y * r.height);
+      ctx.lineTo(pt.x * r.width + 0.01, pt.y * r.height + 0.01);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing || !currentStroke) return;
+      const r = canvas.getBoundingClientRect();
+      const prev = currentStroke[currentStroke.length - 1];
+      const next = normPoint(e);
+      currentStroke.push(next);
+      applyStrokeStyle();
+      ctx.beginPath();
+      ctx.moveTo(prev.x * r.width, prev.y * r.height);
+      ctx.lineTo(next.x * r.width, next.y * r.height);
+      ctx.stroke();
+    });
+
+    const endDraw = () => {
+      drawing = false;
+      currentStroke = null;
+    };
+    canvas.addEventListener('pointerup', endDraw);
+    canvas.addEventListener('pointercancel', endDraw);
+
+    $('clear').addEventListener('click', () => {
+      strokes = [];
+      signed = false;
+      sigWrap.classList.remove('has-ink');
+      redrawAll();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('beforeprint', resizeCanvas);
+    window.addEventListener('afterprint', resizeCanvas);
+    resizeCanvas();
+
+    // Form validation & print-to-PDF
+    $('save').addEventListener('click', () => {
+      clearError();
+      if (!$('entity').value.trim()) {
+        showError('Please enter the legal entity name before printing.', $('entity'));
+        return;
+      }
+      if (!$('name').value.trim()) {
+        showError('Please enter the authorised signatory name before printing.', $('name'));
+        return;
+      }
+      if (!$('accept').checked) {
+        showError('Please confirm acceptance of the quotation and terms.', $('accept'));
+        return;
+      }
+      if (!signed) {
+        showError('Please sign inside the signature box before printing.', canvas);
+        return;
+      }
+      window.print();
+    });
+  </script>
+</body>
+</html>
