@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function member() { return get(/databases/$(database)/documents/flyMembers/$(request.auth.uid)).data; }
+    function access(branch) {
+      return signedIn() && branch in ['IN','AE'] && member().active == true
+        && branch in member().branches && member().role in ['admin','editor','viewer'];
+    }
+    function editor(branch) { return access(branch) && member().role in ['admin','editor']; }
+    function admin(branch) { return access(branch) && member().role == 'admin'; }
+    function validRecord(branch, record) {
+      return request.resource.data.branch == branch && request.resource.data.id == record
+        && request.resource.data.code is string && request.resource.data.createdAt is string
+        && request.resource.data.updatedAt is string
+        && request.resource.data.module in ['leads','customers','bookings','visas','umrah','packages','suppliers','agents','payments','expenses','tasks','documents'];
+    }
+    match /flyMembers/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /flyBranches/{branch} {
+      allow get: if access(branch);
+      allow list: if false;
+      allow create, update: if admin(branch) && request.resource.data.keys().hasOnly(['name','phone','taxId','address'])
+        && request.resource.data.name is string;
+      allow delete: if false;
+      match /records/{record} {
+        allow read: if access(branch);
+        allow create: if editor(branch) && validRecord(branch, record);
+        allow update: if editor(branch) && validRecord(branch, record)
+          && request.resource.data.module == resource.data.module
+          && request.resource.data.code == resource.data.code
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if admin(branch);
+      }
+    }
+  }
+}
