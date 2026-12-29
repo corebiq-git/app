@@ -815,8 +815,8 @@ window.editAppointmentData=async(d,id=null,isNew=false)=>{
   Object.entries(fields).forEach(([k,v])=>document.getElementById(k).value=v);
   await window.loadTherapistsForApt(d.branch);
   document.getElementById('aptPatientSearch').value=d.name||'';document.getElementById('saveAptBtn').textContent=isNew?'Save Appointment':'Update Appointment';document.getElementById('formTitle').textContent=isNew?'New Appointment from Selected':'Edit Appointment';
+  const scope=[where('mobile','==',d.mobile),where('branch','==',d.branch)];
   let due=0;try{
-    const scope=[where('mobile','==',d.mobile),where('branch','==',d.branch)];
     const allQuery=query(collection(db,'appointments'),...scope);
     const cancelledQuery=query(collection(db,'appointments'),...scope,where('statusKey','in',['cancelled','canceled']));
     const [all,cancelled,validFeeCount,normalizedStatusCount]=await Promise.all([
