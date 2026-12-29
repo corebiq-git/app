@@ -357,3 +357,14 @@
 #patient-module #patientCount{font-size:12px;color:var(--text-muted)}
 @media(max-width:767px){#patient-module .patients-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#patient-module .patients-search{grid-column:1/-1}#patient-module .patient-filter{min-width:0} .module-container#patient-module .saas-table tbody tr{grid-template-columns:minmax(0,1fr) 32px 32px 32px;gap:5px 8px} .module-container#patient-module .patient-info strong{grid-column:1/4;grid-row:1;white-space:normal} .module-container#patient-module .patient-info .pid{grid-column:1/4;grid-row:2} .module-container#patient-module .patient-mobile-number{display:block;grid-column:1;grid-row:3;font-size:12px} .module-container#patient-module .mobile-cta-container .cta-link{grid-row:3} .module-container#patient-module .patient-branch,.module-container#patient-module .badge{display:none} .module-container#patient-module .patient-row-menu{grid-column:4;grid-row:1} .module-container#patient-module .saas-table tbody td[colspan]{display:block;grid-column:1/-1}}
 @media print{#patient-module .patient-kpis{display:none}}
+
+/* Native compact patient cards: preserve record identity and actions at narrow widths. */
+@media screen and (max-width:767px) {
+ #main-content #patient-module .saas-table tbody tr:not([hidden]):not([data-care-page-hidden]):not([style*="display: none"]):not([style*="display:none"]) {grid-template-columns:minmax(0,1fr) 32px 32px 32px;min-width:0;max-width:100%;}
+ #main-content #patient-module .saas-table tbody tr:is([hidden],[data-care-page-hidden],[style*="display: none"],[style*="display:none"]) {display:none!important;}
+ #patient-module .patient-info :is(strong,.pid),#patient-module .patient-mobile-number {min-width:0;overflow-wrap:anywhere;}
+ #patient-module .patient-row-menu {min-width:0;}
+ #patient-module .patient-row-menu-popup {max-width:calc(100vw - 40px);}
+ #patient-module .patients-toolbar {grid-template-columns:repeat(3,minmax(0,1fr));}
+ #patient-module .patients-toolbar > * {min-width:0;max-width:100%;}
+}

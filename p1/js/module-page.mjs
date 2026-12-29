@@ -565,6 +565,8 @@ function mountRecordList(view, settings, controls, primary = false) {
     if (!anchor) return;
     const root = groupSelector ? anchor.closest(groupSelector) : anchor;
     const table = anchor.closest('table');
+    // Patient rows have their own compact mobile grid; do not apply the generic flat-table CSS.
+    const useFlatReport = table && view.id !== 'view-patients';
     const listEnd = table?.parentElement.matches('div, section') && table.parentElement.children.length === 1
         ? table.parentElement : table || anchor;
 
@@ -617,7 +619,7 @@ function mountRecordList(view, settings, controls, primary = false) {
         }
     }
 
-    if (table) markFlatReport(table);
+    if (useFlatReport) markFlatReport(table);
     if (primary) mountMobileListTools(view, listEnd);
     let page = 0;
     let frame = null;
@@ -625,8 +627,9 @@ function mountRecordList(view, settings, controls, primary = false) {
     const refresh = () => {
         if (frame !== null) cancelAnimationFrame(frame);
         frame = null;
-        if (table) markFlatReport(table);
-        const mobileAppointment = primary && view.id === 'view-appointments' && matchMedia('(max-width:700px)').matches;
+        if (useFlatReport) markFlatReport(table);
+        const mobileAppointment = primary && view.id === 'view-appointments' &&
+            view.querySelector('#appointment-module')?.dataset.savedView !== 'grid';
         const activeRoot = mobileAppointment ? view.querySelector('#appointmentMobileList') : root;
         const activeRowSelector = mobileAppointment ? '.apt-mobile-row' : rowSelector;
         if (!activeRoot) return;
@@ -729,7 +732,12 @@ function mountRecordList(view, settings, controls, primary = false) {
     if (primary && view.id === 'view-appointments') {
         const mobileRoot=view.querySelector('#appointmentMobileList');
         if(mobileRoot)observer.observe(mobileRoot,options);
-        matchMedia('(max-width:700px)').addEventListener('change',()=>{page=0;schedule();});
+        const appointmentModule = view.querySelector('#appointment-module');
+        if (appointmentModule) {
+            new MutationObserver(() => { page=0; schedule(); }).observe(appointmentModule, {
+                attributes:true, attributeFilter:['data-saved-view']
+            });
+        }
     }
     refresh();
 }

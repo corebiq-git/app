@@ -64,8 +64,8 @@ body{
 #view-patients.active > #patient-module{background:var(--care-white)!important}
 .view-section.active > .module-container{display:flex;flex:1 0 auto;flex-direction:column;background:var(--care-panel-surface)!important}
 @keyframes fadeIn{
-    from{opacity:0;transform:translateY(10px)}
-    to{opacity:1;transform:translateY(0)}
+    from{opacity:0}
+    to{opacity:1}
 }
 .email-module-container{
     display:flex;
@@ -269,7 +269,7 @@ body{
 @media(max-width:768px){
     #app-container,#main-content{min-width:0;max-width:100vw}
     #main-content .module-container{width:100%;min-width:0;max-width:100%}
-    #main-content :is(input,select,textarea){min-height:44px}
+    #main-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=color]),select,textarea){min-height:44px}
     #main-content :is(button,.btn,.btn-primary,.btn-outline){min-height:44px;touch-action:manipulation}
     #app-container .dashboard-header{padding:8px 12px;gap:8px}
     #app-container .header-actions{gap:4px;min-width:0}
@@ -396,4 +396,20 @@ body{
 @media screen and (pointer:coarse) {
   #main-content { scroll-padding-block: 16px 80px; }
   #main-content :is(input,select,textarea):focus { scroll-margin-block: 16px 80px; }
+}
+
+/* Responsive shell audit: preserve the viewport as the fixed-overlay containing block. */
+@media screen {
+    #main-content > .view-section.active, #main-content > .view-section.active > .module-container { min-inline-size:0; max-inline-size:100%; }
+    #main-content :is(.table-wrap,.table-responsive,.table-responsive-wrapper,.table-scroll,.table-scroll-wrapper) { min-inline-size:0; max-inline-size:100%; }
+    #main-content :is(.care-module-actions,.care-list-tools,.care-button-row,.care-form-actions) { min-inline-size:0; max-inline-size:100%; flex-wrap:wrap; }
+    #main-content :is(.care-module-actions,.care-list-tools,.care-button-row,.care-form-actions) > * { min-inline-size:0; max-inline-size:100%; }
+    #main-content :is(.care-module-card,.care-workspace-grid,.care-entry-modal) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { min-inline-size:0; max-inline-size:100%; }
+    #main-content .care-list-form-header { flex-wrap:wrap; }
+    #main-content .care-list-form-header h2 { flex:1 1 120px; min-inline-size:0; overflow-wrap:anywhere; }
+}
+@media screen and (max-width:768px) {
+    #main-content { overflow-x:hidden; }
+    #main-content :is(.care-module-card,.care-workspace-grid) > * { min-inline-size:0; }
+    #main-content .care-module-actions { flex-wrap:wrap; }
 }

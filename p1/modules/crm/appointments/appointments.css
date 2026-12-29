@@ -860,3 +860,39 @@
 #appointment-module[data-saved-view="grid"] .therapist-report-table td:nth-child(2){min-width:105px}
 #appointment-module[data-saved-view="grid"] .therapist-report-table .badge{font-size:10px;padding:3px 5px}
 }
+
+/* Responsive saved-appointment layout: screen only; keep the print report intact. */
+@media screen {
+ #appointment-module :is(.appointment-toolbar,.therapist-report,.therapist-report-header,.therapist-report-group,.apt-mobile-row,.apt-mobile-card-top,.apt-mobile-card-footer,.apt-mobile-group-rows) {min-inline-size:0;max-inline-size:100%;}
+ #appointment-module .therapist-report-header {flex-wrap:wrap;}
+ #appointment-module .therapist-report-header h2 {flex:1 1 130px;overflow-wrap:anywhere;}
+ #appointment-module .therapist-report-actions {flex-wrap:wrap;max-inline-size:100%;}
+ #appointment-module .therapist-report-table-wrap {width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-card-top {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-select {display:flex;align-items:center;flex:0 0 18px;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-select input {width:16px;height:16px;min-height:0;margin:0;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-id {flex:1 1 85px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-row-status {flex:0 1 auto;max-width:100%;margin:0;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-row-status .badge {white-space:normal;overflow-wrap:anywhere;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-row-actions {flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-row-actions .actions {display:flex;flex-wrap:wrap;gap:4px;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-row-actions .act {flex:0 0 32px;width:32px;min-width:32px;height:32px;min-height:32px;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-card-footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-schedule {display:flex;align-items:center;flex:1 1 110px;gap:5px;min-width:0;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-schedule > span:last-child {min-width:0;overflow-wrap:anywhere;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-amount {flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;text-align:right;}
+ #appointment-module[data-saved-view="form"] .apt-mobile-amount :is(strong,small) {white-space:normal;overflow-wrap:anywhere;}
+ #appointment-module .modal-box {max-width:100%;max-height:calc(100dvh - 28px);min-width:0;}
+ #appointment-module .modal-head h3 {min-width:0;overflow-wrap:anywhere;}
+ #appointment-module .modal-head .close {flex-shrink:0;}
+ #appointment-module .modal-body :is(.grid,.section,.field,.location-row) {min-width:0;max-width:100%;}
+ #appointment-module .modal-body .grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+ #appointment-module .modal-body .grid.three {grid-template-columns:repeat(3,minmax(0,1fr));}
+ #appointment-module .location-row {grid-template-columns:auto minmax(0,1fr) auto;}
+ #appointment-module .modal-body .form-input {min-width:0;max-width:100%;}
+}
+@media screen and (max-width:768px) {
+ #main-content #appointment-module .appointment-toolbar .searchbox .close {min-height:30px;}
+ #appointment-module .modal-body :is(.grid,.grid.three) {grid-template-columns:minmax(0,1fr);}
+ #appointment-module[data-saved-view="form"] .apt-mobile-card-footer {padding-left:0;}
+}
