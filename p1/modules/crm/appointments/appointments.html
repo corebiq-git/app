@@ -90,7 +90,7 @@
     <input type="date" id="filterDateTo" class="form-input filter-input" onchange="window.appointmentDateFilterChanged()">
     <button class="btn small" id="aptTodayMode" aria-pressed="true" onclick="window.setFilterToday()">Today</button>
     <button class="btn small" type="button" id="aptTherapistMode" aria-pressed="false" onclick="window.showTherapistWise()">Therapist Wise</button>
-    <select id="filterCategory" class="form-input filter-input" onchange="window.filterTable()"><option value="">All Categories</option><option>Normal</option><option>Regular</option><option>Both</option></select>
+    <select id="filterCategory" class="form-input filter-input" onchange="window.filterTable()"><option value="">All Categories</option><option>Orthopedics</option><option>Neurology</option><option>Paediatrics</option><option>Geriatrics</option></select>
     <select id="filterPayment" class="form-input filter-input" onchange="window.filterTable()"><option value="">All Payments</option><option value="pending">Balance Pending</option><option value="paid">Fully Paid</option></select>
     <select id="filterBranch" class="form-input filter-input" onchange="window.loadAppointments()"><option value="">All Branches</option></select>
   </div>
@@ -116,7 +116,7 @@
           <div class="field"><label>Patient Name *</label><input id="aptName" class="form-input" placeholder="Full Name" required></div>
           <div class="field"><label>Age</label><input type="number" inputmode="numeric" id="aptAge" class="form-input" min="1" max="120"></div>
           <div class="field"><label>Gender</label><select id="aptGender" class="form-input"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
-          <div class="field"><label>Patient Category *</label><select id="aptCategory" class="form-input" required><option>Normal</option><option>Regular</option><option>Both</option></select></div>
+          <div class="field"><label>Patient Category *</label><select id="aptCategory" class="form-input" required><option value="">Select Category</option><option>Orthopedics</option><option>Neurology</option><option>Paediatrics</option><option>Geriatrics</option></select></div>
           <div class="field"><label>Location</label><div class="location-row"><button type="button" class="btn" onclick="window.getCurrentLocation(this)"><span class="material-symbols-rounded">my_location</span></button><input id="aptLocation" class="form-input" placeholder="Address or Maps URL"><button type="button" class="btn" onclick="window.openLocationMap()"><span class="material-symbols-rounded">map</span></button></div></div>
           <div class="field span2"><label>Patient Medical History / Admin Notes</label><textarea id="aptPatientNotes" class="form-input" rows="2" placeholder="Pre-existing conditions, allergies, patient background..."></textarea></div>
         </div>
