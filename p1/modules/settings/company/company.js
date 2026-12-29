@@ -127,8 +127,8 @@ import '../../../js/corebiq-locale.js';
                         }
                     }
                     if(data.tagline) document.getElementById('compTagline').value = data.tagline;
-                    if(data.phone1) document.getElementById('compPhone1').value = data.phone1;
-                    if(data.phone2) document.getElementById('compPhone2').value = data.phone2;
+                    if(data.phone1) document.getElementById('compPhone1').value = String(data.phone1 || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+                    if(data.phone2) document.getElementById('compPhone2').value = String(data.phone2 || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
                     if(data.email) document.getElementById('compEmail').value = data.email;
                     if(data.website) document.getElementById('compWebsite').value = data.website;
                     document.getElementById('compSignatoryName').value = data.authorisedSignatoryName || '';
@@ -239,6 +239,7 @@ import '../../../js/corebiq-locale.js';
             const btn = document.getElementById('saveCompanyBtn');
             const saveLabel = document.getElementById('save-company-label');
             if (btn.disabled) return;
+            if(!['compPhone1','compPhone2'].every(id => /^[0-9]{10}$/.test(document.getElementById(id).value))) return alert('Enter exactly 10 digits for each company mobile number.');
             saveLabel.innerText = "Saving...";
             btn.disabled = true;
 
@@ -257,8 +258,8 @@ import '../../../js/corebiq-locale.js';
                 currencyCode: document.getElementById('compCurrency').value,
                 preferredLanguage: document.getElementById('compLanguage').value,
                 address: getCompanyAddress(),
-                phone1: document.getElementById('compPhone1').value,
-                phone2: document.getElementById('compPhone2').value,
+                phone1: '+91 ' + document.getElementById('compPhone1').value,
+                phone2: '+91 ' + document.getElementById('compPhone2').value,
                 email: document.getElementById('compEmail').value,
                 website: document.getElementById('compWebsite').value,
                 authorisedSignatoryName: document.getElementById('compSignatoryName').value.trim(),
