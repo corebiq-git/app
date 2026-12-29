@@ -66,7 +66,7 @@
             <div class="input-group">
                 <div>
                     <label class="form-label">Contact No</label>
-                    <input type="tel" inputmode="tel" id="branchContact" class="form-input readonly-input" placeholder="+91 00000 00000" readonly>
+                    <span class="care-field-phone"><span aria-hidden="true">+91</span><input type="tel" id="branchContact" class="form-input readonly-input" placeholder="10-digit mobile number" readonly inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" required oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^91(?=[0-9]{10}$)/,'').slice(0,10);"></span>
                 </div>
                 <div>
                     <label class="form-label">Email Address</label>
