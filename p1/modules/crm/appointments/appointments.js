@@ -185,15 +185,16 @@ function positionAppointmentMenu() {
   const header=document.querySelector('.dashboard-header')?.getBoundingClientRect();
   const minTop=Math.max(top+8,header?.bottom||0)+4;
   const maxBottom=Math.min(top+height-8,footerRect?.height?footerRect.top-8:top+height-8);
-  const menuWidth=Math.min(250,width-24), gap=6;
+  const mobile=width<=700;
+  const menuWidth=Math.min(mobile?360:320,width-32), gap=10;
   const roomBelow=maxBottom-rect.bottom-gap,roomAbove=rect.top-minTop-gap;
   const useBelow=roomBelow>=Math.min(320,appointmentPopup.scrollHeight)||roomBelow>=roomAbove;
   const available=Math.max(120,useBelow?roomBelow:roomAbove);
-  const menuHeight=Math.min(appointmentPopup.scrollHeight,available,420,Math.max(120,maxBottom-minTop));
+  const menuHeight=Math.min(appointmentPopup.scrollHeight,mobile?Math.max(120,maxBottom-minTop):available,mobile?560:480,Math.max(120,maxBottom-minTop));
   Object.assign(appointmentPopup.style,{
     width:menuWidth+'px',maxHeight:menuHeight+'px',
-    left:Math.max(left+12,Math.min(rect.right-menuWidth,left+width-menuWidth-12))+'px',
-    top:Math.max(minTop,Math.min(useBelow?rect.bottom+gap:rect.top-gap-menuHeight,maxBottom-menuHeight))+'px',
+    left:(mobile?left+(width-menuWidth)/2:Math.max(left+16,Math.min(rect.right-menuWidth,left+width-menuWidth-16)))+'px',
+    top:(mobile?Math.max(minTop,maxBottom-menuHeight):Math.max(minTop,Math.min(useBelow?rect.bottom+gap:rect.top-gap-menuHeight,maxBottom-menuHeight)))+'px',
     right:'auto',bottom:'auto',margin:'0'
   });
 }
