@@ -145,9 +145,9 @@
   --tracking-label: 0.03em;
 
   /* Canonical semantic tokens; legacy names remain compatible. */
-  --brand-primary: #1261A6;
-  --brand-primary-hover: #103B66;
-  --brand-primary-soft: #DCECF9;
+  --brand-primary: #0B57D0;
+  --brand-primary-hover: #174EA6;
+  --brand-primary-soft: #D3E3FD;
   --md3-primary: var(--brand-primary);
   --md3-on-primary: #fff;
   --md3-primary-container: var(--brand-primary-soft);
@@ -184,11 +184,11 @@
   --care-black: #202124;
   --care-red-soft: #fce8e6;
   --care-green-soft: #E0F4EC;
-  --accent: #008A65;
+  --accent: #4285F4;
   --accent-soft: #E0F4EC;
   --care-panel-surface: #fff;
   --care-hero-surface: #f3f8ff;
-  --care-hero-border-gradient: linear-gradient(105deg, var(--brand-primary) 0%, var(--care-success) 100%);
+  --care-hero-border-gradient: linear-gradient(105deg, var(--brand-primary) 0%, #8AB4F8 100%);
   --canvas: var(--care-panel-surface);
   --space-xs: 4px;
   --space-sm: 8px;
@@ -317,7 +317,7 @@
   position: relative;
   isolation: isolate;
   background:
-    linear-gradient(110deg, #f3f8ff 0%, #f4faf6 100%) padding-box,
+    linear-gradient(110deg, #F8FAFD 0%, #E8F0FE 100%) padding-box,
     var(--care-hero-border-gradient) border-box !important;
   border: 1px solid transparent !important;
   border-radius: 4px !important;

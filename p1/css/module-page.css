@@ -418,7 +418,7 @@
 
 /* Canonical module hero: shared across dynamically mounted pages. */
 @media screen {
-#main-content .view-section > .care-module-card {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:min(100%,1200px);min-height:112px;padding:16px;gap:12px;margin:0 auto 12px;border:1px solid transparent;border-radius:var(--radius-button);background:linear-gradient(110deg,#f1f7fc,#f1faf5) padding-box,linear-gradient(110deg,var(--brand-primary),var(--care-success)) border-box;}
+#main-content .view-section > .care-module-card {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:min(100%,1200px);min-height:112px;padding:16px;gap:12px;margin:0 auto 12px;border:1px solid transparent;border-radius:var(--radius-button);background:linear-gradient(110deg,#F8FAFD,#E8F0FE) padding-box,linear-gradient(110deg,var(--brand-primary),#8AB4F8) border-box;}
 #main-content .care-module-card > div:first-child {flex:1 1 0;min-width:0;}
 #main-content .care-module-card h1 {display:flex;align-items:center;gap:8px;font-size:clamp(19px,4vw,26px);line-height:1.2;margin:0 0 6px;}
 #main-content .care-module-card h1 > span {min-width:0;overflow-wrap:anywhere;}
