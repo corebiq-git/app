@@ -49,7 +49,7 @@
                 
                 <div>
                     <label class="form-label">Contact No *</label>
-                    <input type="tel" id="therapistContact" class="form-input" placeholder="10-digit mobile number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                    <span class="care-field-phone"><span aria-hidden="true">+91</span><input type="tel" id="therapistContact" class="form-input" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" required oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^91(?=[0-9]{10}$)/,'').slice(0,10);"></span>
                 </div>
 
                 <div class="care-form-actions">
