@@ -786,3 +786,24 @@
 #appointment-module #appointmentActionsPopup button:focus-visible{outline:2px solid var(--brand-primary);outline-offset:-2px}
 @keyframes care-action-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#appointment-module #appointmentActionsPopup{animation:none}}
+
+/* Saved appointment view preference: form cards or grouped table grid. */
+@media screen {
+#appointment-module[data-saved-view="form"] #appointmentMobileList{display:block!important;}
+#appointment-module[data-saved-view="form"] #therapistWiseReportContent{display:none!important;}
+#appointment-module[data-saved-view="grid"] #appointmentMobileList{display:none!important;}
+#appointment-module[data-saved-view="grid"] #therapistWiseReportContent{display:block!important;overflow-x:auto;}
+#appointment-module .apt-mobile-therapist-heading{background:#eaf3fb;color:var(--brand-primary,#1565a8);border-left:3px solid var(--brand-primary,#1565a8);font-weight:700;border-radius:4px;margin:14px 0 8px;}
+#appointment-module .apt-view-option[aria-pressed="true"]{background:#eaf3fb;color:var(--brand-primary,#1565a8);font-weight:600;}
+#appointment-module .apt-view-option[aria-pressed="true"]::after{content:'✓';margin-left:auto;}
+}
+@media screen and (min-width:701px){
+#appointment-module[data-saved-view="form"] .apt-mobile-group-rows{display:grid;gap:10px;}
+#appointment-module[data-saved-view="form"] .apt-mobile-row{display:block;padding:16px;border:1px solid var(--care-outline);border-radius:4px;background:var(--surface,var(--care-white));}
+#appointment-module[data-saved-view="form"] .apt-mobile-card-top,#appointment-module[data-saved-view="form"] .apt-mobile-card-footer{display:flex;align-items:center;gap:12px;justify-content:space-between;}
+#appointment-module[data-saved-view="form"] .apt-mobile-id{flex:1;}
+#appointment-module[data-saved-view="form"] .apt-mobile-patient{font-weight:700;margin-top:10px;}
+#appointment-module[data-saved-view="form"] .apt-mobile-subtitle{color:var(--text-muted);}
+#appointment-module[data-saved-view="form"] .apt-mobile-divider{border-top:1px solid var(--care-outline);margin:10px 0;}
+#appointment-module[data-saved-view="form"] .apt-mobile-amount{display:flex;flex-direction:column;text-align:right;}
+}
