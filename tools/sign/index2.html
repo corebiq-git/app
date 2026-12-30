@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>CM Sign Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Allura&family=Great+Vibes&family=Dancing+Script&family=Sacramento&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <main>
+    <header class="sticky-brand">
+      <div class="cm-logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <rect width="40" height="40" rx="9" fill="#11192c" />
+          <path d="M16 14a7 7 0 1 0 0 12M20 27V13l5 7 5-7v14" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="cm-brand-text">
+        CM <span>Pro</span>
+        <small>SIGN, DRAW &amp; SEND</small>
+      </div>
+    </header>
+
+    <section class="hero">
+      <small class="hero-kicker">DIGITAL WORKSPACE</small>
+      <h1>SIGN, DRAW &amp; SEND</h1>
+      <p>Sign documents, sketch ideas and send instantly.</p>
+      <div class="features">
+        <button id="sign"><i data-lucide="file-pen-line"></i>SIGN<small>Documents</small></button>
+        <button id="draw"><i data-lucide="pencil-line"></i>DRAW<small>Sketches &amp; Notes</small></button>
+        <button id="send"><i data-lucide="send"></i>SEND<small>Instant Sharing</small></button>
+      </div>
+    </section>
+
+    <section class="card" id="workspace">
+      <div class="workspace-title">
+        <h2 id="heading">Create Signature</h2>
+        <button id="expandSign" aria-label="Expand signature workspace">
+          <i data-lucide="maximize-2"></i><span>Full screen</span>
+        </button>
+      </div>
+
+      <div class="tabs">
+        <button data-tab="draw" class="active">Draw</button>
+        <button data-tab="type">Templates</button>
+        <button data-tab="import">Import</button>
+      </div>
+
+      <div id="typePanel" hidden>
+        <input id="name" type="text" placeholder="Enter your full name" maxlength="60">
+        <div id="templates" class="templates"></div>
+      </div>
+
+      <div id="importPanel" hidden>
+        <p>Import a document image</p>
+        <input id="file" type="file" accept="image/*">
+        <button id="remove">Remove</button>
+      </div>
+
+      <div class="pad">
+        <div id="guide" class="guide">SIGN HERE</div>
+        <canvas id="canvas" width="1200" height="650"></canvas>
+      </div>
+
+      <div class="row toolbar">
+        <div>
+          <button id="undo" aria-label="Undo"><i data-lucide="undo-2"></i></button>
+          <button id="redo" aria-label="Redo"><i data-lucide="redo-2"></i></button>
+          <button id="clear" aria-label="Clear"><i data-lucide="trash-2"></i></button>
+        </div>
+        <div class="row">
+          <button class="swatch active" data-ink="#11192c" style="background:#11192c" aria-label="Navy"></button>
+          <button class="swatch" data-ink="#2859d5" style="background:#2859d5" aria-label="Blue"></button>
+          <button class="swatch" data-ink="#000000" style="background:#000" aria-label="Black"></button>
+          <button class="swatch" data-ink="#a32638" style="background:#a32638" aria-label="Red"></button>
+        </div>
+      </div>
+
+      <div class="row toolbar">
+        <small>Pen thickness</small>
+        <input id="width" type="range" min="1" max="12" value="3">
+      </div>
+    </section>
+
+    <section class="card" id="export">
+      <h2>Save &amp; Share</h2>
+      <select id="format">
+        <option value="transparent">PNG — Transparent Background</option>
+        <option value="white">PNG — White Background</option>
+        <option value="jpeg">JPEG — Image</option>
+      </select>
+      <div class="row toolbar">
+        <button id="download" class="flex-btn"><i data-lucide="download"></i> Download</button>
+        <button id="share" class="primary flex-btn"><i data-lucide="send"></i> Send Document</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+
+    <footer>Private. Simple. Secure.<br><br>POWERED BY CM</footer>
+  </main>
+
+  <nav class="home-nav" aria-label="Home navigation">
+    <a href="../../index.html"><i data-lucide="house"></i><span>Home</span></a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
