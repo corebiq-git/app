@@ -1,0 +1,388 @@
+/* Base & Reset */
+* {
+  box-sizing: border-box;
+  /* Remove Android browser rectangular tap overlay while preserving keyboard focus. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #11192c;
+  font: 14px Inter, Arial, sans-serif;
+}
+
+body.sign-expanded {
+  overflow: hidden;
+}
+
+main {
+  max-width: 680px;
+  margin: auto;
+  background: white;
+  min-height: 100dvh;
+  padding: 0 18px calc(100px + env(safe-area-inset-bottom));
+}
+
+small,
+p {
+  color: #667184;
+}
+
+h1 {
+  font-size: clamp(24px, 6vw, 36px);
+  letter-spacing: -1px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Header & Branding */
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 0 20px;
+}
+
+header small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.sticky-brand {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  margin: 0 -18px 18px;
+  padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
+  background: #fff;
+  border-bottom: 1px solid #dce2ea;
+  box-shadow: 0 3px 12px #11192c08;
+  gap: 10px;
+}
+
+.cm-logo {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.cm-brand-text {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.cm-brand-text span {
+  font-weight: 400;
+  color: #667184;
+}
+
+.cm-brand-text small {
+  margin-top: 5px;
+  letter-spacing: 1.5px;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  background: linear-gradient(145deg, #fff, #edf3f8);
+  border: 1px solid #dce2ea;
+  border-radius: 14px;
+  padding: 25px 8px;
+}
+
+.hero-kicker {
+  letter-spacing: 2px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 25px;
+}
+
+.features button {
+  border: 0;
+  background: none;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.features i,
+.features svg {
+  width: 58px;
+  height: 58px;
+  border: 1px solid #aeb9c8;
+  border-radius: 50%;
+  padding: 14px;
+  background: #f5f8fb;
+}
+
+/* Layout & Controls */
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card {
+  border: 1px solid #dce2ea;
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 16px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+select,
+input[type="text"] {
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  padding: 11px;
+  background: white;
+  color: #11192c;
+}
+
+button {
+  cursor: pointer;
+}
+
+button svg {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+
+button.primary {
+  background: #2859d5;
+  color: white;
+  border-color: #2859d5;
+}
+
+.flex-btn {
+  flex: 1;
+}
+
+input[type="text"],
+select {
+  width: 100%;
+}
+
+#width {
+  accent-color: #2859d5;
+}
+
+/* Workspace & Canvas */
+.workspace-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.workspace-title h2 {
+  margin: 0;
+}
+
+#expandSign {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.tabs {
+  display: flex;
+  background: #edf1f5;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+}
+
+.tabs .active {
+  background: white;
+}
+
+.pad {
+  position: relative;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  position: relative;
+}
+
+.guide {
+  position: absolute;
+  bottom: 25%;
+  left: 10%;
+  right: 10%;
+  border-top: 1px dashed #bbc5d2;
+  text-align: center;
+  padding: 8px;
+  color: #9aa6b5;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.toolbar {
+  margin-top: 12px;
+}
+
+.swatch {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  padding: 0;
+  border: 3px solid white;
+  outline: 1px solid #bbc5d2;
+}
+
+.swatch.active {
+  outline: 2px solid #2859d5;
+}
+
+.templates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.templates button {
+  font-size: 26px;
+  min-height: 60px;
+  overflow-wrap: anywhere;
+}
+
+/* Fullscreen Mode */
+#workspace.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: white;
+}
+
+#workspace.fullscreen .pad {
+  flex: 1;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#workspace.fullscreen canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  aspect-ratio: 1200 / 650;
+}
+
+#workspace.fullscreen .toolbar {
+  flex-shrink: 0;
+}
+
+/* Footer & Floating Home Nav */
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #667184;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.home-nav {
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+}
+
+.home-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #11192c;
+  color: white;
+  border: 1px solid #11192c;
+  border-radius: 50px;
+  padding: 12px 25px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 18px #11192c25;
+  min-height: 46px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.home-nav a:active {
+  transform: scale(0.96);
+  background: #26334a;
+}
+
+.home-nav a:focus-visible {
+  outline: 2px solid #2859d5;
+  outline-offset: 4px;
+}
+
+.home-nav svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+}
+
+body.sign-expanded .home-nav {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-nav a {
+    transition: none;
+  }
+}
