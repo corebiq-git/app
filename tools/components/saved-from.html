@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Transaction Cards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Global & Reset */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #11192c;
+      font: 14px Inter, Arial, sans-serif;
+    }
+
+    /* Container */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* Card List */
+    .tx-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    /* Individual Card */
+    .tx-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(17, 25, 44, 0.04);
+    }
+
+    /* Shared Row Layout */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Top Row: Record ID & Status Badge */
+    .tx-id {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: #667184;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .badge-quoted {
+      background: #fef6df;
+      color: #a96d12;
+    }
+
+    .badge-paid {
+      background: #e6f6ec;
+      color: #1e7e45;
+    }
+
+    .badge-filed {
+      background: #edf1f5;
+      color: #475569;
+    }
+
+    /* Card Body: Title & Client */
+    .tx-title {
+      margin: 12px 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #11192c;
+    }
+
+    .tx-client {
+      margin: 0;
+      font-size: 13px;
+      color: #667184;
+    }
+
+    /* Divider */
+    .tx-divider {
+      border: 0;
+      border-top: 1px solid #eef1f5;
+      margin: 14px 0 12px;
+    }
+
+    /* Bottom Row: Due Date & Amount */
+    .tx-due {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #667184;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-due svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 15px;
+      font-weight: 700;
+      color: #11192c;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="cardList" class="tx-list" aria-label="Records"></section>
+  </main>
+
+  <script>
+    // Transaction / filing records
+    const RECORDS = [
+      {
+        id: 'TXD-1043',
+        status: 'Quoted',
+        title: 'ITR-3 Revised & Tax Audit',
+        client: 'Dr. Arun Krishnan',
+        due: '2026-12-15',
+        amount: 9000
+      },
+      {
+        id: 'TXD-1044',
+        status: 'Paid',
+        title: 'Trademark Class 30 & 43',
+        client: 'Calicut Brews & Roasters',
+        due: '2026-12-09',
+        amount: 11800
+      },
+      {
+        id: 'TXD-1045',
+        status: 'Filed',
+        title: 'AOC-4 & MGT-7 Annual Filing',
+        client: 'Zamorin Logistics Pvt Ltd',
+        due: '2026-12-02',
+        amount: 9500
+      }
+    ];
+
+    // Map status labels to badge modifier classes
+    const BADGE_CLASS = {
+      Quoted: 'badge-quoted',
+      Paid: 'badge-paid',
+      Filed: 'badge-filed'
+    };
+
+    // Currency formatter for INR without decimal places
+    const inrFormatter = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    });
+
+    // Helper to create elements with optional class and text
+    function createEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    // Inline SVG calendar icon (Lucide-style outline, zero dependencies)
+    function createCalendarIcon() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '15');
+      svg.setAttribute('height', '15');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.8');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+
+      const rect = document.createElementNS(svgNS, 'rect');
+      rect.setAttribute('x', '3');
+      rect.setAttribute('y', '4');
+      rect.setAttribute('width', '18');
+      rect.setAttribute('height', '18');
+      rect.setAttribute('rx', '2');
+      rect.setAttribute('ry', '2');
+
+      const line1 = document.createElementNS(svgNS, 'line');
+      line1.setAttribute('x1', '16');
+      line1.setAttribute('y1', '2');
+      line1.setAttribute('x2', '16');
+      line1.setAttribute('y2', '6');
+
+      const line2 = document.createElementNS(svgNS, 'line');
+      line2.setAttribute('x1', '8');
+      line2.setAttribute('y1', '2');
+      line2.setAttribute('x2', '8');
+      line2.setAttribute('y2', '6');
+
+      const line3 = document.createElementNS(svgNS, 'line');
+      line3.setAttribute('x1', '3');
+      line3.setAttribute('y1', '10');
+      line3.setAttribute('x2', '21');
+      line3.setAttribute('y2', '10');
+
+      svg.append(rect, line1, line2, line3);
+      return svg;
+    }
+
+    // Build a single card element from a record object
+    function renderCard(item) {
+      const article = createEl('article', 'tx-card');
+
+      // Top row: ID + status badge
+      const topRow = createEl('div', 'row');
+      topRow.append(
+        createEl('small', 'tx-id', item.id),
+        createEl('span', `badge ${BADGE_CLASS[item.status] || 'badge-filed'}`, item.status)
+      );
+
+      // Middle: title + client + divider
+      const title = createEl('h2', 'tx-title', item.title);
+      const client = createEl('p', 'tx-client', item.client);
+      const divider = createEl('hr', 'tx-divider');
+
+      // Bottom row: due date with calendar icon + formatted INR amount
+      const bottomRow = createEl('div', 'row');
+      const due = createEl('span', 'tx-due');
+      const dueText = document.createElement('span');
+      dueText.append('Due: ');
+      const time = createEl('time', '', item.due);
+      time.dateTime = item.due;
+      dueText.append(time);
+      due.append(createCalendarIcon(), dueText);
+
+      const amount = createEl('strong', 'tx-amount', inrFormatter.format(item.amount));
+      bottomRow.append(due, amount);
+
+      article.append(topRow, title, client, divider, bottomRow);
+      return article;
+    }
+
+    // Render all cards on load
+    const list = document.getElementById('cardList');
+    if (list) {
+      list.replaceChildren(...RECORDS.map(renderCard));
+    }
+  </script>
+</body>
+</html>
