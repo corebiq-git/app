@@ -246,19 +246,26 @@ function output() {
     const a = document.createElement('canvas');
     a.width = canvas.width;
     a.height = canvas.height;
-    const z = a.getContext('2d');
+    const z = a.getContext('2d', { alpha: true });
+    z.clearRect(0, 0, a.width, a.height);
     const f = $('format').value;
     if (f !== 'transparent') {
       z.fillStyle = 'white';
       z.fillRect(0, 0, a.width, a.height);
     }
     z.drawImage(canvas, 0, 0);
+    if (f === 'transparent' && !bg) {
+      const pixels = z.getImageData(0, 0, a.width, a.height).data;
+      let left=a.width, top=a.height, right=-1, bottom=-1;
+      for(let y=0;y<a.height;y++) for(let x=0;x<a.width;x++) if(pixels[(y*a.width+x)*4+3]>0){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+      if(right>=left){const p=16;left=Math.max(0,left-p);top=Math.max(0,top-p);right=Math.min(a.width-1,right+p);bottom=Math.min(a.height-1,bottom+p);const crop=z.getImageData(left,top,right-left+1,bottom-top+1);a.width=crop.width;a.height=crop.height;z.putImageData(crop,0,0);}
+    }
     const mime = f === 'jpeg' ? 'image/jpeg' : 'image/png';
     a.toBlob(
       (b) =>
         b
           ? resolve(
-              new File([b], `CM-Sign-${Date.now()}${f === 'jpeg' ? '.jpg' : '.png'}`, {
+              new File([b], `CM-Doc-Signer-${Date.now()}${f === 'jpeg' ? '.jpg' : '.png'}`, {
                 type: mime
               })
             )
@@ -299,7 +306,7 @@ $('share').onclick = async () => {
   try {
     const f = await output();
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      await navigator.share({ files: [f], title: 'CM Sign Pro' });
+      await navigator.share({ files: [f], title: 'CM Doc Signer Pro' });
       $('status').textContent = 'Sharing completed';
     } else {
       download(f);
