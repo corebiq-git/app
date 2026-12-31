@@ -1494,7 +1494,7 @@ window.switchView = async function(targetId, navElement) {
 
     if (targetDiv.querySelector('iframe')) {
         targetDiv.classList.add('active');
-        if(targetId==='view-public-booking') { try { await import('../modules/crm/public-booking/booking-review.js'); if(targetDiv.classList.contains('active')) await window.loadPublicBookingRequests(); } catch(error) { console.error('Booking review unavailable',error); } }
+        if(targetId==='view-public-booking') { try { await import(new URL('./../modules/crm/public-booking/booking-review.js', import.meta.url).href); if(targetDiv.classList.contains('active')) await window.loadPublicBookingRequests(); } catch(error) { console.error('Booking review unavailable',error); } }
         mountModuleCard(targetDiv, modulePageTitle(targetId), () => window.switchView('view-dashboard'));
         return;
     }
@@ -1508,11 +1508,13 @@ window.switchView = async function(targetId, navElement) {
         return;
     }
 
-    /* First load: fetch the module. */
-    if (
-        targetDiv.dataset.loaded !== 'true' &&
-        targetDiv.dataset.loading !== 'true'
-    ) {
+    /* First load: fetch the module. Do not render an empty view while a
+       previous navigation is still loading this module. */
+    if (targetDiv.dataset.loading === 'true') {
+        targetDiv.classList.add('active');
+        return;
+    }
+    if (targetDiv.dataset.loaded !== 'true') {
 
         const loader = window.createCareLoader?.('Loading ' + modulePageTitle(targetId));
         targetDiv.replaceChildren(...(loader ? [loader] : []));
@@ -1528,6 +1530,9 @@ window.switchView = async function(targetId, navElement) {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlText, 'text/html');
             const moduleUrl = new URL(filename, document.baseURI);
+            if (moduleUrl.origin !== location.origin || !moduleUrl.pathname.startsWith(new URL('.', document.baseURI).pathname)) {
+                throw new Error('Module route escaped the Care Admin base path.');
+            }
             doc.querySelectorAll('[src], [href], [poster], [action]').forEach(element => {
                 ['src', 'href', 'poster', 'action'].forEach(attribute => {
                     const value = element.getAttribute(attribute);
@@ -1603,7 +1608,11 @@ window.switchView = async function(targetId, navElement) {
             /* Re-create scripts so dynamically inserted modules execute. */
             for (const oldScript of targetDiv.querySelectorAll('script')) {
                 if (oldScript.type === 'module' && oldScript.src) {
-                    await import(oldScript.src);
+                    // Resolve and version the ES module so a failed cached import
+                    // from an older release does not remain stuck in this tab.
+                    const scriptUrl = new URL(oldScript.src, document.baseURI);
+                    scriptUrl.searchParams.set('careRelease', window.COREBIQ_APP_VERSION || 'v1.2');
+                    await import(scriptUrl.href);
                     syncCareModuleStyles(targetDiv);
                     oldScript.remove();
                     continue;
@@ -1641,6 +1650,14 @@ window.switchView = async function(targetId, navElement) {
             delete targetDiv.dataset.loading;
             console.error(`Error loading ${filename}:`, error);
 
+            const message = String(error?.message || 'Unexpected module initialization error');
+            const routeError = /permission-denied|insufficient permissions/i.test(String(error?.code || '') + ' ' + message)
+                ? 'Access denied while initializing this module. Check branch permissions.'
+                : /HTTP 404|Failed to fetch dynamically imported module/i.test(message)
+                    ? 'A module file could not be found. Check the deployed version.'
+                    : /timed out|AbortError/i.test(message)
+                        ? 'The module request timed out. Retry when the connection is stable.'
+                        : 'The module could not initialize. Retry or report this error to support.';
             targetDiv.innerHTML = `
                 <div style="
                     text-align:center;
@@ -1654,7 +1671,7 @@ window.switchView = async function(targetId, navElement) {
                     <br>
                     <b>Unable to load this module.</b>
                     <br>
-                    Check your connection and try again.
+                    ${routeError}
                     <br><br>
                     <button
                         onclick="window.switchView('${targetId}',null)"

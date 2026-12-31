@@ -124,7 +124,7 @@ test('appointment billing linkage preserves atomic writes and avoids duplicate l
 test('CSV appointment import reports billing failures without false success',()=>{
  const appointments=read('modules/crm/appointments/appointments.js');
  const section=appointments.slice(appointments.indexOf('window.importAppointmentsCSV=async file=>'),appointments.indexOf('window.exportAppointmentsCSV='));
- assert.ok(section.includes('const linkedPayload={...payload,patientId,masterId}'),
+ assert.ok(section.includes("const linkedPayload={...payload,patientId,masterId,billingSyncStatus:'pending'}"),
    'CSV imported billing must retain verified patient and ledger master IDs');
  assert.ok(section.includes('ensureLedgerMaster(')&&section.includes('lookupPatientLedgerMaster('),
    'CSV billing must verify a patient ledger before posting linked transactions');

@@ -606,7 +606,7 @@ async function createAppointmentIfMissing(appointment,{checkLegacyDuplicates=tru
   const id=requestedId||generatedId;
   const branchId=await resolveRegisteredBranchId(appointment.branch);
   if(appointment.branchId && appointment.branchId!==branchId)throw new Error('Appointment branch ID conflicts with registered branch.');
-  const appointmentData={...appointment,branchId,statusKey:String(appointment.status||'').trim().toLowerCase(),id};
+  const appointmentData={...appointment,branchId,statusKey:String(appointment.status||'').trim().toLowerCase(),billingSyncStatus:'pending',id};
   if(checkLegacyDuplicates){
     const existingQuery=query(
       collection(db,'appointments'),
@@ -876,27 +876,6 @@ window.saveAppointment=async()=>{
     payload.branch=document.getElementById('aptBranch').value;
     payload.branchId=await resolveRegisteredBranchId(payload.branch);
     const pdata={mobile:payload.mobile,name:payload.name,nameSearch:normalizePatientName(payload.name),age:payload.age,gender:payload.gender,category:payload.category,location:payload.location,notes:payload.patientNotes,branch:payload.branch,branchId:payload.branchId};
-    let appointmentId=id;
-    if(id){
-      const existingQuery=query(
-        collection(db,'appointments'),
-        where('branch','==',payload.branch),
-        where('date','==',payload.date),
-        where('time','==',payload.time),
-        where('therapist','==',payload.therapist),
-        where('mobile','==',payload.mobile)
-      );
-      const duplicateAppointments=await getDocs(existingQuery);
-      if(duplicateAppointments.docs.some(item=>item.id!==id&&String(item.data().status||'').toLowerCase()!=='cancelled')){
-        throw new Error('An appointment already exists for this patient, therapist, branch, date, and time.');
-      }
-      await updateDoc(doc(db,'appointments',id),{...payload,id});
-    }else{
-      payload.createdAt=new Date();
-      appointmentId=await createAppointmentIfMissing(payload);
-    }
-    savedAppointmentId=appointmentId;
-    document.getElementById('aptDocId').value=appointmentId;
     const selectedPatientId=document.getElementById('aptPatientSearch').dataset.patientId;
     let patientId;
     if(selectedPatientId){
@@ -923,7 +902,33 @@ window.saveAppointment=async()=>{
     const masterId=window.currentUser?.role==='admin'
       ?await ensureLedgerMaster('patients',savedPatientId,pdata.name)
       :await lookupPatientLedgerMaster(savedPatientId);
-    await window.syncTransactions(appointmentId,{...payload,patientId:savedPatientId,masterId});
+    // Do not persist an appointment until its patient record and ledger master
+    // are available. Otherwise a failed follow-up leaves an orphan appointment.
+    payload.patientId=savedPatientId;
+    payload.masterId=masterId;
+    payload.billingSyncStatus='pending';
+    let appointmentId=id;
+    if(id){
+      const existingQuery=query(
+        collection(db,'appointments'),
+        where('branch','==',payload.branch),
+        where('date','==',payload.date),
+        where('time','==',payload.time),
+        where('therapist','==',payload.therapist),
+        where('mobile','==',payload.mobile)
+      );
+      const duplicateAppointments=await getDocs(existingQuery);
+      if(duplicateAppointments.docs.some(item=>item.id!==id&&String(item.data().status||'').toLowerCase()!=='cancelled')){
+        throw new Error('An appointment already exists for this patient, therapist, branch, date, and time.');
+      }
+      await updateDoc(doc(db,'appointments',id),{...payload,id});
+    }else{
+      payload.createdAt=new Date();
+      appointmentId=await createAppointmentIfMissing(payload);
+    }
+    savedAppointmentId=appointmentId;
+    document.getElementById('aptDocId').value=appointmentId;
+    await window.syncTransactions(appointmentId,payload);
     // The patient Ledger Master was verified above (masterId). Avoid repeating
     // the same Firestore link + master reads when creating the appointment link.
     const appointmentMasterId = window.currentUser?.role==='admin'
@@ -1032,6 +1037,7 @@ async function syncAppointmentTransactions(aptId,payload){
         if(!record.exists())throw Error('Linked transaction missing.');
         const current=record.data();
         if(current.linkedAptId!==aptId||current.branch!==payload.branch||current.type!==p.data.type||current.linkedPayrollId||(payload.patientId&&current.patientId&&current.patientId!==payload.patientId)||(payload.masterId&&current.masterId&&current.masterId!==payload.masterId))throw Error('Linked transaction identity changed.');
+        if(payload.patientId&&payload.masterId&&(!current.patientId||!current.masterId))throw Error('Existing transaction is missing its patient ledger link. Administrator reconciliation is required.');
         if(Object.entries(p.data).some(([k,v])=>current[k]!==v))tx.update(record.ref,{...p.data,id,txnId:id,updatedAt:serverTimestamp()});
       }else{
         if(record.exists())throw Error('Transaction ID collision.');
@@ -1039,7 +1045,9 @@ async function syncAppointmentTransactions(aptId,payload){
       }
       if(!slot)slots[p.slot]=id;
     }
-    if(Object.keys(slots).length)tx.update(aptRef,slots);
+    // The status changes in the same transaction as any Sales/Receipt writes.
+    // An appointment with no fee or payment still completes synchronization.
+    tx.update(aptRef,{...slots,billingSyncStatus:'complete',billingSyncedAt:serverTimestamp()});
   });
 };
 window.viewNotes=id=>{const d=window.appointmentsDataCache[id];if(!d)return;document.getElementById('modalPatientName').textContent=d.name||'';document.getElementById('modalPatientMeta').textContent=`Mobile: +91 ${d.mobile||''} | Scheduled: ${window.formatIndianDate(d.date)} ${formatTime12Hour(d.time)} | Doctor: ${d.therapist||'--'}`;let n='';if(d.patientNotes)n+=`[Medical History]\n${d.patientNotes}\n\n`;if(d.notes)n+=`[Diagnosis Report]\n${d.notes}`;document.getElementById('modalPatientNotesText').textContent=n||'No notes recorded for this patient.';document.getElementById('notesModal').classList.add('show')};
@@ -1306,7 +1314,7 @@ window.importAppointmentsCSV=async file=>{
         const masterId=window.currentUser?.role==='admin'
           ?await ensureLedgerMaster('patients',patientId,r.name)
           :await lookupPatientLedgerMaster(patientId);
-        const linkedPayload={...payload,patientId,masterId};
+        const linkedPayload={...payload,patientId,masterId,billingSyncStatus:'pending'};
         const appointmentId=await createAppointmentIfMissing(linkedPayload,{id:r.id,allowCancelledIdReuse:false});
         importedIds.push(appointmentId);
         try{
