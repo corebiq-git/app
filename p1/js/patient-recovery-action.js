@@ -9,17 +9,18 @@ export async function recoverOnePatient(appointmentId){
  check();
  const [appointments,patients]=await Promise.all([read('appointments'),read('patients')]);
  const candidate=planPatientRecovery(appointments,patients).candidates.find(c=>c.appointmentIds.includes(appointmentId));
- if(!candidate||candidate.action!=='create_patient')throw Error('Candidate changed or already exists. Refresh preview.');
+ if(!candidate)throw Error('Candidate changed. Refresh preview.');
+ const linking=candidate.action==='link_existing';
  if(candidate.appointmentIds.length>100)throw Error('Large group requires manual review.');
- const [id]=await reserveNextDocumentIds(db,'patients','PAT',1,true);
+ const id=linking?candidate.patientId:(await reserveNextDocumentIds(db,'patients','PAT',1,true))[0];
  const refs=candidate.appointmentIds.map(x=>doc(db,'appointments',x));
  const patientRef=doc(db,'patients',id);
  await runTransaction(db,async tx=>{
  check();const snapshots=await Promise.all(refs.map(r=>tx.get(r)));const target=await tx.get(patientRef);
- if(target.exists()||snapshots.some(s=>!s.exists()||s.data().patientId))throw Error('Records changed. Refresh preview.');
- const fresh=planPatientRecovery(snapshots.map(s=>({...s.data(),id:s.id})),[]).candidates;
- if(fresh.length!==1||JSON.stringify(fresh[0].patient)!==JSON.stringify(candidate.patient))throw Error('Identity changed. Refresh preview.');
- tx.set(patientRef,{...candidate.patient,id,patientId:id,createdAt:serverTimestamp(),recoveredBy:uid,recoveredAt:serverTimestamp()});
+ if(target.exists()!==linking||snapshots.some(s=>!s.exists()||(s.data().patientId&&s.data().patientId!==id)))throw Error('Records changed. Refresh preview.');
+ const fresh=planPatientRecovery(snapshots.map(s=>({...s.data(),id:s.id})),linking?[{...target.data(),id:target.id}]:[]).candidates;
+ if(fresh.length!==1||fresh[0].action!==candidate.action||fresh[0].patientId!==candidate.patientId||JSON.stringify(fresh[0].patient)!==JSON.stringify(candidate.patient))throw Error('Identity changed. Refresh preview.');
+ if(!linking)tx.set(patientRef,{...candidate.patient,id,patientId:id,createdAt:serverTimestamp(),recoveredBy:uid,recoveredAt:serverTimestamp()});
  for(const ref of refs)tx.update(ref,{patientId:id,patientRecoveryAt:serverTimestamp(),patientRecoveryBy:uid});
  });
  return id;
