@@ -8,6 +8,7 @@ test('new patient group includes repeated appointments once',()=>{
  assert.equal(result.ready,true);
  assert.equal(result.action,'create_patient');
  assert.deepEqual(result.appointmentIds,['APT-0001','APT-0002']);
+ assert.deepEqual(result.pendingIds,['APT-0001','APT-0002']);
  assert.equal(planGroups([appointment('APT-0001'),appointment('APT-0002')],[]).candidates.length,1);
 });
 test('existing patient can be linked without a new patient',()=>{
