@@ -1528,6 +1528,9 @@ window.switchView = async function(targetId, navElement) {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlText, 'text/html');
             const moduleUrl = new URL(filename, document.baseURI);
+            if (moduleUrl.origin !== location.origin || !moduleUrl.pathname.startsWith(new URL('.', document.baseURI).pathname)) {
+                throw new Error('Module route escaped the Care Admin base path.');
+            }
             doc.querySelectorAll('[src], [href], [poster], [action]').forEach(element => {
                 ['src', 'href', 'poster', 'action'].forEach(attribute => {
                     const value = element.getAttribute(attribute);
