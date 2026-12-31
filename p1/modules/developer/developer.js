@@ -437,6 +437,21 @@ function renderReconciliation(){
  const candidates=(recoveryPlan?.candidates||[]).filter(c=>!branch||c.patient.branch===branch);
  renderPairs('reconciliation-summary',[['Missing unique patients',candidates.filter(c=>c.action==='create_patient').length],['Existing patient groups',candidates.filter(c=>c.action==='link_existing').length],['Identity conflicts / incomplete (all branches)',recoveryPlan?.review.length||0],['Appointments',rows.length],['Flagged',flagged.length],['Zero value',rows.filter(r=>r.zeroValue).length],...counts]);
  renderPairs('reconciliation-results',flagged.slice(0,100).map(r=>[r.appointmentId+' · '+r.branch,r.issues.join(', ')+' · Fee: '+(r.fee??'invalid')+' · Advance: '+(r.advance??'invalid')]));
+ const results=byId('reconciliation-results');
+ for(const candidate of candidates.filter(c=>c.action==='create_patient').slice(0,100)){
+ const row=document.createElement('div'),label=document.createElement('p'),button=document.createElement('button');
+ label.textContent=candidate.patient.name+' · '+candidate.patient.branch+' · '+candidate.appointmentIds.join(', ');
+ button.type='button';button.textContent='Recover this patient';
+ button.onclick=async()=>{
+ if(!reconciliationAllowed()||byId('reconciliation-run').disabled)return;
+ if(!window.confirm('Recover '+candidate.patient.name+' and link '+candidate.appointmentIds.length+' appointments? Pause all patient and appointment entry on every device before continuing. No financial records will be created.'))return;
+ const run=byId('reconciliation-run');run.disabled=true;button.disabled=true;
+ try{const {recoverOnePatient}=await import('../../js/patient-recovery-action.js');const id=await recoverOnePatient(candidate.appointmentIds[0]);recoveryPlan=null;reconciliationRows=[];results.replaceChildren();put('reconciliation-status','Recovered '+id+'. Run a fresh preview before continuing.');}
+ catch{recoveryPlan=null;reconciliationRows=[];results.replaceChildren();put('reconciliation-status','Recovery stopped. Run a fresh preview and check permissions.');}
+ finally{run.disabled=false;}
+ };
+ row.append(label,button);results.append(row);
+ }
  put('reconciliation-status','Preview only. Showing '+Math.min(100,flagged.length)+' of '+flagged.length+' flagged records. Data may change during scan.');
 }
 byId('reconciliation-branch').onchange=renderReconciliation;
