@@ -47,9 +47,7 @@ jobs:
           fs.writeFileSync(p,core);
           NODE
           node --check p1/functions/index.js
-      - name: Deploy maintenance-aware Firestore rules first
-        working-directory: p1
-        run: npx --yes firebase-tools@14 deploy --only firestore:rules --project cmp0001-stracare --non-interactive
+      # The triggering Firestore audit workflow deploys tested named-database rules first.
       - name: Deploy authenticated audit and guarded recovery callables
         working-directory: p1
         run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperWorkspace,functions:getDeveloperWorkspaceMetrics,functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue,functions:publishDeveloperAudit,functions:previewHistoricalPatientRecovery,functions:patientRecoveryMaintenance,functions:recoverHistoricalPatientGroup --project cmp0001-stracare --non-interactive
