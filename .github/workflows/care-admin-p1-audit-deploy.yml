@@ -48,4 +48,4 @@ jobs:
           node --check p1/functions/index.js
       - name: Deploy authenticated developer audit endpoints
         working-directory: p1
-        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperWorkspace,functions:getDeveloperWorkspaceMetrics,functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue,functions:publishDeveloperAudit --project cmp0001-stracare --non-interactive
+        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperWorkspace,functions:getDeveloperWorkspaceMetrics,functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue,functions:publishDeveloperAudit,functions:previewHistoricalPatientRecovery --project cmp0001-stracare --non-interactive
