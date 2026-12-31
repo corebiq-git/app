@@ -1603,7 +1603,11 @@ window.switchView = async function(targetId, navElement) {
             /* Re-create scripts so dynamically inserted modules execute. */
             for (const oldScript of targetDiv.querySelectorAll('script')) {
                 if (oldScript.type === 'module' && oldScript.src) {
-                    await import(oldScript.src);
+                    // Resolve and version the ES module so a failed cached import
+                    // from an older release does not remain stuck in this tab.
+                    const scriptUrl = new URL(oldScript.src, document.baseURI);
+                    scriptUrl.searchParams.set('careRelease', window.COREBIQ_APP_VERSION || 'v1.2');
+                    await import(scriptUrl.href);
                     syncCareModuleStyles(targetDiv);
                     oldScript.remove();
                     continue;
@@ -1641,6 +1645,14 @@ window.switchView = async function(targetId, navElement) {
             delete targetDiv.dataset.loading;
             console.error(`Error loading ${filename}:`, error);
 
+            const message = String(error?.message || 'Unexpected module initialization error');
+            const routeError = /permission-denied|insufficient permissions/i.test(String(error?.code || '') + ' ' + message)
+                ? 'Access denied while initializing this module. Check branch permissions.'
+                : /HTTP 404|Failed to fetch dynamically imported module/i.test(message)
+                    ? 'A module file could not be found. Check the deployed version.'
+                    : /timed out|AbortError/i.test(message)
+                        ? 'The module request timed out. Retry when the connection is stable.'
+                        : 'The module could not initialize. Retry or report this error to support.';
             targetDiv.innerHTML = `
                 <div style="
                     text-align:center;
@@ -1654,7 +1666,7 @@ window.switchView = async function(targetId, navElement) {
                     <br>
                     <b>Unable to load this module.</b>
                     <br>
-                    Check your connection and try again.
+                    ${routeError}
                     <br><br>
                     <button
                         onclick="window.switchView('${targetId}',null)"
