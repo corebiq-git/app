@@ -441,11 +441,11 @@ function renderReconciliation(){
  for(const candidate of candidates.filter(c=>c.action==='create_patient').slice(0,100)){
  const row=document.createElement('div'),label=document.createElement('p'),button=document.createElement('button');
  label.textContent=candidate.patient.name+' · '+candidate.patient.branch+' · '+candidate.appointmentIds.join(', ');
- button.type='button';button.textContent='Recover this patient';
+ button.type='button';button.textContent='Recovery pending verification';
  button.disabled=true;button.title='Recovery writes disabled pending concurrency verification';
  row.append(label,button);results.append(row);
  }
- put('reconciliation-status','Preview only. Showing '+Math.min(100,flagged.length)+' of '+flagged.length+' flagged records. Data may change during scan.');
+ put('reconciliation-status','Read-only recovery preview. Showing '+Math.min(100,flagged.length)+' of '+flagged.length+' flagged records. Data may change during scan.');
 }
 byId('reconciliation-branch').onchange=renderReconciliation;
 byId('reconciliation-run').onclick=async()=>{
