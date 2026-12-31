@@ -1508,11 +1508,13 @@ window.switchView = async function(targetId, navElement) {
         return;
     }
 
-    /* First load: fetch the module. */
-    if (
-        targetDiv.dataset.loaded !== 'true' &&
-        targetDiv.dataset.loading !== 'true'
-    ) {
+    /* First load: fetch the module. Do not render an empty view while a
+       previous navigation is still loading this module. */
+    if (targetDiv.dataset.loading === 'true') {
+        targetDiv.classList.add('active');
+        return;
+    }
+    if (targetDiv.dataset.loaded !== 'true') {
 
         const loader = window.createCareLoader?.('Loading ' + modulePageTitle(targetId));
         targetDiv.replaceChildren(...(loader ? [loader] : []));
