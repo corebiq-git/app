@@ -209,12 +209,13 @@ import { auth, db } from "../../../js/firebase-config.js";
         // Set Default Date to Today
         const now = new Date();
         const todayString = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const isAttendanceSunday = key => /^\d{4}-\d{2}-\d{2}$/.test(key || '') && new Date(key+'T12:00:00').getDay() === 0;
         let selectedAttendanceDate=todayString;
         function renderAttendanceWeek(){
           const start=new Date(selectedAttendanceDate+'T12:00:00');start.setDate(start.getDate()-((start.getDay()+6)%7));const end=new Date(start);end.setDate(end.getDate()+6);
           document.getElementById('attWeekLabel').textContent=formatDisplayDate(window.getLocalDateString(start))+' – '+formatDisplayDate(window.getLocalDateString(end));
           const days=document.getElementById('attWeekDays');days.replaceChildren();
-          for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const key=window.getLocalDateString(d),btn=document.createElement('button');btn.type='button';btn.className='dashboard-week-day';btn.setAttribute('aria-pressed',String(key===selectedAttendanceDate));btn.setAttribute('aria-label',key);if(key===todayString)btn.classList.add('dashboard-week-day-today');for(const [cls,value] of [['name',d.toLocaleDateString('en-IN',{weekday:'short'})],['number',String(d.getDate()).padStart(2,'0')],['year',"'"+String(d.getFullYear()).slice(-2)]]){const span=document.createElement('span');span.className='dashboard-week-day-'+cls;span.textContent=value;btn.append(span);}btn.onclick=()=>window.selectAttendanceDate(key);days.append(btn);}
+          for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const key=window.getLocalDateString(d),btn=document.createElement('button');btn.type='button';btn.className='dashboard-week-day';btn.setAttribute('aria-pressed',String(key===selectedAttendanceDate));btn.setAttribute('aria-label',key);if(key===todayString)btn.classList.add('dashboard-week-day-today');for(const [cls,value] of [['name',d.toLocaleDateString('en-IN',{weekday:'short'})],['number',String(d.getDate()).padStart(2,'0')],['year',"'"+String(d.getFullYear()).slice(-2)]]){const span=document.createElement('span');span.className='dashboard-week-day-'+cls;span.textContent=value;btn.append(span);}if(isAttendanceSunday(key)){btn.disabled=true;btn.classList.add('attendance-sunday');btn.setAttribute('aria-label',key+' — Sunday holiday');btn.setAttribute('aria-pressed','false');btn.title='Sunday holiday';}else{btn.onclick=()=>window.selectAttendanceDate(key);}days.append(btn);}
         }
         window.selectAttendanceDate=key=>{selectedAttendanceDate=key;renderAttendanceWeek();window.setAttendanceView('today');};
         window.shiftAttendanceWeek=offset=>{const d=new Date(selectedAttendanceDate+'T12:00:00');d.setDate(d.getDate()+offset);window.selectAttendanceDate(window.getLocalDateString(d));};
@@ -496,6 +497,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             const branch = document.getElementById('bulkAttendanceBranch').value;
             const statuses = [...document.querySelectorAll('#bulkAttendanceBody .bulk-attendance-status')];
             if (!date || !branch) return alert('Select an attendance date and branch.');
+            if(isAttendanceSunday(date))return alert('Sunday is a weekly holiday. Attendance cannot be added or edited.');
             if(date>todayString)return alert('Future attendance cannot be posted.');
             if(!canAccessAttendance||(!isAdmin&&branch!==currentUserBranch))return alert('Branch access denied.');
             if (!statuses.length) return alert('No staff or therapists are available for this branch.');
@@ -1226,6 +1228,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 return alert('You can only edit attendance for your assigned branch.');
             }
 
+            if(isAttendanceSunday(normalizeDateKey(data.date)))return alert('Sunday attendance is read-only.');
             document.getElementById('attDocId').value = docId;
             document.getElementById('attDate').value = normalizeDateKey(data.date) || data.date;
             const employee = findAttendanceEmployee(data.empId, data.empType, data.branch, data.empName);
@@ -1244,6 +1247,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             if (!data || !canManageAttendanceRecord(data)) {
                 return alert('You can only delete attendance for your assigned branch.');
             }
+            if(isAttendanceSunday(normalizeDateKey(data.date)))return alert('Sunday attendance is read-only.');
             if(await (window.careConfirm ?? window.confirm.bind(window))("Are you sure you want to delete this attendance record?")) {
                 try {
                     await deleteDoc(doc(db, "daily_attendance", docId));
