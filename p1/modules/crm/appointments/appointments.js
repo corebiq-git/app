@@ -606,7 +606,7 @@ async function createAppointmentIfMissing(appointment,{checkLegacyDuplicates=tru
   const id=requestedId||generatedId;
   const branchId=await resolveRegisteredBranchId(appointment.branch);
   if(appointment.branchId && appointment.branchId!==branchId)throw new Error('Appointment branch ID conflicts with registered branch.');
-  const appointmentData={...appointment,branchId,statusKey:String(appointment.status||'').trim().toLowerCase(),id};
+  const appointmentData={...appointment,branchId,statusKey:String(appointment.status||'').trim().toLowerCase(),billingSyncStatus:'pending',id};
   if(checkLegacyDuplicates){
     const existingQuery=query(
       collection(db,'appointments'),
@@ -906,6 +906,7 @@ window.saveAppointment=async()=>{
     // are available. Otherwise a failed follow-up leaves an orphan appointment.
     payload.patientId=savedPatientId;
     payload.masterId=masterId;
+    payload.billingSyncStatus='pending';
     let appointmentId=id;
     if(id){
       const existingQuery=query(
@@ -1036,6 +1037,7 @@ async function syncAppointmentTransactions(aptId,payload){
         if(!record.exists())throw Error('Linked transaction missing.');
         const current=record.data();
         if(current.linkedAptId!==aptId||current.branch!==payload.branch||current.type!==p.data.type||current.linkedPayrollId||(payload.patientId&&current.patientId&&current.patientId!==payload.patientId)||(payload.masterId&&current.masterId&&current.masterId!==payload.masterId))throw Error('Linked transaction identity changed.');
+        if(payload.patientId&&payload.masterId&&(!current.patientId||!current.masterId))throw Error('Existing transaction is missing its patient ledger link. Administrator reconciliation is required.');
         if(Object.entries(p.data).some(([k,v])=>current[k]!==v))tx.update(record.ref,{...p.data,id,txnId:id,updatedAt:serverTimestamp()});
       }else{
         if(record.exists())throw Error('Transaction ID collision.');
@@ -1043,7 +1045,9 @@ async function syncAppointmentTransactions(aptId,payload){
       }
       if(!slot)slots[p.slot]=id;
     }
-    if(Object.keys(slots).length)tx.update(aptRef,slots);
+    // The status changes in the same transaction as any Sales/Receipt writes.
+    // An appointment with no fee or payment still completes synchronization.
+    tx.update(aptRef,{...slots,billingSyncStatus:'complete',billingSyncedAt:serverTimestamp()});
   });
 };
 window.viewNotes=id=>{const d=window.appointmentsDataCache[id];if(!d)return;document.getElementById('modalPatientName').textContent=d.name||'';document.getElementById('modalPatientMeta').textContent=`Mobile: +91 ${d.mobile||''} | Scheduled: ${window.formatIndianDate(d.date)} ${formatTime12Hour(d.time)} | Doctor: ${d.therapist||'--'}`;let n='';if(d.patientNotes)n+=`[Medical History]\n${d.patientNotes}\n\n`;if(d.notes)n+=`[Diagnosis Report]\n${d.notes}`;document.getElementById('modalPatientNotesText').textContent=n||'No notes recorded for this patient.';document.getElementById('notesModal').classList.add('show')};
