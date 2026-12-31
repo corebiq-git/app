@@ -1456,3 +1456,19 @@ exports.publishDeveloperAudit = onRequest({
     response.status(503).json({error:'Audit storage unavailable'});
   }
 });
+
+// Server-side recovery preflight; deliberately no clinical or financial writes.
+exports.previewHistoricalPatientRecovery = onCall({region:'us-central1',invoker:'public',timeoutSeconds:120},async request=>{
+ const {db}=await requireAdmin(request);
+ const [appointments,patients]=await Promise.all([db.collection('appointments').limit(5001).get(),db.collection('patients').limit(5001).get()]);
+ if(appointments.size>5000||patients.size>5000)throw new HttpsError('resource-exhausted','Recovery requires a paginated audit.');
+ const norm=v=>String(v??'').trim().toLowerCase().replace(/\\s+/g,' ');
+ const mobile=v=>String(v??'').trim().replace(/^\\+91\\s*/,'');
+ const key=r=>JSON.stringify([norm(r.branch),mobile(r.mobile)]);
+ const groups=new Map(),existing=new Map();let incomplete=0;
+ for(const d of patients.docs){const p=d.data(),k=key(p);existing.set(k,[...(existing.get(k)||[]),{...p,id:d.id}]);}
+ for(const d of appointments.docs){const a=d.data();if(!norm(a.branch)||!norm(a.name)||!/^\\d{10}$/.test(mobile(a.mobile))){incomplete++;continue;}const k=key(a);groups.set(k,[...(groups.get(k)||[]),a]);}
+ let missing=0,linked=0,conflicts=0;
+ for(const [k,rows] of groups){const matches=existing.get(k)||[];if(matches.length>1||new Set(rows.map(a=>norm(a.name))).size!==1||matches.some(p=>norm(p.name)!==norm(rows[0].name))||rows.some(a=>a.patientId&&(matches.length!==1||matches[0].id!==a.patientId))){conflicts+=rows.length;continue;}if(matches.length)linked++;else missing++;}
+ return {readOnly:true,appointments:appointments.size,patients:patients.size,missing,linked,conflicts,incomplete};
+});
