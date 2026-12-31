@@ -1472,3 +1472,36 @@ exports.previewHistoricalPatientRecovery = onCall({region:'us-central1',invoker:
  for(const [k,rows] of groups){const matches=existing.get(k)||[];if(matches.length>1||new Set(rows.map(a=>norm(a.name))).size!==1||matches.some(p=>norm(p.name)!==norm(rows[0].name))||rows.some(a=>a.patientId&&(matches.length!==1||matches[0].id!==a.patientId))){conflicts+=rows.length;continue;}if(matches.length)linked++;else missing++;}
  return {readOnly:true,appointments:appointments.size,patients:patients.size,missing,linked,conflicts,incomplete};
 });
+
+/** Recover one verified group atomically. Requires an explicit maintenance window. */
+exports.recoverHistoricalPatientGroup = onCall({region:'us-central1',invoker:'public',timeoutSeconds:120},async request=>{
+ const {db,callerEmail}=await requireAdmin(request);
+ if(request.data?.maintenanceConfirmed!==true)throw new HttpsError('failed-precondition','Pause all patient and appointment entry before recovery.');
+ const appointmentId=request.data?.appointmentId;
+ if(typeof appointmentId!=='string'||!/^APT-\d{4,}$/.test(appointmentId))throw new HttpsError('invalid-argument','Valid appointment ID required.');
+ const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
+ const mobile=v=>String(v??'').trim().replace(/^\+91\s*/,'');
+ const key=r=>JSON.stringify([norm(r.branch),mobile(r.mobile)]);
+ return db.runTransaction(async tx=>{
+ const [profile,as,ps,counter]=await Promise.all([tx.get(db.doc('users/'+callerEmail)),tx.get(db.collection('appointments').limit(5001)),tx.get(db.collection('patients').limit(5001)),tx.get(db.doc('id_counters/patients'))]);
+ if(profile.data()?.role!=='admin'||profile.data()?.authUid!==request.auth.uid)throw new HttpsError('permission-denied','Administrator required.');
+ if(as.size>5000||ps.size>5000)throw new HttpsError('resource-exhausted','Audit limit exceeded.');
+ const target=as.docs.find(d=>d.id===appointmentId)?.data();
+ if(!target||!norm(target.name)||!norm(target.branch)||!/^\d{10}$/.test(mobile(target.mobile)))throw new HttpsError('failed-precondition','Incomplete identity.');
+ const rows=as.docs.filter(d=>key(d.data())===key(target)),matches=ps.docs.filter(d=>key(d.data())===key(target));
+ if(rows.length>100||matches.length>1||rows.some(d=>norm(d.data().name)!==norm(target.name)|| (d.data().patientId&&(matches.length!==1||d.data().patientId!==matches[0].id)))||matches.some(d=>norm(d.data().name)!==norm(target.name)))throw new HttpsError('failed-precondition','Identity conflict; manual review required.');
+ let id=matches[0]?.id;
+ if(!id){
+ let n=counter.data()?.lastIssued??0;
+ if(!Number.isSafeInteger(n)||n<0)throw new HttpsError('failed-precondition','Invalid patient counter.');
+ for(const d of ps.docs){const m=/^PAT-(\d{4,})$/.exec(d.id);if(m)n=Math.max(n,Number(m[1]));}
+ if(!Number.isSafeInteger(n+1))throw new HttpsError('failed-precondition','Invalid patient ID.');
+ id='PAT-'+String(n+1).padStart(4,'0');
+ tx.set(counter.ref,{lastIssued:n+1,updatedAt:FieldValue.serverTimestamp()},{merge:true});
+ tx.create(db.doc('patients/'+id),{id,patientId:id,name:String(target.name).trim(),nameSearch:norm(target.name),mobile:mobile(target.mobile),branch:target.branch,...(target.branchId?{branchId:target.branchId}:{}),age:target.age??'',gender:target.gender??'',category:target.category??'',location:target.location??'',createdAt:FieldValue.serverTimestamp(),recoveredAt:FieldValue.serverTimestamp(),recoveredBy:request.auth.uid});
+ }
+ let linked=0;
+ for(const d of rows){if(d.data().patientId===id)continue;tx.update(d.ref,{patientId:id,patientRecoveryAt:FieldValue.serverTimestamp(),patientRecoveryBy:request.auth.uid});linked++;}
+ return {patientId:id,created:matches.length===0,linked};
+ });
+});
