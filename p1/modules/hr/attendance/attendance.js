@@ -832,7 +832,9 @@ import { auth, db } from "../../../js/firebase-config.js";
             // Build Header
             let headHtml = `<tr><th style="width: 150px;">Branch</th><th style="width: 150px;">Name</th><th>Role</th>`;
             for(let i=1; i<=daysInMonth; i++) {
-                headHtml += `<th>${i}</th>`;
+                const day = new Date(year, month - 1, i);
+                const weekday = day.toLocaleDateString('en-IN', { weekday: 'short' });
+                headHtml += `<th class="attendance-month-day${day.getDay() === 0 ? ' attendance-month-sunday' : ''}" aria-label="${weekday} ${i}"><span class="attendance-month-weekday">${weekday}</span><span class="attendance-month-date">${i}</span></th>`;
             }
             headHtml += `<th>Total P</th></tr>`;
             document.getElementById('monthlyHead').innerHTML = headHtml;
