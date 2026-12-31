@@ -876,27 +876,6 @@ window.saveAppointment=async()=>{
     payload.branch=document.getElementById('aptBranch').value;
     payload.branchId=await resolveRegisteredBranchId(payload.branch);
     const pdata={mobile:payload.mobile,name:payload.name,nameSearch:normalizePatientName(payload.name),age:payload.age,gender:payload.gender,category:payload.category,location:payload.location,notes:payload.patientNotes,branch:payload.branch,branchId:payload.branchId};
-    let appointmentId=id;
-    if(id){
-      const existingQuery=query(
-        collection(db,'appointments'),
-        where('branch','==',payload.branch),
-        where('date','==',payload.date),
-        where('time','==',payload.time),
-        where('therapist','==',payload.therapist),
-        where('mobile','==',payload.mobile)
-      );
-      const duplicateAppointments=await getDocs(existingQuery);
-      if(duplicateAppointments.docs.some(item=>item.id!==id&&String(item.data().status||'').toLowerCase()!=='cancelled')){
-        throw new Error('An appointment already exists for this patient, therapist, branch, date, and time.');
-      }
-      await updateDoc(doc(db,'appointments',id),{...payload,id});
-    }else{
-      payload.createdAt=new Date();
-      appointmentId=await createAppointmentIfMissing(payload);
-    }
-    savedAppointmentId=appointmentId;
-    document.getElementById('aptDocId').value=appointmentId;
     const selectedPatientId=document.getElementById('aptPatientSearch').dataset.patientId;
     let patientId;
     if(selectedPatientId){
@@ -923,7 +902,32 @@ window.saveAppointment=async()=>{
     const masterId=window.currentUser?.role==='admin'
       ?await ensureLedgerMaster('patients',savedPatientId,pdata.name)
       :await lookupPatientLedgerMaster(savedPatientId);
-    await window.syncTransactions(appointmentId,{...payload,patientId:savedPatientId,masterId});
+    // Do not persist an appointment until its patient record and ledger master
+    // are available. Otherwise a failed follow-up leaves an orphan appointment.
+    payload.patientId=savedPatientId;
+    payload.masterId=masterId;
+    let appointmentId=id;
+    if(id){
+      const existingQuery=query(
+        collection(db,'appointments'),
+        where('branch','==',payload.branch),
+        where('date','==',payload.date),
+        where('time','==',payload.time),
+        where('therapist','==',payload.therapist),
+        where('mobile','==',payload.mobile)
+      );
+      const duplicateAppointments=await getDocs(existingQuery);
+      if(duplicateAppointments.docs.some(item=>item.id!==id&&String(item.data().status||'').toLowerCase()!=='cancelled')){
+        throw new Error('An appointment already exists for this patient, therapist, branch, date, and time.');
+      }
+      await updateDoc(doc(db,'appointments',id),{...payload,id});
+    }else{
+      payload.createdAt=new Date();
+      appointmentId=await createAppointmentIfMissing(payload);
+    }
+    savedAppointmentId=appointmentId;
+    document.getElementById('aptDocId').value=appointmentId;
+    await window.syncTransactions(appointmentId,payload);
     // The patient Ledger Master was verified above (masterId). Avoid repeating
     // the same Firestore link + master reads when creating the appointment link.
     const appointmentMasterId = window.currentUser?.role==='admin'
