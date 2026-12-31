@@ -427,26 +427,28 @@ byId('audit-status-filter').onchange=showSynced;
 if(workspace?.canAudit===true)void syncAudit();
 
 let reconciliationRows=[];
+let recoveryPlan=null;
 const reconciliationAllowed=()=>workspace?.canAudit===true&&window.currentUser?.role==='admin'&&root.isConnected;
 function renderReconciliation(){
  if(!reconciliationAllowed())return;
  const branch=byId('reconciliation-branch').value;
  const rows=reconciliationRows.filter(r=>!branch||r.branch===branch), flagged=rows.filter(r=>r.issues.length);
  const counts=new Map();for(const r of flagged)for(const issue of r.issues)counts.set(issue,(counts.get(issue)||0)+1);
- renderPairs('reconciliation-summary',[['Appointments',rows.length],['Flagged',flagged.length],['Zero value',rows.filter(r=>r.zeroValue).length],...counts]);
+ const candidates=(recoveryPlan?.candidates||[]).filter(c=>!branch||c.patient.branch===branch);
+ renderPairs('reconciliation-summary',[['Missing unique patients',candidates.filter(c=>c.action==='create_patient').length],['Existing patient groups',candidates.filter(c=>c.action==='link_existing').length],['Identity conflicts / incomplete (all branches)',recoveryPlan?.review.length||0],['Appointments',rows.length],['Flagged',flagged.length],['Zero value',rows.filter(r=>r.zeroValue).length],...counts]);
  renderPairs('reconciliation-results',flagged.slice(0,100).map(r=>[r.appointmentId+' · '+r.branch,r.issues.join(', ')+' · Fee: '+(r.fee??'invalid')+' · Advance: '+(r.advance??'invalid')]));
  put('reconciliation-status','Preview only. Showing '+Math.min(100,flagged.length)+' of '+flagged.length+' flagged records. Data may change during scan.');
 }
 byId('reconciliation-branch').onchange=renderReconciliation;
 byId('reconciliation-run').onclick=async()=>{
  if(!reconciliationAllowed())return;
- const button=byId('reconciliation-run'),uid=getAuth().currentUser?.uid;button.disabled=true;reconciliationRows=[];
+ const button=byId('reconciliation-run'),uid=getAuth().currentUser?.uid;button.disabled=true;reconciliationRows=[];recoveryPlan=null;
  byId('reconciliation-summary').replaceChildren();byId('reconciliation-results').replaceChildren();
  try{
  const {previewAppointmentReconciliation}=await import('../../js/appointment-reconciliation.js');
  const result=await previewAppointmentReconciliation({onProgress:p=>{if(reconciliationAllowed())put('reconciliation-status','Reading '+p.collection+' · '+p.records);}});
  if(!reconciliationAllowed()||getAuth().currentUser?.uid!==uid)return;
- reconciliationRows=result.rows;const select=byId('reconciliation-branch');select.replaceChildren(new Option('All branches',''));
+ recoveryPlan=result.recovery;reconciliationRows=result.rows;const select=byId('reconciliation-branch');select.replaceChildren(new Option('All branches',''));
  for(const b of [...new Set(reconciliationRows.map(r=>r.branch))].filter(Boolean).sort())select.add(new Option(b,b));
  renderReconciliation();
  }catch{if(reconciliationAllowed())put('reconciliation-status','Preview failed. Check administrator permissions and connection.');}
