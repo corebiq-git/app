@@ -38,7 +38,7 @@ function evaluateGroup(appointments, patients, appointmentId) {
       location:selected.location ?? ''
     },
     appointmentIds:rows.map(row => row.id),
-    pendingIds:rows.filter(row => row.patientId !== patient?.id).map(row => row.id)
+    pendingIds:rows.filter(row => !patient || row.patientId !== patient.id).map(row => row.id)
   };
 }
 
