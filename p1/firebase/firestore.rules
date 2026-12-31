@@ -151,6 +151,18 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Server-managed, time-limited maintenance lock. Reads remain available.
+    function patientRecoveryActive() {
+      return exists(/databases/$(database)/documents/settings/patient_recovery)
+        && get(/databases/$(database)/documents/settings/patient_recovery).data.get('active', false) == true
+        && get(/databases/$(database)/documents/settings/patient_recovery).data.get('expiresAt', request.time) > request.time;
+    }
+
+    match /settings/patient_recovery {
+      allow get: if isAdmin();
+      allow list, create, update, delete: if false;
+    }
+
     match /settings/company_profile {
       allow get: if isAdmin() || isBranchUser();
       allow write: if isAdmin();
@@ -166,14 +178,16 @@ service cloud.firestore {
 
       allow get: if supportedCounter() && (isAdmin() || (isBranchUser() && counterPermission(collectionName, 'add')));
       allow list: if false;
-      allow create: if isAdmin()
+      allow create: if !(collectionName in ['patients','appointments'] && patientRecoveryActive())
+        && isAdmin()
         && supportedCounter()
         && request.resource.data.keys().hasOnly(['lastIssued', 'updatedAt'])
         && request.resource.data.keys().hasAll(['lastIssued', 'updatedAt'])
         && request.resource.data.lastIssued is int
         && request.resource.data.lastIssued >= 0
         && request.resource.data.updatedAt == request.time;
-      allow update: if isAdmin()
+      allow update: if !(collectionName in ['patients','appointments'] && patientRecoveryActive())
+        && (isAdmin()
         || (isBranchUser()
           && counterPermission(collectionName, 'add')
           && supportedCounter()
@@ -182,7 +196,7 @@ service cloud.firestore {
           && request.resource.data.lastIssued is int
           && request.resource.data.lastIssued > resource.data.lastIssued
           && request.resource.data.lastIssued <= resource.data.lastIssued + 500
-          && request.resource.data.updatedAt == request.time);
+          && request.resource.data.updatedAt == request.time));
       allow delete: if false;
     }
 
@@ -368,22 +382,27 @@ service cloud.firestore {
         || (resource == null && isBranchUser())
         || (appointmentPermission('view') && isUserBranch(resource.data.branch));
       allow list: if isAdmin() || (appointmentPermission('view') && isUserBranch(resource.data.branch));
-      allow create: if isAdmin() || (appointmentPermission('add') && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data));
-      allow update: if isAdmin()
-        || (appointmentPermission('edit')
-          && isUserBranch(resource.data.branch)
-          && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data));
-      allow delete: if isAdmin() || (appointmentPermission('delete') && isUserBranch(resource.data.branch));
+      allow create: if !patientRecoveryActive() && (isAdmin() || (appointmentPermission('add')
+        && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data)));
+      allow update: if !patientRecoveryActive() && (isAdmin() || (appointmentPermission('edit')
+        && isUserBranch(resource.data.branch) && isUserBranch(request.resource.data.branch)
+        && validRegisteredBranchId(request.resource.data)));
+      allow delete: if !patientRecoveryActive() && (isAdmin() ||
+        (appointmentPermission('delete') && isUserBranch(resource.data.branch)));
     }
 
     match /patients/{document=**} {
-      allow read, write, delete: if isAdmin();
+      allow read: if isAdmin();
+      allow create, update, delete: if isAdmin() && !patientRecoveryActive();
       allow get: if resource == null && modulePermission('view-patients','add');
       allow read: if modulePermission('view-patients','view') && isUserBranch(resource.data.branch);
-      allow create: if modulePermission('view-patients','add') && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data);
-      allow update: if modulePermission('view-patients','edit') && isUserBranch(resource.data.branch)
+      allow create: if !patientRecoveryActive() && modulePermission('view-patients','add')
         && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data);
-      allow delete: if modulePermission('view-patients','delete') && isUserBranch(resource.data.branch);
+      allow update: if !patientRecoveryActive() && modulePermission('view-patients','edit')
+        && isUserBranch(resource.data.branch) && isUserBranch(request.resource.data.branch)
+        && validRegisteredBranchId(request.resource.data);
+      allow delete: if !patientRecoveryActive() && modulePermission('view-patients','delete')
+        && isUserBranch(resource.data.branch);
     }
 
     match /patient_link_audits/{transactionId} {
