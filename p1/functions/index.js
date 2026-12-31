@@ -1059,6 +1059,8 @@ exports.auditCareBranchConsistency = onCall({region:'us-central1', invoker:'publ
     previewToken:scanned.previewToken
   };
   if (mode !== 'apply') return {...result,mode:'audit'};
+  if(recoveryIsActive((await db.doc('settings/patient_recovery').get()).data()))
+    throw new HttpsError('failed-precondition','Branch repairs are paused during patient recovery maintenance.');
   if (!request.data || typeof request.data.previewToken !== 'string'
       || request.data.previewToken !== scanned.previewToken) {
     throw new HttpsError('failed-precondition', 'Records changed since the preview. Scan again before repairing.');
@@ -1332,7 +1334,11 @@ exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, asyn
   const therapist = '[DEMO] Therapist';
   const employee = '[DEMO] Staff';
   return db.runTransaction(async tx => {
-    const branchDoc = await tx.get(branchRef);
+    const [branchDoc,recoveryLock] = await Promise.all([
+      tx.get(branchRef),tx.get(db.doc('settings/patient_recovery'))
+    ]);
+    if(recoveryIsActive(recoveryLock.data()))
+      throw new HttpsError('failed-precondition','Demo data changes are paused during patient recovery.');
     const branch = branchDoc.data()?.name;
     if (!branchDoc.exists || typeof branch !== 'string' || !branch.trim()) throw new HttpsError('failed-precondition','Registered branch not found.');
     const common = {branch,isDemo:true,demoBatch:suffix,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()};
