@@ -346,7 +346,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 if (!profile || !role || (role !== 'admin' && (!branch || branch === 'Unknown'))) throw new Error('Patient directory access unavailable.');
                 const constraints = role === 'admin' ? [] : [where('branch', '==', branch)];
                 if(!loadMore) void refreshPatientCounts(constraints,isCurrent);
-                const q = query(collection(db, 'patients'), ...constraints, orderBy(documentId(), 'desc'), limit(100), ...(loadMore && patientCursor ? [startAfter(patientCursor)] : []));
+                const q = query(collection(db, 'patients'), ...constraints, orderBy(documentId(), 'asc'), limit(100), ...(loadMore && patientCursor ? [startAfter(patientCursor)] : []));
                 const querySnapshot = await getDocs(q);
                 if (!isCurrent()) return;
                 if (!loadMore) tableBody.innerHTML = '';
