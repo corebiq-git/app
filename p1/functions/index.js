@@ -1059,6 +1059,8 @@ exports.auditCareBranchConsistency = onCall({region:'us-central1', invoker:'publ
     previewToken:scanned.previewToken
   };
   if (mode !== 'apply') return {...result,mode:'audit'};
+  if(recoveryIsActive((await db.doc('settings/patient_recovery').get()).data()))
+    throw new HttpsError('failed-precondition','Branch repairs are paused during patient recovery maintenance.');
   if (!request.data || typeof request.data.previewToken !== 'string'
       || request.data.previewToken !== scanned.previewToken) {
     throw new HttpsError('failed-precondition', 'Records changed since the preview. Scan again before repairing.');
@@ -1332,7 +1334,11 @@ exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, asyn
   const therapist = '[DEMO] Therapist';
   const employee = '[DEMO] Staff';
   return db.runTransaction(async tx => {
-    const branchDoc = await tx.get(branchRef);
+    const [branchDoc,recoveryLock] = await Promise.all([
+      tx.get(branchRef),tx.get(db.doc('settings/patient_recovery'))
+    ]);
+    if(recoveryIsActive(recoveryLock.data()))
+      throw new HttpsError('failed-precondition','Demo data changes are paused during patient recovery.');
     const branch = branchDoc.data()?.name;
     if (!branchDoc.exists || typeof branch !== 'string' || !branch.trim()) throw new HttpsError('failed-precondition','Registered branch not found.');
     const common = {branch,isDemo:true,demoBatch:suffix,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()};
@@ -1457,51 +1463,187 @@ exports.publishDeveloperAudit = onRequest({
   }
 });
 
-// Server-side recovery preflight; deliberately no clinical or financial writes.
+// Guarded historical recovery. No financial data is ever written by these endpoints.
+const {evaluateGroup, planGroups} = require('./scripts/patient-recovery-core.cjs');
+const RECOVERY_LOCK_PATH = 'settings/patient_recovery';
+const RECOVERY_LOCK_MS = 15 * 60 * 1000;
+const recoveryIsActive = (data, at=Date.now()) =>
+  data?.active === true && typeof data.expiresAt?.toMillis === 'function' && data.expiresAt.toMillis() > at;
+
 exports.previewHistoricalPatientRecovery = onCall({region:'us-central1',invoker:'public',timeoutSeconds:120},async request=>{
- const {db}=await requireAdmin(request);
- const [appointments,patients]=await Promise.all([db.collection('appointments').limit(5001).get(),db.collection('patients').limit(5001).get()]);
- if(appointments.size>5000||patients.size>5000)throw new HttpsError('resource-exhausted','Recovery requires a paginated audit.');
- const norm=v=>String(v??'').trim().toLowerCase().replace(/\\s+/g,' ');
- const mobile=v=>String(v??'').trim().replace(/^\\+91\\s*/,'');
- const key=r=>JSON.stringify([norm(r.branch),mobile(r.mobile)]);
- const groups=new Map(),existing=new Map();let incomplete=0;
- for(const d of patients.docs){const p=d.data(),k=key(p);existing.set(k,[...(existing.get(k)||[]),{...p,id:d.id}]);}
- for(const d of appointments.docs){const a=d.data();if(!norm(a.branch)||!norm(a.name)||!/^\\d{10}$/.test(mobile(a.mobile))){incomplete++;continue;}const k=key(a);groups.set(k,[...(groups.get(k)||[]),a]);}
- let missing=0,linked=0,conflicts=0;
- for(const [k,rows] of groups){const matches=existing.get(k)||[];if(matches.length>1||new Set(rows.map(a=>norm(a.name))).size!==1||matches.some(p=>norm(p.name)!==norm(rows[0].name))||rows.some(a=>a.patientId&&(matches.length!==1||matches[0].id!==a.patientId))){conflicts+=rows.length;continue;}if(matches.length)linked++;else missing++;}
- return {readOnly:true,appointments:appointments.size,patients:patients.size,missing,linked,conflicts,incomplete};
+  const {db}=await requireAdmin(request);
+  const [appointments,patients]=await Promise.all([
+    db.collection('appointments').limit(5001).get(),
+    db.collection('patients').limit(5001).get()
+  ]);
+  if(appointments.size>5000||patients.size>5000)
+    throw new HttpsError('resource-exhausted','Recovery requires a paginated audit.');
+  const rows=appointments.docs.map(d=>({...d.data(),id:d.id}));
+  const existing=patients.docs.map(d=>({...d.data(),id:d.id}));
+  const plan=planGroups(rows,existing);
+  return {readOnly:true,appointments:rows.length,patients:existing.length,
+    missing:plan.candidates.filter(c=>c.action==='create_patient').length,
+    linked:plan.candidates.filter(c=>c.action==='link_existing').length,
+    conflicts:plan.review.length};
 });
 
-/** Recover one verified group atomically. Requires an explicit maintenance window. */
+/** Temporarily freezes client patient, appointment and relevant ID counter writes via Firestore rules. */
+exports.patientRecoveryMaintenance = onCall({region:'us-central1',invoker:'public'},async request=>{
+  const {db}=await requireAdmin(request),uid=request.auth.uid,action=request.data?.action;
+  if(!['start','stop','status'].includes(action))throw new HttpsError('invalid-argument','Invalid recovery maintenance action.');
+  const ref=db.doc(RECOVERY_LOCK_PATH);
+  if(action==='status'){
+    const snap=await ref.get(),data=snap.data();
+    return {active:recoveryIsActive(data),expiresAt:data?.expiresAt?.toDate?.().toISOString()||null,
+      owner:recoveryIsActive(data)&&data.startedBy===uid};
+  }
+  return db.runTransaction(async tx=>{
+    const snap=await tx.get(ref),data=snap.data(),active=recoveryIsActive(data);
+    if(action==='start'){
+      if(request.data?.maintenanceConfirmed!==true)
+        throw new HttpsError('failed-precondition','Confirm temporary suspension of patient and appointment entry.');
+      if(active){
+        if(data.startedBy!==uid)throw new HttpsError('failed-precondition','Another administrator has an active recovery session.');
+        return {active:true,sessionId:data.sessionId,expiresAt:data.expiresAt.toDate().toISOString()};
+      }
+      const sessionId=crypto.randomUUID(),expiry=Timestamp.fromMillis(Date.now()+RECOVERY_LOCK_MS);
+      tx.set(ref,{active:true,startedBy:uid,sessionId,expiresAt:expiry,startedAt:FieldValue.serverTimestamp()});
+      return {active:true,sessionId,expiresAt:expiry.toDate().toISOString()};
+    }
+    if(!snap.exists||!active)return {active:false};
+    if(data.startedBy!==uid||data.sessionId!==request.data?.sessionId)
+      throw new HttpsError('permission-denied','Only the active recovery administrator can end this session.');
+    tx.update(ref,{active:false,stoppedAt:FieldValue.serverTimestamp(),stoppedBy:uid});
+    return {active:false};
+  });
+});
+
+/** Atomically recover a patient, verified ledger mapping, and appointments under the maintenance lock. */
 exports.recoverHistoricalPatientGroup = onCall({region:'us-central1',invoker:'public',timeoutSeconds:120},async request=>{
- const {db,callerEmail}=await requireAdmin(request);
- if(request.data?.maintenanceConfirmed!==true)throw new HttpsError('failed-precondition','Pause all patient and appointment entry before recovery.');
- const appointmentId=request.data?.appointmentId;
- if(typeof appointmentId!=='string'||!/^APT-\d{4,}$/.test(appointmentId))throw new HttpsError('invalid-argument','Valid appointment ID required.');
- const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
- const mobile=v=>String(v??'').trim().replace(/^\+91\s*/,'');
- const key=r=>JSON.stringify([norm(r.branch),mobile(r.mobile)]);
- return db.runTransaction(async tx=>{
- const [profile,as,ps,counter]=await Promise.all([tx.get(db.doc('users/'+callerEmail)),tx.get(db.collection('appointments').limit(5001)),tx.get(db.collection('patients').limit(5001)),tx.get(db.doc('id_counters/patients'))]);
- if(profile.data()?.role!=='admin'||profile.data()?.authUid!==request.auth.uid)throw new HttpsError('permission-denied','Administrator required.');
- if(as.size>5000||ps.size>5000)throw new HttpsError('resource-exhausted','Audit limit exceeded.');
- const target=as.docs.find(d=>d.id===appointmentId)?.data();
- if(!target||!norm(target.name)||!norm(target.branch)||!/^\d{10}$/.test(mobile(target.mobile)))throw new HttpsError('failed-precondition','Incomplete identity.');
- const rows=as.docs.filter(d=>key(d.data())===key(target)),matches=ps.docs.filter(d=>key(d.data())===key(target));
- if(rows.length>100||matches.length>1||rows.some(d=>norm(d.data().name)!==norm(target.name)|| (d.data().patientId&&(matches.length!==1||d.data().patientId!==matches[0].id)))||matches.some(d=>norm(d.data().name)!==norm(target.name)))throw new HttpsError('failed-precondition','Identity conflict; manual review required.');
- let id=matches[0]?.id;
- if(!id){
- let n=counter.data()?.lastIssued??0;
- if(!Number.isSafeInteger(n)||n<0)throw new HttpsError('failed-precondition','Invalid patient counter.');
- for(const d of ps.docs){const m=/^PAT-(\d{4,})$/.exec(d.id);if(m)n=Math.max(n,Number(m[1]));}
- if(!Number.isSafeInteger(n+1))throw new HttpsError('failed-precondition','Invalid patient ID.');
- id='PAT-'+String(n+1).padStart(4,'0');
- tx.set(counter.ref,{lastIssued:n+1,updatedAt:FieldValue.serverTimestamp()},{merge:true});
- tx.create(db.doc('patients/'+id),{id,patientId:id,name:String(target.name).trim(),nameSearch:norm(target.name),mobile:mobile(target.mobile),branch:target.branch,...(target.branchId?{branchId:target.branchId}:{}),age:target.age??'',gender:target.gender??'',category:target.category??'',location:target.location??'',createdAt:FieldValue.serverTimestamp(),recoveredAt:FieldValue.serverTimestamp(),recoveredBy:request.auth.uid});
- }
- let linked=0;
- for(const d of rows){if(d.data().patientId===id)continue;tx.update(d.ref,{patientId:id,patientRecoveryAt:FieldValue.serverTimestamp(),patientRecoveryBy:request.auth.uid});linked++;}
- return {patientId:id,created:matches.length===0,linked};
- });
+  const {db}=await requireAdmin(request),uid=request.auth.uid;
+  const appointmentId=request.data?.appointmentId,sessionId=request.data?.sessionId;
+  if(typeof appointmentId!=='string'||!/^APT-\d{4,}$/.test(appointmentId)||
+     typeof sessionId!=='string'||!/^[a-f0-9-]{36}$/i.test(sessionId))
+    throw new HttpsError('invalid-argument','Valid appointment and active recovery session required.');
+  const lockRef=db.doc(RECOVERY_LOCK_PATH);
+  return db.runTransaction(async tx=>{
+    const [lock,profile,appointments,patients,counter,masters,masterCounter,branches,transactions]=await Promise.all([
+      tx.get(lockRef),tx.get(db.doc('users/'+careProfileKey(request.auth))),
+      tx.get(db.collection('appointments').limit(5001)),
+      tx.get(db.collection('patients').limit(5001)),
+      tx.get(db.doc('id_counters/patients')),
+      tx.get(db.collection('ledger_masters').limit(5001)),
+      tx.get(db.doc('id_counters/ledger_masters')),
+      tx.get(db.collection('branches').limit(501)),
+      tx.get(db.collection('transactions').limit(5001))
+    ]);
+    const guard=lock.data();
+    if(!recoveryIsActive(guard,Date.now()+10000)||guard.startedBy!==uid||guard.sessionId!==sessionId)
+      throw new HttpsError('failed-precondition','Recovery maintenance lock is absent or expiring; start a new session.');
+    if(profile.data()?.authUid!==uid||profile.data()?.role!=='admin')
+      throw new HttpsError('permission-denied','Administrator role changed.');
+    if([appointments,patients,masters,transactions].some(s=>s.size>5000)||branches.size>500)
+      throw new HttpsError('resource-exhausted','Recovery collection size exceeds safe transaction limit.');
+    const rows=appointments.docs.map(d=>({...d.data(),id:d.id}));
+    const existing=patients.docs.map(d=>({...d.data(),id:d.id}));
+    const candidate=evaluateGroup(rows,existing,appointmentId);
+    if(!candidate.ready)
+      throw new HttpsError('failed-precondition','Identity requires review: '+candidate.reason);
+    const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
+    const branchMatches=branches.docs.filter(d=>norm(d.data().name)===norm(candidate.patient.branch));
+    if(branchMatches.length!==1||candidate.patient.branchId && candidate.patient.branchId!==branchMatches[0].id)
+      throw new HttpsError('failed-precondition','Branch registration is ambiguous; review before recovery.');
+    candidate.patient.branchId=branchMatches[0].id;
+    let patientId=candidate.patientId,patientCreated=false;
+    if(!patientId){
+      let highest=Number(counter.data()?.lastIssued??0);
+      if(!Number.isSafeInteger(highest)||highest<0)
+        throw new HttpsError('failed-precondition','Invalid PAT ID counter.');
+      for(const d of patients.docs){
+        const match=/^PAT-(\d{4,})$/.exec(d.id);
+        if(match)highest=Math.max(highest,Number(match[1]));
+      }
+      if(!Number.isSafeInteger(highest+1))
+        throw new HttpsError('failed-precondition','Patient ID counter exhausted.');
+      patientId='PAT-'+String(highest+1).padStart(4,'0');
+      patientCreated=true;
+    }
+    // Validate the dedicated patients:* ledger link and reuse a matching master when it exists.
+    const ledgerLinkRef=db.doc('ledger_master_links/'+encodeURIComponent('patients:'+patientId));
+    const ledgerLink=await tx.get(ledgerLinkRef);
+    const sourceMasters=masters.docs.filter(d=>
+      d.data().sourceCollection==='patients'&&d.data().sourceId===patientId);
+    if(sourceMasters.length>1)
+      throw new HttpsError('failed-precondition','Multiple patient ledger masters require manual review.');
+    let masterId=ledgerLink.data()?.masterId,masterCreated=false,linkCreated=false;
+    if(ledgerLink.exists){
+      const match=sourceMasters.find(d=>d.id===masterId);
+      if(!match||ledgerLink.data().sourceCollection!=='patients'||ledgerLink.data().sourceId!==patientId)
+        throw new HttpsError('failed-precondition','Existing ledger link is inconsistent; manual review required.');
+    }else if(sourceMasters.length===1){
+      masterId=sourceMasters[0].id;linkCreated=true;
+    }else{
+      let highest=Number(masterCounter.data()?.lastIssued??0);
+      if(!Number.isSafeInteger(highest)||highest<0)
+        throw new HttpsError('failed-precondition','Invalid LDM ID counter.');
+      for(const d of masters.docs){
+        const match=/^LDM-(\d{4,})$/.exec(d.id);
+        if(match)highest=Math.max(highest,Number(match[1]));
+      }
+      if(!Number.isSafeInteger(highest+1))
+        throw new HttpsError('failed-precondition','Ledger master ID counter exhausted.');
+      masterId='LDM-'+String(highest+1).padStart(4,'0');
+      masterCreated=true;linkCreated=true;
+    }
+    const relevant=new Set(candidate.appointmentIds);
+    if(rows.filter(row=>relevant.has(row.id)).some(row=>row.masterId && row.masterId!==masterId))
+      throw new HttpsError('failed-precondition','An appointment has a different ledger master; manual review required.');
+    for(const t of transactions.docs){
+      const record=t.data();
+      if(!relevant.has(record.linkedAptId))continue;
+      if(record.patientId && record.patientId!==patientId ||
+         record.masterId && record.masterId!==masterId ||
+         record.branch && norm(record.branch)!==norm(candidate.patient.branch))
+        throw new HttpsError('failed-precondition','Linked financial records have a different patient or ledger. Manual review required.');
+    }
+    const appointmentUpdates=rows.filter(row=>relevant.has(row.id) &&
+      (row.patientId!==patientId||row.masterId!==masterId));
+    // All transaction reads are finished before the first write.
+    if(patientCreated){
+      const source=rows.find(row=>row.id===appointmentId);
+      tx.create(db.doc('patients/'+patientId),{
+        ...candidate.patient,id:patientId,patientId,
+        address:source?.address || candidate.patient.location || '',
+        notes:source?.patientNotes || '',
+        createdAt:FieldValue.serverTimestamp(),
+        recoveredAt:FieldValue.serverTimestamp(),recoveredBy:uid
+      });
+      const lastIssued=Number(patientId.slice(4));
+      tx.set(counter.ref,{lastIssued,updatedAt:FieldValue.serverTimestamp()},{merge:true});
+    }
+    if(masterCreated){
+      tx.create(db.doc('ledger_masters/'+masterId),{
+        name:candidate.patient.name.slice(0,150),sourceCollection:'patients',sourceId:patientId,
+        createdAt:FieldValue.serverTimestamp()
+      });
+      tx.set(masterCounter.ref,{lastIssued:Number(masterId.slice(4)),
+        updatedAt:FieldValue.serverTimestamp()},{merge:true});
+    }
+    if(linkCreated)tx.create(ledgerLinkRef,{masterId,sourceCollection:'patients',sourceId:patientId});
+    for(const row of appointmentUpdates){
+      tx.update(db.doc('appointments/'+row.id),{
+        patientId,masterId,patientRecoveryAt:FieldValue.serverTimestamp(),patientRecoveryBy:uid
+      });
+    }
+    if(patientCreated||masterCreated||linkCreated||appointmentUpdates.length){
+      tx.create(db.collection('patient_recovery_audits').doc(),{
+        patientId,masterId,appointmentIds:candidate.appointmentIds,
+        linkedAppointments:appointmentUpdates.length,patientCreated,masterCreated,linkCreated,
+        recoveredAt:FieldValue.serverTimestamp(),recoveredBy:uid,sessionId
+      });
+    }
+    return {patientId,masterId,created:patientCreated,masterCreated,
+      linked:appointmentUpdates.length,appointmentIds:candidate.appointmentIds,
+      ledgerStatus:'verified'};
+  });
 });

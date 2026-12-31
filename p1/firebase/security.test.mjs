@@ -411,3 +411,26 @@ test('Developer audit reports and issue statuses cannot be accessed through clie
   }
  }
 });
+
+test('active patient recovery maintenance blocks all client patient and appointment writes but preserves reads',async()=>{
+  const maintenance=doc(admin(),'settings','patient_recovery');
+  await env.withSecurityRulesDisabled(async ctx=>{
+    await setDoc(doc(ctx.firestore(),'settings','patient_recovery'),{
+      active:true,startedBy:'admin',sessionId:'qa-guard',
+      expiresAt:Timestamp.fromMillis(Date.now()+10*60*1000)
+    });
+  });
+  try{
+    await assertSucceeds(getDoc(doc(admin(),'patients','p1')));
+    await assertFails(setDoc(doc(admin(),'patients','PAT-9999'),{name:'Blocked',mobile:'9876543210',branch:'A'}));
+    await assertFails(updateDoc(doc(admin(),'patients','p1'),{notes:'blocked during maintenance'}));
+    await assertFails(setDoc(doc(admin(),'appointments','APT-9999'),{name:'Blocked',mobile:'9876543210',branch:'A',date:'2026-12-31'}));
+    await assertFails(setDoc(doc(admin(),'id_counters','patients'),{lastIssued:9999,updatedAt:serverTimestamp()}));
+    await assertSucceeds(getDoc(maintenance));
+  }finally{
+    await env.withSecurityRulesDisabled(async ctx=>{
+      await deleteDoc(doc(ctx.firestore(),'settings','patient_recovery'));
+    });
+  }
+  await assertSucceeds(updateDoc(doc(admin(),'patients','p1'),{notes:'allowed after maintenance'}));
+});

@@ -428,38 +428,154 @@ if(workspace?.canAudit===true)void syncAudit();
 
 let reconciliationRows=[];
 let recoveryPlan=null;
+let recoveryBusy=false;
+let latestRecoveryReport=null;
 const reconciliationAllowed=()=>workspace?.canAudit===true&&window.currentUser?.role==='admin'&&root.isConnected;
+const reconciliationCandidates=()=>{
+  const branch=byId('reconciliation-branch').value;
+  const unresolvedIds=new Set(reconciliationRows.filter(row=>row.issues.includes('missing_patient_id')).map(row=>row.appointmentId));
+  return (recoveryPlan?.candidates||[])
+    .filter(candidate=>!branch||candidate.patient.branch===branch)
+    .filter(candidate=>candidate.appointmentIds.some(id=>unresolvedIds.has(id)));
+};
 function renderReconciliation(){
  if(!reconciliationAllowed())return;
  const branch=byId('reconciliation-branch').value;
- const rows=reconciliationRows.filter(r=>!branch||r.branch===branch), flagged=rows.filter(r=>r.issues.length);
+ const rows=reconciliationRows.filter(r=>!branch||r.branch===branch),flagged=rows.filter(r=>r.issues.length);
  const counts=new Map();for(const r of flagged)for(const issue of r.issues)counts.set(issue,(counts.get(issue)||0)+1);
  const candidates=(recoveryPlan?.candidates||[]).filter(c=>!branch||c.patient.branch===branch);
- renderPairs('reconciliation-summary',[['Missing unique patients',candidates.filter(c=>c.action==='create_patient').length],['Existing patient groups',candidates.filter(c=>c.action==='link_existing').length],['Identity conflicts / incomplete (all branches)',recoveryPlan?.review.length||0],['Appointments',rows.length],['Flagged',flagged.length],['Zero value',rows.filter(r=>r.zeroValue).length],...counts]);
- renderPairs('reconciliation-results',flagged.slice(0,100).map(r=>[r.appointmentId+' · '+r.branch,r.issues.join(', ')+' · Fee: '+(r.fee??'invalid')+' · Advance: '+(r.advance??'invalid')]));
+ const actionable=reconciliationCandidates();
+ renderPairs('reconciliation-summary',[
+   ['Missing unique patients',candidates.filter(c=>c.action==='create_patient').length],
+   ['Existing patient groups',candidates.filter(c=>c.action==='link_existing').length],
+   ['Verified groups needing patient links',actionable.length],
+   ['Identity conflicts / incomplete (all branches)',recoveryPlan?.review.length||0],
+   ['Appointments',rows.length],['Flagged',flagged.length],
+   ['Zero value',rows.filter(r=>r.zeroValue).length],...counts
+ ]);
+ renderPairs('reconciliation-results',flagged.slice(0,100)
+   .map(r=>[r.appointmentId+' · '+r.branch,r.issues.join(', ')+' · Fee: '+(r.fee??'invalid')+' · Advance: '+(r.advance??'invalid')]));
  const results=byId('reconciliation-results');
- for(const candidate of candidates.slice(0,100)){
- const row=document.createElement('div'),label=document.createElement('p'),button=document.createElement('button');
- label.textContent=(candidate.action==='link_existing'?'Existing patient '+candidate.patientId:'Missing patient')+' · '+candidate.patient.name+' · '+candidate.patient.branch+' · '+candidate.appointmentIds.join(', ');
- button.type='button';button.textContent='Recovery pending verification';
- button.disabled=true;button.title='Recovery writes disabled pending concurrency verification';
- row.append(label,button);results.append(row);
+ for(const candidate of actionable.slice(0,100)){
+   const row=document.createElement('div'),label=document.createElement('p'),button=document.createElement('button');
+   label.textContent=(candidate.action==='link_existing'?'Link to existing patient '+candidate.patientId:'Create missing patient')+
+     ' · '+candidate.patient.name+' · '+candidate.patient.branch+' · '+candidate.appointmentIds.join(', ');
+   button.type='button';
+   button.className='developer-action';
+   button.textContent=candidate.action==='link_existing'?'Link appointments':'Recover patient';
+   button.disabled=recoveryBusy;
+   button.onclick=()=>executeRecovery([candidate]);
+   row.append(label,button);results.append(row);
  }
- for(const conflict of (recoveryPlan?.review||[]).filter(c=>!branch||rows.some(r=>r.appointmentId===c.appointmentId))){const p=document.createElement('p');p.textContent='Manual review · '+conflict.appointmentId+' · '+conflict.reason;results.append(p);}
- put('reconciliation-status','Read-only recovery preview. Showing '+Math.min(100,flagged.length)+' of '+flagged.length+' flagged records. Data may change during scan.');
+ for(const conflict of (recoveryPlan?.review||[]).filter(c=>!branch||rows.some(r=>r.appointmentId===c.appointmentId))){
+   const p=document.createElement('p');p.textContent='Manual review · '+conflict.appointmentId+' · '+conflict.reason;results.append(p);
+ }
+ const bulk=byId('reconciliation-recover');
+ bulk.disabled=recoveryBusy||actionable.length===0;
+ bulk.textContent=branch?'Recover verified groups in this branch ('+actionable.length+')':'Recover all verified groups ('+actionable.length+')';
+ byId('reconciliation-export').disabled=!latestRecoveryReport;
+ put('reconciliation-status','Preview: '+Math.min(100,flagged.length)+' of '+flagged.length+
+   ' flagged records. Patient recovery excludes all conflicts and never posts financial transactions.');
+}
+async function executeRecovery(candidates){
+ if(!reconciliationAllowed()||recoveryBusy||!candidates.length)return;
+ const uid=getAuth().currentUser?.uid;
+ const creates=candidates.filter(c=>c.action==='create_patient').length;
+ const message='Recover '+candidates.length+' verified patient group(s) ('+creates+
+   ' potentially new patient records)?\n\nPatient and appointment entry will be temporarily paused for up to 15 minutes. '+
+   'Existing patient IDs and valid ledgers are reused. Missing ledger master links may be created. Conflicts and financial postings are excluded. '+
+   'Only continue when active staff can tolerate a brief registration pause.';
+ const confirmAction=window.careConfirm||window.confirm.bind(window);
+ if(!(await confirmAction(message)))return;
+ if(!reconciliationAllowed()||getAuth().currentUser?.uid!==uid)return;
+ recoveryBusy=true;
+ const runButton=byId('reconciliation-run'),selector=byId('reconciliation-branch');
+ runButton.disabled=true;selector.disabled=true;renderReconciliation();
+ const report={startedAt:new Date().toISOString(),scope:'verified patient identity and appointment links only',
+   total:candidates.length,succeeded:[],failed:[],maintenanceReleased:false,finishedAt:null};
+ let session=null;
+ try{
+   put('reconciliation-recovery-status','Enabling temporary registration lock…');
+   const start=await httpsCallable(functions,'patientRecoveryMaintenance')({
+     action:'start',maintenanceConfirmed:true
+   });
+   session=start.data;
+   if(!session?.active||!session.sessionId)throw new Error('Recovery maintenance session was not activated.');
+   for(let index=0;index<candidates.length;index++){
+     if(!reconciliationAllowed()||getAuth().currentUser?.uid!==uid)
+       throw new Error('Administrator session changed. Recovery interrupted.');
+     const candidate=candidates[index],appointmentId=candidate.appointmentIds[0];
+     put('reconciliation-recovery-status','Recovering verified group '+(index+1)+' of '+candidates.length+' · '+appointmentId);
+     try{
+       const response=await httpsCallable(functions,'recoverHistoricalPatientGroup')({
+         appointmentId,sessionId:session.sessionId
+       });
+       report.succeeded.push({appointmentId,patientId:response.data.patientId,masterId:response.data.masterId,
+         created:response.data.created===true,masterCreated:response.data.masterCreated===true,
+         linked:response.data.linked||0});
+     }catch(error){
+       report.failed.push({appointmentId,reason:String(error?.message||'Recovery rejected').slice(0,250)});
+       if(/maintenance lock|session.*expir|permission-denied/i.test(String(error?.message||'')))
+         throw new Error('Maintenance session ended or access changed; recovery stopped.');
+     }
+   }
+ }catch(error){
+   report.error=String(error?.message||'Recovery interrupted').slice(0,250);
+ }finally{
+   if(session?.sessionId){
+     try{
+       const ended=await httpsCallable(functions,'patientRecoveryMaintenance')({
+         action:'stop',sessionId:session.sessionId
+       });
+       report.maintenanceReleased=ended.data?.active===false;
+     }catch(error){
+       report.lockWarning='Could not confirm unlock; the lock expires automatically at '+session.expiresAt;
+     }
+   }
+   report.finishedAt=new Date().toISOString();
+   latestRecoveryReport=report;
+   recoveryBusy=false;
+   selector.disabled=false;runButton.disabled=false;
+   put('reconciliation-recovery-status','Recovery completed: '+report.succeeded.length+
+     ' verified groups succeeded, '+report.failed.length+' rejected.'+
+     (report.error?' Stopped: '+report.error:'')+
+     (report.lockWarning?' '+report.lockWarning:'')+
+     ' No sales, receipts or payment transactions were changed. Download report for details.');
+   if(reconciliationAllowed()){
+     byId('reconciliation-export').disabled=false;
+     // Refresh from Firestore after the maintenance lock has been released.
+     runButton.click();
+   }
+ }
 }
 byId('reconciliation-branch').onchange=renderReconciliation;
+byId('reconciliation-recover').onclick=()=>executeRecovery(reconciliationCandidates());
+byId('reconciliation-export').onclick=()=>{
+ if(!latestRecoveryReport||!reconciliationAllowed())return;
+ const blob=new Blob([JSON.stringify(latestRecoveryReport,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='care-patient-recovery-'+new Date().toISOString().slice(0,10)+'.json';
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 byId('reconciliation-run').onclick=async()=>{
- if(!reconciliationAllowed())return;
- const button=byId('reconciliation-run'),uid=getAuth().currentUser?.uid;button.disabled=true;reconciliationRows=[];recoveryPlan=null;
+ if(!reconciliationAllowed()||recoveryBusy)return;
+ const button=byId('reconciliation-run'),uid=getAuth().currentUser?.uid;
+ button.disabled=true;reconciliationRows=[];recoveryPlan=null;
+ byId('reconciliation-recover').disabled=true;
  byId('reconciliation-summary').replaceChildren();byId('reconciliation-results').replaceChildren();
  try{
- const {previewAppointmentReconciliation}=await import('../../js/appointment-reconciliation.js');
- const result=await previewAppointmentReconciliation({onProgress:p=>{if(reconciliationAllowed())put('reconciliation-status','Reading '+p.collection+' · '+p.records);}});
- if(!reconciliationAllowed()||getAuth().currentUser?.uid!==uid)return;
- recoveryPlan=result.recovery;reconciliationRows=result.rows;const select=byId('reconciliation-branch');select.replaceChildren(new Option('All branches',''));
- for(const b of [...new Set(reconciliationRows.map(r=>r.branch))].filter(Boolean).sort())select.add(new Option(b,b));
- renderReconciliation();
- }catch{if(reconciliationAllowed())put('reconciliation-status','Preview failed. Check administrator permissions and connection.');}
- finally{button.disabled=false;}
+   const {previewAppointmentReconciliation}=await import('../../js/appointment-reconciliation.js');
+   const result=await previewAppointmentReconciliation({
+     onProgress:p=>{if(reconciliationAllowed())put('reconciliation-status','Reading '+p.collection+' · '+p.records);}
+   });
+   if(!reconciliationAllowed()||getAuth().currentUser?.uid!==uid)return;
+   recoveryPlan=result.recovery;reconciliationRows=result.rows;
+   const select=byId('reconciliation-branch');
+   const previous=select.value;select.replaceChildren(new Option('All branches',''));
+   for(const b of [...new Set(reconciliationRows.map(r=>r.branch))].filter(Boolean).sort())select.add(new Option(b,b));
+   if([...select.options].some(o=>o.value===previous))select.value=previous;
+   renderReconciliation();
+ }catch(error){
+   if(reconciliationAllowed())put('reconciliation-status','Preview failed. Check administrator permissions and connection. '+String(error?.message||'').slice(0,150));
+ }finally{button.disabled=false;}
 };
