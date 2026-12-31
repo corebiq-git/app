@@ -475,7 +475,7 @@ function renderReconciliation(){
  bulk.textContent=branch?'Recover verified groups in this branch ('+actionable.length+')':'Recover all verified groups ('+actionable.length+')';
  byId('reconciliation-export').disabled=!latestRecoveryReport;
  put('reconciliation-status','Preview: '+Math.min(100,flagged.length)+' of '+flagged.length+
-   ' flagged records. Patient recovery excludes all conflicts and never changes financial transactions.');
+   ' flagged records. Patient recovery excludes all conflicts and never posts financial transactions.');
 }
 async function executeRecovery(candidates){
  if(!reconciliationAllowed()||recoveryBusy||!candidates.length)return;
@@ -483,7 +483,7 @@ async function executeRecovery(candidates){
  const creates=candidates.filter(c=>c.action==='create_patient').length;
  const message='Recover '+candidates.length+' verified patient group(s) ('+creates+
    ' potentially new patient records)?\n\nPatient and appointment entry will be temporarily paused for up to 15 minutes. '+
-   'Existing patient IDs are reused. Conflicting identities and all financial records are excluded. '+
+   'Existing patient IDs and valid ledgers are reused. Missing ledger master links may be created. Conflicts and financial postings are excluded. '+
    'Only continue when active staff can tolerate a brief registration pause.';
  const confirmAction=window.careConfirm||window.confirm.bind(window);
  if(!(await confirmAction(message)))return;
@@ -510,8 +510,9 @@ async function executeRecovery(candidates){
        const response=await httpsCallable(functions,'recoverHistoricalPatientGroup')({
          appointmentId,sessionId:session.sessionId
        });
-       report.succeeded.push({appointmentId,patientId:response.data.patientId,
-         created:response.data.created===true,linked:response.data.linked||0});
+       report.succeeded.push({appointmentId,patientId:response.data.patientId,masterId:response.data.masterId,
+         created:response.data.created===true,masterCreated:response.data.masterCreated===true,
+         linked:response.data.linked||0});
      }catch(error){
        report.failed.push({appointmentId,reason:String(error?.message||'Recovery rejected').slice(0,250)});
        if(/maintenance lock|session.*expir|permission-denied/i.test(String(error?.message||'')))
@@ -539,7 +540,7 @@ async function executeRecovery(candidates){
      ' verified groups succeeded, '+report.failed.length+' rejected.'+
      (report.error?' Stopped: '+report.error:'')+
      (report.lockWarning?' '+report.lockWarning:'')+
-     ' No transactions or ledger masters were changed. Download report for details.');
+     ' No sales, receipts or payment transactions were changed. Download report for details.');
    if(reconciliationAllowed()){
      byId('reconciliation-export').disabled=false;
      // Refresh from Firestore after the maintenance lock has been released.
