@@ -1522,8 +1522,10 @@ window.switchView = async function(targetId, navElement) {
         targetDiv.classList.add('active');
         targetDiv.dataset.loading = 'true';
 
+        let moduleStage = 'HTML fetch';
         try {
             const htmlText = await window.getModuleHtml(filename);
+            moduleStage = 'HTML parsing';
 
             // Complete the in-flight mount even when navigation changes.
 
@@ -1575,6 +1577,7 @@ window.switchView = async function(targetId, navElement) {
                 }
             });
 
+            moduleStage = 'Stylesheet loading';
             await Promise.all(stylesheetReady);
             // Keep the module visually hidden until its shared layout is mounted.
             /* Move children instead of accidentally losing body content. */
@@ -1585,6 +1588,7 @@ window.switchView = async function(targetId, navElement) {
             } else {
                 targetDiv.appendChild(moduleContent);
             }
+            moduleStage = 'Icon initialization';
             window.applyLucideIcons(targetDiv);
 
             /* Preserve module-specific styles declared in the fetched page head. */
@@ -1612,6 +1616,7 @@ window.switchView = async function(targetId, navElement) {
                     // from an older release does not remain stuck in this tab.
                     const scriptUrl = new URL(oldScript.src, document.baseURI);
                     scriptUrl.searchParams.set('careRelease', window.COREBIQ_APP_VERSION || 'v1.2');
+                    moduleStage = 'JavaScript import';
                     await import(scriptUrl.href);
                     syncCareModuleStyles(targetDiv);
                     oldScript.remove();
@@ -1634,6 +1639,7 @@ window.switchView = async function(targetId, navElement) {
                 oldScript.parentNode.replaceChild(newScript, oldScript);
             }
 
+            moduleStage = 'Shared layout initialization';
             mountModuleCard(targetDiv, modulePageTitle(targetId), () => window.switchView('view-dashboard'));
             mountModuleList(targetDiv);
             if (isInteractiveDataModule) mountCareDates(formViewRoot);
@@ -1687,6 +1693,10 @@ window.switchView = async function(targetId, navElement) {
                     </button>
                 </div>
             `;
+            const diagnostic = document.createElement('p');
+            diagnostic.style.fontSize = '12px';
+            diagnostic.textContent = 'Diagnostic: ' + moduleStage + ' · ' + String(error?.name || 'Error') + ' · ' + message.slice(0, 240);
+            targetDiv.firstElementChild?.appendChild(diagnostic);
         }
 
     } else {
