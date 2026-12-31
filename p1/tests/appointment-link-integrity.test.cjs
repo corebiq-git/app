@@ -29,3 +29,15 @@ test('billing state is finalized in the same Firestore transaction as billing wr
   assert.match(billing, /tx\.update\(aptRef,\{\.\.\.slots,billingSyncStatus:'complete',billingSyncedAt:serverTimestamp\(\)\}\)/);
   assert.match(billing, /Administrator reconciliation is required/);
 });
+
+test('patient module route stays inside Care Admin and browser imports use deployed version', () => {
+  const routes = fs.readFileSync(path.join(__dirname, '../js/app-metadata.js'), 'utf8');
+  const shell = fs.readFileSync(path.join(__dirname, '../js/index.js'), 'utf8');
+  const patientHtml = fs.readFileSync(path.join(__dirname, '../modules/crm/patients/patients.html'), 'utf8');
+  assert.match(routes, /'view-patients': 'modules\\/crm\\/patients\\/patients.html'/);
+  assert.match(patientHtml, /<script type="module" src="\\.\\/patients\\.js"><\\/script>/);
+  assert.match(shell, /new URL\\(filename, document\\.baseURI\\)/);
+  assert.match(shell, /scriptUrl\\.searchParams\\.set\\('careRelease'/);
+  assert.match(shell, /await import\\(scriptUrl\\.href\\)/);
+  assert.match(shell, /routeError/);
+});
