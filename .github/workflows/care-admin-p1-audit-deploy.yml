@@ -30,6 +30,7 @@ jobs:
         run: node --test p1/tests/*.test.cjs p1/tests/*.test.mjs
       - run: npm ci --prefix p1/functions
       - run: node --check p1/functions/index.js
+      - run: node --check p1/modules/developer/developer.js
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/749447165602/locations/global/workloadIdentityPools/github-pool/providers/github-provider
@@ -46,6 +47,9 @@ jobs:
           fs.writeFileSync(p,core);
           NODE
           node --check p1/functions/index.js
-      - name: Deploy authenticated developer audit endpoints
+      - name: Deploy maintenance-aware Firestore rules first
         working-directory: p1
-        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperWorkspace,functions:getDeveloperWorkspaceMetrics,functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue,functions:publishDeveloperAudit,functions:previewHistoricalPatientRecovery --project cmp0001-stracare --non-interactive
+        run: npx --yes firebase-tools@14 deploy --only firestore:rules --project cmp0001-stracare --non-interactive
+      - name: Deploy authenticated audit and guarded recovery callables
+        working-directory: p1
+        run: npx --yes firebase-tools@14 deploy --only functions:getDeveloperWorkspace,functions:getDeveloperWorkspaceMetrics,functions:getDeveloperSystemAudit,functions:getDeveloperAuditHistory,functions:setDeveloperAuditIssue,functions:publishDeveloperAudit,functions:previewHistoricalPatientRecovery,functions:patientRecoveryMaintenance,functions:recoverHistoricalPatientGroup --project cmp0001-stracare --non-interactive
