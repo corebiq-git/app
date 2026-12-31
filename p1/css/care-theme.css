@@ -145,9 +145,12 @@
   --tracking-label: 0.03em;
 
   /* Canonical semantic tokens; legacy names remain compatible. */
-  --brand-primary: #0B57D0;
-  --brand-primary-hover: #174EA6;
-  --brand-primary-soft: #D3E3FD;
+  --brand-primary: #3B6AB2;
+  --brand-teal: #84ACB4;
+  --brand-green: #89AD6F;
+  --brand-lime: #A3D157;
+  --brand-primary-hover: #28538F;
+  --brand-primary-soft: #E7EFF8;
   --md3-primary: var(--brand-primary);
   --md3-on-primary: #fff;
   --md3-primary-container: var(--brand-primary-soft);
@@ -162,7 +165,7 @@
   --md3-error: #b3261e;
   --care-white: #fff;
   --care-navy: var(--brand-primary);
-  --care-ink: #1f1f1f;
+  --care-ink: #111111;
   --care-text-strong: #334155;
   --care-text-muted: #64748b;
   --care-outline: #e1e4e2;
@@ -183,12 +186,12 @@
   --care-slate: #475569;
   --care-black: #202124;
   --care-red-soft: #fce8e6;
-  --care-green-soft: #E0F4EC;
-  --accent: #4285F4;
-  --accent-soft: #E0F4EC;
+  --care-green-soft: #EDF5E6;
+  --accent: #84ACB4;
+  --accent-soft: #EDF5E6;
   --care-panel-surface: #fff;
-  --care-hero-surface: #f3f8ff;
-  --care-hero-border-gradient: linear-gradient(105deg, var(--brand-primary) 0%, #8AB4F8 100%);
+  --care-hero-surface: #F4F8F3;
+  --care-hero-border-gradient: linear-gradient(105deg, var(--brand-primary), var(--brand-teal), var(--brand-green), var(--brand-lime));
   --canvas: var(--care-panel-surface);
   --space-xs: 4px;
   --space-sm: 8px;
@@ -317,7 +320,7 @@
   position: relative;
   isolation: isolate;
   background:
-    linear-gradient(110deg, #F8FAFD 0%, #E8F0FE 100%) padding-box,
+    linear-gradient(110deg, #F1F5FB 0%, #F0F7F5 48%, #F5FAED 100%) padding-box,
     var(--care-hero-border-gradient) border-box !important;
   border: 1px solid transparent !important;
   border-radius: 4px !important;
@@ -620,3 +623,6 @@
     --font-size-clamp-13px-3vw-20px: clamp(14px, 3vw, 20px);
   }
 }
+
+/* Light brand hero typography; preserve semantic action and status colors. */
+:is(.care-dashboard-hero,.care-module-card,.page-header,.txn-topbar,.appointment-page-header,.patients-hero,.calendar-hero,.contacts-heading,.task-heading,.branches-heading,.studio-heading,.ledger-hero,.estimate-hero,.razorpay-hero,.company-page-header) :is(h1,h2,h3,.care-hero-greeting,.care-hero-overview){color:var(--care-ink)!important;}
