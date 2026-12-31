@@ -438,13 +438,14 @@ function renderReconciliation(){
  renderPairs('reconciliation-summary',[['Missing unique patients',candidates.filter(c=>c.action==='create_patient').length],['Existing patient groups',candidates.filter(c=>c.action==='link_existing').length],['Identity conflicts / incomplete (all branches)',recoveryPlan?.review.length||0],['Appointments',rows.length],['Flagged',flagged.length],['Zero value',rows.filter(r=>r.zeroValue).length],...counts]);
  renderPairs('reconciliation-results',flagged.slice(0,100).map(r=>[r.appointmentId+' · '+r.branch,r.issues.join(', ')+' · Fee: '+(r.fee??'invalid')+' · Advance: '+(r.advance??'invalid')]));
  const results=byId('reconciliation-results');
- for(const candidate of candidates.filter(c=>c.action==='create_patient').slice(0,100)){
+ for(const candidate of candidates.slice(0,100)){
  const row=document.createElement('div'),label=document.createElement('p'),button=document.createElement('button');
- label.textContent=candidate.patient.name+' · '+candidate.patient.branch+' · '+candidate.appointmentIds.join(', ');
+ label.textContent=(candidate.action==='link_existing'?'Existing patient '+candidate.patientId:'Missing patient')+' · '+candidate.patient.name+' · '+candidate.patient.branch+' · '+candidate.appointmentIds.join(', ');
  button.type='button';button.textContent='Recovery pending verification';
  button.disabled=true;button.title='Recovery writes disabled pending concurrency verification';
  row.append(label,button);results.append(row);
  }
+ for(const conflict of (recoveryPlan?.review||[]).filter(c=>!branch||rows.some(r=>r.appointmentId===c.appointmentId))){const p=document.createElement('p');p.textContent='Manual review · '+conflict.appointmentId+' · '+conflict.reason;results.append(p);}
  put('reconciliation-status','Read-only recovery preview. Showing '+Math.min(100,flagged.length)+' of '+flagged.length+' flagged records. Data may change during scan.');
 }
 byId('reconciliation-branch').onchange=renderReconciliation;
