@@ -428,7 +428,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             } catch (error) {
                 if (!isCurrent()) return;
                 console.error("Firebase Read Error:", error);
-                const errorCode = String(error?.code || 'unknown').replace(/^firestore\\//, '');
+                const errorCode = String(error?.code || 'unknown').replace(/^firestore[/]/, '');
                 const errorHint = errorCode === 'permission-denied'
                     ? 'Check patient access for this branch.'
                     : errorCode === 'failed-precondition'
