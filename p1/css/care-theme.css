@@ -626,3 +626,12 @@
 
 /* Light brand hero typography; preserve semantic action and status colors. */
 :is(.care-dashboard-hero,.care-module-card,.page-header,.txn-topbar,.appointment-page-header,.patients-hero,.calendar-hero,.contacts-heading,.task-heading,.branches-heading,.studio-heading,.ledger-hero,.estimate-hero,.razorpay-hero,.company-page-header) :is(h1,h2,h3,.care-hero-greeting,.care-hero-overview){color:var(--care-ink)!important;}
+
+/* Shared Sunday typography: weekly calendars, attendance matrix and monthly calendar. */
+:root { --care-sunday-text: #B3261E; }
+html body .dashboard-week-day:is([aria-label^="Sunday"],.attendance-sunday,.calendar-sunday),
+html body .dashboard-week-day:is([aria-label^="Sunday"],.attendance-sunday,.calendar-sunday) :is(.dashboard-week-day-name,.dashboard-week-day-number,.dashboard-week-day-year),
+html body #attendance-module th.attendance-month-sunday,
+html body #attendance-module th.attendance-month-sunday span,
+html body #calendar-module .weekday-grid .weekday:first-child,
+html body #calendar-module .day-grid .day-cell:nth-child(7n+1) .day-number { color: var(--care-sunday-text) !important; }
