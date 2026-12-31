@@ -442,14 +442,7 @@ function renderReconciliation(){
  const row=document.createElement('div'),label=document.createElement('p'),button=document.createElement('button');
  label.textContent=candidate.patient.name+' · '+candidate.patient.branch+' · '+candidate.appointmentIds.join(', ');
  button.type='button';button.textContent='Recover this patient';
- button.onclick=async()=>{
- if(!reconciliationAllowed()||byId('reconciliation-run').disabled)return;
- if(!window.confirm('Recover '+candidate.patient.name+' and link '+candidate.appointmentIds.length+' appointments? Pause all patient and appointment entry on every device before continuing. No financial records will be created.'))return;
- const run=byId('reconciliation-run');run.disabled=true;button.disabled=true;
- try{const {recoverOnePatient}=await import('../../js/patient-recovery-action.js');const id=await recoverOnePatient(candidate.appointmentIds[0]);recoveryPlan=null;reconciliationRows=[];results.replaceChildren();put('reconciliation-status','Recovered '+id+'. Run a fresh preview before continuing.');}
- catch{recoveryPlan=null;reconciliationRows=[];results.replaceChildren();put('reconciliation-status','Recovery stopped. Run a fresh preview and check permissions.');}
- finally{run.disabled=false;}
- };
+ button.disabled=true;button.title='Recovery writes disabled pending concurrency verification';
  row.append(label,button);results.append(row);
  }
  put('reconciliation-status','Preview only. Showing '+Math.min(100,flagged.length)+' of '+flagged.length+' flagged records. Data may change during scan.');
