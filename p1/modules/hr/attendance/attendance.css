@@ -505,3 +505,8 @@
 
 #attendance-module .attendance-calendar .dashboard-week-day.attendance-sunday:disabled { background: var(--care-green-soft, #EDF5E6) !important; color: #111 !important; border: 1px solid var(--outline-soft, #e3e2dc) !important; opacity: 1 !important; cursor: not-allowed; box-shadow: none !important; }
 #attendance-module .attendance-sunday span { color: #111 !important; }
+
+#attendance-module th.attendance-month-day { text-align:center; white-space:nowrap; }
+#attendance-module .attendance-month-weekday,#attendance-module .attendance-month-date { display:block; line-height:1.35; }
+#attendance-module th.attendance-month-sunday { background:#EDF5E6 !important; color:#B3261E !important; }
+#attendance-module th.attendance-month-sunday span { color:#B3261E !important; }
