@@ -430,6 +430,8 @@ let reconciliationRows=[];
 let recoveryPlan=null;
 let recoveryBusy=false;
 let latestRecoveryReport=null;
+const recoveryReportKey=()=> 'care-recovery-report:'+getAuth().currentUser?.uid;
+try{if(getAuth().currentUser?.uid)latestRecoveryReport=JSON.parse(sessionStorage.getItem(recoveryReportKey())||'null');}catch{}
 const reconciliationAllowed=()=>workspace?.canAudit===true&&window.currentUser?.role==='admin'&&root.isConnected;
 const reconciliationCandidates=()=>{
   const branch=byId('reconciliation-branch').value;
@@ -473,7 +475,8 @@ function renderReconciliation(){
  const bulk=byId('reconciliation-recover');
  bulk.disabled=recoveryBusy||actionable.length===0;
  bulk.textContent=branch?'Recover verified groups in this branch ('+actionable.length+')':'Recover all verified groups ('+actionable.length+')';
- byId('reconciliation-export').disabled=!latestRecoveryReport;
+ byId('reconciliation-export').disabled=!latestRecoveryReport||recoveryBusy;
+ if(latestRecoveryReport&&!recoveryBusy)put('reconciliation-recovery-status','Last recovery: '+latestRecoveryReport.succeeded.length+' succeeded, '+latestRecoveryReport.failed.length+' rejected. '+(latestRecoveryReport.error||'')+' '+(latestRecoveryReport.failed[0]?.reason||'')+' '+(latestRecoveryReport.lockWarning||''));
  put('reconciliation-status','Preview: '+Math.min(100,flagged.length)+' of '+flagged.length+
    ' flagged records. Patient recovery excludes all conflicts and never posts financial transactions.');
 }
@@ -514,8 +517,8 @@ async function executeRecovery(candidates){
          created:response.data.created===true,masterCreated:response.data.masterCreated===true,
          linked:response.data.linked||0});
      }catch(error){
-       report.failed.push({appointmentId,reason:String(error?.message||'Recovery rejected').slice(0,250)});
-       if(/maintenance lock|session.*expir|permission-denied/i.test(String(error?.message||'')))
+       report.failed.push({appointmentId,code:String(error?.code||''),reason:String(error?.message||'Recovery rejected').slice(0,250)});
+       if(/maintenance lock|session.*expir/i.test(String(error?.message||''))||/permission-denied|unauthenticated/.test(String(error?.code||'')))
          throw new Error('Maintenance session ended or access changed; recovery stopped.');
      }
    }
@@ -534,6 +537,7 @@ async function executeRecovery(candidates){
    }
    report.finishedAt=new Date().toISOString();
    latestRecoveryReport=report;
+   try{sessionStorage.setItem(recoveryReportKey(),JSON.stringify(report));}catch{}
    recoveryBusy=false;
    selector.disabled=false;runButton.disabled=false;
    put('reconciliation-recovery-status','Recovery completed: '+report.succeeded.length+
