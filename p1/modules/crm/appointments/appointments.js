@@ -1314,7 +1314,7 @@ window.importAppointmentsCSV=async file=>{
         const masterId=window.currentUser?.role==='admin'
           ?await ensureLedgerMaster('patients',patientId,r.name)
           :await lookupPatientLedgerMaster(patientId);
-        const linkedPayload={...payload,patientId,masterId};
+        const linkedPayload={...payload,patientId,masterId,billingSyncStatus:'pending'};
         const appointmentId=await createAppointmentIfMissing(linkedPayload,{id:r.id,allowCancelledIdReuse:false});
         importedIds.push(appointmentId);
         try{
