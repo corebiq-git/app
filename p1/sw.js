@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v175-new-year-heading-medium`;
+const CACHE = `${CACHE_PREFIX}v176-rounded-controls`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",
@@ -11,9 +11,9 @@ const CORE = [
     "./assets/card-bg3.webp", "./assets/card-bg4.webp",
     "./assets/card-bg5.webp", "./assets/header-brand.png",
     "./assets/sidebar-brand.webp", "./assets/poweredby.png", "./assets/corebiq-footer-blue.webp", "./components/sidebar.html",
-    "./assets/name.png", "./css/index.css", "./css/corebiq.css", "./css/corebiq.css?v=20261227-css-audit1",
+    "./assets/name.png", "./css/index.css", "./css/corebiq.css", "./css/corebiq.css?v=20270101-pills",
     "./modules/hr/payroll/payroll.css", "./modules/settings/users/users.css",
-    "./css/care-theme.css", "./css/care-ui-standards.css", "./css/care-responsive.css", "./css/week-calendar.css",
+    "./css/care-theme.css", "./css/care-theme.css?v=20270101-pills", "./css/care-ui-standards.css", "./css/care-responsive.css", "./css/week-calendar.css",
     "./css/sign-in.css", "./css/care-loader.css", "./css/app-lock.css",
     "./js/care-loader.js",
     "./js/sign-in.js",
