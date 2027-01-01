@@ -664,3 +664,9 @@ html:has(#bulkAttendanceModal[open]),body:has(#bulkAttendanceModal[open]){overfl
  #view-attendance #attendance-module dialog#bulkAttendanceModal[open]{overflow:auto!important}
  #view-attendance #attendance-module dialog#bulkAttendanceModal[open] .ba-roster{min-height:165px!important}
 }
+
+#attendance-module #attendanceMaintenance[hidden],#attendance-module[data-mode="leave"] #attendanceMaintenance{display:none!important}
+#attendanceMaintenance{margin:16px 0;font-size:14px;color:#41564e}
+#attendanceMaintenance summary{cursor:pointer;padding:10px 0}
+#view-attendance .care-module-card .care-module-actions .care-module-add{background:#103628!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:0 17px!important}
+#view-attendance #attendance-module .attendance-calendar .attendance-sunday span:first-child{color:#bc2736!important}

@@ -13,7 +13,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         function attendanceRecordKey(data, fallbackId) {
             if (!data.empId || !data.date) return fallbackId;
-            return `${data.empType || ''}:${data.empId}:${normalizeDateKey(data.date) || data.date}`;
+            return JSON.stringify([data.branch,data.empType,data.empId,normalizeDateKey(data.date)||data.date]);
         }
 
         function employeeIds(employee) {
@@ -229,7 +229,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         const currentUserBranch = typeof window.currentUser?.branch === 'string' ? window.currentUser.branch : '';
         const canAccessAttendance = isAdmin || Boolean(window.currentUser && currentUserBranch.trim() && currentUserBranch !== 'Unknown');
         const repairAttendanceButton = document.getElementById('repairAttendanceCounterBtn');
-        if (repairAttendanceButton) repairAttendanceButton.hidden = !isAdmin;
+        if (repairAttendanceButton) {repairAttendanceButton.hidden = !isAdmin;repairAttendanceButton.closest('details').hidden=!isAdmin;}
         window.repairAttendanceCounter = async function() {
             if (!isAdmin || window.currentUser?.role !== 'admin') {
                 return alert('Only a clinic administrator may initialize attendance IDs.');
@@ -375,7 +375,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     filterBranchSelect.innerHTML = fHtml;
                     reportBranchSelect.innerHTML = fHtml;
                     const current=bulkBranchSelect.value;
-                    bulkBranchSelect.innerHTML = bHtml;
+                    bulkBranchSelect.innerHTML = fHtml;
                     bulkBranchSelect.value=current || (bulkBranchSelect.options.length===2?bulkBranchSelect.options[1].value:'');
                 }
 
@@ -452,7 +452,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         }
         function syncMarks(){
             const rows=marks(), count=rows.filter(m=>m.value).length;
-            if(clinic.value)showTotals(rows.map(m=>m.value));
+            showTotals(rows.map(m=>m.value));
             ba('baToggle').disabled=busy;
             ba('baCount').textContent=rows.length+' employees';
             ba('baProgress').textContent=count+' of '+rows.length+' marked';
@@ -475,6 +475,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         ba('baAll').onclick=()=>{
             if(busy)return;
             const editable=marks().filter(m=>!m.disabled);
+            if(isAdmin&&!clinic.value&&!confirm('Mark all displayed employees across all branches present?'))return;
             if(editable.some(m=>m.value&&m.value!=='Present')&&!confirm('Replace leave and half-day marks with Present?'))return;
             editable.forEach(m=>m.value='Present');syncMarks();
         };
@@ -513,18 +514,18 @@ import { auth, db } from "../../../js/firebase-config.js";
 
             syncMarks();message.textContent='';
             body.innerHTML = '<tr><td colspan="4" style="text-align:center;">Loading attendance...</td></tr>';
-            if (!date || !branch) {
-                body.innerHTML = '<tr><td colspan="3" style="text-align:center;">Choose a date and branch.</td></tr>';
-                if(!branch){ba('baSummary').replaceChildren();ba('baRecorded').textContent='All branches';}
-                message.textContent = isAdmin && !branch ? 'Select a branch to show its staff and therapists.' : 'Select a date.';
+            if (!date || (!isAdmin && !branch)) {
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center;">Choose a date and branch.</td></tr>';
+
+                message.textContent = 'Select a date and an authorised branch.';
                 return;
             }
 
             const employees = allEmployees
-                .filter(employee => employee.branch === branch)
+                .filter(employee => branch ? employee.branch===branch : isAdmin && employee.branch?.trim())
                 .sort((left, right) => left.name.localeCompare(right.name));
             if (!employees.length) {
-                body.innerHTML = '<tr><td colspan="3" style="text-align:center;">No staff or therapists are assigned to this branch in the directory.</td></tr>';
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center;">No staff or therapists are assigned to this branch in the directory.</td></tr>';
                 message.textContent = 'Check the Staff and Therapist directories and confirm their branch is set to the selected branch.';
                 return;
             }
@@ -534,18 +535,18 @@ import { auth, db } from "../../../js/firebase-config.js";
                 if (requestVersion !== bulkAttendanceLoadVersion) return;
                 const existingByEmployee = new Map();
                 monthRecords.forEach(record => {
-                    if (normalizeDateKey(record.data.date) === date && normalizeAttendanceBranch(record.data.branch) === normalizeAttendanceBranch(branch)) {
-                        existingByEmployee.set(attendanceEmployeeKey(record.data), record);
+                    if (normalizeDateKey(record.data.date) === date && ((isAdmin && !branch) || record.data.branch===branch)) {
+                        existingByEmployee.set(JSON.stringify([record.data.branch,attendanceEmployeeKey(record.data)]), record);
                     }
                 });
                 const locked=isAttendanceSunday(date)||date>todayString;
                 body.innerHTML = employees.map(employee => {
-                    const prior=existingByEmployee.get(`${employee.type}:${employee.id}`)?.data;
+                    const prior=existingByEmployee.get(JSON.stringify([employee.branch,`${employee.type}:${employee.id}`]))?.data;
                     const status=[...options,'Absent'].includes(prior?.status)?prior.status:'';
                     const name=escapeAttendanceText(employee.name);
                     const disabled=locked||!canWriteAttendance(prior?'edit':'add');
-                    return `<tr><td><strong>${name}</strong><small>${employee.type}${status==='Absent'?' · Absent':''}</small>
-                        <input type="hidden" class="bulk-attendance-status" data-employee-id="${escapeAttendanceText(employee.id)}" data-employee-type="${employee.type}" data-original="${status}" value="${status}" ${disabled?'disabled':''}></td>
+                    return `<tr><td><strong>${name}</strong><small>${employee.type}${!branch?' · '+escapeAttendanceText(employee.branch):''}${status==='Absent'?' · Absent':''}</small>
+                        <input type="hidden" class="bulk-attendance-status" data-branch="${escapeAttendanceText(employee.branch)}" data-employee-id="${escapeAttendanceText(employee.id)}" data-employee-type="${employee.type}" data-original="${status}" value="${status}" ${disabled?'disabled':''}></td>
                         ${options.map(value=>`<td><button type="button" data-mark="${value}" aria-label="${name} — ${value}">${value[0]}</button></td>`).join('')}</tr>`;
                 }).join('');
                 message.textContent=locked?'Sunday is a weekly holiday. Attendance is read-only.':'';
@@ -553,7 +554,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             } catch (error) {
                 if (requestVersion !== bulkAttendanceLoadVersion) return;
                 console.error('Unable to load attendance for bulk posting:', error);
-                body.innerHTML = '<tr><td colspan="3" role="alert" style="text-align:center;color:var(--danger);">Unable to load saved attendance for this date.</td></tr>';
+                body.innerHTML = '<tr><td colspan="4" role="alert" style="text-align:center;color:var(--danger);">Unable to load saved attendance for this date.</td></tr>';
                 message.textContent = error?.message || 'Check attendance access and try again.';
             }
         };
@@ -565,7 +566,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             const date = document.getElementById('bulkAttendanceDate').value;
             const branch = document.getElementById('bulkAttendanceBranch').value;
             let statuses = [...document.querySelectorAll('#bulkAttendanceBody .bulk-attendance-status')];
-            if (!date || !branch) return notify('Select an attendance date and branch.');
+            if (!date || (!isAdmin && !branch)) return notify('Select an attendance date and branch.');
             if(isAttendanceSunday(date))return notify('Sunday is a weekly holiday. Attendance cannot be added or edited.');
             if(date>todayString)return notify('Future attendance cannot be posted.');
             if(!canAccessAttendance||(!isAdmin&&branch!==currentUserBranch))return notify('Branch access denied.');
@@ -581,17 +582,17 @@ import { auth, db } from "../../../js/firebase-config.js";
             button.textContent = 'Saving…';
             let savedCount = 0;
             try {
-                const branchId=await resolveRegisteredBranchId(branch);
+
                 const monthRecords = await getAttendanceForDate(date, branch);
                 const existingByEmployee = new Map();
                 monthRecords.forEach(record => {
-                    if (normalizeDateKey(record.data.date) === date && normalizeAttendanceBranch(record.data.branch) === normalizeAttendanceBranch(branch)) {
-                        existingByEmployee.set(attendanceEmployeeKey(record.data), record);
+                    if (normalizeDateKey(record.data.date) === date && ((isAdmin && !branch) || record.data.branch===branch)) {
+                        existingByEmployee.set(JSON.stringify([record.data.branch,attendanceEmployeeKey(record.data)]), record);
                     }
                 });
                 // Recheck against the latest saved marks before requiring Edit.
                 statuses = statuses.filter(select => {
-                    const prior = existingByEmployee.get(`${select.dataset.employeeType}:${select.dataset.employeeId}`);
+                    const prior = existingByEmployee.get(JSON.stringify([select.dataset.branch,`${select.dataset.employeeType}:${select.dataset.employeeId}`]));
                     if(select.disabled || select.dataset.original===select.value)return false;
                     if(prior?.data.status===select.value)return false;
                     if((prior?.data.status||'')!==select.dataset.original)throw Error('Attendance changed elsewhere. Reload before saving.');
@@ -602,13 +603,18 @@ import { auth, db } from "../../../js/firebase-config.js";
                     const employee = allEmployees.find(item =>
                         item.id === select.dataset.employeeId
                         && item.type === select.dataset.employeeType
-                        && normalizeAttendanceBranch(item.branch) === normalizeAttendanceBranch(branch)
+                        && item.branch===select.dataset.branch && (branch ? item.branch===branch : isAdmin)
                     );
-                    return employee && !existingByEmployee.has(`${employee.type}:${employee.id}`);
+                    return employee && !existingByEmployee.has(JSON.stringify([employee.branch,`${employee.type}:${employee.id}`]));
                 }).length;
                 const editedRecordCount = statuses.length - newRecordCount;
                 if (newRecordCount && !canWriteAttendance('add')) throw new Error(attendanceWriteAccessMessage('add'));
                 if (editedRecordCount && !canWriteAttendance('edit')) throw new Error(attendanceWriteAccessMessage('edit'));
+                const branchIds=new Map();
+                for(const name of new Set(statuses.map(m=>m.dataset.branch))){
+                    if(!name || (branch && name!==branch) || (!isAdmin && name!==currentUserBranch))throw Error('Branch selection changed. Reopen attendance.');
+                    branchIds.set(name,await resolveRegisteredBranchId(name));
+                }
                 const newRecordIds = newRecordCount
                     ? await reserveNextDocumentIds(db, 'daily_attendance', 'ATT', newRecordCount, isAdmin)
                     : [];
@@ -617,10 +623,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                     const employee = allEmployees.find(item =>
                         item.id === select.dataset.employeeId
                         && item.type === select.dataset.employeeType
-                        && normalizeAttendanceBranch(item.branch) === normalizeAttendanceBranch(branch)
+                        && item.branch===select.dataset.branch && (branch ? item.branch===branch : isAdmin)
                     );
                     if (!employee) throw new Error('The staff directory changed. Reload attendance and try again.');
-                    const existingRecord = existingByEmployee.get(`${employee.type}:${employee.id}`);
+                    const existingRecord = existingByEmployee.get(JSON.stringify([employee.branch,`${employee.type}:${employee.id}`]));
                     const existing = existingRecord?.data;
                     const attendanceId = existingRecord?.id || newRecordIds[nextNewRecordId++];
                     return {
@@ -631,8 +637,8 @@ import { auth, db } from "../../../js/firebase-config.js";
                             empId: employee.id,
                             empName: employee.name,
                             empType: employee.type,
-                            branch,
-                            branchId,
+                            branch:employee.branch,
+                            branchId:branchIds.get(employee.branch),
                             status: select.value,
                             notes: existing?.notes || '',
                             createdAt: existing?.createdAt || new Date(),
