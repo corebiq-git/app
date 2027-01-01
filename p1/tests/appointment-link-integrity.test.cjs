@@ -49,3 +49,19 @@ test('pending branch bookings cannot post unverified payments', () => {
   assert.ok(save.includes('if(!pendingReason)await window.syncTransactions(appointmentId,payload)'));
   assert.ok(save.includes('No payment was posted.'));
 });
+
+test('existing appointment edits verify branch and reuse patient links without patient writes', () => {
+  const marker = save.indexOf('// An appointment payment/update is not a patient registration');
+  const createBranch = save.indexOf("    }else{\n    let pendingReason='';", marker);
+  assert.ok(marker >= 0 && createBranch > marker, 'existing updates have an isolated branch');
+  const edit = save.slice(marker, createBranch);
+  assert.match(edit, /await getDoc\(doc\(db,'appointments',id\)\)/);
+  assert.match(edit, /existing\.branch!==payload\.branch/);
+  assert.match(edit, /existing\.branchId!==payload\.branchId/);
+  assert.match(edit, /if\(patientChanged\)/);
+  assert.match(edit, /if\(!existing\.patientId\)/);
+  assert.match(edit, /payload\.patientId=existing\.patientId/);
+  assert.match(edit, /payload\.masterId=existing\.masterId/);
+  assert.doesNotMatch(edit, /setDoc\(doc\(db,'patients'/);
+  assert.doesNotMatch(edit, /reserveNextDocumentIds\(db,'patients'/);
+});
