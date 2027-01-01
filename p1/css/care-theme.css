@@ -199,7 +199,7 @@
   --space-lg: 16px;
   --space-xl: 24px;
   --radius-button: 4px;
-  --radius-card: 4px;
+  --radius-card: 8px;
   --radius-input: 4px;
   --input-height: 44px;
   --button-height: 44px;
@@ -323,7 +323,7 @@
     linear-gradient(110deg, #F1F5FB 0%, #F0F7F5 48%, #F5FAED 100%) padding-box,
     var(--care-hero-border-gradient) border-box !important;
   border: 1px solid transparent !important;
-  border-radius: 4px !important;
+  border-radius: var(--radius-card) !important;
   box-shadow: var(--shadow);
 }
 

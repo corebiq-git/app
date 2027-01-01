@@ -29,3 +29,15 @@ test('responsive rules do not introduce print overrides',()=>{
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/focus-visible/);
 });
+
+test('8px cards are centralized independently of 4px buttons and fields',()=>{
+ const theme=read('css/care-theme.css'),core=read('css/corebiq.css'),dash=read('modules/dashboard/dashboard.css'),week=read('css/week-calendar.css');
+ assert.match(theme,/--radius-card:\s*8px;/);
+ assert.match(theme,/--radius-button:\s*4px;/);
+ assert.match(theme,/--radius-input:\s*4px;/);
+ assert.ok(core.includes('border-radius: var(--radius-card) !important'));
+ assert.ok(core.includes('.dashboard-quick-tool')&&core.includes('.summary-card'));
+ assert.match(dash,/\.dashboard-quick-tool\s*\{[^}]*border-radius:\s*var\(--radius-card\)/);
+ assert.match(week,/\.dashboard-week-card\s*\{[^}]*border-radius:\s*var\(--radius-card\)/);
+ assert.ok(read('sw.js').includes('v172-card-radius-8px'));
+});

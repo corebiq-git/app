@@ -30,7 +30,7 @@ body{overflow-x:hidden}
 :is(.company-module-tabs,.crm-module-tabs) .btn:not([aria-current="page"]):hover{background:#F3F6FA;color:var(--care-navy);border-color:var(--care-outline-focus)}
 :is(.crm-module-header,.company-module-header) .page-title h1{color:#68717D;font-weight:var(--weight-medium)}
 .btn-danger{background:#FDE8E7;color:var(--danger)}
-.card{background:var(--care-white);border:1px solid var(--outline-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+.card{background:var(--care-white);border:1px solid var(--outline-soft);border-radius:var(--radius-card);box-shadow:var(--shadow)}
 .card-pad{padding:20px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .stat-card{padding:18px}.stat-label{font-size:var(--font-sm);color:var(--muted)}.stat-value{font-size:var(--font-size-28px);font-weight:var(--weight-semibold);margin-top:8px}.stat-meta{font-size:var(--font-xs);margin-top:6px;color:var(--success)}
@@ -58,7 +58,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 @media(max-width:1000px){.form-grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){
   .page-header{align-items:center}.page-title h1{font-size:var(--font-size-22px)}.page-title p{display:none}.actions{width:100%}.actions .btn{flex:1}
-  .card{border-radius:4px}.form-grid{grid-template-columns:1fr;gap:14px}.form-group.span-2{grid-column:span 1}.system-grid{grid-template-columns:1fr 1fr}.form-section{padding:18px 14px}
+  .card{border-radius:var(--radius-card)}.form-grid{grid-template-columns:1fr;gap:14px}.form-group.span-2{grid-column:span 1}.system-grid{grid-template-columns:1fr 1fr}.form-section{padding:18px 14px}
   .stats{grid-template-columns:1fr 1fr;gap:9px}.stat-card{padding:14px}.stat-value{font-size:var(--font-size-23px)}
   .search-row{flex-direction:column}
 }
@@ -180,14 +180,14 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 
 .module-container :is(.card,.form-card,.table-container,.table-wrapper,.panel,.section-card,.stat-card,.info-card,.modern-card,.about-card,.developer-card,.ledger-card,.ledger-panel){
   border-color:var(--outline-soft)!important;
-  border-radius:var(--radius-md)!important;
+  border-radius:var(--radius-card)!important;
   box-shadow:var(--shadow)!important;
 }
 
 .module-container :is(.form-card,.form-section,.company-form-section,.form-panel,.task-panel,.panel,.public-booking-panel,.ledger-panel,.table-container,.table-wrapper,.table-wrap,.report-table-wrap,.dash-table-wrapper){
   background:var(--care-white)!important;
   border:1px solid var(--outline)!important;
-  border-radius:var(--radius-md)!important;
+  border-radius:var(--radius-card)!important;
   box-shadow:none!important;
 }
 
@@ -398,5 +398,35 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
   ):disabled {
     opacity:.6;
     cursor:not-allowed;
+  }
+}
+
+/* Screen-only card contract: independent of 4px controls and print documents.
+   Scope to actual content surfaces, not inputs, buttons, badges or avatars.
+   Flat mobile report rows are intentionally not cards. */
+@media screen {
+  #app-container #main-content :is(
+    .card, .care-ui-card, .care-module-card, .care-dashboard-hero,
+    .page-header, .txn-topbar, .appointment-page-header, .patients-hero,
+    .calendar-hero, .contacts-heading, .task-heading, .branches-heading,
+    .studio-heading, .ledger-hero, .estimate-hero, .razorpay-hero, .company-page-header,
+    .dash-card, .dash-welcome-card, .dashboard-count-card, .dashboard-mini-kpi,
+    .dashboard-entry-card, .dashboard-quick-tools, .dashboard-quick-tool,
+    .dashboard-week-card, .dashboard-week-day, .dashboard-record, .dashboard-record-empty,
+    .dashboard-activity, .dash-table-wrapper, .calendar-week-card, .sales-trend-card,
+    .form-card, .form-panel, .form-section, .company-form-section, .task-panel,
+    .table-container, .table-wrapper, .table-wrap, .report-table-wrap, .ledger-panel,
+    .panel, .public-booking-panel, .public-booking-request, .razorpay-panel,
+    .section-card, .stat-card, .info-card, .modern-card, .about-card, .developer-card,
+    .ledger-card, .kpi, .summary-dashboard, .summary-card, .payroll-panel,
+    .payroll-preview-person, .patient-report-card, .company-profile-card, #patientSummaryDash,
+    .care-mobile-tools, .care-workspace-grid > section,
+    :is(div,section,article,aside)[class$="-card"],
+    :is(div,section,article,aside)[class*="-card "]
+  ):not(.dashboard-week-card > .dashboard-quick-tools):not(.care-flat-report):not(.task-card) {
+    border-radius: var(--radius-card) !important;
+  }
+  @media (min-width:761px) {
+    #app-container #main-content .task-card { border-radius: var(--radius-card) !important; }
   }
 }
