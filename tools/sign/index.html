@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#ffffff">
   <title>CM Doc Signer Pro</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Allura&family=Great+Vibes&family=Dancing+Script&family=Sacramento&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 </head>
-<body>
+<body class="sign-home">
   <main>
     <header class="sticky-brand"><img class="header-wordmark" src="assets/logo-header.png?v=2" alt="CM Doc Signer Pro — Sign, Draw &amp; Send" style="display:block;width: min(315px, 100%);height:auto;max-height:64px;object-fit:contain;object-position:left center"></header>
 
@@ -19,83 +19,21 @@
       <p>Sign documents, sketch ideas and send instantly.</p>
       <a href="document.html" class="cm-button" style="display:flex;justify-content:center;align-items:center;gap:8px;background:#11192c;color:white;border-radius:999px;padding:13px 18px;margin:16px auto 0;max-width:310px;text-decoration:none;font-weight:600"><i data-lucide="file-pen-line"></i> Import PDF / Image &amp; Sign</a>
       <div class="features">
-        <button id="sign"><i data-lucide="file-pen-line"></i>SIGN<small>Documents</small></button>
-        <button id="draw"><i data-lucide="pencil-line"></i>DRAW<small>Sketches &amp; Notes</small></button>
-        <button id="send"><i data-lucide="send"></i>SEND<small>Instant Sharing</small></button>
+        <a href="document.html"><i data-lucide="file-pen-line"></i>SIGN<small>Documents</small></a>
+        <a href="signature.html?mode=draw"><i data-lucide="pencil-line"></i>DRAW<small>Sketches &amp; Notes</small></a>
+        <a href="signature.html?mode=draw#export"><i data-lucide="send"></i>SEND<small>Instant Sharing</small></a>
       </div>
     </section>
 
-    <section class="card" id="workspace">
-      <div class="workspace-title">
-        <h2 id="heading">Create Signature</h2>
-        <button id="expandSign" aria-label="Expand signature workspace">
-          <i data-lucide="maximize-2"></i><span>Full screen</span>
-        </button>
-      </div>
-
-      <div class="tabs">
-        <button data-tab="draw" class="active">Draw</button>
-        <button data-tab="type">Templates</button>
-        <button data-tab="import">Import</button>
-      </div>
-
-      <div id="typePanel" hidden>
-        <input id="name" type="text" placeholder="Enter your full name" maxlength="60">
-        <div id="templates" class="templates"></div>
-      </div>
-
-      <div id="importPanel" hidden>
-        <p>Import a document image</p>
-        <input id="file" type="file" accept="image/*">
-        <button id="remove">Remove</button>
-      </div>
-
-      <div class="pad">
-        <div id="guide" class="guide">SIGN HERE</div>
-        <canvas id="canvas" width="1200" height="650"></canvas>
-      </div>
-
-      <div class="row toolbar">
-        <div>
-          <button id="undo" aria-label="Undo"><i data-lucide="undo-2"></i></button>
-          <button id="redo" aria-label="Redo"><i data-lucide="redo-2"></i></button>
-          <button id="clear" aria-label="Clear"><i data-lucide="trash-2"></i></button>
-        </div>
-        <div class="row">
-          <button class="swatch active" data-ink="#11192c" style="background:#11192c" aria-label="Navy"></button>
-          <button class="swatch" data-ink="#2859d5" style="background:#2859d5" aria-label="Blue"></button>
-          <button class="swatch" data-ink="#000000" style="background:#000" aria-label="Black"></button>
-          <button class="swatch" data-ink="#a32638" style="background:#a32638" aria-label="Red"></button>
-        </div>
-      </div>
-
-      <div class="row toolbar">
-        <small>Pen thickness</small>
-        <input id="width" type="range" min="1" max="12" value="3">
-      </div>
+    <section class="home-actions" aria-labelledby="actionHeading">
+      <h2 id="actionHeading">Signature tools</h2>
+      <a class="action-card" href="signature.html?mode=draw"><span class="action-icon"><i data-lucide="signature"></i></span><span class="action-copy"><strong>Sign only</strong><small>Draw or type your signature and save as an image.</small></span><i class="action-arrow" data-lucide="chevron-right"></i></a>
+      <a class="action-card" href="document.html"><span class="action-icon"><i data-lucide="file-pen-line"></i></span><span class="action-copy"><strong>Sign in any document</strong><small>Import PDF or image, place your signature and export.</small></span><i class="action-arrow" data-lucide="chevron-right"></i></a>
+      <a class="action-card" href="signature.html?mode=import"><span class="action-icon"><i data-lucide="image-up"></i></span><span class="action-copy"><strong>Import existing signature</strong><small>Import a signature image, save it or use it in a document.</small></span><i class="action-arrow" data-lucide="chevron-right"></i></a>
     </section>
-
-    <section class="card" id="export">
-      <h2>Save &amp; Share</h2>
-      <select id="format">
-        <option value="transparent">PNG — Transparent Background</option>
-        <option value="white">PNG — White Background</option>
-        <option value="jpeg">JPEG — Image</option>
-      </select>
-      <div class="row toolbar">
-        <button id="download" class="flex-btn cm-button cm-button--outline"><i data-lucide="download"></i> Download</button>
-        <button id="share" class="primary flex-btn cm-button cm-button--primary"><i data-lucide="send"></i> Send Document</button>
-      </div>
-      <p id="status" role="status"></p>
-    </section>
-
     <footer>Private. Simple. Secure.<br><br>POWERED BY CM</footer>
   </main>
-
-  <nav class="home-nav" aria-label="Home navigation">
-    <a href="../../index.html"><i data-lucide="house"></i><span>Home</span></a>
-  </nav>
-
-  <script src="app.js"></script>
+  <nav class="home-nav" aria-label="Home navigation"><a href="../../index.html"><i data-lucide="house"></i><span>Home</span></a></nav>
+  <script>if(window.lucide)lucide.createIcons();</script>
 </body>
 </html>
