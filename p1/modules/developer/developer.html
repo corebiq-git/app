@@ -2,6 +2,17 @@
 <div class="module-container developer-workspace" id="developer-module">
     <p id="developer-status" role="status">Checking workspace access…</p>
     <div class="developer-grid care-workspace-grid" id="developer-sections" hidden>
+        <section class="developer-card developer-wide" id="developer-access-diagnostics" hidden>
+            <h2>Access &amp; Diagnostics</h2>
+            <p>Manage branch permissions using the existing secured user editor. Cloud IAM and document counters are not editable here.</p>
+            <div class="developer-migration-actions">
+                <button type="button" class="developer-action developer-primary" id="developer-access-users">Manage branch user permissions</button>
+                <a class="developer-action" href="https://console.cloud.google.com/iam-admin/iam?project=cmp0001-stracare" target="_blank" rel="noopener noreferrer">Cloud IAM</a>
+                <a class="developer-action" href="https://console.firebase.google.com/project/cmp0001-stracare/firestore" target="_blank" rel="noopener noreferrer">Inspect Firestore counters</a>
+                <a class="developer-action" href="https://github.com/corebiq-git/app/actions/workflows/stracare-firestore-audit.yml" target="_blank" rel="noopener noreferrer">Rules &amp; index deployment status</a>
+            </div>
+            <p>For appointment intake, verify the assigned branch and Appointment Add, Patient View/Add and Therapist View permissions. Grant Transaction Add only when payment posting is required. Never reset counters manually.</p>
+        </section>
         <section class="developer-card developer-wide" id="developer-system-audit" hidden>
 <h2>System Audit</h2><p>Read-only diagnostics. Repository scans run in GitHub Actions; collection counts may incur Firestore charges.</p>
 <div class="developer-migration-actions"><button class="developer-action" id="developer-audit-run" type="button">Run live audit</button><button class="developer-action" id="developer-audit-export" type="button" disabled>Export JSON</button><a class="developer-action" href="https://github.com/corebiq-git/app/actions" target="_blank" rel="noopener noreferrer">Repository audits &amp; tests</a></div>
