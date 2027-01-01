@@ -1207,3 +1207,17 @@
     #view-dashboard .care-hero-date { flex-direction: column; align-items: flex-start; gap: 5px; }
     #view-dashboard .care-hero-add summary { padding: 0 15px; min-height: 46px; }
 }
+
+/* Compact recent activity, consistent with saved appointment and attendance lists. */
+#view-dashboard .dashboard-activity{border-radius:8px!important;padding:12px!important;box-shadow:none!important;background:#fff!important;}
+#view-dashboard .activity-heading{padding-bottom:8px!important;}
+#view-dashboard .activity-heading h2{font-size:16px!important;font-weight:600!important;color:#111!important;}
+#view-dashboard .activity-heading p,#view-dashboard .activity-count{font-size:13px!important;color:#526071!important;}
+#view-dashboard .dashboard-activity-bar{grid-template-columns:22px minmax(0,1fr) 20px!important;gap:8px!important;min-height:44px!important;padding:6px 0!important;border:0!important;border-bottom:1px solid #e3e5e7!important;background:transparent!important;box-shadow:none!important;}
+#view-dashboard .dashboard-activity-bar>span{gap:2px!important;}
+#view-dashboard .dashboard-activity-bar .activity-icon{width:22px!important;height:22px!important;background:transparent!important;border:0!important;color:#64748b!important;}
+#view-dashboard .dashboard-activity-bar .activity-icon svg{width:17px!important;height:17px!important;stroke-width:1.6!important;color:#64748b!important;}
+#view-dashboard .dashboard-activity-bar strong{font-size:15px!important;font-weight:600!important;line-height:1.3!important;color:#111!important;}
+#view-dashboard .dashboard-activity-bar small{font-size:13px!important;line-height:1.3!important;color:#374151!important;}
+#view-dashboard .activity-chevron{font-size:18px!important;color:#64748b!important;}
+#view-dashboard .activity-more{min-height:44px!important;padding:6px 10px!important;margin-top:6px!important;background:transparent!important;border:0!important;color:var(--brand-primary,#2869b2)!important;font-size:13px!important;}
