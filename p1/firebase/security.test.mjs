@@ -458,14 +458,20 @@ test('branch roster saves 38 marks across an inaccessible occupied ID, then edit
  const {saveBranchRoster}=await import('../modules/hr/attendance/create-attendance.mjs');
  const db=attendanceWriter(),api={doc,runTransaction,serverTimestamp};
  const date='2027-01-08';
+ // Model production accounts that cannot read any unallocated attendance ID.
+ const guardedApi={...api,runTransaction:(store,fn)=>runTransaction(store,tx=>fn({
+   get(ref){if(ref.path.startsWith('daily_attendance/'))throw Error('Unexpected candidate read');return tx.get(ref);},
+   set:(...args)=>tx.set(...args),update:(...args)=>tx.update(...args)
+ }))};
  await env.withSecurityRulesDisabled(async ctx=>{
    const seed=ctx.firestore();
    await setDoc(doc(seed,'id_counters','daily_attendance'),{lastIssued:15000,legacy:true});
    await setDoc(doc(seed,'daily_attendance','ATT-15002'),{branch:'B',date});
+   await setDoc(doc(seed,'daily_attendance','ATT-15004'),{branch:'A',date:'2026-12-31',empId:'original'});
  });
- const rows=Array.from({length:38},(_,i)=>({data:{date,branch:'A',branchId:'BRN-0001',empType:i%2?'Staff':'Therapist',empId:'QA-'+i,empName:'Example '+i,status:i===1?'Leave':i===2?'Half-Day':'Present',notes:''}}));
+ const rows=Array.from({length:38},(_,i)=>({data:{date,branch:'A',branchId:'BRN-0001',empType:i%2?'Staff':'Therapist',empId:'QA-'+i,empName:'Example '+i,status:i===1||i===2?'Leave':'Present',notes:''}}));
  let confirmed=0;
- const save=items=>saveBranchRoster(db,items,api,()=>{},group=>{confirmed+=group.length;});
+ const save=items=>saveBranchRoster(db,items,items.every(r=>!r.id)?guardedApi:api,()=>{},group=>{confirmed+=group.length;});
  await assertSucceeds(save(rows));
  const read=()=>getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==',date)));
  const saved=await read();

@@ -657,7 +657,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     button.textContent='Saving '+savedCount+' / '+writes.length;
                 }
                 if(!isAdmin){
-                    const {saveBranchRoster}=await import('./create-attendance.mjs?v=bulk38');
+                    const {saveBranchRoster}=await import('./create-attendance.mjs?v=guarded39');
                     await saveBranchRoster(db,writes,{doc,runTransaction,serverTimestamp},value=>{stage=value;},committed);
                 }else{
                     stage='saving administrator attendance';

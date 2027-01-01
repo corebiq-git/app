@@ -44,8 +44,10 @@ export async function saveBranchRoster(db, rows, api, stage, committed) {
         const count=group.filter(row=>!row.id).length;
         let done=false;
         for(const skip of [0,3,12,48,192,497]){
+            let writing=false;
             try{
                 await runTransaction(db,async tx=>{
+                    writing=false;
                     const counter=doc(db,'id_counters','daily_attendance');
                     let next=0;
                     if(count){
@@ -60,19 +62,18 @@ export async function saveBranchRoster(db, rows, api, stage, committed) {
                     for(const row of group){
                         const id=row.id||'ATT-'+String(++next).padStart(4,'0');
                         const ref=doc(db,'daily_attendance',id);
-                        stage(row.id?'checking saved attendance':'checking new attendance IDs');
-                        let snap;
-                        try{snap=await tx.get(ref);}
-                        catch(error){
-                            if(!row.id&&error.code==='permission-denied'&&skip<497)throw new OccupiedId();
-                            throw error;
+                        // Only edits read a mark. New IDs are guarded at commit by
+                        // the server-time create rule, including same-branch collisions.
+                        if(row.id){
+                            stage('checking saved attendance');
+                            const snap=await tx.get(ref);
+                            if(!snap.exists()||snap.data().branch!==row.data.branch||snap.data().status!==row.original)
+                                throw Error('Attendance changed elsewhere. Reopen the roster to review the saved marks.');
                         }
-                        if(!row.id&&snap.exists())throw new OccupiedId();
-                        if(row.id&&(!snap.exists()||snap.data().branch!==row.data.branch||snap.data().status!==row.original))
-                            throw Error('Attendance changed elsewhere. Reopen the roster to review the saved marks.');
                         pending.push({ref,id,row});
                     }
                     stage(count?'creating attendance and updating its ID counter':'updating saved attendance');
+                    writing=true;
                     if(count)tx.update(counter,{lastIssued:next,updatedAt:serverTimestamp()});
                     for(const {ref,id,row} of pending){
                         if(row.id)tx.update(ref,{status:row.data.status,branchId:row.data.branchId,updatedAt:serverTimestamp()});
@@ -81,7 +82,10 @@ export async function saveBranchRoster(db, rows, api, stage, committed) {
                 });
                 done=true;
                 break;
-            }catch(error){if(!(error instanceof OccupiedId))throw error;}
+            }catch(error){
+                // A rejected transaction changes neither the counter nor the group.
+                if(!writing || !count || error.code!=='permission-denied' || skip===497)throw error;
+            }
         }
         if(!done)throw Error('Attendance IDs are occupied. Ask an administrator to reconcile the counter.');
         committed(group);
