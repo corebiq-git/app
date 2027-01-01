@@ -193,7 +193,8 @@ service cloud.firestore {
         || (isBranchUser()
           && counterPermission(collectionName, 'add')
           && supportedCounter()
-          && request.resource.data.keys().hasOnly(['lastIssued', 'updatedAt'])
+          // Preserve legacy attendance counter metadata. Only the two fields below may change.
+          && (collectionName == 'daily_attendance' || request.resource.data.keys().hasOnly(['lastIssued', 'updatedAt']))
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastIssued', 'updatedAt'])
           && request.resource.data.lastIssued is int
           && request.resource.data.lastIssued > resource.data.lastIssued

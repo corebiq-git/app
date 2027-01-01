@@ -1221,13 +1221,19 @@ import { auth, db } from "../../../js/firebase-config.js";
                 date: date, empId: empId, empName: empName, empType: empType, branch: branch, branchId, status: status, notes: notes, updatedAt: new Date()
             };
 
+            let saveStage = 'checking existing attendance for this date';
             try {
                 const records=await getAttendanceForDate(date,branch);
                 const duplicate=records.find(r=>r.id!==docId&&normalizeDateKey(r.data.date)===date&&normalizeAttendanceBranch(r.data.branch)===normalizeAttendanceBranch(branch)&&attendanceEmployeeKey(r.data)===`${empType}:${empId}`);
                 if(duplicate){alert('Attendance already exists for this employee and date. Edit the existing record or use Bulk Post Attendance.');return;}
                 let savedAttendanceId = docId;
                 if(docId) {
-                    await updateDoc(doc(db, "daily_attendance", docId), payload);
+                    saveStage = 'updating existing attendance';
+                    await updateDoc(doc(db, "daily_attendance", docId), payload); 
+                } else if (!isAdmin) {
+                    const {createBranchAttendance} = await import('./create-attendance.mjs');
+                    savedAttendanceId = await createBranchAttendance(db, payload,
+                        {doc, runTransaction, serverTimestamp}, value => { saveStage = value; });
                 } else {
                     const [attendanceId] = await reserveNextDocumentIds(db, 'daily_attendance', 'ATT', 1, isAdmin);
                     payload.id = attendanceId;
@@ -1252,7 +1258,9 @@ import { auth, db } from "../../../js/firebase-config.js";
 
             } catch (error) {
                 console.error("Firebase Save Error:", error);
-                const message = attendanceSaveFailure(error);
+                const message = error?.code === 'permission-denied'
+                    ? 'Firestore denied access while ' + saveStage + '. No attendance was saved.'
+                    : attendanceSaveFailure(error);
                 if (window.careNotice) void window.careNotice(message, 'error');
                 else alert(message);
             } finally {

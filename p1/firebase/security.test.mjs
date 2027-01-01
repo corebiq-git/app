@@ -434,3 +434,22 @@ test('active patient recovery maintenance blocks all client patient and appointm
   }
   await assertSucceeds(updateDoc(doc(admin(),'patients','p1'),{notes:'allowed after maintenance'}));
 });
+
+test('single therapist attendance preserves legacy metadata and skips inaccessible occupied IDs atomically',async()=>{
+ const {createBranchAttendance}=await import('../modules/hr/attendance/create-attendance.mjs');
+ const db=attendanceWriter(), counter=doc(db,'id_counters','daily_attendance');
+ const payload={date:'2027-01-01',branch:'A',branchId:'BRN-0001',empType:'Therapist',empId:'QA-TH-1',empName:'QA Therapist',status:'Present',notes:''};
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const seed=ctx.firestore();
+   await setDoc(doc(seed,'id_counters','daily_attendance'),{lastIssued:12000,legacy:true,updatedAt:serverTimestamp()});
+   await setDoc(doc(seed,'daily_attendance','ATT-12001'),{...payload,branch:'B',branchId:'BRN-0002'});
+ });
+ const create=data=>createBranchAttendance(db,data,{doc,runTransaction,serverTimestamp},()=>{});
+ await assertFails(getDoc(doc(db,'daily_attendance','ATT-12001')));
+ await assertFails(updateDoc(counter,{legacy:false,lastIssued:12001,updatedAt:serverTimestamp()}));
+ const id=await assertSucceeds(create(payload));
+ if(id!=='ATT-12002'||(await getDoc(counter)).data().legacy!==true)throw Error('Unexpected reservation');
+ if((await getDoc(doc(db,'daily_attendance',id))).data().branch!=='A')throw Error('Branch mismatch');
+ await assertFails(create({...payload,branch:'B',branchId:'BRN-0002'}));
+ if((await getDoc(counter)).data().lastIssued!==12002)throw Error('Failed write advanced the counter');
+});
