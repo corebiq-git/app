@@ -907,6 +907,37 @@ window.saveAppointment=async()=>{
     // the standalone Patients module. Never infer patient edit/delete rights.
     const canMatchPatient=Boolean(patientRights.view || appointmentIntake);
     const canRegisterPatient=Boolean(patientRights.add || appointmentIntake);
+    // An appointment payment/update is not a patient registration or an implicit
+    // patient edit. Verify the existing, branch-scoped appointment and reuse
+    // its established patient and ledger links without writing the patient.
+    if(id){
+      stage='existing appointment verification';
+      const existingSnapshot=await getDoc(doc(db,'appointments',id));
+      if(!existingSnapshot.exists())throw Error('The appointment no longer exists. Reload before editing.');
+      const existing=existingSnapshot.data();
+      if(existing.branch!==payload.branch || (existing.branchId && existing.branchId!==payload.branchId))
+        throw Error('The appointment belongs to a different branch. Reload the appointment.');
+      const patientFields=[
+        ['mobile',''],['name',''],['age',''],['gender',''],
+        ['category','Unclassified'],['location',''],['patientNotes','']
+      ];
+      const patientChanged=patientFields.some(([field,fallback])=>
+        String(payload[field]||fallback).trim()!==String(existing[field]||fallback).trim()
+      );
+      if(patientChanged)
+        throw Error('Patient information cannot be changed while updating an appointment. Edit the patient in Patient Management first, then reopen this appointment.');
+      if(!existing.patientId)
+        throw Error('This appointment has no verified patient link. Ask an administrator to reconcile the appointment before posting a payment.');
+      payload.patientId=existing.patientId;
+      payload.masterId=existing.masterId||'';
+      if(!payload.masterId){
+        stage='existing patient ledger verification';
+        const {lookupPatientLedgerMaster}=await import('../../../js/ledger-master-service.js');
+        payload.masterId=await lookupPatientLedgerMaster(existing.patientId);
+      }
+      if(!payload.masterId)
+        throw Error('Patient ledger link is missing. Reconcile this appointment before posting payment.');
+    }else{
     let pendingReason='';
     stage='patient lookup';
     if(branchBooking && !canMatchPatient){
@@ -952,6 +983,7 @@ window.saveAppointment=async()=>{
           pendingReason='patient ledger verification';
         }
       }
+    }
     }
     if(!pendingReason && (!payload.patientId || !payload.masterId))throw Error('Patient ledger verification incomplete.');
     if(pendingReason && !branchBooking)throw Error('Patient ledger verification required.');
