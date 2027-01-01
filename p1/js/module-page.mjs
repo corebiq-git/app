@@ -1,4 +1,8 @@
 export const pageSize = 10;
+export const appointmentBatchSize = 15;
+export function appointmentVisibleCount(total, batches=1) {
+    return Math.min(total, Math.max(1,batches)*appointmentBatchSize);
+}
 
 // Existing module actions, or the first editable field of an inline create form.
 const addTargets = {
@@ -570,14 +574,20 @@ function mountRecordList(view, settings, controls, primary = false) {
     const listEnd = table?.parentElement.matches('div, section') && table.parentElement.children.length === 1
         ? table.parentElement : table || anchor;
 
+    const progressiveAppointment = primary && view.id === 'view-appointments';
     const footer = document.createElement('div');
-    footer.className = 'care-list-footer no-print';
+    footer.className = 'care-list-footer no-print' + (progressiveAppointment ? ' care-appointment-more' : '');
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
     const previous = recordPageButton('previous');
     const next = recordPageButton('next');
     const buttons = document.createElement('div');
-    buttons.append(previous, next);
+    const more = addButton('Load 15 more');
+    more.className = 'care-load-appointment-more';
+    if (progressiveAppointment) {
+        more.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Load 15 more</span>';
+        buttons.append(more);
+    } else buttons.append(previous, next);
     footer.append(status, buttons);
     listEnd.after(footer);
 
@@ -622,6 +632,8 @@ function mountRecordList(view, settings, controls, primary = false) {
     if (useFlatReport) markFlatReport(table);
     if (primary) mountMobileListTools(view, listEnd);
     let page = 0;
+    let batches = 1;
+    let appointmentScope = null;
     let frame = null;
     let searchTimer;
     const refresh = () => {
@@ -633,6 +645,10 @@ function mountRecordList(view, settings, controls, primary = false) {
         const activeRoot = mobileAppointment ? view.querySelector('#appointmentMobileList') : root;
         const activeRowSelector = mobileAppointment ? '.apt-mobile-row' : rowSelector;
         if (!activeRoot) return;
+        if (progressiveAppointment) {
+            const scope = JSON.stringify(['filterDateFrom','filterDateTo','filterStatus','filterCategory','filterPayment','filterBranch','aptSearchInput','aptSortSelect'].map(id=>view.querySelector('#'+id)?.value||'').concat(view.querySelector('#appointment-module')?.dataset.savedView||''));
+            if (scope !== appointmentScope) { appointmentScope=scope; batches=1; }
+        }
         const groups = [...activeRoot.querySelectorAll('.therapist-report-group,.apt-mobile-group')];
         const isRecord = row => row.tagName !== 'TR' || row.cells.length > 1;
         const explicitSort = primary && (
@@ -641,7 +657,7 @@ function mountRecordList(view, settings, controls, primary = false) {
             (view.id === 'view-appointments' && view.querySelector('#aptSortSelect')?.value !== 'dateDesc') ||
             (view.id === 'view-transaction' && view.querySelector('#sortTxnBy')?.value !== 'newest')
         );
-        if (!explicitSort) reorderRows([...activeRoot.querySelectorAll(activeRowSelector)].filter(isRecord));
+        if (!progressiveAppointment && !explicitSort) reorderRows([...activeRoot.querySelectorAll(activeRowSelector)].filter(isRecord));
         const allRows = [...activeRoot.querySelectorAll(activeRowSelector)];
         const candidates = allRows.filter(row => isRecord(row) && !row.hidden && row.style.display !== 'none');
         const filterValue = row => controls?.filterValue
@@ -669,9 +685,9 @@ function mountRecordList(view, settings, controls, primary = false) {
         const rows = candidates.filter(row =>
             (!term || row.textContent.toLowerCase().includes(term)) &&
             (!filter?.value || filterValue(row) === filter.value));
-        if (!explicitSort) rows.sort((a, b) => compareRecordIdsDescending(recordKey(a), recordKey(b)));
+        if (!progressiveAppointment && !explicitSort) rows.sort((a, b) => compareRecordIdsDescending(recordKey(a), recordKey(b)));
         const inScope = new Set(candidates);
-        const range = paginateRecords(rows.length, page);
+        const range = progressiveAppointment ? {start:0,end:appointmentVisibleCount(rows.length,batches),current:0,pages:1} : paginateRecords(rows.length, page);
         page = range.current;
         const shown = new Set(rows.slice(range.start, range.end));
         allRows.forEach(row => {
@@ -682,6 +698,15 @@ function mountRecordList(view, settings, controls, primary = false) {
                 ![...group.querySelectorAll(activeRowSelector)].some(row => shown.has(row)));
         });
         footer.hidden = candidates.length === 0 && !canLoadMore() && !loadingMore;
+        if (progressiveAppointment) {
+            const remote = canLoadMore();
+            status.textContent = rows.length ? (range.end===rows.length && !remote && !loadingMore ? `All ${rows.length} appointments shown` : `Showing ${range.end} of ${rows.length}${remote ? ' loaded' : ''} appointments`) : 'No matching appointments';
+            more.hidden = range.end >= rows.length && !remote && !loadingMore;
+            more.disabled = loadingMore;
+            more.querySelector('span').textContent = loadingMore ? 'Loading…' : 'Load 15 more';
+            more.dataset.remaining = String(rows.length-range.end);
+            return;
+        }
         status.textContent = rows.length ? `${range.start + 1}–${range.end} of ${rows.length}` : 'No matching records';
         previous.disabled = loadingMore || page === 0;
         next.disabled = loadingMore || (page + 1 >= range.pages && !canLoadMore());
@@ -694,6 +719,7 @@ function mountRecordList(view, settings, controls, primary = false) {
     function reset(event) {
         if (event.target.closest('tbody, #contacts-list, #task-list, #therapistWiseReportContent') || root.contains(event.target)) return;
         page = 0;
+        if (progressiveAppointment) batches=1;
         clearTimeout(searchTimer);
         if (event.type === 'input' && event.target === search) {
             searchTimer = setTimeout(schedule, 250);
@@ -701,6 +727,22 @@ function mountRecordList(view, settings, controls, primary = false) {
     }
     view.addEventListener('input', reset);
     view.addEventListener('change', reset);
+    if (progressiveAppointment) more.addEventListener('click', async () => {
+        if (loadingMore) return;
+        const remaining=Number(more.dataset.remaining||0);
+        const scope=appointmentScope;
+        batches++;
+        if (remaining >= appointmentBatchSize || !canLoadMore()) { refresh(); return; }
+        loadingMore=true;
+        refresh();
+        try { await source[1](); }
+        catch(error) { console.error('Unable to load more appointments:',error); }
+        finally {
+            loadingMore=false;
+            if(scope!==appointmentScope) batches=1;
+            refresh();
+        }
+    });
     previous.addEventListener('click', () => { page--; refresh(); });
     next.addEventListener('click', async () => {
         if (next.dataset.localPage === 'true') {
@@ -734,7 +776,7 @@ function mountRecordList(view, settings, controls, primary = false) {
         if(mobileRoot)observer.observe(mobileRoot,options);
         const appointmentModule = view.querySelector('#appointment-module');
         if (appointmentModule) {
-            new MutationObserver(() => { page=0; schedule(); }).observe(appointmentModule, {
+            new MutationObserver(() => { page=0; batches=1; schedule(); }).observe(appointmentModule, {
                 attributes:true, attributeFilter:['data-saved-view']
             });
         }

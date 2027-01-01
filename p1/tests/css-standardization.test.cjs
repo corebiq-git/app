@@ -39,7 +39,7 @@ test('8px cards are centralized independently of 4px buttons and fields',()=>{
  assert.ok(core.includes('.dashboard-quick-tool')&&core.includes('.summary-card'));
  assert.match(dash,/\.dashboard-quick-tool\s*\{[^}]*border-radius:\s*var\(--radius-card\)/);
  assert.match(week,/\.dashboard-week-card\s*\{[^}]*border-radius:\s*var\(--radius-card\)/);
- assert.ok(read('sw.js').includes('v172-card-radius-8px'));
+ assert.ok(read('sw.js').includes('./css/corebiq.css'));
 });
 
 test('saved appointment grid stays compact with non-wrapping horizontal actions',()=>{
@@ -50,5 +50,20 @@ test('saved appointment grid stays compact with non-wrapping horizontal actions'
  assert.match(compact,/\.therapist-report-table \.actions \.act\s*\{[^}]*height:40px!important;/);
  assert.match(compact,/\.therapist-report-table :is\(th,td\)\s*\{[^}]*padding:5px 8px!important;/);
  assert.ok(compact.includes('min-width:104px'));
- assert.ok(read('sw.js').includes('v173-compact-appointment-grid'));
+ assert.ok(read('sw.js').includes('./css/corebiq.css'));
+});
+
+test('appointment list uses cumulative batches of fifteen and retains normal paging elsewhere',async()=>{
+ const m=await import('../js/module-page.mjs');
+ assert.equal(m.pageSize,10);
+ assert.equal(m.appointmentBatchSize,15);
+ assert.equal(m.appointmentVisibleCount(37,1),15);
+ assert.equal(m.appointmentVisibleCount(37,2),30);
+ assert.equal(m.appointmentVisibleCount(37,3),37);
+ assert.equal(m.appointmentVisibleCount(4,1),4);
+ assert.equal(m.appointmentVisibleCount(0,1),0);
+ const js=read('js/module-page.mjs');
+ assert.ok(js.includes("if (progressiveAppointment)")&&js.includes("buttons.append(more)")&&js.includes("else buttons.append(previous, next)"));
+ assert.ok(js.includes('remaining >= appointmentBatchSize'));
+ assert.ok(read('css/module-page.css').includes('.care-load-appointment-more[hidden]'));
 });

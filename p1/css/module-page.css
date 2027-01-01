@@ -435,3 +435,21 @@
   #main-content .view-section > .care-module-card { flex-wrap: wrap; }
   #main-content .care-module-card .care-module-actions { max-width:100%; flex-wrap:wrap; }
 }
+
+/* Appointments only: cumulative 15-record batches, no page arrows. */
+@media screen {
+  #main-content .care-appointment-more {
+    flex-direction:column;justify-content:center;align-items:center;
+    gap:8px;padding:10px 12px;margin:10px 0 0;
+    border:0;background:transparent;box-shadow:none;text-align:center;
+  }
+  #main-content .care-appointment-more p {margin:0;color:var(--muted);font-size:var(--font-xs);}
+  #main-content .care-appointment-more .care-load-appointment-more {
+    display:inline-flex!important;align-items:center;justify-content:center;gap:8px;
+    min-height:44px;padding:0 18px;border:1px solid var(--outline);
+    border-radius:var(--radius-button);background:var(--care-white);color:var(--primary);
+    font-size:var(--font-sm);font-weight:600;
+  }
+  #main-content .care-appointment-more .care-load-appointment-more[hidden] {display:none!important;}
+  #main-content #appointment-module #appointmentPageStatus {display:none;}
+}
