@@ -187,25 +187,15 @@ document.querySelectorAll('[data-ink]').forEach((b) => {
   };
 });
 
-// Hero Quick Actions
-$('sign').onclick = () => {
+// Standalone signature workspace modes
+const launchMode = new URLSearchParams(location.search).get('mode');
+if (launchMode === 'import') {
+  select('import');
+  $('heading').textContent = 'Import Existing Signature';
+} else if (launchMode === 'draw') {
   select('draw');
   $('heading').textContent = 'Create Signature';
-  $('guide').textContent = 'SIGN HERE';
-  $('workspace').scrollIntoView({ behavior: 'smooth' });
-};
-
-$('draw').onclick = () => {
-  select('draw');
-  $('heading').textContent = 'Drawing Workspace';
-  $('guide').textContent = 'DRAW HERE';
-  $('workspace').scrollIntoView({ behavior: 'smooth' });
-};
-
-$('send').onclick = () => {
-  $('export').scrollIntoView({ behavior: 'smooth' });
-};
-
+}
 // Image Import
 $('file').onchange = () => {
   const f = $('file').files[0];
@@ -216,7 +206,7 @@ $('file').onchange = () => {
     bg = im;
     history = [];
     redo = [];
-    marked = false;
+    marked = true;
     typed = null;
     base();
     guide();
@@ -254,7 +244,7 @@ function output() {
       z.fillRect(0, 0, a.width, a.height);
     }
     z.drawImage(canvas, 0, 0);
-    if (f === 'transparent' && !bg) {
+    if (f === 'transparent') {
       const pixels = z.getImageData(0, 0, a.width, a.height).data;
       let left=a.width, top=a.height, right=-1, bottom=-1;
       for(let y=0;y<a.height;y++) for(let x=0;x<a.width;x++) if(pixels[(y*a.width+x)*4+3]>0){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
@@ -355,3 +345,16 @@ $('share').onclick = async () => {
     new ResizeObserver(resize).observe(pad.parentElement);
   }
 })();
+
+$('useInDocument').onclick = async () => {
+  if (!valid()) return;
+  try {
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    let l=canvas.width,t=canvas.height,r=-1,b=-1;
+    for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) if(pixels[(y*canvas.width+x)*4+3]){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+    if(r<0)throw Error('Signature is empty');
+    const c=document.createElement('canvas');c.width=r-l+1;c.height=b-t+1;c.getContext('2d').drawImage(canvas,l,t,c.width,c.height,0,0,c.width,c.height);
+    sessionStorage.setItem('cm-sign-transfer',JSON.stringify({src:c.toDataURL('image/png'),ratio:c.width/c.height}));
+    location.href='document.html';
+  } catch(e){$('status').textContent='Cannot transfer signature: '+e.message;}
+};
