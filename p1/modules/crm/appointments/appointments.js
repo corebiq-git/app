@@ -926,11 +926,12 @@ window.saveAppointment=async()=>{
       if(branchBooking && !patientId && !canRegisterPatient){
         pendingReason='patient registration';
       }else{
-      stage='patient registration';
+      stage='patient ID reservation';
         const [generatedPatientId]=patientId
           ?[patientId]
           :await reserveNextDocumentIds(db,'patients','PAT',1,window.currentUser?.role==='admin');
         const savedPatientId=patientId||generatedPatientId;
+        stage=patientId?'existing patient update':'new patient registration';
         if(!patientId || profile.role==='admin' || patientRights.edit)await setDoc(doc(db,'patients',savedPatientId),{
           id:savedPatientId,
           patientId:savedPatientId,
@@ -994,7 +995,7 @@ window.saveAppointment=async()=>{
     const detail=isQuotaError
       ?'Firebase Firestore quota has been reached. This save now checks only appointments matching the same branch, date, time, therapist, and patient. Check Firebase Console → Firestore → Usage and project quotas; if a limit is exhausted, wait for its reset or enable billing as appropriate.'
       :e?.code==='permission-denied'
-        ?`Firestore denied ${stage}. Check access for the assigned branch.`
+        ?`Firestore denied ${stage}. ${stage==='patient ID reservation'?'Ask an administrator to inspect the patient ID counter and candidate ID access. Do not reset the counter.':'Check access for the assigned branch.'}`
         :e?.message||'An unexpected error occurred.';
     alert(savedAppointmentId ? `Appointment ${savedAppointmentId} was saved, but billing or follow-up processing could not be confirmed. Retry Update Appointment to reconcile the linked records. ${detail}` : `Failed to save appointment: ${detail}`);
   }finally{btn.disabled=false;btn.textContent=(id||savedAppointmentId)?'Update Appointment':'Save Appointment'}
