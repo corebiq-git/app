@@ -934,15 +934,18 @@ window.saveAppointment=async()=>{
         stage='patient ledger verification';
         payload.patientId=savedPatientId;
         try{
-          payload.masterId=profile.role==='admin'
+          const masterId=window.currentUser?.role==='admin'
             ?await ensureLedgerMaster('patients',savedPatientId,pdata.name)
             :await lookupPatientLedgerMaster(savedPatientId);
+          payload.masterId=masterId;
         }catch(error){
           if(!branchBooking || !(error.code==='permission-denied' || error.message?.startsWith('Patient Ledger Master missing')))throw error;
           pendingReason='patient ledger verification';
         }
       }
     }
+    if(!pendingReason && (!payload.patientId || !payload.masterId))throw Error('Patient ledger verification incomplete.');
+    if(pendingReason && !branchBooking)throw Error('Patient ledger verification required.');
     stage='appointment save';
     payload.billingSyncStatus='pending';
     let appointmentId=id;

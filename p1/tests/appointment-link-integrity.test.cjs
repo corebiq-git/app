@@ -41,3 +41,11 @@ test('patient module route and browser import use app-relative paths', () => {
   assert.ok(shell.includes("await import(scriptUrl.href)"));
   assert.ok(shell.includes("routeError"));
 });
+
+test('pending branch bookings cannot post unverified payments', () => {
+  assert.ok(save.includes("const branchBooking=!id && profile?.role==='user'"));
+  assert.ok(save.includes('if(pendingReason && !branchBooking)throw'));
+  assert.ok(save.includes('if(!pendingReason && (!payload.patientId || !payload.masterId))throw'));
+  assert.ok(save.includes('if(!pendingReason)await window.syncTransactions(appointmentId,payload)'));
+  assert.ok(save.includes('No payment was posted.'));
+});
