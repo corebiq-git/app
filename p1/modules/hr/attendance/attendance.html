@@ -16,6 +16,7 @@
     <div class="section-title">
         <h2 style="margin: 0;">Attendance Management</h2>
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="button" class="btn-primary no-print" onclick="window.openAttModal()" aria-label="Mark attendance">+ Add</button>
             <button id="attendanceLeaveAction" data-care-action="add" class="btn-outline no-print" onclick="window.openLeaveModal()">
                 <span class="material-symbols-rounded" style="font-size: var(--font-lg);">event_busy</span> Request Leave
             </button>
@@ -25,7 +26,23 @@
         </div>
     </div>
 
-    <section id="bulkAttendanceModal" class="no-print" aria-label="Mark attendance">
+    <div class="summary-dashboard" id="summaryDashboard">
+                <div class="summary-card">
+                    <span>Total marked</span>
+                    <strong id="countTotal">0</strong>
+                </div>
+                <div class="summary-card present">
+                    <span>Present</span>
+                    <strong id="countPresent">0</strong>
+                </div>
+                <div class="summary-card leave">
+                    <span>Absent <small>(incl. leave)</small></span>
+                    <strong id="countLeave">0</strong>
+                </div>
+                <div class="summary-card half"><span>Half-Day</span><strong id="countHalf">0</strong></div>
+            </div>
+    <dialog id="bulkAttendanceModal" class="no-print" aria-label="Mark attendance">
+      <div class="ba-heading"><strong>Mark Attendance</strong><button id="baToggle" type="button" aria-label="Close attendance" autofocus>×</button></div>
       <div class="ba-date">
         <button type="button" aria-label="Previous day" id="baPrev">‹</button>
         <div><input id="bulkAttendanceDate" aria-label="Attendance date" type="date">
@@ -33,7 +50,7 @@
         <button type="button" aria-label="Next day" id="baNext">›</button>
       </div>
       <div id="baSummary" aria-live="polite"></div>
-      <div class="ba-summary-actions"><small id="baRecorded"></small><button id="baToggle" aria-expanded="false" aria-controls="bulkAttendanceBody" type="button">+ Add</button></div>
+      <small id="baRecorded"></small>
       <div class="ba-tools"><strong id="baCount"></strong><button type="button" id="baAll">Mark all present</button></div>
       <div id="bulkAttendanceMessage" role="status"></div>
       <div class="ba-roster" role="region" aria-label="Employee attendance list" tabindex="0">
@@ -41,8 +58,24 @@
       <tbody id="bulkAttendanceBody"></tbody></table></div>
       <div class="ba-save"><span id="baProgress" aria-live="polite"></span>
       <button type="button" id="submitBulkAttendanceBtn" onclick="window.submitBulkAttendance()">Save Attendance</button></div>
-    </section>
-    <section class="dashboard-week-card attendance-calendar no-print"><div class="dashboard-week-header"><h3 class="dashboard-week-title"><span class="dashboard-week-title-copy">Calendar<span class="dashboard-week-range" id="attWeekLabel"></span></span></h3><div class="dashboard-week-days" id="attWeekDays"></div><div class="dashboard-week-controls"><button class="dashboard-week-control" onclick="window.shiftAttendanceWeek(-7)" aria-label="Previous week">‹</button><button class="dashboard-week-control" onclick="window.selectAttendanceDate(window.getLocalDateString(new Date()))">This week</button><button class="dashboard-week-control" onclick="window.shiftAttendanceWeek(7)" aria-label="Next week">›</button></div></div></section><div class="attendance-view-toolbar no-print" role="group" aria-label="View attendance by period">
+    </dialog>
+    <section class="dashboard-week-card attendance-calendar no-print" aria-label="Choose an attendance date">
+  <div class="dashboard-week-header">
+    <h3 class="dashboard-week-title">
+      <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+      <span class="dashboard-week-title-copy">
+        <span>Calendar</span>
+        <span class="dashboard-week-range" id="attWeekLabel">This week</span>
+      </span>
+    </h3>
+    <div class="dashboard-week-days" id="attWeekDays" role="group" aria-label="Days of the selected week"></div>
+    <div class="dashboard-week-controls">
+      <button class="dashboard-week-control" type="button" onclick="window.shiftAttendanceWeek(-7)" aria-label="Previous week"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button>
+      <button class="dashboard-week-control" type="button" onclick="window.selectAttendanceDate(window.getLocalDateString(new Date()))">This week</button>
+      <button class="dashboard-week-control" type="button" onclick="window.shiftAttendanceWeek(7)" aria-label="Next week"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+    </div>
+  </div>
+</section><div class="attendance-view-toolbar no-print" role="group" aria-label="View attendance by period">
         <span class="attendance-view-caption">View by</span>
         <div class="attendance-view-toggle">
             <button type="button" class="attendance-view-button active" id="attTodayViewBtn" aria-pressed="true" onclick="window.setAttendanceView('today')"><span class="material-symbols-rounded" aria-hidden="true">today</span> Today</button>
@@ -124,21 +157,7 @@
                 </div>
             </div>
 
-            <div class="summary-dashboard" id="summaryDashboard">
-                <div class="summary-card">
-                    <span>Total Logs</span>
-                    <strong id="countTotal">0</strong>
-                </div>
-                <div class="summary-card present">
-                    <span>Present</span>
-                    <strong id="countPresent">0</strong>
-                </div>
-                <div class="summary-card leave">
-                    <span>Leave</span>
-                    <strong id="countLeave">0</strong>
-                </div>
-                <div class="summary-card half"><span>Half-Day</span><strong id="countHalf">0</strong></div>
-            </div>
+            
 
             <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; width: 100%;">
                 <select id="filterAttPeriod" class="form-input" onchange="window.handleAttPeriodChange()" style="padding: 8px; font-size: var(--font-xs); width: auto;" aria-label="Attendance date range">
