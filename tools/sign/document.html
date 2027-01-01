@@ -46,7 +46,7 @@ body.document-open{overflow:hidden}
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
 </head>
 <body><main class="editor" id="editor">
-<header class="sticky-brand"><div><strong>CM Sign Pro</strong><small>DOCUMENT WORKSPACE</small></div><a href="index.html">Signature tools</a></header>
+<header class="sticky-brand"><div><strong>CM Sign Pro</strong><small>DOCUMENT WORKSPACE</small></div><a href="index.html">Home</a></header>
 <section class="card import-card"><h1>Sign a document</h1><p>Import a PDF or image, create a signature and place it exactly where you need it.</p><div class="tools"><button class="primary" id="open">Import PDF / image</button><input type="file" id="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden><button id="signature">Create signature</button><img class="preview" id="preview" alt="Current signature" hidden></div><p id="fileName" class="hint">No document selected</p></section>
 <section id="work" hidden>
 <div class="sticky-tools"><div class="tools"><button id="prev" aria-label="Previous page">‹</button><span class="page-counter" id="page">1 / 1</span><button id="next" aria-label="Next page">›</button><button id="minus" aria-label="Zoom out">−</button><span class="zoom" id="zoom">100%</span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="full">Exit</button></div></div>
@@ -63,6 +63,8 @@ const $=id=>document.getElementById(id);
 const paper=$('paper'), sheet=$('sheet'), viewer=$('viewer'), overlay=$('overlay'), pad=$('pad'), pen=pad.getContext('2d');
 let pdfjs, pdfDoc, source, picture, name='', page=1, count=0, vp=null, zoom=1, fit=true, signature=null, selected=null, placing=false, marks=[], undo=[], busy=false, renderId=0, renderTask=null, widthPct=25, pointer=null, padDirty=false;
 const msg=s=>{$('status').textContent=s};
+try{const raw=sessionStorage.getItem('cm-sign-transfer');if(raw){sessionStorage.removeItem('cm-sign-transfer');const saved=JSON.parse(raw);if(typeof saved.src==='string'&&saved.src.startsWith('data:image/png;base64,')&&Number.isFinite(saved.ratio)&&saved.ratio>0){signature=saved;$('preview').src=saved.src;$('preview').hidden=false;msg('Signature ready. Import a document to place it.')}}}catch(e){msg('Could not restore transferred signature. Create or import it again.');}
+
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const loadImage=async file=>{const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('Invalid image');return im}finally{URL.revokeObjectURL(u)}};
 async function lib(){if(!pdfjs){pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.mjs'}return pdfjs}
