@@ -673,20 +673,50 @@ html body #view-dashboard .care-dashboard-hero :is(h1,.care-hero-greeting,.care-
 html body #view-dashboard .care-dashboard-hero .care-hero-date-item :is(svg,.material-symbols-rounded) { color:#d1e0db !important; }
 html body #view-dashboard .care-hero-add summary { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:var(--care-action-radius); }
 
-/* Shared control geometry. Important layered declarations take precedence over
-   unlayered module overrides, even in lazy-loaded forms and dialogs.
-   Keep --radius-button unchanged: legacy modules also use it for inputs. */
+/* Screen geometry: action controls are pills; structural interactive surfaces
+   remain cards, and list rows remain flat. Keep these exceptions in the same
+   important layer so lazy-loaded module CSS cannot override the contract. */
 @layer care-button-shape {
-  :where(
-    button, input[type="button"], input[type="submit"], input[type="reset"],
-    [role="button"], .btn, .btn-primary, .btn-outline, .btn-secondary,
-    .btn-danger, .btn-delete, .btn-tonal, .button-primary, .button-outline,
-    .button-secondary, .action-button, .care-ui-button, .care-module-add,
-    .developer-action, .care-hero-add > summary, a[class^="btn-"], a[class*=" btn-"]
-  ) {
-    border-radius: var(--care-action-radius, 999px) !important;
-  }
-  input::file-selector-button {
-    border-radius: var(--care-action-radius, 999px) !important;
+  @media screen {
+    :root {
+      --care-tile-radius: var(--radius-card);
+      --care-icon-radius: var(--radius-card);
+      --care-row-radius: 0px;
+      --care-kpi-icon-size: 20px;
+      --care-quick-icon-size: 22px;
+      --care-icon-stroke: 1.75;
+    }
+    :where(
+      button, input[type="button"], input[type="submit"], input[type="reset"],
+      [role="button"], .btn, .btn-primary, .btn-outline, .btn-secondary,
+      .btn-danger, .btn-delete, .btn-tonal, .button-primary, .button-outline,
+      .button-secondary, .action-button, .care-ui-button, .care-module-add,
+      .developer-action, .care-hero-add > summary, a[class^="btn-"], a[class*=" btn-"]
+    ) {
+      border-radius: var(--care-action-radius, 999px) !important;
+    }
+    input::file-selector-button {
+      border-radius: var(--care-action-radius, 999px) !important;
+    }
+    :is(.dashboard-week-day,.day-cell,.dashboard-quick-tool,.dashboard-mini-kpi,
+        .dashboard-count-card,.care-hero-options) {
+      border-radius: var(--care-tile-radius) !important;
+    }
+    :is(.dashboard-count-icon,.page-title-icon) {
+      border-radius: var(--care-icon-radius) !important;
+    }
+    :is(.dashboard-activity-bar,.care-flat-report) {
+      border-radius: var(--care-row-radius) !important;
+    }
+    #view-dashboard .dashboard-quick-tool-icon {
+      width: var(--care-quick-icon-size) !important;
+      height: var(--care-quick-icon-size) !important;
+      stroke-width: var(--care-icon-stroke) !important;
+    }
+    #view-dashboard .dashboard-count-icon .dash-kpi-lucide {
+      width: var(--care-kpi-icon-size) !important;
+      height: var(--care-kpi-icon-size) !important;
+      stroke-width: var(--care-icon-stroke) !important;
+    }
   }
 }
