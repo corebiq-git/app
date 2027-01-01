@@ -43,7 +43,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         'view-public-booking': 'Public Booking Requests',
         'view-qr': 'UPI QR', 'view-users': 'Users', 'view-aboutapp': 'About Care'
     };
-    const moduleKeys = [...new Set([...Object.keys(APP_METADATA.moduleRoutes), 'view-public-booking'])];
+    const moduleKeys = [...new Set([...Object.keys(APP_METADATA.moduleRoutes), 'view-public-booking'])].filter(key => key !== 'view-usage'); // Cloud usage is not a grantable branch permission in the callable schema.
     const permissionLabel = key => moduleLabels[key] || key.slice(5).replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
     for (const key of moduleKeys) {
         const row = document.createElement('tr');
