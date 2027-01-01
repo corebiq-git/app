@@ -321,3 +321,10 @@ test('central screen geometry distinguishes structural tiles from action buttons
  assert.match(layer,/--care-tile-radius:\s*var\(--radius-card\)/);
  assert.match(layer,/--care-row-radius:\s*0px/);
 });
+
+test('week navigation, more and expand utilities retain square corners independently of action pills',()=>{
+ const theme=read('css/care-theme.css');
+ const layer=theme.slice(theme.indexOf('@layer care-button-shape'));
+ assert.match(layer,/:is\(\.dashboard-week-control,\.care-mobile-more,\.attendance-expand,\.apt-grid-expand,\.care-square-action\)\s*\{\s*border-radius:\s*var\(--care-tile-radius\)/);
+ assert.match(layer,/\.care-mobile-more,\.attendance-expand,\.apt-grid-expand,\.care-square-action\)[\s\S]*?width:\s*36px\s*!important/);
+});
