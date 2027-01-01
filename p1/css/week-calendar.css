@@ -44,6 +44,10 @@
     cursor: pointer;
 }
 .dashboard-week-control .material-symbols-rounded { font-size:var(--font-lg); }
+/* The current-week reset is a compact calendar control, not a pill action. */
+html body .dashboard-week-card .dashboard-week-controls > button.dashboard-week-control:not(:is([aria-label="Previous week"], [aria-label="Next week"])) {
+    border-radius: 6px !important;
+}
 /* Calendar chevrons are icon-only controls, not pill-shaped actions. */
 html body .dashboard-week-card .dashboard-week-controls > button.dashboard-week-control:is([aria-label="Previous week"], [aria-label="Next week"]) {
     width: 44px;
