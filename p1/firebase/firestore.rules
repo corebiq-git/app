@@ -111,6 +111,20 @@ service cloud.firestore {
         || modules.get('view-calender', {}).get('add', false) == true;
     }
 
+    function validAppointmentIntakePatient() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'id','patientId','mobile','name','nameSearch','age','gender','category',
+          'location','notes','branch','branchId','createdAt'
+        ])
+        && data.keys().hasAll(['id','patientId','mobile','name','branch','branchId','createdAt'])
+        && data.id == data.patientId
+        && data.id.matches('^PAT-[0-9]{4,}$')
+        && data.mobile.matches('^[0-9]{10}$')
+        && data.name is string
+        && data.name.size() > 0;
+    }
+
     function counterPermission(collectionName, action) {
       return (collectionName == 'appointments' && appointmentPermission(action))
         || (collectionName == 'patients' && (modulePermission('view-patients', action) || (action == 'add' && patientIntakePermission())))
@@ -410,7 +424,7 @@ service cloud.firestore {
       // One rule per operation avoids evaluating duplicate admin/client paths.
       allow create: if !patientRecoveryActive()
         && ((isUserBranch(request.resource.data.branch)
-            && (patientIntakePermission() || modulePermission('view-patients','add'))
+            && (modulePermission('view-patients','add') || (patientIntakePermission() && validAppointmentIntakePatient()))
             && validRegisteredBranchId(request.resource.data))
           || isAdmin());
       allow update: if !patientRecoveryActive()
