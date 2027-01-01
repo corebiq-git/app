@@ -20,6 +20,12 @@ before(async()=>{
   'branch@example.test':{authUid:'branch',role:'user',branch:'A',modulePermissions:{
    'view-patients':{view:true},
    'view-transaction':{view:true,add:true,edit:true,delete:false}
+  }},
+  'intake@example.test':{authUid:'intake',role:'user',branch:'A',modulePermissions:{
+   'view-appointments':{view:true,add:true}
+  }},
+  'appointment-viewer@example.test':{authUid:'appointment-viewer',role:'user',branch:'A',modulePermissions:{
+   'view-appointments':{view:true}
   }}
  }))await setDoc(doc(db,'users',id),data);
  const samples=JSON.parse(readFileSync(new URL('./qa-samples.json',import.meta.url),'utf8'));
@@ -45,6 +51,34 @@ test('branch access requires explicit module permissions',async()=>{
  await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'users','unconfigured@example.test'),{authUid:'unconfigured',role:'user',branch:'A'}));
  const unconfigured=env.authenticatedContext('unconfigured',{email:'unconfigured@example.test'}).firestore();
  await assertFails(getDoc(doc(unconfigured,'patients','p1')));
+});
+test('appointment-only branch staff can register patients without patient edit privileges',async()=>{
+ const db=env.authenticatedContext('intake',{email:'intake@example.test'}).firestore();
+ const viewer=env.authenticatedContext('appointment-viewer',{email:'appointment-viewer@example.test'}).firestore();
+ const record=id=>({id,patientId:id,name:'Example Intake Patient',mobile:'9876543210',branch:'A',branchId:'BRN-0001',createdAt:serverTimestamp()});
+ await assertSucceeds(getDocs(query(collection(db,'patients'),where('branch','==','A'))));
+ await assertFails(getDocs(collection(db,'patients')));
+ await assertFails(getDocs(query(collection(db,'patients'),where('branch','==','B'))));
+ await assertFails(getDoc(doc(db,'patients','p2')));
+ const id='PAT-99111';
+ await assertSucceeds(setDoc(doc(db,'patients',id),record(id)));
+ await assertSucceeds(getDoc(doc(db,'patients',id)));
+ await assertFails(updateDoc(doc(db,'patients',id),{name:'Unauthorized edit'}));
+ await assertFails(deleteDoc(doc(db,'patients',id)));
+ await assertFails(setDoc(doc(db,'patients','PAT-99112'),{...record('PAT-99112'),branch:'B',branchId:'BRN-0002'}));
+ await assertFails(setDoc(doc(db,'patients','PAT-99113'),{...record('PAT-99113'),name:'',mobile:'1234'}));
+ await assertFails(setDoc(doc(db,'patients','PAT-99114'),{...record('PAT-99114'),unexpectedField:'no'}));
+ await assertFails(setDoc(doc(viewer,'patients','PAT-99115'),record('PAT-99115')));
+ await assertFails(getDocs(query(collection(viewer,'patients'),where('branch','==','A'))));
+});
+test('appointment intake may reserve patient IDs but not unrelated counters',async()=>{
+ const db=env.authenticatedContext('intake',{email:'intake@example.test'}).firestore();
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'id_counters','patients'),{lastIssued:99120,updatedAt:serverTimestamp()}));
+ const ref=doc(db,'id_counters','patients');
+ await assertSucceeds(getDoc(ref));
+ await assertSucceeds(updateDoc(ref,{lastIssued:99121,updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(ref,{lastIssued:99120,updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(doc(db,'id_counters','therapists')));
 });
 test('administrator cross branch read',async()=>assertSucceeds(getDoc(doc(admin(),'patients','p2'))));
 test('branch cannot change patient branch',async()=>assertFails(updateDoc(doc(branch(),'patients','p1'),{branch:'B'})));
