@@ -21,8 +21,8 @@ test('startup remains a full app, not a blank loading document',()=>{
  assert.ok(!s.includes("care-refresh-app-icon")&&!s.includes("care-startup-refresh-loader"));
  assert.ok(s.includes("components/splash-screen.html"));
  const welcome=read("components/splash-screen.html");
- assert.ok(welcome.includes("Admin <span>Workspace</span>")&&welcome.includes("../index.html?welcome=done"));
- assert.equal((welcome.match(/data:image\/webp;base64,/g)||[]).length,4);
+ assert.ok(welcome.includes("Happy New Year")&&welcome.includes("SHYN PM")&&welcome.includes("DR. THEJASWI MK"));
+ assert.ok(welcome.includes("data:image/webp;base64,"));
  assert.ok(read("components/sidebar.html").includes("assets/sidebar-brand.webp")&&s.includes("assets/app-icon.png"));
 });
 test('all local HTML assets exist',()=>{
@@ -234,28 +234,45 @@ test('receipt styles are isolated and touch zoom is enabled',()=>{
  assert.ok(read('css/corebiq.css').includes('touch-action: pan-x pan-y pinch-zoom'));
 });
 
-test('first-open logo reveal is independent of onboarding and never loops on refresh',()=>{
+test('New Year splash is session-only, expires after 72 hours and replaces legacy intros',()=>{
  const vm=require('node:vm');
  const index=read('index.html');
- const page=read('components/logo-reveal.html');
+ const page=read('components/splash-screen.html');
  const gate=index.match(/<script>\s*\(function\(\)\{[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
- function run(url,initial={},blocked=false){
-   const map=new Map(Object.entries(initial)), redirects=[];
+ const start=Date.parse('2027-01-01T06:10:58+05:30'),end=Date.parse('2027-01-04T06:10:58+05:30');
+ assert.equal(end-start,72*60*60*1000);
+ function run(now,initial={},blocked=false){
+   const map=new Map(Object.entries(initial)),redirects=[];
    const storage={getItem:key=>{if(blocked)throw Error('storage disabled');return map.get(key)||null},setItem:(key,value)=>{if(blocked)throw Error('storage disabled');map.set(key,value)}};
-   vm.runInNewContext(gate,{URL,location:{href:url,replace:value=>redirects.push(value)},localStorage:storage,sessionStorage:storage});
+   vm.runInNewContext(gate,{Date:{now:()=>now,parse:Date.parse},location:{search:'?module=patients',hash:'#test',replace:value=>redirects.push(value)},sessionStorage:storage});
    return {redirects,map};
  }
- const app='https://app.corebiq.com/p1/index.html';
- assert.deepEqual(run(app).redirects,['./components/logo-reveal.html']);
- assert.deepEqual(run(app,{'care-welcome-v1':'1'}).redirects,['./components/logo-reveal.html']);
- assert.deepEqual(run(app,{'care-logo-reveal-v1':'1'}).redirects,['./components/splash-screen.html']);
- assert.deepEqual(run(app,{'care-logo-reveal-v1':'1','care-welcome-v1':'1'}).redirects,[]);
- assert.deepEqual(run(app+'?logo=done').redirects,['./components/splash-screen.html']);
- assert.deepEqual(run(app,{},true).redirects,[]);
- assert.ok(exists('assets/logo-video.mp4'));
- assert.ok(page.includes('autoplay muted playsinline')&&page.includes('addEventListener(\'ended\',finish)'));
- assert.ok(page.includes('addEventListener(\'error\',finish)')&&page.includes('setTimeout(finish,10000)'));
- assert.ok(read('sw.js').includes('./components/logo-reveal.html'));
+ assert.deepEqual(run(start-1).redirects,[]);
+ const first=run(start);
+ assert.deepEqual(first.redirects,['./components/splash-screen.html']);
+ assert.equal(first.map.get('care-new-year-2027-return'),'?module=patients#test');
+ assert.deepEqual(run(start,Object.fromEntries(first.map)).redirects,[]);
+ assert.deepEqual(run(end-1).redirects,['./components/splash-screen.html']);
+ assert.deepEqual(run(end).redirects,[]);
+ assert.deepEqual(run(start,{},true).redirects,[]);
+ assert.ok(!index.includes('components/logo-reveal.html'));
+ assert.ok(!read('components/logo-reveal.html').includes('<video'));
+ assert.ok(!read('sw.js').includes('./components/logo-reveal.html'));
+ const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+ function direct(now){
+   const redirects=[],timers=[],classes=[],storage=new Map([['care-new-year-2027-return','?module=patients#test']]);
+   const window={};
+   vm.runInNewContext(script,{Date:{now:()=>now,parse:Date.parse},window,location:{replace:v=>redirects.push(v)},document:{documentElement:{classList:{add:v=>classes.push(v)}},addEventListener:()=>{}},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:(fn,ms)=>timers.push({fn,ms})});
+   return {redirects,timers,classes,window};
+ }
+ const active=direct(start);
+ assert.deepEqual(active.classes,['active']);
+ assert.equal(active.timers[0].ms,8500);
+ active.timers[0].fn();
+ assert.deepEqual(active.redirects,['../index.html?module=patients#test']);
+ assert.deepEqual(direct(end).redirects,['../index.html?module=patients#test']);
+ assert.equal(direct(end-1).timers[0].ms,1);
+ assert.ok(read('sw.js').includes('./components/splash-screen.html'));
  assert.ok(read('sw.js').includes("url.pathname.endsWith('/assets/logo-video.mp4')"));
 });
 
