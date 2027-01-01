@@ -890,40 +890,60 @@ window.saveAppointment=async()=>{
   const payload={mobile:get('aptMobile'),name:get('aptName'),age:get('aptAge'),gender:get('aptGender'),category:get('aptCategory'),location:get('aptLocation'),patientNotes:get('aptPatientNotes'),branch:get('aptBranch'),date,time:appointmentTime,previousDate:get('aptPreviousDate'),previousTime:get('aptPreviousTime'),duration:get('aptDuration'),sessionsPerDay:get('aptSessionsPerDay'),therapist,status,statusKey:String(status||'').trim().toLowerCase(),fee,advance,balance:fee+prev-advance,prevDues:prev,notes,paymentMode:get('aptPaymentMode'),paymentReference:get('aptPaymentReference'),paymentRemarks:get('aptPaymentRemarks'),updatedAt:new Date()};
   btn.disabled=true;btn.textContent='Saving...';
   let savedAppointmentId = null;
+  let stage='branch verification';
   try{
     payload.branch=document.getElementById('aptBranch').value;
     payload.branchId=await resolveRegisteredBranchId(payload.branch);
     const pdata={mobile:payload.mobile,name:payload.name,nameSearch:normalizePatientName(payload.name),age:payload.age,gender:payload.gender,category:payload.category,location:payload.location,notes:payload.patientNotes,branch:payload.branch,branchId:payload.branchId};
-    const selectedPatientId=document.getElementById('aptPatientSearch').dataset.patientId;
-    let patientId;
-    if(selectedPatientId){
-      const selected=await getDoc(doc(db,'patients',selectedPatientId));
-      const client=selected.data();
-      if(client?.mobile===payload.mobile&&client?.branch===payload.branch)patientId=selected.id;
+    const profile=window.currentUser;
+    const branchBooking=!id && profile?.role==='user';
+    if(profile?.role!=='admin' && profile?.branch!==payload.branch)throw Error('Select your assigned branch.');
+    const patientRights=profile?.modulePermissions?.['view-patients'] || {};
+    let pendingReason='';
+    stage='patient lookup';
+    if(branchBooking && !patientRights.view){
+      pendingReason='patient matching';
+    }else{
+      const selectedPatientId=document.getElementById('aptPatientSearch').dataset.patientId;
+      let patientId;
+      if(selectedPatientId){
+        const selected=await getDoc(doc(db,'patients',selectedPatientId));
+        const client=selected.data();
+        if(client?.mobile===payload.mobile&&client?.branch===payload.branch)patientId=selected.id;
+      }
+      if(!patientId){
+        const patientQuery=query(collection(db,'patients'),where('mobile','==',payload.mobile),where('branch','==',payload.branch),limit(1));
+        patientId=(await getDocs(patientQuery)).docs[0]?.id;
+      }
+      if(branchBooking && !patientId && !patientRights.add){
+        pendingReason='patient registration';
+      }else{
+      stage='patient registration';
+        const [generatedPatientId]=patientId
+          ?[patientId]
+          :await reserveNextDocumentIds(db,'patients','PAT',1,window.currentUser?.role==='admin');
+        const savedPatientId=patientId||generatedPatientId;
+        if(!patientId || profile.role==='admin' || patientRights.edit)await setDoc(doc(db,'patients',savedPatientId),{
+          id:savedPatientId,
+          patientId:savedPatientId,
+          ...(!patientId?{createdAt:new Date()}:{}),
+          ...pdata
+        },{merge:true});
+        clientSearchCache.clear();
+        const {ensureLedgerMaster,lookupPatientLedgerMaster}=await import('../../../js/ledger-master-service.js');
+        stage='patient ledger verification';
+        payload.patientId=savedPatientId;
+        try{
+          payload.masterId=profile.role==='admin'
+            ?await ensureLedgerMaster('patients',savedPatientId,pdata.name)
+            :await lookupPatientLedgerMaster(savedPatientId);
+        }catch(error){
+          if(!branchBooking || !(error.code==='permission-denied' || error.message?.startsWith('Patient Ledger Master missing')))throw error;
+          pendingReason='patient ledger verification';
+        }
+      }
     }
-    if(!patientId){
-      const patientQuery=query(collection(db,'patients'),where('mobile','==',payload.mobile),where('branch','==',payload.branch),limit(1));
-      patientId=(await getDocs(patientQuery)).docs[0]?.id;
-    }
-    const [generatedPatientId]=patientId
-      ?[patientId]
-      :await reserveNextDocumentIds(db,'patients','PAT',1,window.currentUser?.role==='admin');
-    const savedPatientId=patientId||generatedPatientId;
-    await setDoc(doc(db,'patients',savedPatientId),{
-      id:savedPatientId,
-      patientId:savedPatientId,
-      ...(!patientId?{createdAt:new Date()}:{}),
-      ...pdata
-    },{merge:true});
-    clientSearchCache.clear();
-    const {ensureLedgerMaster,lookupPatientLedgerMaster}=await import('../../../js/ledger-master-service.js');
-    const masterId=window.currentUser?.role==='admin'
-      ?await ensureLedgerMaster('patients',savedPatientId,pdata.name)
-      :await lookupPatientLedgerMaster(savedPatientId);
-    // Do not persist an appointment until its patient record and ledger master
-    // are available. Otherwise a failed follow-up leaves an orphan appointment.
-    payload.patientId=savedPatientId;
-    payload.masterId=masterId;
+    stage='appointment save';
     payload.billingSyncStatus='pending';
     let appointmentId=id;
     if(id){
@@ -946,14 +966,16 @@ window.saveAppointment=async()=>{
     }
     savedAppointmentId=appointmentId;
     document.getElementById('aptDocId').value=appointmentId;
-    await window.syncTransactions(appointmentId,payload);
+    stage='billing';
+    if(!pendingReason)await window.syncTransactions(appointmentId,payload);
     // The patient Ledger Master was verified above (masterId). Avoid repeating
     // the same Firestore link + master reads when creating the appointment link.
     const appointmentMasterId = window.currentUser?.role==='admin'
       ? await tryLedgerMaster('appointments',appointmentId,pdata.name)
       : null;
     if(window.currentUser?.role==='admin' && !appointmentMasterId) alert('Appointment saved; Ledger Master linking pending.');
-    alert((id?'Appointment updated successfully!':'New appointment saved successfully!')+`\nAppointment ID: ${appointmentId}`);
+    if(pendingReason)alert(`Appointment ${appointmentId} saved. Billing is pending. Ask an administrator to open and update this appointment for ${pendingReason}. No payment was posted.`);
+    else alert((id?'Appointment updated successfully!':'New appointment saved successfully!')+`\nAppointment ID: ${appointmentId}`);
     window.closeAppointmentForm();window.resetAptForm();document.getElementById('filterDateFrom').value=payload.date;document.getElementById('filterDateTo').value=payload.date;invalidateAppointmentsRequestCache();await window.loadAppointments();
   }catch(e){
     console.error('Appointment save failed:',e);
@@ -961,7 +983,7 @@ window.saveAppointment=async()=>{
     const detail=isQuotaError
       ?'Firebase Firestore quota has been reached. This save now checks only appointments matching the same branch, date, time, therapist, and patient. Check Firebase Console → Firestore → Usage and project quotas; if a limit is exhausted, wait for its reset or enable billing as appropriate.'
       :e?.code==='permission-denied'
-        ?'Firestore denied a patient, appointment, or transaction operation. Confirm the latest firestore.rules are deployed and your profile branch matches the appointment branch.'
+        ?`Firestore denied ${stage}. Check access for the assigned branch.`
         :e?.message||'An unexpected error occurred.';
     alert(savedAppointmentId ? `Appointment ${savedAppointmentId} was saved, but billing or follow-up processing could not be confirmed. Retry Update Appointment to reconcile the linked records. ${detail}` : `Failed to save appointment: ${detail}`);
   }finally{btn.disabled=false;btn.textContent=(id||savedAppointmentId)?'Update Appointment':'Save Appointment'}

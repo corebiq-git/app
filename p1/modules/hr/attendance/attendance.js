@@ -495,7 +495,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             if(button.disabled)return;
             const date = document.getElementById('bulkAttendanceDate').value;
             const branch = document.getElementById('bulkAttendanceBranch').value;
-            const statuses = [...document.querySelectorAll('#bulkAttendanceBody .bulk-attendance-status')];
+            let statuses = [...document.querySelectorAll('#bulkAttendanceBody .bulk-attendance-status')];
             if (!date || !branch) return alert('Select an attendance date and branch.');
             if(isAttendanceSunday(date))return alert('Sunday is a weekly holiday. Attendance cannot be added or edited.');
             if(date>todayString)return alert('Future attendance cannot be posted.');
@@ -521,6 +521,12 @@ import { auth, db } from "../../../js/firebase-config.js";
                         existingByEmployee.set(attendanceEmployeeKey(record.data), record);
                     }
                 });
+                // Recheck against the latest saved marks before requiring Edit.
+                statuses = statuses.filter(select => {
+                    const prior = existingByEmployee.get(`${select.dataset.employeeType}:${select.dataset.employeeId}`);
+                    return !prior || prior.data.status !== select.value;
+                });
+                if (!statuses.length) return alert('All selected attendance marks are already saved.');
                 const newRecordCount = statuses.filter(select => {
                     const employee = allEmployees.find(item =>
                         item.id === select.dataset.employeeId

@@ -1,5 +1,5 @@
 import { auth, db } from './firebase-config.js';
-import { collection, getDocs, query, where, orderBy, limit, startAfter, documentId } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, doc, getDoc, getDocs, query, where, orderBy, limit, startAfter, documentId } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 // Keep individual Firestore reads bounded while allowing callers that need
 // exact historical totals to walk every matching document with a cursor.
@@ -110,7 +110,19 @@ export function readEmployees(kind, isAdmin, branch) {
 // Resolve IDs from the registered Firestore branch master, never a display order.
 export async function resolveRegisteredBranchId(name) {
     if (typeof name !== 'string' || !name.trim()) throw new Error('Select a registered clinic branch.');
-    const snapshot = await readBranches();
+    const profile = window.currentUser;
+    if (profile?.role === 'user' && profile.branch !== name) throw Error('Select your assigned branch.');
+    let snapshot;
+    try {
+        snapshot = await readBranches();
+    } catch (error) {
+        // A restricted directory query may still permit a single verified branch read.
+        if (error.code !== 'permission-denied' || profile?.role !== 'user'
+            || !/^BRN-\d{4,}$/.test(profile.branchId || '')) throw error;
+        const branch = await getDoc(doc(db, 'branches', profile.branchId));
+        if (!branch.exists() || branch.data().name !== name || window.currentUser !== profile) throw error;
+        return branch.id;
+    }
     const matches = snapshot.docs.filter(branchDoc => branchDoc.data().name === name);
     if (matches.length !== 1 || !/^BRN-\d{4,}$/.test(matches[0].id)) {
         throw new Error('The branch ID could not be verified. Contact an administrator before saving.');
