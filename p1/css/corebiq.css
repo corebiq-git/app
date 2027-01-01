@@ -22,10 +22,10 @@ body{overflow-x:hidden}
 .page-title h1{font-size:var(--type-headline-small);line-height:var(--line-tight);margin:0;font-weight:var(--weight-semibold);letter-spacing:var(--tracking-heading)}
 .page-title p{margin:5px 0 0;color:var(--muted);font-size:var(--font-button)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{height:42px;padding:0 17px;border-radius:var(--care-button-radius);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:var(--weight-semibold)}
+.btn{min-height:42px;padding:0 17px;border-radius:var(--care-action-radius,999px);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:var(--weight-semibold)}
 .btn-primary{background:var(--primary);color:var(--care-white)}.btn-primary:hover{background:var(--primary-hover)}
 .btn-tonal{background:var(--primary-soft);color:var(--primary)}
-.btn-outline{background:var(--care-white);color:var(--care-charcoal-muted);border:1px solid var(--outline)}
+.btn-outline{background:var(--care-white);color:var(--primary);border:1px solid var(--primary)}
 :is(.company-module-tabs,.crm-module-tabs) .btn[aria-current="page"]{background:var(--primary-soft);border:1px solid var(--primary);color:var(--primary)}
 :is(.company-module-tabs,.crm-module-tabs) .btn:not([aria-current="page"]):hover{background:#F3F6FA;color:var(--care-navy);border-color:var(--care-outline-focus)}
 :is(.crm-module-header,.company-module-header) .page-title h1{color:#68717D;font-weight:var(--weight-medium)}
@@ -429,4 +429,16 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
   @media (min-width:761px) {
     #app-container #main-content .task-card { border-radius: var(--radius-card) !important; }
   }
+}
+
+/* Shared screen-only geometry; never round non-action controls into pills. */
+@media screen {
+  :root { --radius-input:8px; --care-ui-radius:8px; --care-space-xs:4px; --care-space-sm:8px; --care-space-md:12px; --care-space-lg:16px; --care-space-xl:24px; }
+  html body :is(.form-control,.form-input,.input-search,.care-ui-control):not([type=checkbox],[type=radio],[type=range],[type=color]) { border-radius:var(--radius-input)!important; min-width:0; max-width:100%; }
+  html body :is(dialog.care-dialog,.care-list-form-dialog) { border-radius:var(--radius-card)!important; }
+  html body :is(button,a):is(.btn,.care-ui-button,.developer-action):not(.nav-item,.bottom-nav-item) { border-radius:var(--care-action-radius,999px)!important; }
+  html body dialog.care-dialog .care-dialog-actions button { border-radius:var(--care-action-radius,999px)!important; }
+  html body #view-public-booking .public-booking-actions button { border-radius:var(--care-action-radius,999px)!important; }
+  html body #view-public-booking .public-booking-actions .primary { background:var(--brand-primary);color:white; }
+  .form-grid > *, .care-workspace-grid > *, .actions > * { min-width:0; }
 }
