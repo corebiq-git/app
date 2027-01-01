@@ -22,9 +22,8 @@
   var now=Date.now();
   if(now<Date.parse('2027-01-01T06:10:58+05:30')||now>=Date.parse('2027-01-04T06:10:58+05:30'))return;
   try{
-    if(sessionStorage.getItem('care-new-year-2027-seen')==='1')return;
+    if(sessionStorage.getItem('care-new-year-2027-v2-seen')==='1')return;
     sessionStorage.setItem('care-new-year-2027-return',location.search+location.hash);
-    sessionStorage.setItem('care-new-year-2027-seen','1');
   }catch(e){return;}
   location.replace('./components/splash-screen.html');
 })();

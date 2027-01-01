@@ -251,7 +251,8 @@ test('New Year splash is session-only, expires after 72 hours and replaces legac
  const first=run(start);
  assert.deepEqual(first.redirects,['./components/splash-screen.html']);
  assert.equal(first.map.get('care-new-year-2027-return'),'?module=patients#test');
- assert.deepEqual(run(start,Object.fromEntries(first.map)).redirects,[]);
+ assert.deepEqual(run(start,Object.fromEntries(first.map)).redirects,['./components/splash-screen.html']);
+ assert.deepEqual(run(start,{'care-new-year-2027-v2-seen':'1'}).redirects,[]);
  assert.deepEqual(run(end-1).redirects,['./components/splash-screen.html']);
  assert.deepEqual(run(end).redirects,[]);
  assert.deepEqual(run(start,{},true).redirects,[]);
@@ -267,11 +268,14 @@ test('New Year splash is session-only, expires after 72 hours and replaces legac
  }
  const active=direct(start);
  assert.deepEqual(active.classes,['active']);
- assert.equal(active.timers[0].ms,8500);
- active.timers[0].fn();
+ assert.equal(active.timers.length,0);
+ assert.deepEqual(active.redirects,[]);
+ active.window.finishNewYearSplash();
  assert.deepEqual(active.redirects,['../index.html?module=patients#test']);
  assert.deepEqual(direct(end).redirects,['../index.html?module=patients#test']);
- assert.equal(direct(end-1).timers[0].ms,1);
+ assert.equal(direct(end-1).timers.length,0);
+ assert.ok(page.includes("Let's Start")&&page.includes('fonts.googleapis.com/css2?family=Google+Sans'));
+ assert.ok(!script.includes('setTimeout')&&!script.includes('visibilitychange'));
  assert.ok(read('sw.js').includes('./components/splash-screen.html'));
  assert.ok(read('sw.js').includes("url.pathname.endsWith('/assets/logo-video.mp4')"));
 });
