@@ -423,3 +423,24 @@ body.sign-expanded .home-nav {
 .cm-grid { display:grid; gap:var(--cm-gap); grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
 button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--cm-primary); outline-offset:2px; }
 #workspace, #export { scroll-margin-top:90px; }
+
+/* Shared home navigation and signature workspace */
+.sign-home .features a{display:grid;justify-items:center;align-content:start;gap:var(--cm-gap);font-weight:600;text-decoration:none;color:var(--cm-ink);padding:11px 4px;text-align:center}
+.sign-home .features a small{font-weight:600}
+.home-actions{display:grid;gap:8px;margin-top:18px}
+.home-actions h2{margin:0 0 4px;font-size:16px}
+.action-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--cm-border);border-radius:8px;color:var(--cm-ink);text-decoration:none;min-height:74px;background:white}
+.action-card:active{background:var(--cm-surface-alt)}
+.action-card:focus-visible{outline:2px solid var(--cm-primary);outline-offset:2px}
+.action-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid var(--cm-icon-border);background:var(--cm-icon-bg);border-radius:50%}
+.action-icon svg{width:21px;height:21px;stroke-width:1.8}
+.action-copy{display:grid;gap:4px;flex:1;min-width:0}
+.action-copy strong{font-weight:600;font-size:14px}
+.action-copy small{font-size:12px;line-height:1.35}
+.action-arrow{width:18px;height:18px;flex:none;color:var(--cm-muted)}
+.signature-page .card{border-radius:8px}
+.signature-page button:not(.swatch){border-radius:999px;min-height:42px}
+.signature-page .toolbar>div:first-child button:not(.swatch){min-width:38px}
+.signature-page .toolbar button svg{stroke-width:1.8}
+.signature-page .cm-button--primary{background:var(--cm-ink);border-color:var(--cm-ink)}
+.signature-page #workspace{margin-top:0}
