@@ -308,3 +308,16 @@ test('updates do not maintain a permanent Firestore listener and duplicate patie
 
 // Removed integration must not be shipped or registered.
 require('node:test')('BIQ AI removed from application',()=>{for(const p of ['index.html','js/index.js','js/module-page.mjs','functions/index.js','modules/settings/users/users.js','sw.js','components/sidebar.html','js/app-metadata.js'])assert.ok(!/biq-ai/i.test(read(p)),p);assert.ok(!exists('assets/biq-ai-logo.svg'));});
+
+test('central screen geometry distinguishes structural tiles from action buttons',()=>{
+ const theme=read('css/care-theme.css');
+ const layer=theme.slice(theme.indexOf('@layer care-button-shape'));
+ assert.match(theme,/--radius-card:\s*8px/);
+ assert.match(theme,/--care-action-radius:\s*999px/);
+ assert.match(layer,/:where\([\s\S]*?button[\s\S]*?\)\s*\{\s*border-radius:\s*var\(--care-action-radius/);
+ assert.match(layer,/:is\(\.dashboard-week-day,\.day-cell,\.dashboard-quick-tool,[\s\S]*?\)\s*\{\s*border-radius:\s*var\(--care-tile-radius\)/);
+ assert.match(layer,/:is\(\.dashboard-count-icon,\.page-title-icon\)\s*\{\s*border-radius:\s*var\(--care-icon-radius\)/);
+ assert.match(layer,/:is\(\.dashboard-activity-bar,\.care-flat-report\)\s*\{\s*border-radius:\s*var\(--care-row-radius\)/);
+ assert.match(layer,/--care-tile-radius:\s*var\(--radius-card\)/);
+ assert.match(layer,/--care-row-radius:\s*0px/);
+});
