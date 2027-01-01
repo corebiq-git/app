@@ -328,3 +328,20 @@ test('week navigation, more and expand utilities retain square corners independe
  assert.match(layer,/:is\(\.dashboard-week-control,\.care-mobile-more,\.attendance-expand,\.apt-grid-expand,\.care-square-action\)\s*\{\s*border-radius:\s*var\(--care-tile-radius\)/);
  assert.match(layer,/\.care-mobile-more,\.attendance-expand,\.apt-grid-expand,\.care-square-action\)[\s\S]*?width:\s*36px\s*!important/);
 });
+
+test('shared screen geometry applies to all modules without changing action or print geometry',()=>{
+ const theme=read('css/care-theme.css');
+ const layer=theme.slice(theme.indexOf('@layer care-button-shape'));
+ assert.match(layer,/@media screen/);
+ for(const token of ['radius-button','radius-input','radius-sm','radius-md','radius-lg','care-ui-radius']){
+   assert.ok(layer.includes('--'+token+': var(--radius-card) !important;'),token+' uses shared radius');
+ }
+ assert.match(layer,/--care-surface-radius:\s*var\(--radius-card\)/);
+ assert.match(layer,/--care-field-radius:\s*var\(--radius-card\)/);
+ assert.match(layer,/select,textarea,\.form-input,\.form-control/);
+ assert.match(layer,/border-radius:\s*var\(--care-field-radius\) !important/);
+ assert.match(layer,/border-radius:\s*var\(--care-surface-radius\) !important/);
+ assert.match(layer,/\.nav-item,\.bottom-nav-item,\.bottom-nav-icon/);
+ assert.match(layer,/\.contact-action,\.contacts-tab,\.cal-nav-btn,\.voucher-tabs button/);
+ assert.match(layer,/\[data-care-shape="pill"\][\s\S]*?border-radius:\s*var\(--care-action-radius\)/);
+});
