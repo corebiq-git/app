@@ -1011,3 +1011,11 @@
 .apt-grid-detail-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
 .apt-grid-detail-footer button{min-height:40px}
 @media print{.apt-grid-expand,.apt-grid-detail{display:none!important}}
+
+@media screen and (max-width:768px){
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table tbody tr{grid-template-columns:20px minmax(0,1.5fr) minmax(0,1fr) 32px!important;padding:4px 6px!important;gap:1px 5px!important;}
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .apt-grid-date,#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .apt-grid-time{display:block;white-space:nowrap;font-size:11px;line-height:1.25;}
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .therapist-report-mobile{margin-top:0!important;}
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .apt-grid-expand{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;width:32px!important;min-width:0!important;height:36px!important;color:var(--brand-primary,#3B6AB2)!important;}
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table tbody td:nth-child(4){font-size:11px!important;}
+}
