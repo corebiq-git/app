@@ -726,6 +726,71 @@ html body #view-dashboard .care-hero-add summary { background:rgba(255,255,255,.
     :is(.dashboard-activity-bar,.care-flat-report) {
       border-radius: var(--care-row-radius) !important;
     }
+    /* App-wide geometry contract. Legacy radius tokens also resolve to 8px
+       on screen; actual action buttons keep the pill radius above. */
+    :root {
+      --radius-button: var(--radius-card) !important;
+      --radius-input: var(--radius-card) !important;
+      --radius-sm: var(--radius-card) !important;
+      --radius-md: var(--radius-card) !important;
+      --radius-lg: var(--radius-card) !important;
+      --care-ui-radius: var(--radius-card) !important;
+      --care-surface-radius: var(--radius-card);
+      --care-field-radius: var(--radius-card);
+    }
+    :is(#app-container,.module-container) :is(
+      input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="hidden"],[type="button"],[type="submit"],[type="reset"]),
+      select,textarea,.form-input,.form-control,.care-ui-control,.input-search,
+      .care-mobile-search,.module-search-box
+    ) {
+      border-radius: var(--care-field-radius) !important;
+    }
+    :is(#app-container,.module-container) :is(
+      .card,.panel,.kpi,.badge,.chip,.form-section,.table-container,.table-wrapper,
+      .table-wrap,.report-metric,.report-detail,.users-permission-scroll,
+      .users-license-summary > div,.payroll-calculation > div,.payroll-preview-stats > div,
+      .payroll-net-line,.payroll-preview-total,.payroll-preview-net,.payroll-status,
+      #payroll-person-options,#payroll-attendance,.contacts-list,.contacts-tabs,
+      .care-workspace-grid > section,.care-mobile-tools,.care-mobile-popup,
+      :is(div,section,article,aside,details,span)[class$="-card"],
+      :is(div,section,article,aside,details,span)[class*="-card "],
+      :is(div,section,article,aside,details)[class$="-panel"],
+      :is(div,section,article,aside,details)[class*="-panel "],
+      :is(div,section,article,aside,details)[class$="-toolbar"],
+      :is(div,section,article,aside,details)[class*="-toolbar "],
+      :is(div,section,article,aside,details)[class$="-popup"],
+      :is(div,section,article,aside,details)[class*="-popup "],
+      :is(div,section,article,aside,details)[class$="-dialog"],
+      :is(div,section,article,aside,details)[class*="-dialog "],
+      .modal-content,.modal-container,.modal-card,.patient-modal-content
+    ):not(.care-flat-report,.dashboard-activity-bar) {
+      border-radius: var(--care-surface-radius) !important;
+    }
+    :is(dialog,.care-dialog,.care-list-form-dialog,.care-dialog-result) {
+      border-radius: var(--care-surface-radius) !important;
+    }
+    /* Navigation, tabs and icon-only utility actions are not primary actions.
+       Keep their existing dimensions, visibility and click handlers. */
+    :is(#app-container,.module-container) :is(
+      .nav-item,.bottom-nav-item,.bottom-nav-icon,.module-search-toggle,.notification-button,
+      .profile-button,.icon-action,.report-icon-btn,.patient-action-button,
+      .patient-refresh-button,.patient-modal-close,.patient-view-close,
+      .patient-row-menu > summary,.patient-date-filter > summary,
+      .contact-action,.contacts-tab,.cal-nav-btn,.voucher-tabs button,
+      .care-template-action,.care-mobile-clear,.txn-close-btn,
+      .contacts-title-icon,.patients-hero-icon,.contact-avatar,.patient-avatar,
+      .care-mobile-more,.attendance-expand,.apt-grid-expand,.dashboard-week-control,
+      .care-square-action,[role="tab"],[data-care-shape="square"]
+    ) {
+      border-radius: var(--care-tile-radius) !important;
+    }
+    /* Keep list actions flat and chart/progress/native control geometry intact. */
+    :is(#app-container,.module-container) :is(.dashboard-activity-bar,.care-flat-report,.care-list-footer) {
+      border-radius: var(--care-row-radius) !important;
+    }
+    :is(#app-container,.module-container) :is(button,[role="button"],a)[data-care-shape="pill"] {
+      border-radius: var(--care-action-radius) !important;
+    }
     #view-dashboard .dashboard-quick-tool-icon {
       width: var(--care-quick-icon-size) !important;
       height: var(--care-quick-icon-size) !important;
