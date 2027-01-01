@@ -1046,3 +1046,14 @@
 #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table :is(.therapist-report-patient,.therapist-report-mobile,.apt-grid-date)::before{width:14px;height:14px;top:0.2em;}
 #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .apt-grid-date,#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .apt-grid-time{white-space:normal!important;overflow-wrap:normal!important;}
 }
+
+/* Compact appointment details dialog */
+.apt-grid-detail{padding:16px!important;border-radius:8px!important;box-shadow:0 12px 40px #18233226;}
+.apt-grid-detail h3{font-size:19px!important;font-weight:600;margin:0 0 10px!important;}
+.apt-grid-detail-field{display:grid;grid-template-columns:minmax(0, 2fr) minmax(0,3fr);gap:10px;align-items:start;padding:10px 0!important;font-size:14px;line-height:1.4;}
+.apt-grid-detail-field small{font-size:13px;color:#526071;}
+.apt-grid-detail-field>div{text-align:right;min-width:0;overflow-wrap:anywhere;color:#111;}
+.apt-grid-detail-footer{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;margin-top:12px!important;}
+.apt-grid-detail-footer .actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:auto!important;margin:0!important;}
+.apt-grid-detail-footer button{width:auto!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:8px 12px!important;border:1px solid #dce3ed!important;border-radius:4px!important;background:#fff!important;color:#374151!important;box-shadow:none!important;}
+.apt-grid-detail-footer>button{margin-right:auto!important;}
