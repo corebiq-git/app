@@ -522,3 +522,9 @@
 #main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Notes"]{grid-column:1/-1;grid-row:3;}
 #main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Employee"] strong{line-height:1.2!important;}
 }
+
+/* Minimal saved attendance list: single separator, no boxed rows. */
+@media screen and (max-width:768px){
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id]{border:0!important;border-bottom:1px solid var(--care-outline-soft,#e3e5e7)!important;border-radius:0!important;box-shadow:none!important;margin:0 6px!important;background:transparent!important;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id]:last-child{border-bottom:0!important;}
+}
