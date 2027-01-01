@@ -145,18 +145,18 @@
   --tracking-label: 0.03em;
 
   /* Canonical semantic tokens; legacy names remain compatible. */
-  --brand-primary: #3B6AB2;
-  --brand-teal: #84ACB4;
-  --brand-green: #89AD6F;
-  --brand-lime: #A3D157;
-  --brand-primary-hover: #28538F;
-  --brand-primary-soft: #E7EFF8;
+  --brand-primary: #103628;
+  --brand-teal: #47866B;
+  --brand-green: #68877A;
+  --brand-lime: #A9C8B6;
+  --brand-primary-hover: #194B38;
+  --brand-primary-soft: #EDF5F0;
   --md3-primary: var(--brand-primary);
   --md3-on-primary: #fff;
   --md3-primary-container: var(--brand-primary-soft);
-  --md3-on-primary-container: #001b3f;
+  --md3-on-primary-container: #103628;
   --md3-surface: #fff;
-  --md3-surface-container: #f3f6fc;
+  --md3-surface-container: #F5F7F6;
   --md3-surface-container-low: #FFFFFF;
   --md3-on-surface: #1f1f1f;
   --md3-on-surface-variant: #444746;
@@ -171,7 +171,7 @@
   --care-outline: #e1e4e2;
   --care-outline-soft: #e2e8f0;
   --care-outline-focus: #91B9DF;
-  --care-blue-wash: #DCECF9;
+  --care-blue-wash: #E1EEE6;
   --care-canvas-soft: #FFFFFF;
   --care-surface-muted: #fafafa;
   --care-input-surface: #f4f7fc;
@@ -229,7 +229,7 @@
   --primary-light: var(--primary-soft) !important;
   --surface: var(--care-panel-surface) !important;
   --surface-soft: var(--care-canvas) !important;
-  --surface-container: #f0f4f9 !important;
+  --surface-container: #F5F7F6 !important;
   --bg: var(--surface-soft) !important;
   --text: var(--care-ink) !important;
   --text-main: var(--text) !important;
@@ -662,3 +662,13 @@ html body :is(.btn-primary,.button-primary):not(:disabled,[aria-disabled="true"]
 html body :is(.btn-outline,.btn-secondary,.button-outline,.button-secondary):not(:disabled,[aria-disabled="true"],.btn-danger,.btn-delete):hover { background: var(--care-action-soft) !important; }
 html body :is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):focus-visible { outline: 2px solid #47866b; outline-offset: 3px; }
 html body :is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):is(:disabled,[aria-disabled="true"]) { opacity: .55; cursor: not-allowed; }
+
+/* Core forest variant: separate action geometry from shared control geometry. */
+:root { --care-action-green: var(--brand-primary); --care-action-hover: var(--brand-primary-hover); --care-action-soft: var(--brand-primary-soft); }
+html body :is(.care-ui-button,.developer-action,.btn-tonal):not(.btn-danger,.btn-delete) { border-radius: var(--care-action-radius) !important; }
+html body .care-ui-button:not(.care-ui-button--outline,.btn-danger,.btn-delete) { background: var(--brand-primary); color: #fff; }
+html body .care-ui-button--outline { border-color: var(--brand-primary); color: var(--brand-primary); }
+html body #view-dashboard .care-dashboard-hero { background: linear-gradient(110deg,#09251c,#123d2d) !important; color:#fff; border-radius:var(--radius-card) !important; }
+html body #view-dashboard .care-dashboard-hero :is(h1,.care-hero-greeting,.care-hero-overview,.care-hero-date,.care-hero-date-item) { color:#fff !important; }
+html body #view-dashboard .care-dashboard-hero .care-hero-date-item :is(svg,.material-symbols-rounded) { color:#d1e0db !important; }
+html body #view-dashboard .care-hero-add summary { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:var(--care-action-radius); }
