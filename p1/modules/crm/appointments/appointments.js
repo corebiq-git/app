@@ -960,7 +960,9 @@ window.saveAppointment=async()=>{
       stage='patient ID reservation';
         const [generatedPatientId]=patientId
           ?[patientId]
-          :await reserveNextDocumentIds(db,'patients','PAT',1,window.currentUser?.role==='admin');
+          :branchBooking
+            ?[(await (await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js')).httpsCallable((await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js')).getFunctions(auth.app,'us-central1'),'reserveCarePatientId')({branch:payload.branch})).data.id]
+            :await reserveNextDocumentIds(db,'patients','PAT',1,window.currentUser?.role==='admin');
         const savedPatientId=patientId||generatedPatientId;
         stage=patientId?'existing patient update':'new patient registration';
         if(!patientId || profile.role==='admin' || patientRights.edit)await setDoc(doc(db,'patients',savedPatientId),{
