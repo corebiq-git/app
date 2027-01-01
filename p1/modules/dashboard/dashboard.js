@@ -671,7 +671,30 @@ window.renderLiveTable = function() {
 /* -------------------------------------------------------
    GLOBAL CLOCK
 ------------------------------------------------------- */
+function renderTodayHero(now = new Date()) {
+    const hero = document.querySelector('#view-dashboard .care-dashboard-hero');
+    if (!hero) return;
+    let panel = hero.querySelector('.care-today-panel');
+    if (!panel) {
+        panel = document.createElement('div');
+        panel.className = 'care-today-panel';
+        panel.innerHTML = '<div class="care-today-top"><div><time class="care-today-date"></time><div class="care-today-weekday"></div></div><button type="button" class="care-today-add" aria-label="New appointment"><span class="material-symbols-rounded" aria-hidden="true">calendar_add_on</span></button></div><div class="care-today-count"><span>Appointments completed</span><strong aria-live="polite">— / —</strong></div><progress class="care-today-progress" max="100" value="0" aria-label="Today appointment completion"></progress>';
+        panel.querySelector('button').addEventListener('click', event => window.openCareQuickAction('appointment', event.currentTarget));
+        hero.append(panel);
+        hero.classList.add('care-today-hero');
+    }
+    const key = window.getLocalDateString();
+    const date = panel.querySelector('time');
+    date.dateTime = key;
+    date.textContent = new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(now).replace(/ /g,' - ');
+    panel.querySelector('.care-today-weekday').textContent = new Intl.DateTimeFormat('en-IN',{weekday:'long'}).format(now);
+    const data = window.careTodayHeroCounts;
+    const valid = data && data.key === key && data.uid === auth.currentUser?.uid && data.profile === window.currentUser;
+    panel.querySelector('strong').textContent = valid ? data.completed + ' / ' + data.total : '— / —';
+    panel.querySelector('progress').value = valid && data.total ? 100 * data.completed / data.total : 0;
+}
 window.updateGlobalClock = function() {
+    renderTodayHero();
     const now = new Date();
     const dateElement = document.getElementById('dashboard-as-of-date');
     const timeElement = document.getElementById('dashboard-as-of-time');
@@ -1022,6 +1045,10 @@ window.fetchDashboardData = async function() {
         });
         const appointments = [...appointmentMap.values()];
         const completed = appointments.filter(item => String(item.status || '').toLowerCase() === 'completed').length;
+        if (selectedDate === window.getLocalDateString()) {
+            window.careTodayHeroCounts = { key:selectedDate, uid, profile, completed, total:appointments.length };
+            renderTodayHero();
+        }
         const attendanceByEmployee = new Map();
         attendanceSnapshot.docs.forEach(item => {
             const data = { ...item.data(), date: normalizeDateKey(item.data().date) || item.data().date };
