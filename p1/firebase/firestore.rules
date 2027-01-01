@@ -424,7 +424,7 @@ service cloud.firestore {
       // One rule per operation avoids evaluating duplicate admin/client paths.
       allow create: if !patientRecoveryActive()
         && ((isUserBranch(request.resource.data.branch)
-            && (modulePermission('view-patients','add') || (patientIntakePermission() && validAppointmentIntakePatient()))
+            && ((patientIntakePermission() && validAppointmentIntakePatient()) || modulePermission('view-patients','add'))
             && validRegisteredBranchId(request.resource.data))
           || isAdmin());
       allow update: if !patientRecoveryActive()
