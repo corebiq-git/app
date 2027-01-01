@@ -403,17 +403,29 @@ service cloud.firestore {
     }
 
     match /appointments/{document=**} {
-      allow get: if isAdmin()
-        || (resource == null && isBranchUser())
-        || (appointmentPermission('view') && isUserBranch(resource.data.branch));
-      allow list: if isAdmin() || (appointmentPermission('view') && isUserBranch(resource.data.branch));
-      allow create: if !patientRecoveryActive() && (isAdmin() || (appointmentPermission('add')
-        && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data)));
-      allow update: if !patientRecoveryActive() && (isAdmin() || (appointmentPermission('edit')
-        && isUserBranch(resource.data.branch) && isUserBranch(request.resource.data.branch)
-        && validRegisteredBranchId(request.resource.data)));
-      allow delete: if !patientRecoveryActive() && (isAdmin() ||
-        (appointmentPermission('delete') && isUserBranch(resource.data.branch)));
+      // One profile/permission evaluation per operation. Keep branch ownership,
+      // licence, registered branch and recovery checks intact.
+      function appointmentAccess(action, branch) {
+        let profile = getUserData();
+        let modules = profile.get('modulePermissions', {});
+        return signedIn()
+          && profile.get('authUid', '') == request.auth.uid
+          && (isSuperAdmin() || licenceIsActive())
+          && profile.get('role', 'user') == 'user'
+          && branch is string && profile.get('branch', null) == branch
+          && (modules.get('view-appointments', {}).get(action, false) == true
+            || modules.get('view-calender', {}).get(action, false) == true);
+      }
+      allow get: if isAdmin() || (resource == null && isBranchUser()) || appointmentAccess('view', resource.data.branch);
+      allow list: if isAdmin() || appointmentAccess('view', resource.data.branch);
+      allow create: if !patientRecoveryActive()
+        && (isAdmin() || (appointmentAccess('add', request.resource.data.branch)
+          && validRegisteredBranchId(request.resource.data)));
+      allow update: if !patientRecoveryActive()
+        && (isAdmin() || (appointmentAccess('edit', resource.data.branch)
+          && request.resource.data.branch == resource.data.branch
+          && validRegisteredBranchId(request.resource.data)));
+      allow delete: if !patientRecoveryActive() && (isAdmin() || appointmentAccess('delete', resource.data.branch));
     }
 
     match /patients/{document=**} {
