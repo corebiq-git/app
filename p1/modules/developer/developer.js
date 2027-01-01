@@ -34,6 +34,17 @@ function renderPairs(id, values) {
 
 function renderWorkspace(data) {
     workspace = data;
+    const accessPanel = byId('access-diagnostics');
+    if (accessPanel) {
+        const allowed = data.isSuperAdmin === true && window.currentUser?.role === 'admin';
+        accessPanel.hidden = !allowed;
+        byId('access-users').onclick = () => {
+            if (workspace?.isSuperAdmin === true && window.currentUser?.role === 'admin') {
+                window.switchView('view-users');
+            }
+        };
+    }
+
     byId('reconciliation').hidden = data.canAudit !== true || window.currentUser?.role !== 'admin';
     byId('system-audit').hidden = data.canAudit !== true;
     byId('approval-panel').hidden = data.isSuperAdmin !== true;
