@@ -464,14 +464,6 @@
 
 /* Bulk attendance: freeze employee name while other columns scroll. */
 @media screen {
-#bulkAttendanceModal .table-responsive{width:100%;max-width:100%;min-width:0;overflow:auto!important;padding-inline:0!important;isolation:isolate;overscroll-behavior-x:contain}
-#bulkAttendanceModal .saas-table{border-collapse:separate;border-spacing:0;min-width:500px;table-layout:fixed;width:100%}
-#bulkAttendanceModal .saas-table th:first-child,#bulkAttendanceModal .saas-table td:first-child:not([colspan]){position:sticky!important;left:0!important;z-index:3;width:150px;min-width:150px;max-width:150px;white-space:normal;overflow-wrap:anywhere;text-align:left;background:var(--surface,#fff);box-shadow:2px 0 3px rgba(0,0,0,.09)}
-#bulkAttendanceModal .saas-table th:first-child{z-index:4;background:var(--care-canvas-soft,#f5f6f8)}
-#bulkAttendanceModal .saas-table th:nth-child(2){width:110px}
-#bulkAttendanceModal .saas-table td select{width:100%;min-width:0;box-sizing:border-box}
-#bulkAttendanceModal .care-form-actions{position:sticky;bottom:0;z-index:6;background:var(--surface,#fff)}
-@media(max-width:768px){#bulkAttendanceModal .saas-table th:first-child,#bulkAttendanceModal .saas-table td:first-child:not([colspan]){width:120px;min-width:120px;max-width:120px;padding-inline:8px}}
 }
 
 #attendance-module .attendance-calendar{margin-bottom:12px}#attendance-module .summary-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:transparent;border:0;padding:0}#attendance-module .summary-card{min-width:0;align-items:flex-start;text-align:left;padding:12px}#attendance-module .summary-card span{text-transform:none}#attendance-module:not([data-mode="leave"]) #leave-requests-container,#attendance-module #attendanceLeaveAction{display:none!important}#attendance-module[data-mode="leave"] :is(.attendance-calendar,.attendance-view-toolbar,#daily-log-container,#monthlyReportContainer,.section-title){display:none!important} @media(max-width:768px){#attendance-module .summary-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -539,3 +531,31 @@
 .attendance-detail-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
 .attendance-detail-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid #dce3ed;border-radius:4px;background:#fff;color:#111;cursor:pointer;}
 .attendance-detail-actions .attendance-detail-edit{background:var(--brand-primary,#3B6AB2);color:#fff;}
+
+#attendance-module[data-mode="leave"] #bulkAttendanceModal{display:none!important}
+#bulkAttendanceModal{--green:#075740;scroll-margin-top:90px;width:100%;max-width:740px;margin:0 auto 18px;padding:10px;box-sizing:border-box;background:white;color:#15231e;border-radius:8px;font:15px/1.35 'Google Sans',Arial,sans-serif}
+#bulkAttendanceModal .ba-date,#bulkAttendanceModal .ba-tools,#baSummary{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#bulkAttendanceModal .ba-date{background:#e1f6eb;border-radius:8px;padding:7px 2px}
+#bulkAttendanceModal .ba-date div{min-width:0;flex:1}
+#bulkAttendanceModal .ba-date :is(input,select){display:block;width:100%;min-width:0;height:34px;border:none!important;background:transparent!important;padding:0 3px;text-align:center;text-align-last:center;font:600 16px Arial;color:#103c2d!important;opacity:1;-webkit-text-fill-color:#103c2d}
+#bulkAttendanceModal button{border:0;background:white;color:var(--green);font:600 14px Arial;padding:0;cursor:pointer;box-shadow:none;border-radius:99px;min-width:0;touch-action:manipulation}
+#bulkAttendanceModal .ba-date button{width:40px;height:44px;font-size:30px;background:transparent}
+#bulkAttendanceModal button:disabled{opacity:.48;cursor:default}
+#baSummary{padding:15px 0;font-size:clamp(12px,3.6vw,15px);font-weight:600}
+#baSummary span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:var(--green)}
+#baSummary span:nth-child(2):before{background:#d73336}
+#baSummary span:last-child:before{background:#eba119}
+#bulkAttendanceModal #baAll{border:1px solid var(--green);padding:0 12px;height:39px;font-size:13px}
+#bulkAttendanceModal table{width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:collapse;margin:10px 0 0}
+#bulkAttendanceModal :is(th,td){padding:7px 0!important;text-align:center;background:white;border:0;border-bottom:1px solid #e1e7e4;white-space:normal;overflow-wrap:anywhere;font-size:15px}
+#bulkAttendanceModal th{font-size:12px;text-transform:none;letter-spacing:0}
+#bulkAttendanceModal :is(th,td):first-child{text-align:left;width:43%}
+#bulkAttendanceModal td small{display:block;color:#63716a;font-size:13px}
+#bulkAttendanceModal td button{width:min(40px,96%);aspect-ratio:1;height:auto;border:1px solid #bdc9c4;color:#53625c;font-size:16px}
+#bulkAttendanceModal td button[aria-pressed=true]{background:var(--green)!important;color:white!important;border-color:transparent;opacity:1}
+#bulkAttendanceModal td button[data-mark=Leave][aria-pressed=true]{background:#cf3035!important}
+#bulkAttendanceModal td button[data-mark=Half-Day][aria-pressed=true]{background:#ffbc37!important;color:#392400!important}
+#bulkAttendanceModal .ba-save{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));background:white;padding:8px 0;z-index:3;color:var(--green);text-align:center;font-weight:600;font-size:14px}
+#bulkAttendanceModal #submitBulkAttendanceBtn{width:100%;height:46px;margin-top:6px;background:var(--green)!important;color:white!important;font-size:16px;border-radius:99px!important}
+#bulkAttendanceMessage:not(:empty){padding:10px 0;color:#694710}
+@media(min-width:769px){#bulkAttendanceModal .ba-save{bottom:0}}

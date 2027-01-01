@@ -19,18 +19,27 @@
             <button id="attendanceLeaveAction" data-care-action="add" class="btn-outline no-print" onclick="window.openLeaveModal()">
                 <span class="material-symbols-rounded" style="font-size: var(--font-lg);">event_busy</span> Request Leave
             </button>
-            <button class="btn-primary no-print" onclick="window.openAttModal()">
-                <span class="material-symbols-rounded" style="font-size: var(--font-lg);">how_to_reg</span> Mark Attendance
-            </button>
-            <button class="btn-outline no-print" onclick="window.openBulkAttendance()">
-                <span class="material-symbols-rounded" style="font-size: var(--font-lg);">checklist</span> Bulk Post Attendance
-            </button>
             <button id="repairAttendanceCounterBtn" type="button" class="btn-outline no-print" hidden onclick="window.repairAttendanceCounter()" title="Administrator only: initialize missing attendance record IDs">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex-shrink:0"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg> Repair Attendance IDs
             </button>
         </div>
     </div>
 
+    <section id="bulkAttendanceModal" class="no-print" aria-label="Mark attendance">
+      <div class="ba-date">
+        <button type="button" aria-label="Previous day" id="baPrev">‹</button>
+        <div><input id="bulkAttendanceDate" aria-label="Attendance date" type="date">
+        <select id="bulkAttendanceBranch" aria-label="Attendance branch"></select></div>
+        <button type="button" aria-label="Next day" id="baNext">›</button>
+      </div>
+      <div id="baSummary" aria-live="polite"></div>
+      <div class="ba-tools"><strong id="baCount"></strong><button type="button" id="baAll">Mark all present</button></div>
+      <div id="bulkAttendanceMessage" role="status"></div>
+      <table aria-label="Daily attendance"><thead><tr><th>Employee</th><th>Present</th><th>Leave</th><th>Half-day</th></tr></thead>
+      <tbody id="bulkAttendanceBody"></tbody></table>
+      <div class="ba-save"><span id="baProgress" aria-live="polite"></span>
+      <button type="button" id="submitBulkAttendanceBtn" onclick="window.submitBulkAttendance()">Save Attendance</button></div>
+    </section>
     <section class="dashboard-week-card attendance-calendar no-print"><div class="dashboard-week-header"><h3 class="dashboard-week-title"><span class="dashboard-week-title-copy">Calendar<span class="dashboard-week-range" id="attWeekLabel"></span></span></h3><div class="dashboard-week-days" id="attWeekDays"></div><div class="dashboard-week-controls"><button class="dashboard-week-control" onclick="window.shiftAttendanceWeek(-7)" aria-label="Previous week">‹</button><button class="dashboard-week-control" onclick="window.selectAttendanceDate(window.getLocalDateString(new Date()))">This week</button><button class="dashboard-week-control" onclick="window.shiftAttendanceWeek(7)" aria-label="Next week">›</button></div></div></section><div class="attendance-view-toolbar no-print" role="group" aria-label="View attendance by period">
         <span class="attendance-view-caption">View by</span>
         <div class="attendance-view-toggle">
@@ -236,37 +245,6 @@
     </div>
 
     <!-- MODAL: BULK ATTENDANCE -->
-    <div class="modal-overlay care-entry-modal" id="bulkAttendanceModal">
-        <div class="modal-container">
-            <div class="modal-header">
-                <h3>Bulk Post Attendance</h3>
-                <button class="modal-close" type="button" onclick="window.closeBulkAttendance()"><span class="material-symbols-rounded">close</span></button>
-            </div>
-            <div class="modal-body">
-                <div class="input-group three-cols">
-                    <div>
-                        <label class="form-label" for="bulkAttendanceDate">Attendance Date *</label>
-                        <input type="date" id="bulkAttendanceDate" class="form-input" required>
-                    </div>
-                    <div style="grid-column:span 2">
-                        <label class="form-label" for="bulkAttendanceBranch">Branch *</label>
-                        <select id="bulkAttendanceBranch" class="form-input" required></select>
-                    </div>
-                </div>
-                <div id="bulkAttendanceMessage" role="status" style="margin-bottom:10px;color:var(--text-muted);font-size:var(--font-sm);"></div>
-                <div class="table-responsive" style="max-height:50vh;overflow:auto;">
-                    <table class="saas-table" style="min-width:500px;">
-                        <thead><tr><th>Employee Name</th><th>Role</th><th>Attendance (P / L)</th></tr></thead>
-                        <tbody id="bulkAttendanceBody"><tr><td colspan="3" style="text-align:center;">Choose a date and branch.</td></tr></tbody>
-                    </table>
-                </div>
-                <div class="care-form-actions" style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
-                    <button type="button" class="btn-outline" onclick="window.closeBulkAttendance()">Cancel</button>
-                    <button type="button" class="btn-primary" id="submitBulkAttendanceBtn" onclick="window.submitBulkAttendance()">Submit Attendance</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- MODAL: LEAVE REQUEST -->
     <div class="modal-overlay care-entry-modal" id="leaveModal">

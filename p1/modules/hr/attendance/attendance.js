@@ -110,7 +110,15 @@ import { auth, db } from "../../../js/firebase-config.js";
         // Saving one day must not download an entire month or require a range index.
         // Query the ISO date and its two supported legacy representations, scoped
         // to the exact employee branch. The caller may still use month views for reports.
+        const activeDays=new Map();
         async function getAttendanceForDate(date, branch) {
+            const key=JSON.stringify([auth.currentUser?.uid,date,branch]);
+            if(activeDays.has(key))return activeDays.get(key);
+            const pending=readAttendanceDay(date,branch);
+            activeDays.set(key,pending);
+            try{return await pending;}finally{activeDays.delete(key);}
+        }
+        async function readAttendanceDay(date, branch) {
             const dateKey = normalizeDateKey(date);
             if (!dateKey || dateKey !== date || (!isAdmin && !branch)) throw new Error('Select a valid attendance date and registered branch.');
             const profile = window.currentUser;
@@ -172,13 +180,6 @@ import { auth, db } from "../../../js/firebase-config.js";
         window.formatDateToDDMMMYYYY = formatDisplayDate;
 
         // --- UI Modal Controls ---
-        window.openAttModal = async function() {
-            if (!document.getElementById('attDocId').value) {
-                try { await window.loadDropdowns(); } catch(e) { return alert('Unable to load staff and therapists: '+(e.code || e.message)); }
-                if (!allEmployees.length) return alert('No staff or therapists found in your accessible directory. Check HR records and branch assignment.');
-            }
-            document.getElementById('attModal').style.display = 'flex';
-        }
         window.closeAttModal = function() {
             document.getElementById('attModal').style.display = 'none';
             window.resetAttForm();
@@ -217,7 +218,7 @@ import { auth, db } from "../../../js/firebase-config.js";
           const days=document.getElementById('attWeekDays');days.replaceChildren();
           for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const key=window.getLocalDateString(d),btn=document.createElement('button');btn.type='button';btn.className='dashboard-week-day';btn.setAttribute('aria-pressed',String(key===selectedAttendanceDate));btn.setAttribute('aria-label',key);if(key===todayString)btn.classList.add('dashboard-week-day-today');for(const [cls,value] of [['name',d.toLocaleDateString('en-IN',{weekday:'short'})],['number',String(d.getDate()).padStart(2,'0')],['year',"'"+String(d.getFullYear()).slice(-2)]]){const span=document.createElement('span');span.className='dashboard-week-day-'+cls;span.textContent=value;btn.append(span);}if(isAttendanceSunday(key)){btn.disabled=true;btn.classList.add('attendance-sunday');btn.setAttribute('aria-label',key+' — Sunday holiday');btn.setAttribute('aria-pressed','false');btn.title='Sunday holiday';}else{btn.onclick=()=>window.selectAttendanceDate(key);}days.append(btn);}
         }
-        window.selectAttendanceDate=key=>{selectedAttendanceDate=key;renderAttendanceWeek();window.setAttendanceView('today');};
+        window.selectAttendanceDate=key=>chooseDay(key,clinic.value);
         window.shiftAttendanceWeek=offset=>{const d=new Date(selectedAttendanceDate+'T12:00:00');d.setDate(d.getDate()+offset);window.selectAttendanceDate(window.getLocalDateString(d));};
         renderAttendanceWeek();
         document.getElementById("attDate").value = todayString;
@@ -373,7 +374,9 @@ import { auth, db } from "../../../js/firebase-config.js";
                     leaveBranchSelect.innerHTML = bHtml;
                     filterBranchSelect.innerHTML = fHtml;
                     reportBranchSelect.innerHTML = fHtml;
+                    const current=bulkBranchSelect.value;
                     bulkBranchSelect.innerHTML = bHtml;
+                    bulkBranchSelect.value=current || (bulkBranchSelect.options.length===2?bulkBranchSelect.options[1].value:'');
                 }
 
                 allEmployees = [];
@@ -417,22 +420,58 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
         };
 
-        window.openBulkAttendance = async function() {
-            if (!canAccessAttendance) return alert('Your account does not have an assigned branch for attendance access.');
-            try { await window.loadDropdowns(); } catch (error) { return alert('Unable to load employee directory: ' + error.message); }
-            if (!allEmployees.length) return alert('No staff or therapists found in your accessible directory.');
-            const dateInput = document.getElementById('bulkAttendanceDate');
-            dateInput.value = todayString;
-            document.getElementById('bulkAttendanceBranch').value = isAdmin ? '' : currentUserBranch;
-            document.getElementById('bulkAttendanceMessage').textContent = 'Choose a date and branch. Previous dates are allowed.';
-            document.getElementById('bulkAttendanceModal').style.display = 'flex';
-            await window.renderBulkAttendance();
+        const ba = id => document.getElementById(id);
+        const panel=ba('bulkAttendanceModal'), day=ba('bulkAttendanceDate'), clinic=ba('bulkAttendanceBranch');
+        const options=['Present','Leave','Half-Day'];
+        let busy=false, loadedDay='', loadedBranch='';
+        const marks=()=>[...panel.querySelectorAll('.bulk-attendance-status')];
+        const dirty=()=>marks().some(m=>m.value!==m.dataset.original);
+        function syncMarks(){
+            const rows=marks(), count=rows.filter(m=>m.value).length;
+            ba('baSummary').innerHTML=options.map(status=>`<span>${rows.filter(m=>m.value===status).length} ${status}</span>`).join('');
+            ba('baCount').textContent=rows.length+' employees';
+            ba('baProgress').textContent=count+' of '+rows.length+' marked';
+            ba('baAll').disabled=busy||!rows.some(m=>!m.disabled && m.value!=='Present');
+            ba('submitBulkAttendanceBtn').disabled=busy||!dirty()||rows.some(m=>!m.disabled&&!m.value);
+            ba('baNext').disabled=busy||day.value>=todayString;
+            ba('baPrev').disabled=busy;
+            day.disabled=busy;clinic.disabled=busy||!isAdmin;
+            for(const m of rows)for(const btn of m.closest('tr').querySelectorAll('button')){
+                btn.disabled=busy||m.disabled;
+                btn.setAttribute('aria-pressed',String(m.value===btn.dataset.mark));
+            }
+        }
+        panel.addEventListener('click',event=>{
+            const btn=event.target.closest('[data-mark]');
+            if(!btn||busy||btn.disabled)return;
+            btn.closest('tr').querySelector('input').value=btn.dataset.mark;
+            syncMarks();
+        });
+        ba('baAll').onclick=()=>{
+            if(busy)return;
+            const editable=marks().filter(m=>!m.disabled);
+            if(editable.some(m=>m.value&&m.value!=='Present')&&!confirm('Replace leave and half-day marks with Present?'))return;
+            editable.forEach(m=>m.value='Present');syncMarks();
         };
-
-        window.closeBulkAttendance = function() {
-            bulkAttendanceLoadVersion++;
-            document.getElementById('bulkAttendanceModal').style.display = 'none';
+        day.max=todayString;
+        function chooseDay(date,branch){
+            if(busy||!date||date>todayString||(dirty()&&!confirm('Discard unsaved attendance changes?'))){
+                day.value=loadedDay;clinic.value=loadedBranch;return;
+            }
+            day.value=date;clinic.value=branch;
+            selectedAttendanceDate=date;renderAttendanceWeek();
+            window.renderBulkAttendance();
+            window.setAttendanceView('today');
+        }
+        for(const [id,delta] of [['baPrev',-1],['baNext',1]])ba(id).onclick=()=>{
+            const date=new Date(day.value+'T12:00:00');date.setDate(date.getDate()+delta);
+            chooseDay(window.getLocalDateString(date),clinic.value);
         };
+        window.openBulkAttendance = function(date=selectedAttendanceDate,branch=clinic.value){
+            if(date!==loadedDay||branch!==loadedBranch)chooseDay(date,branch);
+            panel.scrollIntoView({block:'start'});
+        };
+        window.openAttModal=()=>window.openBulkAttendance();
 
         window.renderBulkAttendance = async function() {
             const requestVersion = ++bulkAttendanceLoadVersion;
@@ -440,7 +479,8 @@ import { auth, db } from "../../../js/firebase-config.js";
             const branch = document.getElementById('bulkAttendanceBranch').value;
             const body = document.getElementById('bulkAttendanceBody');
             const message = document.getElementById('bulkAttendanceMessage');
-            body.innerHTML = '<tr><td colspan="3" style="text-align:center;">Loading attendance...</td></tr>';
+            loadedDay=date;loadedBranch=branch;body.replaceChildren();syncMarks();message.textContent='';
+            body.innerHTML = '<tr><td colspan="4" style="text-align:center;">Loading attendance...</td></tr>';
             if (!date || !branch) {
                 body.innerHTML = '<tr><td colspan="3" style="text-align:center;">Choose a date and branch.</td></tr>';
                 message.textContent = isAdmin && !branch ? 'Select a branch to show its staff and therapists.' : 'Select a date.';
@@ -448,7 +488,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
 
             const employees = allEmployees
-                .filter(employee => normalizeAttendanceBranch(employee.branch) === normalizeAttendanceBranch(branch))
+                .filter(employee => employee.branch === branch)
                 .sort((left, right) => left.name.localeCompare(right.name));
             if (!employees.length) {
                 body.innerHTML = '<tr><td colspan="3" style="text-align:center;">No staff or therapists are assigned to this branch in the directory.</td></tr>';
@@ -465,23 +505,18 @@ import { auth, db } from "../../../js/firebase-config.js";
                         existingByEmployee.set(attendanceEmployeeKey(record.data), record);
                     }
                 });
+                const locked=isAttendanceSunday(date)||date>todayString;
                 body.innerHTML = employees.map(employee => {
-                    const existing = existingByEmployee.get(`${employee.type}:${employee.id}`)?.data;
-                    const status = ['Present', 'Leave', 'Half-Day'].includes(existing?.status) ? existing.status : '';
-                    return `<tr>
-                        <td>${escapeAttendanceText(employee.name || '')}</td>
-                        <td>${escapeAttendanceText(employee.type)}</td>
-                        <td><select class="form-input bulk-attendance-status" data-employee-id="${escapeAttendanceText(employee.id)}" data-employee-type="${escapeAttendanceText(employee.type)}" aria-label="Attendance status for ${escapeAttendanceText(employee.name || '')}">
-                            <option value=""${status ? '' : ' selected'}>Select P / L / H</option>
-                            <option value="Present"${status === 'Present' ? ' selected' : ''}>P - Present</option>
-                            <option value="Leave"${status === 'Leave' ? ' selected' : ''}>L - Leave</option>
-                            <option value="Half-Day"${status === 'Half-Day' ? ' selected' : ''}>H - Half-Day</option>
-                        </select></td>
-                    </tr>`;
+                    const prior=existingByEmployee.get(`${employee.type}:${employee.id}`)?.data;
+                    const status=options.includes(prior?.status)?prior.status:'';
+                    const name=escapeAttendanceText(employee.name);
+                    const disabled=locked||!canWriteAttendance(prior?'edit':'add');
+                    return `<tr><td><strong>${name}</strong><small>${employee.type}</small>
+                        <input type="hidden" class="bulk-attendance-status" data-employee-id="${escapeAttendanceText(employee.id)}" data-employee-type="${employee.type}" data-original="${status}" value="${status}" ${disabled?'disabled':''}></td>
+                        ${options.map(value=>`<td><button type="button" data-mark="${value}" aria-label="${name} — ${value}">${value[0]}</button></td>`).join('')}</tr>`;
                 }).join('');
-                const staffCount = employees.filter(employee => employee.type === 'Staff').length;
-                const therapistCount = employees.filter(employee => employee.type === 'Therapist').length;
-                message.textContent = `${staffCount} staff and ${therapistCount} therapists listed for ${branch}. Only directory records assigned to this exact branch are included. Existing attendance marks are preselected.`;
+                message.textContent=locked?'Sunday is a weekly holiday. Attendance is read-only.':'';
+                syncMarks();
             } catch (error) {
                 if (requestVersion !== bulkAttendanceLoadVersion) return;
                 console.error('Unable to load attendance for bulk posting:', error);
@@ -492,7 +527,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         window.submitBulkAttendance = async function() {
             const button = document.getElementById('submitBulkAttendanceBtn');
-            if(button.disabled)return;
+            if(button.disabled||busy)return;
             const date = document.getElementById('bulkAttendanceDate').value;
             const branch = document.getElementById('bulkAttendanceBranch').value;
             let statuses = [...document.querySelectorAll('#bulkAttendanceBody .bulk-attendance-status')];
@@ -501,19 +536,18 @@ import { auth, db } from "../../../js/firebase-config.js";
             if(date>todayString)return alert('Future attendance cannot be posted.');
             if(!canAccessAttendance||(!isAdmin&&branch!==currentUserBranch))return alert('Branch access denied.');
             if (!statuses.length) return alert('No staff or therapists are available for this branch.');
-            let branchId;
-            try { branchId = await resolveRegisteredBranchId(branch); }
-            catch (error) { return alert(error.message); }
-            const missing = statuses.filter(select => !select.value);
+            if(date!==loadedDay||branch!==loadedBranch)return;
+            const missing = statuses.filter(select => !select.disabled && !select.value);
             if (missing.length) {
                 const firstMissing = missing[0].closest('tr')?.cells[0]?.textContent || 'an employee';
                 return alert(`Select P, L, or H for every employee. Missing: ${firstMissing}${missing.length > 1 ? ` and ${missing.length - 1} more` : ''}.`);
             }
 
-            button.disabled = true;
-            button.textContent = 'Submitting...';
+            busy=true;syncMarks();
+            button.textContent = 'Saving…';
             let savedCount = 0;
             try {
+                const branchId=await resolveRegisteredBranchId(branch);
                 const monthRecords = await getAttendanceForDate(date, branch);
                 const existingByEmployee = new Map();
                 monthRecords.forEach(record => {
@@ -524,7 +558,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                 // Recheck against the latest saved marks before requiring Edit.
                 statuses = statuses.filter(select => {
                     const prior = existingByEmployee.get(`${select.dataset.employeeType}:${select.dataset.employeeId}`);
-                    return !prior || prior.data.status !== select.value;
+                    if(select.disabled || select.dataset.original===select.value)return false;
+                    if(prior?.data.status===select.value)return false;
+                    if((prior?.data.status||'')!==select.dataset.original)throw Error('Attendance changed elsewhere. Reload before saving.');
+                    return true;
                 });
                 if (!statuses.length) return alert('All selected attendance marks are already saved.');
                 const newRecordCount = statuses.filter(select => {
@@ -576,23 +613,23 @@ import { auth, db } from "../../../js/firebase-config.js";
                     savedCount += Math.min(450, writes.length - offset);
                 }
                 invalidateAttendanceMonthCache();
-                window.closeBulkAttendance();
+                statuses.forEach(m=>{m.dataset.original=m.value;m.disabled=!canWriteAttendance('edit');});
                 try {
-                    await Promise.all([window.loadAttendanceLog(), window.generateMonthlyReport()]);
+                    await window.loadAttendanceLog();
                 } catch (refreshError) {
                     console.error('Bulk attendance was saved, but the attendance views could not be refreshed:', refreshError);
-                    alert(`Attendance was saved for ${savedCount} employees, but the views could not be refreshed. Reload the page to see the records.\nAttendance IDs:\n${writes.map(write => write.ref.id).join('\n')}`);
+                    alert(`Attendance was saved for ${savedCount} employees, but the views could not be refreshed. Reload the page to see the records.`);
                     return;
                 }
-                alert(`Attendance submitted for ${savedCount} employees on ${window.formatDateToDDMMMYYYY(date)}.\nAttendance IDs:\n${writes.map(write => write.ref.id).join('\n')}`);
+                alert(`Attendance saved for ${savedCount} on ${window.formatDateToDDMMMYYYY(date)}.`);
             } catch (error) {
                 console.error('Bulk attendance submit failed:', error);
                 alert(savedCount
                     ? `Attendance was submitted for ${savedCount} employees before an error occurred. ${attendanceSaveFailure(error)}`
                     : attendanceSaveFailure(error));
             } finally {
-                button.disabled = false;
-                button.textContent = 'Submit Attendance';
+                busy=false;syncMarks();
+                button.textContent = 'Save Attendance';
             }
         };
 
@@ -1276,35 +1313,8 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
 
             if(isAttendanceSunday(normalizeDateKey(data.date)))return alert('Sunday attendance is read-only.');
-            document.getElementById('attDocId').value = docId;
-            document.getElementById('attDate').value = normalizeDateKey(data.date) || data.date;
-            const employee = findAttendanceEmployee(data.empId, data.empType, data.branch, data.empName);
-            document.getElementById('attBranch').value = data.branch;
-            employeeType.value = data.empType || '';
-            renderAttendanceEmployees(employee?.id || data.empId, data.empType);
-            document.getElementById('attStatus').value = data.status;
-            document.getElementById('attNotes').value = data.notes || '';
-
-            document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: var(--font-lg);">update</span> Update Record';
-            window.openAttModal();
-        }
-
-        window.deleteAtt = async function(docId) {
-            const data = window.attDataCache[docId];
-            if (!data || !canManageAttendanceRecord(data)) {
-                return alert('You can only delete attendance for your assigned branch.');
-            }
-            if(isAttendanceSunday(normalizeDateKey(data.date)))return alert('Sunday attendance is read-only.');
-            if(await (window.careConfirm ?? window.confirm.bind(window))("Are you sure you want to delete this attendance record?")) {
-                try {
-                    await deleteDoc(doc(db, "daily_attendance", docId));
-                    invalidateAttendanceMonthCache();
-                    await Promise.all([window.loadAttendanceLog(), window.generateMonthlyReport()]);
-                } catch(e) {
-                    alert("Error deleting record.");
-                }
-            }
-        }
+            window.openBulkAttendance(normalizeDateKey(data.date),data.branch);
+        };
 
         window.resetAttForm = function() {
             document.getElementById('attendance-form').reset();
@@ -1350,14 +1360,16 @@ import { auth, db } from "../../../js/firebase-config.js";
                 window.loadAttendanceLog();
             }
         });
-        document.getElementById('bulkAttendanceDate').addEventListener('change', window.renderBulkAttendance);
-        document.getElementById('bulkAttendanceBranch').addEventListener('change', window.renderBulkAttendance);
+        document.getElementById('bulkAttendanceDate').addEventListener('change', ()=>chooseDay(day.value,clinic.value));
+        document.getElementById('bulkAttendanceBranch').addEventListener('change', ()=>chooseDay(day.value,clinic.value));
 
         // Leave requests are independent of staff directory initialization.
         Promise.resolve()
             .then(() => window.loadDropdowns())
             .then(() => {
                 document.getElementById('reportMonth').value = todayString.slice(0, 7);
+                day.value=selectedAttendanceDate;
+                window.renderBulkAttendance();
                 window.setAttendanceView('today');
                 // Only query today's attendance on startup. Month matrix loads on demand.
             })
@@ -1367,4 +1379,4 @@ import { auth, db } from "../../../js/firebase-config.js";
                     `<tr><td colspan="6" role="alert" style="text-align:center; padding:20px; color:var(--danger);">Attendance could not be loaded: ${escapeAttendanceText(error?.message || error?.code || 'Unknown error')}</td></tr>`;
             });
 
-window.setAttendanceWorkspaceMode=function(mode){const root=document.getElementById('attendance-module');if(!root)return;root.dataset.mode=mode;const header=root.closest('.view-section')?.querySelector('.care-module-card');if(header){const title=mode==='leave'?'Leave Requests':'Attendance';const heading=header.querySelector('h1 span:last-child');if(heading)heading.textContent=title;const path=header.querySelector('.care-module-path');if(path?.lastChild)path.lastChild.textContent=' / '+title;const add=header.querySelector('.care-module-add');if(add){add.onclick=()=>mode==='leave'?window.openLeaveModal():window.openAttModal();add.setAttribute('aria-label',mode==='leave'?'Request leave':'Mark attendance');}}if(mode==='leave')window.loadLeaveRequests();};
+window.setAttendanceWorkspaceMode=function(mode){const root=document.getElementById('attendance-module');if(!root)return;root.dataset.mode=mode;const header=root.closest('.view-section')?.querySelector('.care-module-card');if(header){const title=mode==='leave'?'Leave Requests':'Attendance';const heading=header.querySelector('h1 span:last-child');if(heading)heading.textContent=title;const path=header.querySelector('.care-module-path');if(path?.lastChild)path.lastChild.textContent=' / '+title;const add=header.querySelector('.care-module-add');if(add){add.onclick=()=>mode==='leave'?window.openLeaveModal():window.openBulkAttendance();add.setAttribute('aria-label',mode==='leave'?'Request leave':'Mark attendance');}}if(mode==='leave')window.loadLeaveRequests();};
