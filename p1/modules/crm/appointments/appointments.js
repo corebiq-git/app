@@ -993,6 +993,7 @@ window.saveAppointment=async()=>{
     payload.billingSyncStatus='pending';
     let appointmentId=id;
     if(id){
+      stage='appointment duplicate check';
       const existingQuery=query(
         collection(db,'appointments'),
         where('branch','==',payload.branch),
@@ -1005,6 +1006,7 @@ window.saveAppointment=async()=>{
       if(duplicateAppointments.docs.some(item=>item.id!==id&&String(item.data().status||'').toLowerCase()!=='cancelled')){
         throw new Error('An appointment already exists for this patient, therapist, branch, date, and time.');
       }
+      stage='appointment document update';
       await updateDoc(doc(db,'appointments',id),{...payload,id});
     }else{
       payload.createdAt=new Date();
