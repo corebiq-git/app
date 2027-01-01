@@ -523,3 +523,31 @@ test('server-stamped attendance creation cannot replace an existing same-branch 
  await assertSucceeds(updateDoc(ref,{status:'Leave',updatedAt:serverTimestamp()}));
  if((await getDoc(ref)).data().empId!=='original')throw Error('Overwrote original employee');
 });
+
+test('six branch editors can duplicate-check and update own appointments with registered branch IDs only',async()=>{
+ const names=['QA Clinic One','QA Clinic Two','QA Clinic Three','QA Clinic Four','QA Clinic Five','QA Home Care'];
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const db=ctx.firestore();
+   for(let i=0;i<names.length;i++){
+     const uid='apt-editor-'+i, branchId='BRN-'+String(101+i).padStart(4,'0'), name=names[i];
+     await setDoc(doc(db,'branches',branchId),{name});
+     await setDoc(doc(db,'users',uid+'@example.test'),{authUid:uid,role:'user',branch:name,branchId,modulePermissions:{'view-appointments':{view:true,add:true,edit:true}}});
+     await setDoc(doc(db,'appointments','QA-EDIT-'+i),{branch:name,branchId,date:'2027-01-02',time:'10:00',therapist:'Synthetic Therapist',mobile:'9876543210',patientId:'PAT-9000',masterId:'LDM-9000',fee:500,advance:0});
+   }
+ });
+ for(let i=0;i<names.length;i++){
+   const uid='apt-editor-'+i, branchId='BRN-'+String(101+i).padStart(4,'0'), name=names[i];
+   const db=env.authenticatedContext(uid,{email:uid+'@example.test'}).firestore();
+   const ref=doc(db,'appointments','QA-EDIT-'+i);
+   const other=(i+1)%names.length;
+   await assertSucceeds(getDoc(ref));
+   await assertSucceeds(getDocs(query(collection(db,'appointments'),where('branch','==',name),where('date','==','2027-01-02'),where('time','==','10:00'),where('therapist','==','Synthetic Therapist'),where('mobile','==','9876543210'))));
+   await assertSucceeds(updateDoc(ref,{branch:name,branchId,advance:100,billingSyncStatus:'pending',updatedAt:serverTimestamp()}));
+   await assertFails(updateDoc(ref,{branch:names[other],branchId:'BRN-'+String(101+other).padStart(4,'0')}));
+   await assertFails(updateDoc(ref,{branchId:'BRN-'+String(101+other).padStart(4,'0')}));
+   await assertFails(updateDoc(doc(db,'appointments','QA-EDIT-'+other),{advance:999}));
+ }
+ const viewer=env.authenticatedContext('appointment-viewer',{email:'appointment-viewer@example.test'}).firestore();
+ await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'appointments','QA-VIEW-ONLY'),{branch:'A',branchId:'BRN-0001'}));
+ await assertFails(updateDoc(doc(viewer,'appointments','QA-VIEW-ONLY'),{advance:100}));
+});
