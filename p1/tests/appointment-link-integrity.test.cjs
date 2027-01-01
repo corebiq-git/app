@@ -52,7 +52,7 @@ test('pending branch bookings cannot post unverified payments', () => {
 
 test('existing appointment edits verify branch and reuse patient links without patient writes', () => {
   const marker = save.indexOf('// An appointment payment/update is not a patient registration');
-  const createBranch = save.indexOf("    }else{\n    let pendingReason='';", marker);
+  const createBranch = save.indexOf("    }else{\n    stage='patient lookup';", marker);
   assert.ok(marker >= 0 && createBranch > marker, 'existing updates have an isolated branch');
   const edit = save.slice(marker, createBranch);
   assert.match(edit, /await getDoc\(doc\(db,'appointments',id\)\)/);
