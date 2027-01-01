@@ -418,20 +418,26 @@ service cloud.firestore {
 
     match /patients/{document=**} {
       allow read: if isAdmin();
-      allow create, update, delete: if isAdmin() && !patientRecoveryActive();
       allow get: if resource == null && (modulePermission('view-patients','add') || patientIntakePermission());
       allow read: if (modulePermission('view-patients','view') || patientIntakePermission())
         && isUserBranch(resource.data.branch);
+      // One rule per operation avoids evaluating duplicate admin/client paths.
       allow create: if !patientRecoveryActive()
-        && isUserBranch(request.resource.data.branch)
-        && validRegisteredBranchId(request.resource.data)
-        && (modulePermission('view-patients','add')
-          || (patientIntakePermission() && validAppointmentIntakePatient()));
-      allow update: if !patientRecoveryActive() && modulePermission('view-patients','edit')
-        && isUserBranch(resource.data.branch) && isUserBranch(request.resource.data.branch)
-        && validRegisteredBranchId(request.resource.data);
-      allow delete: if !patientRecoveryActive() && modulePermission('view-patients','delete')
-        && isUserBranch(resource.data.branch);
+        && (isAdmin()
+          || (isUserBranch(request.resource.data.branch)
+            && validRegisteredBranchId(request.resource.data)
+            && (modulePermission('view-patients','add')
+              || (validAppointmentIntakePatient() && patientIntakePermission()))));
+      allow update: if !patientRecoveryActive()
+        && (isAdmin()
+          || (modulePermission('view-patients','edit')
+            && isUserBranch(resource.data.branch)
+            && isUserBranch(request.resource.data.branch)
+            && validRegisteredBranchId(request.resource.data)));
+      allow delete: if !patientRecoveryActive()
+        && (isAdmin()
+          || (modulePermission('view-patients','delete')
+            && isUserBranch(resource.data.branch)));
     }
 
     match /patient_link_audits/{transactionId} {
