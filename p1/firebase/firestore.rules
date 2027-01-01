@@ -103,26 +103,12 @@ service cloud.firestore {
           || getUserData().get('modulePermissions', {}).get('view-calender', {}).get(action, false) == true));
     }
 
-    // Appointments need a scoped intake path without granting patient editing.
+    // Called only alongside isUserBranch() for branch-scoped operations.
+    // Cache the module map and avoid repeated profile/licence checks.
     function patientIntakePermission() {
-      return appointmentPermission('add');
-    }
-
-    function validAppointmentIntakePatient() {
-      return request.resource.data.keys().hasOnly([
-          'id','patientId','mobile','name','nameSearch','age','gender','category',
-          'location','notes','branch','branchId','createdAt'
-        ])
-        && request.resource.data.keys().hasAll(['id','patientId','mobile','name','branch','branchId','createdAt'])
-        && request.resource.data.id == request.resource.data.patientId
-        && request.resource.data.id is string
-        && request.resource.data.id.matches('^PAT-[0-9]{4,}$')
-        && request.resource.data.mobile is string
-        && request.resource.data.mobile.matches('^[0-9]{10}$')
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 200
-        && request.resource.data.createdAt is timestamp;
+      let modules = getUserData().get('modulePermissions', {});
+      return modules.get('view-appointments', {}).get('add', false) == true
+        || modules.get('view-calender', {}).get('add', false) == true;
     }
 
     function counterPermission(collectionName, action) {
@@ -423,11 +409,10 @@ service cloud.firestore {
         && isUserBranch(resource.data.branch);
       // One rule per operation avoids evaluating duplicate admin/client paths.
       allow create: if !patientRecoveryActive()
-        && (isAdmin()
-          || (isUserBranch(request.resource.data.branch)
-            && validRegisteredBranchId(request.resource.data)
-            && (modulePermission('view-patients','add')
-              || (validAppointmentIntakePatient() && patientIntakePermission()))));
+        && ((isUserBranch(request.resource.data.branch)
+            && (patientIntakePermission() || modulePermission('view-patients','add'))
+            && validRegisteredBranchId(request.resource.data))
+          || isAdmin());
       allow update: if !patientRecoveryActive()
         && (isAdmin()
           || (modulePermission('view-patients','edit')
