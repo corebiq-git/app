@@ -44,6 +44,23 @@
     cursor: pointer;
 }
 .dashboard-week-control .material-symbols-rounded { font-size:var(--font-lg); }
+/* Calendar chevrons are icon-only controls, not pill-shaped actions. */
+html body .dashboard-week-card .dashboard-week-controls > button.dashboard-week-control:is([aria-label="Previous week"], [aria-label="Next week"]) {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+html body .dashboard-week-card .dashboard-week-controls > button.dashboard-week-control:is([aria-label="Previous week"], [aria-label="Next week"]):is(:hover, :active) {
+    color: var(--brand-primary);
+    background: transparent !important;
+}
+
 .dashboard-week-days {
     grid-area: days;
     display: grid;
