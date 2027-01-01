@@ -525,6 +525,8 @@ service cloud.firestore {
           && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data));
       allow update: if isAdmin()
         || (modulePermission('view-attendance','edit')
+          // A create stamped with server time must never replace an existing mark.
+          && request.resource.data.get('createdAt', null) != request.time
           && isUserBranch(resource.data.branch)
           && request.resource.data.branch == resource.data.branch
           && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data));

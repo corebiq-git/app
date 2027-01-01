@@ -474,3 +474,12 @@ test('branch roster saves 38 marks across an inaccessible occupied ID, then edit
  if((await read()).size!==38||confirmed!==76)throw Error('Edit created duplicates');
  await assertFails(save([{data:{...rows[0].data,branch:'B',branchId:'BRN-0002'}}]));
 });
+
+test('server-stamped attendance creation cannot replace an existing same-branch mark',async()=>{
+ const db=attendanceWriter(), ref=doc(db,'daily_attendance','ATT-19000');
+ const payload={branch:'A',branchId:'BRN-0001',empId:'original',status:'Present',date:'2027-01-01'};
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'daily_attendance','ATT-19000'),payload));
+ await assertFails(setDoc(ref,{...payload,empId:'replacement',createdAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(ref,{status:'Leave',updatedAt:serverTimestamp()}));
+ if((await getDoc(ref)).data().empId!=='original')throw Error('Overwrote original employee');
+});
