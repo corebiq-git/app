@@ -453,3 +453,24 @@ test('single therapist attendance preserves legacy metadata and skips inaccessib
  await assertFails(create({...payload,branch:'B',branchId:'BRN-0002'}));
  if((await getDoc(counter)).data().lastIssued!==12002)throw Error('Failed write advanced the counter');
 });
+
+test('branch roster saves 38 marks across an inaccessible occupied ID, then edits without duplicate records',async()=>{
+ const {saveBranchRoster}=await import('../modules/hr/attendance/create-attendance.mjs');
+ const db=attendanceWriter(),api={doc,runTransaction,serverTimestamp};
+ const date='2027-01-08';
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const seed=ctx.firestore();
+   await setDoc(doc(seed,'id_counters','daily_attendance'),{lastIssued:15000,legacy:true});
+   await setDoc(doc(seed,'daily_attendance','ATT-15002'),{branch:'B',date});
+ });
+ const rows=Array.from({length:38},(_,i)=>({data:{date,branch:'A',branchId:'BRN-0001',empType:i%2?'Staff':'Therapist',empId:'QA-'+i,empName:'Example '+i,status:i===1?'Leave':i===2?'Half-Day':'Present',notes:''}}));
+ let confirmed=0;
+ const save=items=>saveBranchRoster(db,items,api,()=>{},group=>{confirmed+=group.length;});
+ await assertSucceeds(save(rows));
+ const read=()=>getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==',date)));
+ const saved=await read();
+ if(confirmed!==38||saved.size!==38||saved.docs.filter(d=>d.data().status==='Present').length!==36)throw Error('Wrong attendance totals');
+ await assertSucceeds(save(saved.docs.map(d=>({id:d.id,original:d.data().status,data:{...d.data(),status:'Present'}}))));
+ if((await read()).size!==38||confirmed!==76)throw Error('Edit created duplicates');
+ await assertFails(save([{data:{...rows[0].data,branch:'B',branchId:'BRN-0002'}}]));
+});

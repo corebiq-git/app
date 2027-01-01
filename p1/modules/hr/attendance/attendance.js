@@ -580,7 +580,8 @@ import { auth, db } from "../../../js/firebase-config.js";
 
             busy=true;syncMarks();
             button.textContent = 'Saving…';
-            let savedCount = 0;
+            let savedCount = 0, stage='checking existing attendance';
+            notify('');
             try {
 
                 const monthRecords = await getAttendanceForDate(date, branch);
@@ -610,12 +611,14 @@ import { auth, db } from "../../../js/firebase-config.js";
                 const editedRecordCount = statuses.length - newRecordCount;
                 if (newRecordCount && !canWriteAttendance('add')) throw new Error(attendanceWriteAccessMessage('add'));
                 if (editedRecordCount && !canWriteAttendance('edit')) throw new Error(attendanceWriteAccessMessage('edit'));
+                stage='verifying the registered branch';
                 const branchIds=new Map();
                 for(const name of new Set(statuses.map(m=>m.dataset.branch))){
                     if(!name || (branch && name!==branch) || (!isAdmin && name!==currentUserBranch))throw Error('Branch selection changed. Reopen attendance.');
                     branchIds.set(name,await resolveRegisteredBranchId(name));
                 }
-                const newRecordIds = newRecordCount
+                stage='reserving attendance IDs';
+                const newRecordIds = isAdmin && newRecordCount
                     ? await reserveNextDocumentIds(db, 'daily_attendance', 'ATT', newRecordCount, isAdmin)
                     : [];
                 let nextNewRecordId = 0;
@@ -628,9 +631,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                     if (!employee) throw new Error('The staff directory changed. Reload attendance and try again.');
                     const existingRecord = existingByEmployee.get(JSON.stringify([employee.branch,`${employee.type}:${employee.id}`]));
                     const existing = existingRecord?.data;
-                    const attendanceId = existingRecord?.id || newRecordIds[nextNewRecordId++];
+                    const attendanceId = existingRecord?.id || (isAdmin ? newRecordIds[nextNewRecordId++] : null);
                     return {
-                        ref: doc(db, 'daily_attendance', attendanceId),
+                        id:attendanceId, original:select.dataset.original, select,
+                        ref: attendanceId ? doc(db, 'daily_attendance', attendanceId) : null,
                         data: {
                             id: attendanceId,
                             date,
@@ -646,13 +650,25 @@ import { auth, db } from "../../../js/firebase-config.js";
                         }
                     };
                 });
-                for (let offset = 0; offset < writes.length; offset += 450) {
-                    const batch = writeBatch(db);
-                    writes.slice(offset, offset + 450).forEach(write => batch.set(write.ref, write.data, { merge: true }));
-                    await batch.commit();
-                    savedCount += Math.min(450, writes.length - offset);
+                function committed(group){
+                    savedCount+=group.length;
+                    group.forEach(({select})=>{select.dataset.original=select.value;select.disabled=!canWriteAttendance('edit');});
+                    invalidateAttendanceMonthCache();
+                    button.textContent='Saving '+savedCount+' / '+writes.length;
                 }
-                invalidateAttendanceMonthCache();
+                if(!isAdmin){
+                    const {saveBranchRoster}=await import('./create-attendance.mjs?v=bulk38');
+                    await saveBranchRoster(db,writes,{doc,runTransaction,serverTimestamp},value=>{stage=value;},committed);
+                }else{
+                    stage='saving administrator attendance';
+                    for(let offset=0;offset<writes.length;offset+=450){
+                        const group=writes.slice(offset,offset+450);
+                        const batch=writeBatch(db);
+                        group.forEach(write=>batch.set(write.ref,write.data,{merge:true}));
+                        await batch.commit();
+                        committed(group);
+                    }
+                }
                 showRoster(false);
                 statuses.forEach(m=>{m.dataset.original=m.value;m.disabled=!canWriteAttendance('edit');});
                 try {
@@ -665,9 +681,8 @@ import { auth, db } from "../../../js/firebase-config.js";
                 notify(`Attendance saved for ${savedCount} on ${window.formatDateToDDMMMYYYY(date)}.`);
             } catch (error) {
                 console.error('Bulk attendance submit failed:', error);
-                notify(savedCount
-                    ? `Attendance was submitted for ${savedCount} employees before an error occurred. ${attendanceSaveFailure(error)}`
-                    : attendanceSaveFailure(error));
+                const detail=error.code==='permission-denied' ? 'Firestore denied access while '+stage+'.' : attendanceSaveFailure(error);
+                notify(savedCount+' of '+statuses.length+' changes confirmed. '+detail+' Your remaining selections are still here.');
             } finally {
                 busy=false;syncMarks();
                 button.textContent = 'Save Attendance';
