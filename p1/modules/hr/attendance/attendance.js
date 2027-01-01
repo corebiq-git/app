@@ -719,6 +719,41 @@ import { auth, db } from "../../../js/firebase-config.js";
                             actions.appendChild(button);
                         }
                     }
+                    tr.querySelector('.attendance-expand').addEventListener('click', () => {
+                        const dialog = document.createElement('dialog');
+                        dialog.className = 'attendance-detail-dialog';
+                        const title = document.createElement('h3');
+                        title.textContent = 'Attendance details';
+                        dialog.append(title);
+                        const fields = [['Employee',data.empName],['Employee type',data.empType],['Date',formattedDate],['Branch',data.branch],['Status',data.status],['Notes',data.notes]];
+                        for (const [label,value] of fields) {
+                            const row = document.createElement('div');
+                            row.className = 'attendance-detail-field';
+                            const caption = document.createElement('small');
+                            caption.textContent = label;
+                            const content = document.createElement('div');
+                            content.textContent = value || '—';
+                            row.append(caption,content);
+                            dialog.append(row);
+                        }
+                        const footer = document.createElement('div');
+                        footer.className = 'attendance-detail-actions';
+                        const close = document.createElement('button');
+                        close.type = 'button'; close.textContent = 'Close';
+                        close.addEventListener('click', () => dialog.close());
+                        footer.append(close);
+                        if (canManageAttendanceRecord(data) && !isAttendanceSunday(normalizeDateKey(data.date))) {
+                            const edit = document.createElement('button');
+                            edit.type = 'button'; edit.className = 'attendance-detail-edit';
+                            edit.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">edit</span> Edit';
+                            edit.addEventListener('click', () => { dialog.close(); window.editAtt(docId); });
+                            footer.append(edit);
+                        }
+                        dialog.append(footer);
+                        dialog.addEventListener('close', () => dialog.remove(), {once:true});
+                        document.body.append(dialog);
+                        dialog.showModal();
+                    });
                     tableBody.appendChild(tr);
                 });
             } catch(e) {
@@ -1029,11 +1064,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                         <td data-label="Status"><span class="badge ${badgeClass}">${data.status}</span></td>
                         <td data-label="Notes"><span style="font-size: var(--font-sm); color: var(--text-muted);">${data.notes || '--'}</span></td>
                         <td class="no-print" data-label="Actions" style="text-align: right;">
-                                ${canManageAttendanceRecord(data) ? `
-                                <span class="material-symbols-rounded" style="color: var(--text-muted); cursor: pointer; font-size: var(--font-size-20px); margin-right: 8px;" title="Edit" onclick="window.editAtt('${docId}')">edit</span>
-                                <span class="material-symbols-rounded" style="color: var(--danger); cursor: pointer; font-size: var(--font-size-20px);" title="Delete" onclick="window.deleteAtt('${docId}')">delete</span>
-                                ` : '--'}
-                            </td>
+                                <button type="button" class="attendance-expand" aria-label="View attendance details" title="View details"><span class="material-symbols-rounded" aria-hidden="true">open_in_full</span></button>                            </td>
                         `;
                     tableBody.appendChild(tr);
                 });
