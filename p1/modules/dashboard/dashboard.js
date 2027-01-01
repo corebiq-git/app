@@ -678,8 +678,12 @@ function renderTodayHero(now = new Date()) {
     if (!panel) {
         panel = document.createElement('div');
         panel.className = 'care-today-panel';
-        panel.innerHTML = '<div class="care-today-top"><div><time class="care-today-date"></time><div class="care-today-weekday"></div></div><button type="button" class="care-today-add" aria-label="New appointment"><span class="material-symbols-rounded" aria-hidden="true">calendar_add_on</span></button></div><div class="care-today-count"><span>Appointments completed</span><strong aria-live="polite">— / —</strong></div><progress class="care-today-progress" max="100" value="0" aria-label="Today appointment completion"></progress>';
-        panel.querySelector('button').addEventListener('click', event => window.openCareQuickAction('appointment', event.currentTarget));
+        panel.innerHTML = '<div class="care-today-top"><div><time class="care-today-date"></time><div class="care-today-weekday"></div></div></div><div class="care-today-count"><span>Appointments completed</span><strong aria-live="polite">— / —</strong></div><div class="completion-line"><progress class="care-today-progress" max="100" value="0" aria-label="Today appointment completion"></progress><output class="completion-pct">—</output></div>';
+        const add=hero.querySelector('.care-hero-add');
+        if(add){
+            add.querySelector('summary').textContent='+ Add';
+            panel.querySelector('.care-today-top').append(add);
+        }
         hero.append(panel);
         hero.classList.add('care-today-hero');
     }
@@ -691,7 +695,11 @@ function renderTodayHero(now = new Date()) {
     const data = window.careTodayHeroCounts;
     const valid = data && data.key === key && data.uid === auth.currentUser?.uid && data.profile === window.currentUser;
     panel.querySelector('strong').textContent = valid ? data.completed + ' / ' + data.total : '— / —';
-    panel.querySelector('progress').value = valid && data.total ? 100 * data.completed / data.total : 0;
+    const percent=valid && data.total ? Math.min(100,100*data.completed/data.total) : 0;
+    panel.querySelector('progress').value=percent;
+    const label=valid ? percent.toLocaleString('en-IN',{maximumFractionDigits:1})+'%' : '—';
+    const output=panel.querySelector('.completion-pct');
+    if(output.textContent!==label)output.textContent=label;
 }
 window.updateGlobalClock = function() {
     renderTodayHero();
@@ -1070,7 +1078,7 @@ window.fetchDashboardData = async function() {
         attendanceByEmployee.forEach(item => {
             const status = String(item.status || '').toLowerCase();
             if (status === 'present') attendancePresent++;
-            else if (status === 'absent') attendanceAbsent++;
+            else if (status === 'absent' || status === 'leave') attendanceAbsent++;
             else if (status === 'half-day') attendanceHalfDay++;
         });
 

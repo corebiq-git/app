@@ -450,9 +450,26 @@ import { auth, db } from "../../../js/firebase-config.js";
         let busy=false, loadedDay='', loadedBranch='';
         const marks=()=>[...panel.querySelectorAll('.bulk-attendance-status')];
         const dirty=()=>marks().some(m=>m.value!==m.dataset.original);
+        function showRoster(open){
+            panel.classList.toggle('ba-editing',open);
+            ba('baToggle').setAttribute('aria-expanded',String(open));
+            ba('baToggle').textContent=open?'Summary':'+ Add';
+            requestAnimationFrame(fitAttendancePanel);
+        }
+        ba('baToggle').onclick=()=>showRoster(!panel.classList.contains('ba-editing'));
+        function showTotals(values){
+            const present=values.filter(x=>x==='Present').length;
+            const leave=values.filter(x=>x==='Leave').length;
+            const absent=values.filter(x=>x==='Absent').length+leave;
+            const half=values.filter(x=>x==='Half-Day').length;
+            ba('baSummary').innerHTML=[['Present',present],['Absent',absent],['Half-day',half]]
+                .map(([name,n])=>`<span><b>${n}</b>${name}</span>`).join('');
+            ba('baRecorded').textContent=(present+absent+half)+' marked'+(leave?' · Includes '+leave+' on leave':'')+(dirty()?' · Unsaved':'');
+        }
         function syncMarks(){
             const rows=marks(), count=rows.filter(m=>m.value).length;
-            ba('baSummary').innerHTML=options.map(status=>`<span>${rows.filter(m=>m.value===status).length} ${status}</span>`).join('');
+            if(clinic.value)showTotals(rows.map(m=>m.value));
+            ba('baToggle').disabled=busy;
             ba('baCount').textContent=rows.length+' employees';
             ba('baProgress').textContent=count+' of '+rows.length+' marked';
             ba('baAll').disabled=busy||!rows.some(m=>!m.disabled && m.value!=='Present');
@@ -493,6 +510,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         };
         window.openBulkAttendance = function(date=selectedAttendanceDate,branch=clinic.value){
             if(date!==loadedDay||branch!==loadedBranch)chooseDay(date,branch);
+            showRoster(true);
             panel.scrollIntoView({block:'start'});
         };
         window.openAttModal=()=>window.openBulkAttendance();
@@ -510,6 +528,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             body.innerHTML = '<tr><td colspan="4" style="text-align:center;">Loading attendance...</td></tr>';
             if (!date || !branch) {
                 body.innerHTML = '<tr><td colspan="3" style="text-align:center;">Choose a date and branch.</td></tr>';
+                if(!branch){ba('baSummary').replaceChildren();ba('baRecorded').textContent='All branches';}
                 message.textContent = isAdmin && !branch ? 'Select a branch to show its staff and therapists.' : 'Select a date.';
                 return;
             }
@@ -535,10 +554,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                 const locked=isAttendanceSunday(date)||date>todayString;
                 body.innerHTML = employees.map(employee => {
                     const prior=existingByEmployee.get(`${employee.type}:${employee.id}`)?.data;
-                    const status=options.includes(prior?.status)?prior.status:'';
+                    const status=[...options,'Absent'].includes(prior?.status)?prior.status:'';
                     const name=escapeAttendanceText(employee.name);
                     const disabled=locked||!canWriteAttendance(prior?'edit':'add');
-                    return `<tr><td><strong>${name}</strong><small>${employee.type}</small>
+                    return `<tr><td><strong>${name}</strong><small>${employee.type}${status==='Absent'?' · Absent':''}</small>
                         <input type="hidden" class="bulk-attendance-status" data-employee-id="${escapeAttendanceText(employee.id)}" data-employee-type="${employee.type}" data-original="${status}" value="${status}" ${disabled?'disabled':''}></td>
                         ${options.map(value=>`<td><button type="button" data-mark="${value}" aria-label="${name} — ${value}">${value[0]}</button></td>`).join('')}</tr>`;
                 }).join('');
@@ -640,6 +659,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     savedCount += Math.min(450, writes.length - offset);
                 }
                 invalidateAttendanceMonthCache();
+                showRoster(false);
                 statuses.forEach(m=>{m.dataset.original=m.value;m.disabled=!canWriteAttendance('edit');});
                 try {
                     await window.loadAttendanceLog();
@@ -1095,6 +1115,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                         ? (await Promise.all(weekMonths.map(getAttendanceMonth))).flat()
                         : monthValue ? await getAttendanceMonth(monthValue) : [];
                 if (requestVersion !== attendanceLogLoadVersion) return;
+                if(period==='today' && isAdmin && !clinic.value)showTotals(attList.map(r=>r.data.status));
                 tableBody.innerHTML = ''; 
                 window.attDataCache = {};
 

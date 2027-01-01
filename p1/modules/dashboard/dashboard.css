@@ -1238,3 +1238,12 @@ html body #view-dashboard .care-dashboard-hero.care-today-hero {display:block!im
 #view-dashboard .care-today-progress::-webkit-progress-bar{background:#68877a;border-radius:999px;}
 #view-dashboard .care-today-progress::-webkit-progress-value{background:#c9e8d4;border-radius:999px;}
 #view-dashboard .care-today-progress::-moz-progress-bar{background:#c9e8d4;border-radius:999px;}
+
+html body #view-dashboard .care-dashboard-hero.care-today-hero{overflow:visible!important;position:relative;z-index:3}
+#view-dashboard .care-today-top .care-hero-add{display:block!important;position:relative!important;flex:none}
+#view-dashboard .care-today-top .care-hero-add summary{display:flex!important;align-items:center;justify-content:center;background:white!important;color:#103628!important;border-radius:999px!important;font-size:15px!important;font-weight:600;min-height:42px;padding:0 16px;cursor:pointer;list-style:none}
+#view-dashboard .care-today-top .care-hero-options{position:absolute!important;top:calc(100% + 5px)!important;bottom:auto!important;right:0!important;left:auto!important;background:#fff!important;min-width:164px}
+#view-dashboard .care-today-panel .completion-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:-10px}
+#view-dashboard .completion-line .completion-pct{color:#fff!important;font-size:16px;font-weight:600;white-space:nowrap;line-height:1.4}
+#view-dashboard .completion-line progress{min-width:0;display:block}
+#view-dashboard .care-today-count{flex-wrap:wrap}
