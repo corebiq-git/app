@@ -635,3 +635,30 @@ html body #attendance-module th.attendance-month-sunday,
 html body #attendance-module th.attendance-month-sunday span,
 html body #calendar-module .weekday-grid .weekday:first-child,
 html body #calendar-module .day-grid .day-cell:nth-child(7n+1) .day-number { color: var(--care-sunday-text) !important; }
+
+/* Forest-green action buttons; keep field, card and dialog geometry independent. */
+:root {
+  --care-action-green: #103628;
+  --care-action-hover: #194b38;
+  --care-action-soft: #edf5f0;
+  --care-action-radius: 999px;
+}
+html body :is(button,a,[role="button"]):is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):not(.btn-danger,.btn-delete) {
+  border-radius: var(--care-action-radius) !important;
+}
+html body :is(button,a,[role="button"]):is(.btn-primary,.button-primary):not(.btn-danger,.btn-delete) {
+  background: var(--care-action-green) !important;
+  border-color: var(--care-action-green) !important;
+  color: #fff !important;
+}
+html body :is(button,a,[role="button"]):is(.btn-outline,.btn-secondary,.button-outline,.button-secondary):not(.btn-danger,.btn-delete) {
+  background: transparent !important;
+  border: 1px solid var(--care-action-green) !important;
+  color: var(--care-action-green) !important;
+}
+html body :is(.btn-primary,.button-primary):not(.btn-danger,.btn-delete) :is(svg,.lucide,.material-symbols-rounded,.material-symbols-outlined,.material-icons),
+html body :is(.btn-outline,.btn-secondary,.button-outline,.button-secondary):not(.btn-danger,.btn-delete) :is(svg,.lucide,.material-symbols-rounded,.material-symbols-outlined,.material-icons) { color: inherit !important; }
+html body :is(.btn-primary,.button-primary):not(:disabled,[aria-disabled="true"],.btn-danger,.btn-delete):hover { background: var(--care-action-hover) !important; }
+html body :is(.btn-outline,.btn-secondary,.button-outline,.button-secondary):not(:disabled,[aria-disabled="true"],.btn-danger,.btn-delete):hover { background: var(--care-action-soft) !important; }
+html body :is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):focus-visible { outline: 2px solid #47866b; outline-offset: 3px; }
+html body :is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):is(:disabled,[aria-disabled="true"]) { opacity: .55; cursor: not-allowed; }
