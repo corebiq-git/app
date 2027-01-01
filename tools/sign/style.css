@@ -444,3 +444,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:2px so
 .signature-page .toolbar button svg{stroke-width:1.8}
 .signature-page .cm-button--primary{background:var(--cm-ink);border-color:var(--cm-ink)}
 .signature-page #workspace{margin-top:0}
+
+/* Signature workspace: unobstructed bottom and header navigation. */
+.signature-page main{padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+.signature-page .sticky-brand{justify-content:space-between;gap:8px;}
+.signature-page .header-wordmark{min-width:0;max-width:calc(100% - 52px);}
+.signature-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border:1px solid var(--cm-border);border-radius:999px;background:#fff;color:var(--cm-ink);text-decoration:none;}
+.signature-back svg{width:20px;height:20px;stroke-width:1.8;}
+.signature-back:focus-visible{outline:2px solid var(--cm-primary);outline-offset:2px;}
