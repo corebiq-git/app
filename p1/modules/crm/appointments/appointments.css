@@ -1019,3 +1019,9 @@
 #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .apt-grid-expand{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;width:32px!important;min-width:0!important;height:36px!important;color:var(--brand-primary,#3B6AB2)!important;}
 #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table tbody td:nth-child(4){font-size:11px!important;}
 }
+
+@media screen and (max-width:768px){
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table tbody td:last-child button.apt-grid-expand{border:0!important;outline-offset:2px;box-shadow:none!important;background:transparent!important;border-radius:0!important;padding:0!important;color:#64748b!important;min-height:44px!important;height:44px!important;}
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table tbody td:last-child button.apt-grid-expand .material-symbols-rounded{font-size:18px!important;font-weight:300!important;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20!important;line-height:1!important;}
+#main-content #appointment-module[data-saved-view="grid"] .therapist-report-table tbody td:last-child button.apt-grid-expand:focus-visible{outline:2px solid var(--brand-primary,#3B6AB2)!important;}
+}
