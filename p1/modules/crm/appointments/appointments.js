@@ -702,7 +702,7 @@ function renderTherapistWiseReport(appointments){
               <td><span class="${previousDue.cls}">${esc(previousDue.text)}</span></td>
               <td><span class="badge payment-status ${payment.cls}">${esc(payment.text)}${payment.detail ? ` · ${esc(payment.detail)}` : ""}</span></td>
               <td><span class="badge ${statusClass}">${esc(status)}</span></td>
-              <td class="no-print">${actionHTML(id)}</td>
+              <td class="no-print">${actionHTML(id)}<button type="button" class="apt-grid-expand" aria-label="View appointment details"><span class="material-symbols-rounded" aria-hidden="true">open_in_full</span></button></td>
             </tr>`;
           }).join('')}</tbody>
         </table>
@@ -711,6 +711,24 @@ function renderTherapistWiseReport(appointments){
   `).join('');
   content.innerHTML=
     `<p class="therapist-report-meta">${appointments.length} appointments · ${new Set(groups.map(([therapist]) => therapist)).size} therapists</p>${reportGroups}`;
+  content.querySelectorAll('.apt-grid-expand').forEach(button=>button.addEventListener('click',()=>{
+    const cells=button.closest('tr').cells;
+    const dialog=document.createElement('dialog');
+    dialog.className='apt-grid-detail';
+    const heading=document.createElement('h3'); heading.textContent='Appointment details'; dialog.append(heading);
+    ['Patient','Date & time','Branch','Fee','Patient O/S due','Payment status','Appointment status'].forEach((label,index)=>{
+      const field=document.createElement('div'); field.className='apt-grid-detail-field';
+      const caption=document.createElement('small'); caption.textContent=label;
+      const value=document.createElement('div'); value.textContent=cells[index+1].innerText || cells[index+1].textContent;
+      field.append(caption,value); dialog.append(field);
+    });
+    const footer=document.createElement('div'); footer.className='apt-grid-detail-footer';
+    const close=document.createElement('button'); close.type='button'; close.textContent='Close'; close.onclick=()=>dialog.close(); footer.append(close);
+    const actions=cells[8].querySelector('.actions');
+    if(actions){const copy=actions.cloneNode(true); copy.addEventListener('click',()=>dialog.close(),true); footer.append(copy);}
+    dialog.append(footer); dialog.addEventListener('close',()=>dialog.remove(),{once:true}); document.body.append(dialog); dialog.showModal();
+  }));
+
 }
 // Mobile saved appointments use a compact record card while keeping selection and row actions.
 function renderMobileAppointmentList(appointments) {
