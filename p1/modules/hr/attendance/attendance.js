@@ -422,6 +422,16 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         const ba = id => document.getElementById(id);
         const panel=ba('bulkAttendanceModal'), day=ba('bulkAttendanceDate'), clinic=ba('bulkAttendanceBranch');
+        // Measure only on entry. Scrolling the outer page must not resize the list.
+        function fitAttendancePanel(){
+            if(!panel.isConnected || !panel.getClientRects().length)return;
+            const top=panel.getBoundingClientRect().top;
+            if(top<60 || top>innerHeight/2)return;
+            const nav=ba('bottomnav-container');
+            const bounds=[nav,...(nav?.children||[])].filter(Boolean).map(el=>el.getBoundingClientRect());
+            const inset=Math.max(0,...bounds.filter(r=>r.height>0 && r.top>innerHeight/2 && r.top<innerHeight).map(r=>innerHeight-r.top));
+            panel.style.setProperty('--attendance-chrome',Math.ceil(top+Math.max(76,inset)+8)+'px');
+        }
         const options=['Present','Leave','Half-Day'];
         let busy=false, loadedDay='', loadedBranch='';
         const marks=()=>[...panel.querySelectorAll('.bulk-attendance-status')];
@@ -479,7 +489,10 @@ import { auth, db } from "../../../js/firebase-config.js";
             const branch = document.getElementById('bulkAttendanceBranch').value;
             const body = document.getElementById('bulkAttendanceBody');
             const message = document.getElementById('bulkAttendanceMessage');
-            loadedDay=date;loadedBranch=branch;body.replaceChildren();syncMarks();message.textContent='';
+            loadedDay=date;loadedBranch=branch;body.replaceChildren();
+            panel.querySelector('.ba-roster').scrollTop=0;
+            requestAnimationFrame(fitAttendancePanel);
+            syncMarks();message.textContent='';
             body.innerHTML = '<tr><td colspan="4" style="text-align:center;">Loading attendance...</td></tr>';
             if (!date || !branch) {
                 body.innerHTML = '<tr><td colspan="3" style="text-align:center;">Choose a date and branch.</td></tr>';
@@ -1379,4 +1392,4 @@ import { auth, db } from "../../../js/firebase-config.js";
                     `<tr><td colspan="6" role="alert" style="text-align:center; padding:20px; color:var(--danger);">Attendance could not be loaded: ${escapeAttendanceText(error?.message || error?.code || 'Unknown error')}</td></tr>`;
             });
 
-window.setAttendanceWorkspaceMode=function(mode){const root=document.getElementById('attendance-module');if(!root)return;root.dataset.mode=mode;const header=root.closest('.view-section')?.querySelector('.care-module-card');if(header){const title=mode==='leave'?'Leave Requests':'Attendance';const heading=header.querySelector('h1 span:last-child');if(heading)heading.textContent=title;const path=header.querySelector('.care-module-path');if(path?.lastChild)path.lastChild.textContent=' / '+title;const add=header.querySelector('.care-module-add');if(add){add.onclick=()=>mode==='leave'?window.openLeaveModal():window.openBulkAttendance();add.setAttribute('aria-label',mode==='leave'?'Request leave':'Mark attendance');}}if(mode==='leave')window.loadLeaveRequests();};
+window.setAttendanceWorkspaceMode=function(mode){const root=document.getElementById('attendance-module');if(!root)return;root.dataset.mode=mode;const header=root.closest('.view-section')?.querySelector('.care-module-card');if(header){const title=mode==='leave'?'Leave Requests':'Attendance';const heading=header.querySelector('h1 span:last-child');if(heading)heading.textContent=title;const path=header.querySelector('.care-module-path');if(path?.lastChild)path.lastChild.textContent=' / '+title;const add=header.querySelector('.care-module-add');if(add){add.onclick=()=>mode==='leave'?window.openLeaveModal():window.openBulkAttendance();add.setAttribute('aria-label',mode==='leave'?'Request leave':'Mark attendance');}}if(mode==='leave')window.loadLeaveRequests();else requestAnimationFrame(fitAttendancePanel);};

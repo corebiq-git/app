@@ -583,3 +583,32 @@
 #attendance-module #bulkAttendanceModal #submitBulkAttendanceBtn:disabled{background:#dceee6!important;color:#385e4d!important;opacity:1!important;border:none!important}
 @media(max-width:360px){#attendance-module #bulkAttendanceModal{padding-inline:3px}#attendance-module #bulkAttendanceModal th{font-size:11px!important}}
 
+
+/* Reserve the navigation and the action row before sizing the employee list. */
+@media screen and (max-width: 768px) {
+  #view-attendance #attendance-module #bulkAttendanceModal {
+    display:flex; flex-direction:column;
+    max-height:calc(100vh - 294px);
+    max-height:max(316px, calc(100dvh - var(--attendance-chrome, 294px) - env(safe-area-inset-bottom, 0px)));
+    padding-block:4px;
+  }
+  #view-attendance #attendance-module[data-mode="leave"] #bulkAttendanceModal {display:none!important}
+  #bulkAttendanceModal > :not(.ba-roster){flex:none}
+  #view-attendance #attendance-module #bulkAttendanceModal .ba-roster {
+    flex:0 1 auto; min-height:96px; max-height:none;
+    scroll-snap-type:y proximity; margin-top:4px;
+  }
+  #view-attendance:has(#attendance-module:not([data-mode="leave"])) .care-module-card {min-height:0!important;height:auto!important;padding-block:10px!important;margin-bottom:8px!important}
+  #bulkAttendanceBody tr {scroll-snap-align:start}
+  #view-attendance #bulkAttendanceModal .ba-date {padding:2px}
+  #view-attendance #bulkAttendanceModal .ba-date :is(input,select){height:32px!important;min-height:32px!important}
+  #view-attendance #bulkAttendanceModal #baSummary {padding:9px 0}
+  #view-attendance #bulkAttendanceModal .ba-save {
+    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0 2px;
+  }
+  #view-attendance #bulkAttendanceModal #baProgress {font-size:13px;line-height:1.2;flex:1}
+  #view-attendance #bulkAttendanceModal #submitBulkAttendanceBtn {
+    width:58%!important;min-width:0!important;margin:0!important;
+    font-size:14px!important;padding:0 6px!important;height:44px!important;
+  }
+}
