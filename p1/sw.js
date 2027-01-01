@@ -1,6 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
 const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
-const CACHE = `${CACHE_PREFIX}v172-card-radius-8px`;
+const CACHE = `${CACHE_PREFIX}v173-compact-appointment-grid`;
 const CORE = [
     "./", "./index.html", "./login.html", "./js/pull-to-refresh.mjs",
     "./components/splash-screen.html", "./components/header.html", "./components/bottomnav.html", "./js/index.js", "./manifest.webmanifest",

@@ -41,3 +41,14 @@ test('8px cards are centralized independently of 4px buttons and fields',()=>{
  assert.match(week,/\.dashboard-week-card\s*\{[^}]*border-radius:\s*var\(--radius-card\)/);
  assert.ok(read('sw.js').includes('v172-card-radius-8px'));
 });
+
+test('saved appointment grid stays compact with non-wrapping horizontal actions',()=>{
+ const css=read('modules/crm/appointments/appointments.css');
+ const compact=css.slice(css.indexOf('/* Compact saved-appointment grid.'));
+ assert.ok(compact.includes('@media screen'));
+ assert.match(compact,/\[data-saved-view="grid"\] \.therapist-report-table \.actions\s*\{[^}]*flex-direction:row!important;[^}]*flex-wrap:nowrap!important;/);
+ assert.match(compact,/\.therapist-report-table \.actions \.act\s*\{[^}]*height:40px!important;/);
+ assert.match(compact,/\.therapist-report-table :is\(th,td\)\s*\{[^}]*padding:5px 8px!important;/);
+ assert.ok(compact.includes('min-width:104px'));
+ assert.ok(read('sw.js').includes('v173-compact-appointment-grid'));
+});

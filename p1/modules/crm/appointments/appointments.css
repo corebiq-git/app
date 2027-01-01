@@ -896,3 +896,90 @@
  #appointment-module .modal-body :is(.grid,.grid.three) {grid-template-columns:minmax(0,1fr);}
  #appointment-module[data-saved-view="form"] .apt-mobile-card-footer {padding-left:0;}
 }
+
+/* Compact saved-appointment grid. Keep action buttons side by side even
+   when shared mobile .actions rules permit wrapping. Screen only. */
+@media screen {
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-group {
+    margin:0 0 10px;
+    border-radius:var(--radius-card,8px);
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-group h3 {
+    padding:8px 12px;
+    min-height:0;
+    line-height:1.3!important;
+    font-size:14px!important;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table :is(th,td) {
+    height:auto!important;
+    min-height:0!important;
+    padding:5px 8px!important;
+    vertical-align:middle!important;
+    line-height:1.25!important;
+    white-space:nowrap;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table th {
+    font-size:11px!important;
+    font-weight:600;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table td {
+    font-size:12px!important;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table tbody tr {
+    height:auto!important;
+    min-height:0!important;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .therapist-report-patient {
+    font-size:13px!important;
+    line-height:1.25;
+    font-weight:600;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .therapist-report-mobile {
+    margin-top:2px;
+    font-size:11px!important;
+    line-height:1.25;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .apt-checkbox {
+    width:16px!important;
+    height:16px!important;
+    min-height:0!important;
+    margin:0;
+    vertical-align:middle;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table :is(th,td):last-child {
+    width:104px;
+    min-width:104px;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .actions {
+    display:inline-flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center;
+    justify-content:flex-start;
+    width:max-content!important;
+    min-width:max-content;
+    max-width:none;
+    gap:4px!important;
+    margin:0!important;
+    padding:0!important;
+    white-space:nowrap;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .actions .act {
+    display:inline-flex!important;
+    flex:0 0 40px!important;
+    width:40px!important;
+    min-width:40px!important;
+    height:40px!important;
+    min-height:40px!important;
+    max-width:none!important;
+    padding:0!important;
+    margin:0!important;
+    align-items:center;
+    justify-content:center;
+  }
+  #main-content #appointment-module[data-saved-view="grid"] .therapist-report-table .actions .act :is(svg,.material-symbols-rounded) {
+    width:18px!important;
+    height:18px!important;
+    font-size:18px!important;
+  }
+}
