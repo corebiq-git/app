@@ -120,15 +120,19 @@ jobs:
                       "Content-Type": "application/json"
                   }
               )
-              with urllib.request.urlopen(request, timeout=45) as response:
-                  return json.load(response)
+              try:
+                  with urllib.request.urlopen(request, timeout=45) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as error:
+                  print(f"Firestore index API {method}: HTTP {error.code}: {error.read().decode(errors='replace')}")
+                  raise
 
           for group in ("staff", "therapists"):
               endpoint = base + "/" + group + "/indexes"
               indexes = []
               page_token = ""
               while True:
-                  args = {"pageSize": "100"}
+                  args = {"pageSize": "20"}
                   if page_token:
                       args["pageToken"] = page_token
                   result = firestore_request("GET", endpoint + "?" + urllib.parse.urlencode(args))
