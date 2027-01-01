@@ -696,7 +696,7 @@ function renderTherapistWiseReport(appointments){
             return `<tr>
               <td class="no-print"><input type="checkbox" class="apt-checkbox" value="${esc(id)}" aria-label="Select appointment for ${esc(item.name||'Unnamed patient')}" onchange="window.updateSelectionBar()"></td>
               <td><span class="therapist-report-patient">${esc(item.name||'Unnamed patient')}</span><span class="therapist-report-mobile">${esc(item.mobile||'')}</span></td>
-              <td>${esc(attendanceDayInitial(item.date))} · ${esc(window.formatIndianDate(item.date))} · ${esc(formatTime12Hour(item.time))}</td>
+              <td><span class="apt-grid-date">${esc(window.formatIndianDate(item.date))}</span> <span class="apt-grid-time">${esc(formatTime12Hour(item.time))}</span></td>
               <td>${esc(item.branch||'—')}</td>
               <td>₹${money(item.fee)}</td>
               <td><span class="${previousDue.cls}">${esc(previousDue.text)}</span></td>
