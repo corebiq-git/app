@@ -907,6 +907,7 @@ window.saveAppointment=async()=>{
     // the standalone Patients module. Never infer patient edit/delete rights.
     const canMatchPatient=Boolean(patientRights.view || appointmentIntake);
     const canRegisterPatient=Boolean(patientRights.add || appointmentIntake);
+    let pendingReason='';
     // An appointment payment/update is not a patient registration or an implicit
     // patient edit. Verify the existing, branch-scoped appointment and reuse
     // its established patient and ledger links without writing the patient.
@@ -938,7 +939,6 @@ window.saveAppointment=async()=>{
       if(!payload.masterId)
         throw Error('Patient ledger link is missing. Reconcile this appointment before posting payment.');
     }else{
-    let pendingReason='';
     stage='patient lookup';
     if(branchBooking && !canMatchPatient){
       pendingReason='patient matching';
