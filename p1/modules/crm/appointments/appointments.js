@@ -899,9 +899,17 @@ window.saveAppointment=async()=>{
     const branchBooking=!id && profile?.role==='user';
     if(profile?.role!=='admin' && profile?.branch!==payload.branch)throw Error('Select your assigned branch.');
     const patientRights=profile?.modulePermissions?.['view-patients'] || {};
+    const appointmentIntake=branchBooking && Boolean(
+      profile?.modulePermissions?.['view-appointments']?.add ||
+      profile?.modulePermissions?.['view-calender']?.add
+    );
+    // Firestore permits scoped intake through Appointment Add, independently of
+    // the standalone Patients module. Never infer patient edit/delete rights.
+    const canMatchPatient=Boolean(patientRights.view || appointmentIntake);
+    const canRegisterPatient=Boolean(patientRights.add || appointmentIntake);
     let pendingReason='';
     stage='patient lookup';
-    if(branchBooking && !patientRights.view){
+    if(branchBooking && !canMatchPatient){
       pendingReason='patient matching';
     }else{
       const selectedPatientId=document.getElementById('aptPatientSearch').dataset.patientId;
@@ -915,7 +923,7 @@ window.saveAppointment=async()=>{
         const patientQuery=query(collection(db,'patients'),where('mobile','==',payload.mobile),where('branch','==',payload.branch),limit(1));
         patientId=(await getDocs(patientQuery)).docs[0]?.id;
       }
-      if(branchBooking && !patientId && !patientRights.add){
+      if(branchBooking && !patientId && !canRegisterPatient){
         pendingReason='patient registration';
       }else{
       stage='patient registration';
