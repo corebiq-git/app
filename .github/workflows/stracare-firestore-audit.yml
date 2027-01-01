@@ -90,3 +90,77 @@ jobs:
         if: steps.revision.outputs.current == 'true'
         working-directory: p1
         run: npx --yes firebase-tools@14 deploy --only firestore:rules --project cmp0001-stracare --non-interactive
+      - name: Install Google Cloud CLI for targeted index creation
+        if: steps.revision.outputs.current == 'true'
+        uses: google-github-actions/setup-gcloud@v2
+      - name: Ensure branch-scoped contacts indexes exist (additive, no deletion)
+        if: steps.revision.outputs.current == 'true'
+        run: |
+          python3 <<'PY'
+          import json
+          import subprocess
+          import urllib.request
+          import urllib.parse
+          import urllib.error
+
+          access_token = subprocess.check_output(
+              ["gcloud", "auth", "print-access-token"], text=True
+          ).strip()
+          base = "https://firestore.googleapis.com/v1/projects/cmp0001-stracare/databases/cmdb-p0001-stracare/collectionGroups"
+          target_fields = [
+              {"fieldPath": "branch", "order": "ASCENDING"},
+              {"fieldPath": "__name__", "order": "DESCENDING"},
+          ]
+
+          def firestore_request(method, url, payload=None):
+              request = urllib.request.Request(
+                  url, data=json.dumps(payload).encode() if payload is not None else None,
+                  method=method, headers={
+                      "Authorization": "Bearer " + access_token,
+                      "Content-Type": "application/json"
+                  }
+              )
+              with urllib.request.urlopen(request, timeout=45) as response:
+                  return json.load(response)
+
+          for group in ("staff", "therapists"):
+              endpoint = base + "/" + group + "/indexes"
+              indexes = []
+              page_token = ""
+              while True:
+                  args = {"pageSize": "100"}
+                  if page_token:
+                      args["pageToken"] = page_token
+                  result = firestore_request("GET", endpoint + "?" + urllib.parse.urlencode(args))
+                  indexes.extend(result.get("indexes", []))
+                  page_token = result.get("nextPageToken", "")
+                  if not page_token:
+                      break
+
+              existing = next((
+                  i for i in indexes
+                  if i.get("queryScope") == "COLLECTION"
+                  and [
+                      {"fieldPath": f.get("fieldPath"), "order": f.get("order")}
+                      for f in i.get("fields", [])
+                  ] == target_fields
+              ), None)
+
+              if existing:
+                  state = existing.get("state", "UNKNOWN")
+                  print(f"{group}: existing index ({state})")
+                  if state == "ERROR":
+                      raise RuntimeError(f"{group} contact index is in ERROR state")
+                  continue
+
+              try:
+                  operation = firestore_request("POST", endpoint, {
+                      "queryScope": "COLLECTION", "fields": target_fields
+                  })
+                  print(f"{group}: index creation requested; operation {operation.get('name', 'accepted')}")
+              except urllib.error.HTTPError as error:
+                  if error.code == 409:
+                      print(f"{group}: index already exists (concurrent creation)")
+                  else:
+                      raise
+          PY
