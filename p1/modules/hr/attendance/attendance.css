@@ -528,3 +528,14 @@
 #main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id]{border:0!important;border-bottom:1px solid var(--care-outline-soft,#e3e5e7)!important;border-radius:0!important;box-shadow:none!important;margin:0 6px!important;background:transparent!important;}
 #main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id]:last-child{border-bottom:0!important;}
 }
+
+/* Saved attendance details */
+.attendance-expand{display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--brand-primary,#3B6AB2);cursor:pointer;min-width:36px;min-height:36px;}
+.attendance-detail-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid #e3e5e7;border-radius:8px;background:#fff;color:#111;box-shadow:0 12px 40px #0002;}
+.attendance-detail-dialog::backdrop{background:#18233266;}
+.attendance-detail-dialog h3{margin:0 0 12px;font-size:20px;color:#111;}
+.attendance-detail-field{padding:9px 0;border-bottom:1px solid #e9ecef;overflow-wrap:anywhere;}
+.attendance-detail-field small{display:block;color:#64748b;margin-bottom:3px;}
+.attendance-detail-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.attendance-detail-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid #dce3ed;border-radius:4px;background:#fff;color:#111;cursor:pointer;}
+.attendance-detail-actions .attendance-detail-edit{background:var(--brand-primary,#3B6AB2);color:#fff;}
