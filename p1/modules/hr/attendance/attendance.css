@@ -510,3 +510,15 @@
 #attendance-module .attendance-month-weekday,#attendance-module .attendance-month-date { display:block; line-height:1.35; }
 #attendance-module th.attendance-month-sunday { background:#EDF5E6 !important; color:#B3261E !important; }
 #attendance-module th.attendance-month-sunday span { color:#B3261E !important; }
+
+/* Compact saved form rows: keep actions beside status, not on a separate line. */
+@media screen and (max-width:768px){
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;grid-auto-rows:auto!important;align-items:center!important;align-content:start!important;height:auto!important;min-height:0!important;padding:6px 8px!important;gap:2px 6px!important;margin-bottom:4px!important;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label]{height:auto!important;min-height:0!important;margin:0!important;padding-top:1px!important;padding-bottom:1px!important;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Date"]{grid-column:2/4;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Status"]{grid-column:2;grid-row:2;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Actions"]{grid-column:3;grid-row:2;gap:2px!important;width:auto!important;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Actions"] button{min-height:36px!important;height:36px!important;min-width:32px!important;width:32px!important;padding:4px!important;margin:0!important;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Notes"]{grid-column:1/-1;grid-row:3;}
+#main-content #attendance-module #attendanceTable #attTableBody tr[data-record-id] td[data-label="Employee"] strong{line-height:1.2!important;}
+}
