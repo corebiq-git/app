@@ -526,7 +526,7 @@
 .attendance-detail-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid #e3e5e7;border-radius:8px;background:#fff;color:#111;box-shadow:0 12px 40px #0002;}
 .attendance-detail-dialog::backdrop{background:#18233266;}
 .attendance-detail-dialog h3{margin:0 0 12px;font-size:20px;color:#111;}
-.attendance-detail-field{padding:9px 0;border-bottom:1px solid #e9ecef;overflow-wrap:anywhere;}
+.attendance-detail-field{padding:6px 0;border-bottom:1px solid #e9ecef;overflow-wrap:anywhere;}
 .attendance-detail-field small{display:block;color:#64748b;margin-bottom:3px;}
 .attendance-detail-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
 .attendance-detail-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid #dce3ed;border-radius:4px;background:#fff;color:#111;cursor:pointer;}
@@ -584,27 +584,26 @@
 @media(max-width:360px){#attendance-module #bulkAttendanceModal{padding-inline:3px}#attendance-module #bulkAttendanceModal th{font-size:11px!important}}
 
 
-/* Reserve the navigation and the action row before sizing the employee list. */
+/* The entire mobile roster uses the page scroll, including long branches. */
 @media screen and (max-width: 768px) {
   #view-attendance #attendance-module #bulkAttendanceModal {
-    display:flex; flex-direction:column;
-    max-height:calc(100vh - 294px);
-    max-height:max(316px, calc(100dvh - var(--attendance-chrome, 294px) - env(safe-area-inset-bottom, 0px)));
-    padding-block:4px;
+    max-height:none!important;height:auto!important;overflow:visible!important;padding-block:2px;
   }
-  #view-attendance #attendance-module[data-mode="leave"] #bulkAttendanceModal {display:none!important}
-  #bulkAttendanceModal > :not(.ba-roster){flex:none}
   #view-attendance #attendance-module #bulkAttendanceModal .ba-roster {
-    flex:0 1 auto; min-height:96px; max-height:none;
-    scroll-snap-type:y proximity; margin-top:4px;
+    height:auto!important;max-height:none!important;overflow:visible!important;margin-top:2px;
   }
-  #view-attendance:has(#attendance-module:not([data-mode="leave"])) .care-module-card {min-height:0!important;height:auto!important;padding-block:10px!important;margin-bottom:8px!important}
-  #bulkAttendanceBody tr {scroll-snap-align:start}
+  #view-attendance #attendance-module #bulkAttendanceModal .ba-roster th {position:static!important;padding-block:6px!important}
+  #view-attendance #attendance-module #bulkAttendanceModal .ba-roster td {padding-block:3px!important;line-height:1.2}
+  #view-attendance #bulkAttendanceModal .ba-roster tr {scroll-margin-block:80px 145px}
+  #view-attendance:has(#attendance-module:not([data-mode="leave"])) .care-module-card {min-height:0!important;height:auto!important;padding-block:7px!important;margin-bottom:4px!important}
+
   #view-attendance #bulkAttendanceModal .ba-date {padding:2px}
   #view-attendance #bulkAttendanceModal .ba-date :is(input,select){height:32px!important;min-height:32px!important}
   #view-attendance #bulkAttendanceModal #baSummary {padding:9px 0}
   #view-attendance #bulkAttendanceModal .ba-save {
-    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0 2px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;
+    position:sticky!important;bottom:var(--ba-nav-overlap,76px)!important;z-index:5;
+    background:#fff!important;box-shadow:0 -3px 8px #172d2410;
   }
   #view-attendance #bulkAttendanceModal #baProgress {font-size:13px;line-height:1.2;flex:1}
   #view-attendance #bulkAttendanceModal #submitBulkAttendanceBtn {

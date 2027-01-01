@@ -422,15 +422,29 @@ import { auth, db } from "../../../js/firebase-config.js";
 
         const ba = id => document.getElementById(id);
         const panel=ba('bulkAttendanceModal'), day=ba('bulkAttendanceDate'), clinic=ba('bulkAttendanceBranch');
-        // Measure only on entry. Scrolling the outer page must not resize the list.
+        // Sticky offsets are relative to the scroll container. Some shells
+        // already stop that container at the top of the navigation bar.
         function fitAttendancePanel(){
             if(!panel.isConnected || !panel.getClientRects().length)return;
-            const top=panel.getBoundingClientRect().top;
-            if(top<60 || top>innerHeight/2)return;
+            let port=panel.parentElement;
+            while(port && port!==document.body && !/^(auto|scroll|hidden)$/.test(getComputedStyle(port).overflowY))
+                port=port.parentElement;
+            const bottom=port && port!==document.body ? Math.min(innerHeight,port.getBoundingClientRect().bottom) : innerHeight;
             const nav=ba('bottomnav-container');
             const bounds=[nav,...(nav?.children||[])].filter(Boolean).map(el=>el.getBoundingClientRect());
-            const inset=Math.max(0,...bounds.filter(r=>r.height>0 && r.top>innerHeight/2 && r.top<innerHeight).map(r=>innerHeight-r.top));
-            panel.style.setProperty('--attendance-chrome',Math.ceil(top+Math.max(76,inset)+8)+'px');
+            const tops=bounds.filter(r=>r.height>0 && r.top>innerHeight/2 && r.top<innerHeight).map(r=>r.top);
+            const navTop=tops.length?Math.min(...tops):innerHeight-76;
+            panel.style.setProperty('--ba-nav-overlap',Math.max(0,Math.ceil(bottom-navTop))+'px');
+        }
+        if(typeof ResizeObserver==='function'){
+            const sizing=new ResizeObserver(fitAttendancePanel);
+            sizing.observe(panel);
+            // Disconnect when the module is replaced.
+            const removal=new MutationObserver(()=>{
+                if(!panel.isConnected){sizing.disconnect();removal.disconnect();}
+            });
+            removal.observe(document.body,{childList:true,subtree:true});
+            for(const el of [ba('main-content'),ba('bottomnav-container')])if(el)sizing.observe(el);
         }
         const options=['Present','Leave','Half-Day'];
         let busy=false, loadedDay='', loadedBranch='';
