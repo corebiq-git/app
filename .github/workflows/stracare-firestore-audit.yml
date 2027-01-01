@@ -132,7 +132,7 @@ jobs:
               indexes = []
               page_token = ""
               while True:
-                  args = {"pageSize": "20"}
+                  args = {"pageSize": "0"}
                   if page_token:
                       args["pageToken"] = page_token
                   result = firestore_request("GET", endpoint + "?" + urllib.parse.urlencode(args))
