@@ -702,6 +702,24 @@ html body #view-dashboard .care-hero-add summary { background:rgba(255,255,255,.
         .dashboard-count-card,.care-hero-options) {
       border-radius: var(--care-tile-radius) !important;
     }
+    /* Utility controls are square/rectangular, not primary pill actions. */
+    :is(.dashboard-week-control,.care-mobile-more,.attendance-expand,.apt-grid-expand,.care-square-action) {
+      border-radius: var(--care-tile-radius) !important;
+    }
+    :is(.care-mobile-more,.attendance-expand,.apt-grid-expand,.care-square-action) {
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      padding: 0 !important;
+      border: 1px solid var(--care-line) !important;
+      background: var(--care-white) !important;
+      box-shadow: none !important;
+    }
+    .care-mobile-more {
+      width: var(--button-height,44px) !important;
+      height: var(--button-height,44px) !important;
+    }
     :is(.dashboard-count-icon,.page-title-icon) {
       border-radius: var(--care-icon-radius) !important;
     }
