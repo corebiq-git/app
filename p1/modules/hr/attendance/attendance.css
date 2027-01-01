@@ -555,7 +555,31 @@
 #bulkAttendanceModal td button[aria-pressed=true]{background:var(--green)!important;color:white!important;border-color:transparent;opacity:1}
 #bulkAttendanceModal td button[data-mark=Leave][aria-pressed=true]{background:#cf3035!important}
 #bulkAttendanceModal td button[data-mark=Half-Day][aria-pressed=true]{background:#ffbc37!important;color:#392400!important}
-#bulkAttendanceModal .ba-save{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));background:white;padding:8px 0;z-index:3;color:var(--green);text-align:center;font-weight:600;font-size:14px}
+#bulkAttendanceModal .ba-save{position:static!important;background:white;padding:8px 0;border-top:1px solid #dce8e2;color:var(--green);text-align:center;font-weight:600;font-size:14px}
 #bulkAttendanceModal #submitBulkAttendanceBtn{width:100%;height:46px;margin-top:6px;background:var(--green)!important;color:white!important;font-size:16px;border-radius:99px!important}
 #bulkAttendanceMessage:not(:empty){padding:10px 0;color:#694710}
-@media(min-width:769px){#bulkAttendanceModal .ba-save{bottom:0}}
+
+/* Scroll rows only. The progress and action occupy their own space. */
+#attendance-module #bulkAttendanceModal .ba-roster{
+  max-height:46vh;max-height:clamp(210px,100dvh - 440px,640px);
+  overflow-y:auto;overflow-x:hidden;scroll-padding-top:38px;margin-top:8px;
+}
+#attendance-module #bulkAttendanceModal .ba-roster table{margin:0!important;border-collapse:separate!important;border-spacing:0!important}
+#attendance-module #bulkAttendanceModal .ba-roster th{position:sticky!important;top:0!important;z-index:2;background:white!important;padding-block:9px!important}
+#attendance-module #bulkAttendanceModal .ba-roster td{vertical-align:middle!important;padding-block:6px!important}
+#attendance-module #bulkAttendanceModal .ba-roster button[data-mark]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:clamp(34px,11vw,42px)!important;height:clamp(34px,11vw,42px)!important;
+  min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;
+  border-radius:50%!important;box-shadow:none!important;font-size:15px!important;
+}
+#attendance-module #bulkAttendanceModal button[data-mark][aria-pressed=false]{background:#fff!important;border:1px solid #b9c8c1!important;color:#43564d!important}
+#attendance-module #bulkAttendanceModal button[data-mark][aria-pressed=true]{border:none!important;color:white!important;background:#075740!important}
+#attendance-module #bulkAttendanceModal button[data-mark="Leave"][aria-pressed=true]{background:#c82f38!important}
+#attendance-module #bulkAttendanceModal button[data-mark="Half-Day"][aria-pressed=true]{background:#ffbc37!important;color:#392400!important}
+#attendance-module #bulkAttendanceModal #baAll{border-radius:999px!important;border:1px solid #075740!important;color:#075740!important;background:white!important;padding-inline:12px!important}
+#attendance-module #bulkAttendanceModal .ba-date button{background:transparent!important;border:none!important;font-size:26px!important;border-radius:50%!important;color:#075740!important}
+#bulkAttendanceModal #bulkAttendanceDate::-webkit-date-and-time-value{text-align:center}
+#attendance-module #bulkAttendanceModal #submitBulkAttendanceBtn:disabled{background:#dceee6!important;color:#385e4d!important;opacity:1!important;border:none!important}
+@media(max-width:360px){#attendance-module #bulkAttendanceModal{padding-inline:3px}#attendance-module #bulkAttendanceModal th{font-size:11px!important}}
+
