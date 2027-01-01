@@ -59,7 +59,7 @@
         #monthTable td { border: 1px solid var(--border); padding: 6px 4px; text-align: center; font-weight: var(--weight-semibold); }
         #monthTable td:nth-child(1), #monthTable td:nth-child(2), #monthTable td:nth-child(3) { text-align: left; padding-left: 10px; }
         #attendance-module .m-st-P{ color: var(--success); }
-        #attendance-module .m-st-L{ color: var(--warning); }
+        #view-attendance #attendance-module #monthlyReportContainer td.m-st-L { color: #c62828 !important; }
         #attendance-module .m-st-H{ color: #274777; }
         #attendance-module .m-st-none{ color: #ddd; font-weight: var(--weight-normal); }
 
