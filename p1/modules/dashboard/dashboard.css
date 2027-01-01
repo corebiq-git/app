@@ -1221,3 +1221,20 @@
 #view-dashboard .dashboard-activity-bar small{font-size:13px!important;line-height:1.3!important;color:#374151!important;}
 #view-dashboard .activity-chevron{font-size:18px!important;color:#64748b!important;}
 #view-dashboard .activity-more{min-height:44px!important;padding:6px 10px!important;margin-top:6px!important;background:transparent!important;border:0!important;color:var(--brand-primary,#2869b2)!important;font-size:13px!important;}
+
+/* Today's appointment hero, independent of historical dashboard filters. */
+html body #view-dashboard .care-dashboard-hero.care-today-hero {display:block!important;background:#103628!important;padding:20px!important;border-radius:8px!important;box-shadow:none!important;}
+#view-dashboard .care-today-hero::before {display:none!important;}
+#view-dashboard .care-today-hero > :is(.care-hero-copy,.care-hero-footer){display:none!important;}
+#view-dashboard .care-today-panel{display:grid;gap:20px;color:#fff;}
+#view-dashboard .care-today-top,#view-dashboard .care-today-count{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+#view-dashboard .care-today-date{font-size:16px;color:#cbded4;font-weight:500;}
+#view-dashboard .care-today-weekday{font-size:clamp(28px,7vw,42px);font-weight:600;line-height:1.2;margin-top:10px;color:white;}
+#view-dashboard .care-today-add{display:grid;place-items:center;width:52px;height:52px;flex:none;border:0;border-radius:8px;background:#23513f;color:#d1e0db;cursor:pointer;}
+#view-dashboard .care-today-add .material-symbols-rounded{color:#d1e0db!important;font-size:26px;}
+#view-dashboard .care-today-count{font-size:14px;color:#cbded4;}
+#view-dashboard .care-today-count strong{font-size:18px;color:white;white-space:nowrap;font-variant-numeric:tabular-nums;}
+#view-dashboard .care-today-progress{appearance:none;width:100%;height:6px;border:0;border-radius:999px;overflow:hidden;background:#68877a;}
+#view-dashboard .care-today-progress::-webkit-progress-bar{background:#68877a;border-radius:999px;}
+#view-dashboard .care-today-progress::-webkit-progress-value{background:#c9e8d4;border-radius:999px;}
+#view-dashboard .care-today-progress::-moz-progress-bar{background:#c9e8d4;border-radius:999px;}
