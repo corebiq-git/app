@@ -105,8 +105,8 @@
     gap: 10px;
     margin: 0 0 16px;
     padding: 12px 14px;
-    border: 1px solid #DFE7F1;
-    border-radius: var(--radius-button);
+    border: 1px solid var(--care-outline-soft);
+    border-radius: var(--radius-card);
     background: var(--surface,var(--care-white));
 }
 #attendance-module .attendance-view-caption {
@@ -116,10 +116,9 @@
 }
 #attendance-module .attendance-view-toggle {
     display: inline-flex;
-    padding: 3px;
-    gap: 3px;
-    border-radius: var(--radius-button);
-    background: #EDF3FA;
+    padding: 0;
+    gap: 8px;
+    background: transparent;
 }
 #attendance-module .attendance-view-button {
     display: inline-flex;
@@ -128,20 +127,28 @@
     gap: 6px;
     min-height: 36px;
     padding: 7px 13px;
-    border: 0;
-    border-radius: var(--radius-button);
-    background: transparent;
-    color: #566B84;
+    border: 1px solid var(--care-outline-soft);
+    border-radius: var(--care-action-radius, 999px);
+    background: var(--care-white);
+    color: var(--brand-primary);
     font: inherit;
     font-size: var(--font-xs);
     font-weight: var(--weight-extra-semibold);
     cursor: pointer;
 }
 #attendance-module .attendance-view-button .material-symbols-rounded {font-size: var(--font-lg);}
-#attendance-module .attendance-view-button.active {
-    background: #204E85;
-    color: var(--care-white);
-    box-shadow: 0 1px 4px rgb(17 40 71 / .14);
+html body #attendance-module .attendance-view-toggle button.attendance-view-button {
+    border-radius: var(--care-action-radius, 999px) !important;
+    background: var(--care-white) !important;
+    color: var(--brand-primary) !important;
+    border: 1px solid var(--care-outline-soft) !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+html body #attendance-module .attendance-view-toggle button.attendance-view-button[aria-pressed="true"] {
+    background: var(--brand-primary-soft) !important;
+    border-color: var(--brand-primary) !important;
+    color: var(--brand-primary) !important;
 }
 #attendance-module .attendance-view-button:focus-visible {
     outline: 2px solid #159B78;
@@ -339,7 +346,7 @@
         margin-bottom: 12px;
         padding: 10px;
         gap: 8px;
-        border-radius: var(--radius-button);
+        border-radius: var(--radius-card);
     }
     #attendance-module .attendance-view-caption { flex-basis: 100%; }
     #attendance-module .attendance-view-toggle { width: 100%; }
