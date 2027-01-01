@@ -1647,3 +1647,41 @@ exports.recoverHistoricalPatientGroup = onCall({region:'us-central1',invoker:'pu
       ledgerStatus:'verified'};
   });
 });
+
+/** Reserve one patient ID without exposing cross-branch patient documents. */
+exports.reserveCarePatientId = onCall({region:'us-central1',invoker:'public'}, async request => {
+  if (!request.auth?.uid) throw new HttpsError('unauthenticated','Sign in to Care first.');
+  const key = careProfileKey(request.auth);
+  if (!key) throw new HttpsError('permission-denied','Profile required.');
+  const db = careFirestore();
+  return db.runTransaction(async tx => {
+    const [user, licence, lock, counter] = await Promise.all([
+      tx.get(db.doc('users/'+key)), tx.get(db.doc('settings/licence')),
+      tx.get(db.doc('settings/patient_recovery')), tx.get(db.doc('id_counters/patients'))
+    ]);
+    const p = user.data();
+    const m = p?.modulePermissions || {};
+    if (!p || p.authUid !== request.auth.uid || p.role !== 'user' ||
+        !p.branch || p.branch !== request.data?.branch ||
+        !(m['view-patients']?.add === true || m['view-appointments']?.add === true || m['view-calender']?.add === true))
+      throw new HttpsError('permission-denied','Patient intake is not authorized.');
+    const expiry = licence.data()?.validUntilAt?.toMillis?.();
+    if (!licence.exists || !Number.isFinite(expiry) || expiry <= Date.now())
+      throw new HttpsError('permission-denied','Active licence required.');
+    if (lock.data()?.active === true && lock.data()?.expiresAt?.toMillis?.() > Date.now())
+      throw new HttpsError('failed-precondition','Patient maintenance is active.');
+    const last = counter.data()?.lastIssued;
+    if (!Number.isSafeInteger(last) || last < 0)
+      throw new HttpsError('failed-precondition','Patient counter requires administrator reconciliation.');
+    for (let offset=1; offset<=64; offset++) {
+      const next=last+offset;
+      if (!Number.isSafeInteger(next)) break;
+      const id='PAT-'+String(next).padStart(4,'0');
+      if (!(await tx.get(db.doc('patients/'+id))).exists) {
+        tx.update(counter.ref,{lastIssued:next,updatedAt:FieldValue.serverTimestamp()});
+        return {id};
+      }
+    }
+    throw new HttpsError('failed-precondition','Patient counter requires administrator reconciliation.');
+  });
+});
