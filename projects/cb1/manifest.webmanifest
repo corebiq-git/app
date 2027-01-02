@@ -1,0 +1,18 @@
+{
+  "name": "CARE ADMIN",
+  "short_name": "CARE ADMIN",
+  "description": "CARE ADMIN manages clinic operations.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7f2",
+  "theme_color": "#f8f7f2",
+  "icons": [
+    {
+      "src": "assets/app-icon.png?v=1.002",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

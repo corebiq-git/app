@@ -1,0 +1,105 @@
+/* CARE ADMIN UI foundation — one source of shared design tokens.
+   Scoped classes are opt-in to avoid changing finance and print layouts. */
+:root {
+  --care-ui-primary:var(--brand-primary);
+  --care-ui-primary-hover:var(--brand-primary-hover);
+  --care-ui-primary-soft:var(--brand-primary-soft);
+  --care-ui-success:var(--care-success);
+  --care-ui-success-soft:var(--care-green-soft);
+  --care-ui-danger:#B42332;
+  --care-ui-warning:#9A680D;
+  --care-ui-white:var(--care-white);
+  --care-ui-canvas:var(--care-white);
+  --care-ui-field:#F8FAFC;
+  --care-ui-ink:#172B40;
+  --care-ui-muted:#64748B;
+  --care-ui-border:#DBE3EC;
+  --care-ui-focus:var(--brand-primary);
+  --care-ui-radius:var(--radius-button);
+  --care-ui-font:var(--font-family,"Inter",system-ui,sans-serif);
+  --care-ui-shadow:0 12px 36px rgba(10,37,82,.06),0 1px 3px rgba(10,37,82,.04);
+  --care-ui-transition:180ms ease;
+}
+.care-ui-card {
+  min-width:0;
+  background:var(--care-ui-white);
+  border:1px solid var(--care-ui-border);
+  border-radius:var(--radius-card);
+  box-shadow:var(--care-ui-shadow);
+}
+.care-ui-control {
+  box-sizing:border-box; min-width:0;
+  width:100%; min-height:46px; padding:10px 14px;
+  border:1px solid var(--care-ui-border);
+  border-radius:var(--care-ui-radius);
+  background:var(--care-ui-field);
+  color:var(--care-ui-ink);
+  font:inherit;
+  transition:border-color var(--care-ui-transition),box-shadow var(--care-ui-transition);
+}
+.care-ui-control:focus-visible {
+  outline:2px solid var(--care-ui-focus);
+  outline-offset:2px;
+}
+.care-ui-button {
+  box-sizing:border-box; max-width:100%;
+  display:inline-flex;justify-content:center;align-items:center;gap:8px;
+  min-height:44px; padding:10px 16px;
+  border:1px solid transparent;border-radius:var(--care-ui-radius);
+  background:var(--care-ui-primary);color:#fff;
+  font:600 14px/1.4 var(--care-ui-font);
+  cursor:pointer;
+  transition:background-color var(--care-ui-transition),transform var(--care-ui-transition);
+}
+.care-ui-button:hover:not(:disabled){background:var(--care-ui-primary-hover)}
+.care-ui-button:active:not(:disabled){transform:scale(.99)}
+.care-ui-button:disabled{opacity:.65;cursor:not-allowed}
+.care-ui-button:focus-visible{outline:2px solid var(--care-ui-focus);outline-offset:3px}
+.care-ui-button--outline{background:#fff;color:var(--care-ui-primary);border-color:var(--care-ui-border)}
+.care-ui-button--outline:hover:not(:disabled){background:var(--care-ui-primary-soft)}
+@media(prefers-reduced-motion:reduce){
+ .care-ui-control,.care-ui-button{transition:none!important}
+}
+@media print{
+ .care-ui-card{box-shadow:none!important}
+}
+
+/* Shared workspace layout and controls */
+.care-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.care-workspace-grid > section{min-width:0;padding:clamp(14px,2vw,22px);border:1px solid var(--care-ui-border);border-radius:var(--radius-card);background:var(--care-ui-white);box-shadow:var(--care-ui-shadow);overflow-wrap:anywhere}
+.care-workspace-grid h2{font-size:18px;line-height:1.35;margin:0 0 12px;color:var(--care-ui-ink)}
+.care-workspace-grid h3{font-size:15px;margin:16px 0 8px;color:var(--care-ui-ink)}
+.care-workspace-grid p{font-size:14px;line-height:1.55;margin:0 0 12px;color:var(--care-ui-muted)}
+.care-workspace-grid p:empty{display:none}
+.care-workspace-grid .developer-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:var(--care-ui-primary-soft);color:var(--care-ui-primary);font:600 14px/1.4 var(--care-ui-font);text-align:center;cursor:pointer}
+.care-workspace-grid .developer-action:disabled{opacity:.6;cursor:not-allowed}
+.care-workspace-grid :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:var(--care-ui-field);font:inherit}
+.care-workspace-grid :is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--care-ui-focus);outline-offset:2px}
+.care-workspace-grid .care-link-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:12px 0}
+.care-link-actions li{margin:0;min-width:0}.care-link-actions li:last-child{grid-column:1/-1}.care-link-actions button{width:100%}
+.care-support-links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.care-qr-hero-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.care-qr-hero-actions button{display:grid;place-items:center;width:44px;height:44px;padding:8px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:white;color:var(--care-ui-success)}.care-qr-hero-actions svg{width:22px;height:24px}.care-qr-hero-actions button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:700px){.care-workspace-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Screen-only shared layout safeguards; document artwork remains independent. */
+@media screen {
+ #main-content .care-module-card{max-width:100%;gap:12px;flex-wrap:wrap}
+ #main-content .care-module-card > div:first-child{flex:1 1 160px;min-width:0}
+ #main-content .care-module-actions{max-width:100%;min-width:0;align-items:center}
+ #main-content :is(.care-list-tools,.care-form-actions,.care-button-row){min-width:0;max-width:100%;gap:8px;flex-wrap:wrap}
+ #main-content :is(.care-list-tools,.care-form-actions) > *{min-width:0;max-width:100%}
+ #main-content :is(.care-list-tools,.care-mobile-tools) :is(input,select){min-width:0;max-width:100%;box-sizing:border-box}
+ #main-content :is(.care-module-card,.care-workspace-grid,.care-list-tools,.care-form-actions) :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--care-ui-focus);outline-offset:2px}
+ #main-content :is(.care-module-card,.care-workspace-grid,.care-list-tools,.care-form-actions) [hidden]{display:none!important}
+ #main-content .care-workspace-grid .care-link-actions{padding:0;list-style:none}
+ #main-content .care-workspace-grid .care-link-actions button{white-space:normal;overflow-wrap:anywhere}
+ #main-content .care-workspace-grid .care-support-links a{min-width:0;overflow-wrap:anywhere}
+}
+@media screen and (max-width:480px){#main-content .care-module-card{padding:14px;gap:10px;margin-bottom:12px} #main-content .care-module-actions{gap:6px} #main-content .care-form-actions>button{white-space:normal} #main-content .care-workspace-grid{gap:12px}}
+
+@media screen{#payroll-module .care-payroll-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#payroll-module .care-payroll-toolbar button{flex:1 1 90px;min-height:44px;min-width:0}#payroll-module .payroll-preview-person{border:1px solid var(--care-ui-border);border-radius:var(--radius-card);padding:12px;margin:8px 0}#payroll-module .payroll-preview-person:last-child{border-bottom:1px solid var(--care-ui-border)}#payroll-module .payroll-preview-stats{grid-template-columns:repeat(4,minmax(0,1fr))}#payroll-module .payroll-preview-inputs input{min-height:44px}#payroll-module .payroll-filter-row{grid-template-columns:minmax(0,1fr) minmax(110px, .55fr)}#payroll-module .payroll-filter-row input,#payroll-module .payroll-filter-row select{min-height:44px}}
+
+/* Shared full-list form popup */
+.care-list-form-dialog{box-sizing:border-box;width:min(960px,calc(100vw - 24px));max-width:100%;height:min(85dvh,900px);max-height:calc(100dvh - 24px);padding:0;margin:auto;border:1px solid var(--care-ui-border,#dce3ed);border-radius:var(--care-ui-radius);background:#fff;color:var(--care-ui-ink,#172b40);overflow:hidden;box-shadow:0 12px 40px #0003}.care-list-form-dialog[open]{display:flex;flex-direction:column}.care-list-form-dialog::backdrop{background:#10203055}.care-list-form-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--care-ui-border,#dce3ed);flex:none}.care-list-form-header h2{margin:0;font-size:18px}.care-list-form-header button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--care-ui-border,#dce3ed);border-radius:var(--care-ui-radius);background:#fff;color:#B42332;cursor:pointer}.care-list-form-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.care-list-form-body .therapist-report{margin:0;max-width:100%}@media print{.care-list-form-dialog[open]{position:static;width:100%;height:auto;max-height:none;overflow:visible;border:0;box-shadow:none}.care-list-form-header{display:none}.care-list-form-body{overflow:visible}}
+
+#view-public-booking .public-booking-panel{padding:16px;border:1px solid var(--care-ui-border);border-radius:var(--radius-card);background:#fff;margin:12px 0}#view-public-booking .public-booking-head,#view-public-booking .public-booking-request-top,#view-public-booking .public-booking-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}#view-public-booking .public-booking-title,#view-public-booking .public-booking-request-name{font-weight:600}#view-public-booking .public-booking-request{padding:12px 0;border-top:1px solid var(--care-ui-border);margin-top:12px;overflow-wrap:anywhere}#view-public-booking .public-booking-actions button,#view-public-booking .care-booking-refresh{min-height:44px;padding:8px 12px;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:#fff;color:var(--care-ui-ink)}#view-public-booking .public-booking-actions .primary{background:#171717;color:white}#view-public-booking .public-booking-request-meta{color:var(--care-ui-muted);font-size:14px}#view-public-booking .public-booking-empty{padding:12px 0}

@@ -1,0 +1,70 @@
+/* Branches — CARE ADMIN module standards. */
+#branches-module {
+ --primary:var(--care-ui-primary);--text-muted:var(--care-ui-muted);--danger:var(--care-ui-danger);
+ width:min(100%,1200px);min-width:0;margin:0 auto;color:var(--care-ui-ink);font-family:var(--care-ui-font)
+}
+#branches-module [hidden]{display:none!important}
+#branches-module .branches-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+#branches-module .branches-heading-icon{display:grid;place-items:center;width:44px;height:44px;color:var(--care-ui-primary)}
+#branches-module .section-title{font-size:22px;line-height:1.3;margin:0}
+#branches-module .branches-subtitle{font-size:13px;color:var(--care-ui-muted);margin:4px 0 0}
+#branches-module .branch-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+#branches-module .branch-kpis article{display:flex;align-items:center;gap:10px;min-width:0;padding:14px;background:var(--care-ui-primary-soft)}
+#branches-module .branch-kpis article:nth-child(2){background:var(--care-ui-success-soft)}
+#branches-module .branch-kpis article>.material-symbols-rounded{font-size:23px;color:var(--care-ui-primary);flex:none}
+#branches-module .branch-kpis article:nth-child(2)>.material-symbols-rounded{color:var(--care-ui-success)}
+#branches-module .branch-kpis article>div{display:grid;gap:4px;min-width:0;font-size:12px;line-height:1.4;color:var(--care-ui-muted)}
+#branches-module .branch-kpis strong{font-size:23px;line-height:1.2;color:var(--care-ui-ink);font-variant-numeric:tabular-nums}
+#branches-module :is(.form-card,.table-container){width:100%;min-width:0;border:1px solid var(--care-ui-border);border-radius:var(--care-ui-radius);background:var(--care-ui-white);box-shadow:var(--care-ui-shadow);margin:0 0 12px;box-sizing:border-box}
+#branches-module .form-card{padding:16px}
+#branches-module .branch-form-heading{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--care-ui-border)}
+#branches-module .branch-form-heading h3{flex:1;font-size:17px;margin:0}
+#branches-module .branch-form-heading>button{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--care-ui-border);border-radius:4px;background:white;color:var(--care-ui-danger);font-size:21px;cursor:pointer}
+#branches-module #editBranchBtnForm{display:none}
+#branches-module .input-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+#branches-module .input-group>div{min-width:0}
+#branches-module .full-width-field{grid-column:1/-1}
+#branches-module .form-label{display:block;font-size:13px;font-weight:600;color:var(--care-ui-ink);margin:0 0 6px}
+#branches-module .form-input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;border:1px solid var(--care-ui-border);border-radius:4px;padding:10px 12px;background:var(--care-ui-field);color:var(--care-ui-ink);font:400 16px/1.4 var(--care-ui-font)}
+#branches-module textarea.form-input{min-height:76px;resize:vertical}
+#branches-module .form-input:focus{outline:2px solid var(--care-ui-focus);outline-offset:1px}
+#branches-module .locked-input,#branches-module .form-input[readonly]{background:#F1F4F8;color:var(--care-ui-muted)}
+#branches-module #save-actions{justify-content:flex-end;gap:8px;margin:12px 0 0!important}
+#branches-module :is(.btn-primary,.btn-outline){display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid var(--care-ui-border);border-radius:4px;background:white;color:var(--care-ui-primary);font:600 13px/1.4 var(--care-ui-font);cursor:pointer;text-align:center}
+#branches-module .btn-primary{background:#171717;border-color:#171717;color:#fff}
+#branches-module .btn-outline[data-care-button=cancel]{border-color:var(--care-ui-danger);color:var(--care-ui-danger)}
+#branches-module button:disabled{opacity:.55;cursor:not-allowed}
+#branches-module .table-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--care-ui-border)}
+#branches-module .table-header h4{margin:0;font-size:16px;font-weight:600}
+#branches-module .branch-list-tools{display:flex;align-items:center;gap:8px;padding:0 12px;margin:10px 0}
+#branches-module .branch-search{display:flex;align-items:center;gap:6px;flex:1 1 180px;min-width:0;border:1px solid var(--care-ui-border);border-radius:4px;padding:0 10px;background:var(--care-ui-field);color:var(--care-ui-muted)}
+#branches-module .branch-search input{border:0!important;background:transparent!important;min-width:0;width:100%;padding:0!important;outline:none;font:inherit}
+#branches-module .branch-search:focus-within{outline:2px solid var(--care-ui-focus);outline-offset:1px}
+#branches-module .branch-search-empty{padding:12px;text-align:center;color:var(--care-ui-muted);font-size:13px}
+#branches-module .table-responsive{width:100%;overflow-x:auto}
+#branches-module .saas-table{width:100%;min-width:660px;border-collapse:collapse;text-align:left}
+#branches-module .saas-table th{padding:10px 12px;font-size:12px;color:var(--care-ui-muted);background:var(--care-ui-field);border-bottom:1px solid var(--care-ui-border);white-space:nowrap}
+#branches-module .saas-table td{padding:12px;font-size:13px;line-height:1.45;border-bottom:1px solid var(--care-ui-border);overflow-wrap:anywhere}
+#branches-module .saas-table tr:last-child td{border-bottom:0}
+#branches-module .branch-info{display:grid;gap:3px;min-width:0}
+#branches-module .branch-info .bid{color:var(--care-ui-primary);font-size:11px;font-weight:600}
+#branches-module .branch-info strong{font-size:14px;font-weight:600}
+#branches-module .branch-map-link{color:var(--care-ui-primary);font-weight:600;text-underline-offset:3px}
+#branches-module .branch-row-action{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid var(--care-ui-border);border-radius:4px;background:white;color:var(--care-ui-primary);cursor:pointer}
+#branches-module .branch-row-action .material-symbols-rounded{font-size:19px}
+#branches-module .branch-audit-actions{display:flex;gap:8px;flex-wrap:wrap}
+#branches-module #branchAuditStatus,#branches-module #branchAuditSummary{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#branches-module :is(button,a,select):focus-visible{outline:2px solid var(--care-ui-focus);outline-offset:2px}
+@media(max-width:768px){
+ #branches-module .branch-kpis article{padding:10px;gap:7px}
+ #branches-module .branch-kpis article>.material-symbols-rounded{font-size:20px}
+ #branches-module .branch-kpis strong{font-size:20px}
+ #branches-module .form-card{padding:14px}
+ #branches-module .input-group{grid-template-columns:minmax(0,1fr)}
+ #branches-module #save-actions button{flex:1;min-width:0}
+ #branches-module .branch-audit-actions{width:100%}
+ #branches-module .branch-audit-actions button{flex:1 1 120px}
+ #branches-module .care-flat-report td[data-care-column="Branch"]{grid-column:1/-1}
+ #branches-module .care-flat-report td[data-care-column="Email"]{grid-column:1/-1}
+ #branches-module .care-mobile-tools{margin-inline:0!important;width:100%!important}
+}

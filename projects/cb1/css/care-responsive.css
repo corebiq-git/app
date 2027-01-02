@@ -1,0 +1,15 @@
+/* Shared screen-only accessibility and responsive safeguards. Print templates retain their own layout. */
+@media screen {
+  :is(.care-ui-card,.care-module-card,.care-list-form-body,.care-workspace-grid) { min-inline-size:0; }
+  :is(.care-ui-card,.care-list-form-body) :is(img,video,canvas) { max-inline-size:100%; }
+  :is(.care-ui-card,.care-list-form-dialog,.care-module-card) :is(button,a,input,select,textarea):focus-visible { outline:2px solid var(--care-ui-focus); outline-offset:2px; }
+}
+@media screen and (max-width:480px) {
+  :is(.care-list-form-body,.care-ui-card) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { max-inline-size:100%; min-inline-size:0; }
+  .care-list-form-body { padding:12px; }
+  .care-list-form-header { flex-wrap:wrap; }
+  .care-list-form-header h2 { min-inline-size:0; overflow-wrap:anywhere; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.care-ui-card,.care-module-card,.care-list-form-dialog) { animation:none; transition:none; }
+}

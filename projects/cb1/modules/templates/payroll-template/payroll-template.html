@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="../../../css/corebiq.css">
+  <link rel="stylesheet" href="./payroll-template.css" data-module-style>
+</head>
+<body>
+  <section id="payroll-template-module" class="module-container">
+    <div class="pt-tools">
+      <h2>Payroll Template</h2>
+      <p>Read-only preview. Open an approved or paid employee payslip from HR → Payroll → Reports.</p>
+      <button type="button" id="pt-print"><span class="material-symbols-rounded" aria-hidden="true">print</span> Print / Save PDF</button>
+      <button type="button" id="pt-download"><span class="material-symbols-rounded" aria-hidden="true">download</span> Download PDF</button>
+      <button type="button" id="pt-share"><span class="material-symbols-rounded" aria-hidden="true">send</span> Send</button>
+      <button type="button" id="pt-word"><span class="material-symbols-rounded" aria-hidden="true">description</span> Word</button>
+      <button type="button" id="pt-jpeg"><span class="material-symbols-rounded" aria-hidden="true">image</span> JPEG</button>
+      <p role="status" id="pt-status"></p>
+    </div>
+
+    <div class="pt-scroll">
+      <article class="a4-canvas pt-paper">
+        <header class="pt-header">
+          <img class="pt-logo" src="../../../assets/logo-client-display.png" alt="Stra Care" width="512" height="512">
+          <h1 data-out="company">Organisation</h1>
+          <p data-out="branch">Branch</p>
+          <h2>PAYSLIP</h2>
+          <p data-out="month">Salary month</p>
+        </header>
+        <h3 class="pt-section-title">Employee &amp; attendance details</h3><div class="pt-info">
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='12' cy='8' r='3'/><path d='M5 21v-2a7 7 0 0 1 14 0v2'/></svg><span>Employee / Therapist</span></small><strong data-out="name">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='8' cy='10' r='2'/><path d='M5 16h6m3-6h4m-4 4h4'/></svg><span>Employee ID</span></small><strong data-out="id">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='7' width='18' height='14' rx='2'/><path d='M8 7V4h8v3M3 13h18'/></svg><span>Designation</span></small><strong data-out="role">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4m10-4v4M3 10h18m-13 5h8'/></svg><span>Total attendance days</span></small><strong data-out="attendanceTotal">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4m10-4v4M3 10h18m-13 5h8'/></svg><span>Present days</span></small><strong data-out="present">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg><span>Half-days</span></small><strong data-out="half">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4m10-4v4M3 10h18m-13 5h8'/></svg><span>Absent days</span></small><strong data-out="absent">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4m10-4v4M3 10h18m-13 5h8'/></svg><span>Leave days</span></small><strong data-out="leave">—</strong></div>
+          <div><small><svg class="pt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='5' y='3' width='14' height='18' rx='2'/><path d='M8 7h8M8 12h1m3 0h1m3 0h1M8 16h1m3 0h1m3 0h1'/></svg><span>Payable attendance</span></small><strong data-out="payableUnits">—</strong></div>
+        </div>
+        <h3 class="pt-section-title">Salary statement</h3>
+        <table>
+          <thead><tr><th>Salary particulars</th><th>Amount (INR)</th></tr></thead>
+          <tbody>
+            <tr><td>Daily wages per day</td><td data-out="dailyWage">0.00</td></tr>
+            <tr><td>Calculated wages</td><td data-out="basic">0.00</td></tr>
+            <tr><td>Allowances / overtime</td><td data-out="allow">0.00</td></tr>
+            <tr><td>Deductions</td><td data-out="ded">0.00</td></tr>
+            <tr><td>Gross salary</td><td data-out="gross">0.00</td></tr>
+            <tr class="pt-net"><td>Net salary</td><td data-out="net">0.00</td></tr>
+          </tbody>
+        </table>
+        <p class="pt-draft" id="pt-document-status">DRAFT · Not proof of payment</p>
+        <p class="pt-reference" data-out="payrollRef"></p>
+        <footer><span>Employee acknowledgement</span><span>Authorised signatory</span></footer>
+      </article>
+    </div>
+    <script type="module" src="./payroll-template.js"></script>
+    <script type="module" src="./payroll-template-preview.js"></script>
+  </section>
+</body>
+</html>

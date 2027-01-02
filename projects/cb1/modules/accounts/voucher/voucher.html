@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Care | Voucher</title>
+    <link rel="stylesheet" href="../../../css/corebiq.css">
+    <link rel="stylesheet" href="./voucher.css" data-module-style>
+</head>
+<body>
+<div class="module-container" id="voucher-module">
+
+    <section id="accounting-book" class="card ab-card" hidden aria-labelledby="ab-title">
+      <header class="ab-head"><div><h2 id="ab-title">Accounting Book</h2><p>Balanced vouchers · Ledger statements · Financial reports</p></div><button type="button" id="ab-load" class="btn btn-outline">Load accounts</button></header>
+      <p id="ab-status" role="status" aria-live="polite">Load accounts to begin. Existing transactions remain unchanged.</p>
+      <div id="ab-workspace" hidden>
+        <form id="ab-entry" class="care-entry-form">
+          <h3>New voucher</h3>
+          <p class="ab-note">ID assigned on save (VCH-0001). Use a source transaction ID when posting an existing receipt, bill, payment or expense. Do not enter it again as a manual voucher.</p>
+          <div class="ab-grid">
+            <label>Existing transaction ID (optional)<input id="ab-source" class="form-input" maxlength="200" placeholder="TRA-0001"></label>
+            <button type="button" id="ab-source-load" class="btn btn-outline">Load source</button>
+            <label>Voucher date<input id="ab-date" class="form-input" type="date" required></label>
+            <label>Voucher type<select id="ab-type" class="form-input" required><option>Contra</option><option>Payment</option><option>Receipt</option><option>Journal</option><option>Sales</option><option>Purchase</option><option>Credit Note</option><option>Debit Note</option></select></label>
+            <label>Branch<select id="ab-branch" class="form-input" required></select></label>
+            <label>Amount (₹)<input id="ab-amount" class="form-input" type="number" min="0.01" step="0.01" required></label>
+            <label>Debit ledger<select id="ab-debit" class="form-input" required></select></label>
+            <label>Credit ledger<select id="ab-credit" class="form-input" required></select></label>
+            <label class="ab-wide">Narration<textarea id="ab-narration" class="form-input" maxlength="500" rows="2"></textarea></label>
+          </div>
+          <footer class="care-form-actions"><button type="reset" class="btn btn-outline">Clear</button><button id="ab-save" type="submit" class="btn btn-primary"><span class="material-symbols-rounded" aria-hidden="true">save</span>Save voucher</button></footer>
+        </form>
+
+        <section class="ab-reports" aria-labelledby="ab-batch-heading">
+          <h3 id="ab-batch-heading">Patient billing &amp; receipt reconciliation</h3>
+          <p class="ab-note">Choose accounts for one branch and the report period below. Preview up to 50 unposted, identity-verified patient transactions. Confirm the entries before posting. Other transactions remain available for individual review.</p>
+          <div class="ab-grid">
+            <label>Branch<select id="ab-batch-branch" class="form-input"></select></label>
+            <label>Billing income ledger<select id="ab-batch-income" class="form-input"></select></label>
+            <label>Cash ledger<select id="ab-batch-cash" class="form-input"></select></label>
+            <label>Bank / UPI ledger<select id="ab-batch-bank" class="form-input"></select></label>
+          </div>
+          <div class="ab-tools"><button type="button" id="ab-mapping-load" class="btn btn-outline">Load saved mapping</button><button type="button" id="ab-mapping-save" class="btn btn-outline">Save branch mapping</button><button type="button" id="ab-batch-preview" class="btn btn-outline">Preview unposted entries</button><button type="button" id="ab-batch-post" class="btn btn-primary" disabled>Post reviewed entries</button></div>
+          <p id="ab-batch-status" role="status" aria-live="polite"></p>
+          <div class="table-responsive"><table id="ab-batch-table" class="saas-table"><thead><tr><th>Source</th><th>Date</th><th>Type</th><th>Debit ledger</th><th>Credit ledger</th><th>Amount (₹)</th></tr></thead><tbody></tbody></table></div>
+        </section>
+        <section class="ab-reports">
+          <h3>Reports · Consolidated</h3>
+          <div class="ab-grid">
+            <label>From<input id="ab-from" type="date" class="form-input" required></label>
+            <label>To<input id="ab-to" type="date" class="form-input" required></label>
+            <label>Report<select id="ab-report" class="form-input"><option value="day">Day Book / Vouchers</option><option value="ledger">Ledger Statement / Cash or Bank Book</option><option value="trial">Trial Balance</option><option value="profit">Profit &amp; Loss</option><option value="balance">Balance Sheet</option><option value="unposted">Unposted transactions</option></select></label>
+            <label id="ab-account-field" hidden>Ledger<select id="ab-account" class="form-input"></select></label>
+          </div>
+          <label class="ab-note"><input type="checkbox" id="ab-verify-legacy"> Verify all legacy transactions and links (more Firestore reads)</label>
+          <div class="ab-tools"><button type="button" id="ab-run" class="btn btn-primary">Generate report</button><button type="button" id="ab-print" class="btn btn-outline" disabled>Print</button><button type="button" id="ab-export" class="btn btn-outline" disabled>CSV</button></div>
+          <p id="ab-report-status" role="status"></p>
+          <div class="table-responsive" id="ab-report-output"><h3 id="ab-report-title"></h3><table class="saas-table"><thead></thead><tbody></tbody></table></div>
+        </section>
+      </div>
+    </section>
+    <p class="ab-note">Existing transaction register (not a separate accounting posting).</p>
+    <div class="voucher-tabs" role="tablist" aria-label="Voucher types">
+        <button type="button" role="tab" id="voucher-contra" data-voucher-type="Contra" aria-controls="voucher-panel" aria-selected="true">Contra</button>
+        <button type="button" role="tab" id="voucher-payment" data-voucher-type="Payment" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Payment</button>
+        <button type="button" role="tab" id="voucher-receipt" data-voucher-type="Receipt" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Receipt</button>
+        <button type="button" role="tab" id="voucher-journal" data-voucher-type="Journal" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Journal</button>
+        <button type="button" role="tab" id="voucher-appointments" aria-controls="voucher-panel" aria-selected="false" tabindex="-1">Appointments</button>
+    </div>
+
+    <section class="table-container" id="voucher-panel" role="tabpanel" aria-labelledby="voucher-contra">
+        <header class="table-header voucher-toolbar">
+            <form id="voucher-dates" class="care-entry-form">
+                <div>
+                    <label class="form-label" for="voucher-from">From</label>
+                    <input class="form-input" type="date" id="voucher-from" required>
+                </div>
+                <div>
+                    <label class="form-label" for="voucher-to">To</label>
+                    <input class="form-input" type="date" id="voucher-to" required>
+                </div>
+                <button class="btn btn-primary" type="submit">Apply</button>
+            </form>
+            <time id="voucher-appointment-day" hidden></time>
+            <button class="btn btn-outline" id="voucher-open-module" type="button">Open Transactions</button>
+        </header>
+        <div class="table-responsive" role="region" aria-label="Records" tabindex="0">
+            <table class="saas-table">
+                <thead><tr></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class="care-list-footer">
+            <p id="voucher-status" role="status"></p>
+            <button class="btn btn-outline" type="button" id="voucher-retry" hidden>Retry</button>
+            <div id="voucher-pagination"></div>
+        </div>
+    </section>
+    <script type="module" src="./voucher.js"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App Updates | CARE ADMIN</title><style>
+.care-info{--info-blue:#1261A6;--info-green:#007A59;--info-text:#172B40;--info-muted:#64748B;--info-border:#DBE3EC;max-width:850px;margin:0 auto;padding:12px 0 32px;color:var(--info-text);font:400 14px/1.6 var(--font-family,Inter,system-ui,sans-serif)}
+.care-info h1{font-size:clamp(22px,4.5vw,27px);letter-spacing:-.02em;line-height:1.2;margin:0 0 10px;font-weight:700}
+.care-info>.intro{margin:0 0 22px;color:var(--info-muted);font-size:14px}
+.care-info article{margin:0 0 12px;background:#fff;padding:17px 18px;border:1px solid var(--info-border);border-radius:4px}
+.care-info h2{font-size:16px;line-height:1.4;font-weight:650;margin:0 0 7px;color:var(--info-blue)}
+.care-info article p{margin:0;color:var(--info-muted)}
+.care-info .care-info-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border:1px solid var(--info-blue);border-radius:4px;color:#fff;background:var(--info-blue);text-decoration:none;font-weight:600}
+.care-info .care-info-link:focus-visible{outline:2px solid var(--info-blue);outline-offset:3px}
+@media(max-width:600px){.care-info{padding:8px 0 24px}.care-info article{padding:15px}}
+@media print{.care-info article{box-shadow:none}.care-info .care-info-link{display:none}}
+
+.care-info .update-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.care-info .update-toolbar h1{margin:0}
+.care-info .update-card{display:flex;gap:12px;align-items:flex-start}
+.care-info .update-symbol{flex:0 0 36px;height:36px;display:grid;place-items:center;background:#edf4fc;color:#1261a6;border-radius:8px}
+.care-info .update-content{min-width:0;flex:1}
+.care-info .update-date{font-size:12px;color:#64748b;margin-bottom:5px}
+.care-info .update-content p{white-space:pre-wrap;overflow-wrap:anywhere;color:#172b40}
+.care-info dialog{width:min(420px,calc(100% - 32px));padding:0;border:1px solid #dbe3ec;border-radius:8px;max-height:90dvh;overflow:auto}
+.care-info dialog::backdrop{background:#172b4055}
+.care-info dialog form{display:flex;flex-direction:column}
+.care-info dialog header,.care-info .update-fields{padding:16px}
+.care-info .update-fields{display:grid;gap:8px}
+.care-info input,.care-info textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #dbe3ec;border-radius:4px;font:inherit}
+.care-info .care-form-actions{position:sticky;bottom:0;background:white;padding:12px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #dbe3ec}
+.care-info button{min-height:44px;cursor:pointer}
+.care-info [hidden]{display:none!important}
+</style></head><body><section class="module-container care-info" id="care-app-updates"><div class="update-toolbar"><h1>App Updates</h1><button class="care-info-link" id="add-app-update" type="button" hidden>+ Add Update</button></div><p class="intro">Latest announcements and improvements.</p><p id="app-update-status" role="status">Loading updates…</p><div id="app-update-list"></div><dialog id="app-update-dialog" aria-labelledby="app-update-title"><form id="app-update-form"><header><strong id="app-update-title">Add Update</strong></header><div class="update-fields"><label for="app-update-date">Date</label><input id="app-update-date" type="date" required><label for="app-update-text">Updates</label><textarea id="app-update-text" rows="5" maxlength="3000" required></textarea><p id="app-update-error" role="alert"></p></div><div class="care-form-actions"><button type="button" class="btn btn-outline" id="cancel-app-update">Cancel</button><button type="submit" class="btn btn-primary" id="save-app-update">Publish</button></div></form></dialog><script type="module" src="./updates.js"></script></section></body></html>

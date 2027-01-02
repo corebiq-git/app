@@ -1,0 +1,74 @@
+.care-loading {
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:10px; padding:16px; color:#526174; text-align:center;
+}
+.care-loading[hidden], .care-startup [hidden] { display:none !important; }
+.care-loading-label { font-size:var(--font-xs,13px); letter-spacing:.11em; text-transform:uppercase; }
+.care-loading[data-variant="module"] { min-height: 180px; }
+/* Fill only the visible module workspace while loading, not its eventual
+   scrollable content. Keep the ECG centered between the navigation bars. */
+#main-content:has(> .view-section.active[data-loading="true"]) {
+    overflow: hidden;
+}
+#main-content .view-section.active[data-loading="true"] {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+#main-content .view-section[data-loading="true"] > .care-loading[data-variant="module"] {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+}
+@media (max-width:768px) {
+    #main-content:has(> .view-section.active[data-loading="true"]) {
+        padding-top: 0;
+        /* The same navigation height used by the application shell. */
+        padding-bottom: var(--care-bottom-nav-height, calc(73px + env(safe-area-inset-bottom, 0px)));
+    }
+}
+#main-content .view-section[data-loading="true"] > :not(.care-loading[data-variant="module"]) {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+.care-startup {
+    position:fixed; z-index:2000; inset:0; display:grid;
+    place-content:center; place-items:center;
+    width:100%; height:100vh; height:100dvh; box-sizing:border-box;
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+             max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background:#fff; overflow:hidden; isolation:isolate;
+}
+.care-startup-retry { max-width: 290px; color: var(--care-text-strong); text-align: center; }
+.care-startup-retry a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 14px;
+    border-radius: 4px;
+    background: #242623;
+    color: var(--care-white);
+    text-decoration: none;
+}
+
+.care-ecg-container{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;max-width:440px;padding:28px 32px;background:rgba(255,255,255,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.45);border-radius:24px;box-shadow:0 8px 32px rgba(15,23,42,.08)}
+.care-ecg{display:block;width:100%;height:auto;overflow:visible}
+.care-ecg-track,.care-ecg-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.care-ecg-track{stroke:#e2e8f0;stroke-width:3}
+.care-ecg-line{stroke:#0d9488;stroke-width:3.5;filter:drop-shadow(0 0 6px rgba(13,148,136,.45))}
+.care-ecg-dot{fill:#0d9488;filter:drop-shadow(0 0 8px rgba(13,148,136,.85))}
+.care-ecg-halo{fill:rgba(13,148,136,.22)}
+.care-loading[data-variant="module"] .care-ecg-container{width:min(100%,240px);min-width:min(240px,75vw);padding:14px 18px;border-radius:16px}
+.care-loading[data-variant="inline"]{flex-direction:row;gap:8px;padding:6px 0}
+.care-loading[data-variant="inline"] .care-ecg-container{width:110px;max-width:110px;padding:4px 8px;border:0;box-shadow:none;background:transparent;backdrop-filter:none}
+.care-loading[data-variant="compact"]{display:inline-flex;flex-direction:row;gap:5px;padding:0;max-width:100%;color:inherit}
+.care-loading[data-variant="compact"] .care-ecg-container{width:50px;flex:0 0 50px;padding:0;border:0;box-shadow:none;background:transparent;backdrop-filter:none}
+.care-loading[data-variant="compact"] .care-loading-label{font-size:inherit;letter-spacing:normal;text-transform:none}
+.care-startup > .care-loading{width:min(85vw,440px)}
+@media(prefers-reduced-motion:reduce){.care-ecg-line{stroke-dashoffset:0!important;opacity:1!important}.care-ecg-dot,.care-ecg-halo{display:none!important}}

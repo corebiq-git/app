@@ -1,0 +1,6 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const a=(id,name='Test Patient',branch='Branch A')=>({id,name,branch,mobile:'9876543210'});
+test('repeated appointments recover one patient',async()=>{const {planPatientRecovery}=await import('../js/patient-recovery-plan.mjs');const p=planPatientRecovery([a('A1'),a('A2')],[]);assert.equal(p.candidates.length,1);assert.equal(p.candidates[0].action,'create_patient');assert.deepEqual(p.candidates[0].appointmentIds,['A1','A2']);});
+test('existing patient preserved and conflicting names blocked',async()=>{const {planPatientRecovery}=await import('../js/patient-recovery-plan.mjs');assert.equal(planPatientRecovery([a('A1')],[a('P1')]).candidates[0].action,'link_existing');assert.equal(planPatientRecovery([a('A1'),a('A2','Other')],[]).candidates.length,0);});
+test('branch separation and incomplete identity',async()=>{const {planPatientRecovery}=await import('../js/patient-recovery-plan.mjs');assert.equal(planPatientRecovery([a('A1'),a('A2','Test Patient','Branch B')],[]).candidates.length,2);assert.equal(planPatientRecovery([{id:'A3'}],[]).review.length,1);});
+test('stale explicit patient reference blocked',async()=>{const {planPatientRecovery}=await import('../js/patient-recovery-plan.mjs');assert.equal(planPatientRecovery([{...a('A1'),patientId:'missing'}],[]).candidates.length,0);});

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="../../../css/corebiq.css">
+  <link rel="stylesheet" href="./payroll.css" data-module-style>
+</head>
+<body>
+  <section class="module-container" id="payroll-module">
+    <button type="button" id="payroll-add" data-care-add>+ Add Payroll</button>
+
+    <section class="payroll-panel care-ui-card" aria-label="Payroll filters">
+      <div class="payroll-period-row">
+        <div class="payroll-field">
+          <label for="payroll-year">Year</label>
+          <select id="payroll-year" aria-label="Select year"></select>
+        </div>
+        <div class="payroll-field">
+          <label for="payroll-calendar">Month</label>
+          <select id="payroll-calendar" aria-label="Select month"></select>
+        </div>
+      </div>
+      <div class="payroll-filter-row">
+        <div class="payroll-search-wrap">
+          <svg class="payroll-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input type="search" id="payroll-search" placeholder="Search payrolls..." aria-label="Search payrolls">
+        </div>
+        <select id="payroll-status-filter" aria-label="Filter payroll status">
+          <option value="">All statuses</option>
+          <option>Draft</option><option>Approved</option><option>Paid</option><option>Cancelled</option><option>Reversed</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="payroll-panel" id="payroll-current-panel" aria-label="Current month salary preview" hidden>
+      <div class="payroll-records-heading"><h3>Current Month Salary</h3><button type="button" class="payroll-outlined" id="payroll-preview-refresh">Refresh</button></div>
+      <small class="payroll-preview-meta" id="payroll-preview-period"></small>
+      <div class="payroll-preview-total"><small>Estimated net salary to date</small><strong id="payroll-preview-total">—</strong><small id="payroll-preview-coverage">Loading attendance and rates…</small></div>
+      <p>Present = 1 day; half-day = 0.5 day. Leave, absent and unrecorded days are not payable under the existing daily-wage method. Previous month rates are estimates; adjustments entered here are temporary. Final payroll is prepared after month-end.</p>
+      <div id="payroll-preview-status" role="status" class="payroll-preview-meta"></div>
+      <div class="care-payroll-toolbar"><button type="button" class="payroll-filled" id="payroll-preview-calculate">Calculate</button><button type="button" class="payroll-outlined" id="payroll-preview-print" disabled>PDF / Print</button><button type="button" class="payroll-light" id="payroll-preview-toggle" aria-expanded="false">View report</button></div><div id="payroll-preview-rows" hidden></div>
+    </section>
+
+    <section class="payroll-panel" id="payroll-reports" hidden>
+      <div class="payroll-records-heading"><h3>Reports</h3><small id="payroll-report-month"></small></div>
+      <p>Monthly salary statement · Approved and paid payrolls only.</p>
+      <div class="payroll-record-actions"><button type="button" class="payroll-filled" id="payroll-report-pdf" disabled>PDF / Print</button><button type="button" class="payroll-outlined" id="payroll-report-csv" disabled>CSV</button></div>
+      <div id="payroll-report-list"></div>
+    </section>
+    <section class="payroll-panel" id="payroll-saved-panel" aria-label="Saved payrolls">
+      <div class="payroll-records-heading">
+        <h3>Saved Payrolls</h3>
+        <small id="payroll-period-label"></small>
+      </div>
+      <div id="payroll-records" aria-live="polite"></div>
+    </section>
+
+    <dialog id="payroll-draft" aria-label="Add Payroll" class="payroll-panel care-entry-modal">
+      <header class="care-dialog-head">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-2a6 6 0 0 1 12 0v2"/></svg>
+        <h3>Prepare Payroll</h3>
+        <button type="button" aria-label="Close payroll form" id="payroll-close">×</button>
+      </header>
+      <div class="care-dialog-fields">
+        <p>Choose a staff member or therapist. Salary is calculated from completed monthly attendance: present = 1 day, half-day = 0.5 day. Leave and unrecorded days are not payable under this daily-wage calculation.</p>
+        <label for="payroll-person-search">Staff / Therapist</label>
+        <div class="payroll-combobox">
+          <input type="search" id="payroll-person-search" role="combobox" aria-autocomplete="list" aria-controls="payroll-person-options" aria-expanded="false" placeholder="Search by name or branch..." autocomplete="off">
+          <div id="payroll-person-options" role="listbox" hidden></div>
+        </div>
+        <div class="payroll-period-row">
+          <div class="payroll-field"><label for="payroll-draft-year">Year</label><select id="payroll-draft-year"></select></div>
+          <div class="payroll-field"><label for="payroll-draft-month">Month</label><select id="payroll-draft-month"></select></div>
+        </div>
+        <div id="payroll-attendance" role="status">Select a person to view monthly attendance.</div>
+        <div class="payroll-calculation" aria-live="polite">
+          <div><small>Payable attendance days</small><strong id="payroll-attendance-count">—</strong></div>
+          <div><small>Daily wages (₹)</small><strong id="payroll-daily-display">₹0.00</strong></div>
+          <div><small>Calculated wages (₹)</small><strong id="payroll-calculated">₹0.00</strong></div>
+        </div>
+        <label for="payroll-daily-wage">Daily wages (₹ per day)</label>
+        <input type="number" min="0" step="0.01" id="payroll-daily-wage" inputmode="decimal" placeholder="0.00">
+        <label for="payroll-allowance">Allowances / overtime (₹)</label>
+        <input type="number" min="0" step="0.01" id="payroll-allowance" inputmode="decimal" value="0">
+        <label for="payroll-deduction">Deductions (₹)</label>
+        <input type="number" min="0" step="0.01" id="payroll-deduction" inputmode="decimal" value="0">
+        <div class="payroll-net-line"><span>Net salary</span><strong id="payroll-net">₹0.00</strong></div>
+        <label>Payroll ID<input readonly placeholder="Assigned on save"></label>
+        <p id="payroll-save-status" role="status"></p>
+      </div>
+      <footer class="care-form-actions">
+        <button type="button" id="payroll-cancel" class="payroll-outlined">Cancel</button>
+        <button type="button" id="payroll-save" class="payroll-filled" disabled>Save draft</button>
+      </footer>
+    </dialog>
+
+    <script type="module" src="payroll.js"></script>
+  </section>
+</body>
+</html>

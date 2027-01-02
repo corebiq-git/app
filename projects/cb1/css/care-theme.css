@@ -1,0 +1,805 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap");
+
+/* Shared Care palette and action shape. */
+:root {
+  --font-family: "Inter", system-ui, sans-serif;
+  --font-symbols-rounded: "Material Symbols Rounded";
+  --font-symbols-outlined: "Material Symbols Outlined";
+  --font-xs: 14px;
+  --font-sm: 14px;
+  --font-base: 16px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 22px;
+  --font-2xl: 28px;
+  --font-3xl: 36px;
+  --font-hero-title: 24px;
+  --font-page-title: 24px;
+  --font-card-title: 16px;
+  --font-form-title: 18px;
+  --font-label: 13px;
+  --font-input: 16px;
+  --font-button: 14px;
+  --font-table: 14px;
+  --font-caption: 14px;
+  --font-kpi: 28px;
+  --font-navigation: 14px;
+  --type-display-large: 57px;
+  --type-display-medium: 45px;
+  --type-display-small: 36px;
+  --type-headline-large: 32px;
+  --type-headline-medium: 28px;
+  --type-headline-small: 24px;
+  --type-title-large: 22px;
+  --type-title-medium: 16px;
+  --type-title-small: 14px;
+  --type-body-large: 16px;
+  --type-body-medium: 14px;
+  --type-body-small: 14px;
+  --type-label-large: 14px;
+  --type-label-medium: 14px;
+  --type-label-small: 14px;
+  --icon-size-sm: 16px;
+  --icon-size-18px: 18px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
+  --icon-size-xl: 32px;
+  --icon-size-navigation: 22px;
+
+  /* Shared Bank and Cash Ledger type scale. */
+  --ledger-title: 25px;
+  --ledger-button: 12px;
+  --ledger-label: 12px;
+  --ledger-kpi: 24px;
+  --ledger-filter: 12px;
+  --ledger-table-heading: 10px;
+  --ledger-table: 12px;
+  --ledger-badge: 10px;
+  --ledger-label-mobile: 10px;
+  --ledger-kpi-mobile: 16px;
+  --ledger-kpi-compact: 14px;
+
+  /* Additional sizes used by module controls, charts and document templates. */
+  --font-size-1p2rem: 1.2rem;
+  --font-size-1rem: 1rem;
+  --font-size-7pt: 7pt;
+  --font-size-7px: 7px;
+  --font-size-8p5pt: 8.5pt;
+  --font-size-8pt: 8pt;
+  --font-size-8px: 8px;
+  --font-size-9px: 9px;
+  --font-size-10pt: 10pt;
+  --font-size-10px: 10px;
+  --font-size-11pt: 11pt;
+  --font-size-11px: 11px;
+  --font-size-14pt: 14pt;
+  --font-size-15pt: 15pt;
+  --font-size-16pt: 16pt;
+  --font-size-17pt: 17pt;
+  --font-size-17px: 17px;
+  --font-size-18pt: 18pt;
+  --font-size-19pt: 19pt;
+  --font-size-19px: 19px;
+  --font-size-20px: 20px;
+  --font-size-22px: 22px;
+  --font-size-23px: 23px;
+  --font-size-24px: 24px;
+  --font-size-25px: 25px;
+  --font-size-27px: 27px;
+  --font-size-28px: 28px;
+  --font-size-30px: 30px;
+  --font-size-34px: 34px;
+  --font-size-42px: 42px;
+  --font-size-46px: 46px;
+  --font-size-48px: 48px;
+  --font-size-56px: 56px;
+  --font-size-clamp-1p65rem-4vw-2p5rem: clamp(1.65rem, 4vw, 2.5rem);
+  --font-size-clamp-7px-1p13vw-9px: clamp(7px, 1.13vw, 9px);
+  --font-size-clamp-8px-2p5vw-11px: clamp(8px,2.5vw,11px);
+  --font-size-clamp-8px-2p14vw-17px: clamp(8px, 2.14vw, 17px);
+  --font-size-clamp-8px-2p27vw-18px: clamp(8px, 2.27vw, 18px);
+  --font-size-clamp-9px-1p64vw-13px: clamp(9px, 1.64vw, 13px);
+  --font-size-clamp-9px-1p76vw-14px: clamp(9px, 1.76vw, 14px);
+  --font-size-clamp-9px-2p3vw-13px: clamp(9px,2.3vw,13px);
+  --font-size-clamp-10px-1p9vw-15px: clamp(10px, 1.9vw, 15px);
+  --font-size-clamp-10px-1p76vw-14px: clamp(10px, 1.76vw, 14px);
+  --font-size-clamp-10px-2p8vw-13px: clamp(10px, 2.8vw, 13px);
+  --font-size-clamp-10px-3vw-14px: clamp(10px,3vw,14px);
+  --font-size-clamp-11px-2p14vw-17px: clamp(11px, 2.14vw, 17px);
+  --font-size-clamp-11px-2p27vw-18px: clamp(11px, 2.27vw, 18px);
+  --font-size-clamp-11px-2vw-16px: clamp(11px, 2vw, 16px);
+  --font-size-clamp-11px-3p1vw-18px: clamp(11px,3.1vw,18px);
+  --font-size-clamp-11px-3p2vw-14px: clamp(11px,3.2vw,14px);
+  --font-size-clamp-11px-3p4vw-15px: clamp(11px,3.4vw,15px);
+  --font-size-clamp-11px-3vw-16px: clamp(11px,3vw,16px);
+  --font-size-clamp-12px-2p8vw-18px: clamp(12px,2.8vw,18px);
+  --font-size-clamp-13px-3vw-20px: clamp(13px,3vw,20px);
+  --font-size-clamp-17px-2vw-21px: clamp(17px,2vw,21px);
+  --font-size-clamp-22px-2p7vw-30px: clamp(22px,2.7vw,30px);
+  --font-size-clamp-22px-4vw-36px: clamp(22px, 4vw, 36px);
+  --font-size-p875rem: .875rem;
+  --font-size-p9375rem: .9375rem;
+
+  --font-size-clamp-21px-3vw-30px: clamp(21px, 3vw, 30px);
+  --font-size-clamp-20px-5p3vw-26px: clamp(20px, 5.3vw, 26px);
+  --font-size-clamp-15px-4vw-18px: clamp(15px, 4vw, 18px);
+
+  --weight-light: 300;
+  --weight-normal: 400;
+  --weight-book: 450;
+  --weight-medium: 500;
+  --weight-medium-plus: 550;
+  --weight-semibold: 600;
+  --weight-strong: 650;
+  --weight-extra-semibold: 750;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --line-tight: 1.2;
+  --line-compact: 1.3;
+  --line-control: 1.4;
+  --line-normal: 1.5;
+  --line-loose: 1.6;
+  --line-relaxed: 1.65;
+  --tracking-normal: 0;
+  --tracking-heading: -0.02em;
+  --tracking-label: 0.03em;
+
+  /* Canonical semantic tokens; legacy names remain compatible. */
+  --brand-primary: #103628;
+  --brand-teal: #47866B;
+  --brand-green: #68877A;
+  --brand-lime: #A9C8B6;
+  --brand-primary-hover: #194B38;
+  --brand-primary-soft: #EDF5F0;
+  --md3-primary: var(--brand-primary);
+  --md3-on-primary: #fff;
+  --md3-primary-container: var(--brand-primary-soft);
+  --md3-on-primary-container: #103628;
+  --md3-surface: #fff;
+  --md3-surface-container: #F5F7F6;
+  --md3-surface-container-low: #FFFFFF;
+  --md3-on-surface: #1f1f1f;
+  --md3-on-surface-variant: #444746;
+  --md3-outline: #747775;
+  --md3-outline-variant: #c4c7c5;
+  --md3-error: #b3261e;
+  --care-white: #fff;
+  --care-navy: var(--brand-primary);
+  --care-ink: #111111;
+  --care-text-strong: #334155;
+  --care-text-muted: #64748b;
+  --care-outline: #e1e4e2;
+  --care-outline-soft: #e2e8f0;
+  --care-outline-focus: #91B9DF;
+  --care-blue-wash: #E1EEE6;
+  --care-canvas-soft: #FFFFFF;
+  --care-surface-muted: #fafafa;
+  --care-input-surface: #f4f7fc;
+  --care-neutral-surface: #eef0f4;
+  --care-success: #007A59;
+  --care-danger: #b3261e;
+  --care-danger-bright: #ef4444;
+  --care-disabled-surface: #f3f4f6;
+  --care-border-neutral: #e5e7eb;
+  --care-charcoal-muted: #40454d;
+  --care-slate-strong: #344054;
+  --care-slate: #475569;
+  --care-black: #202124;
+  --care-red-soft: #fce8e6;
+  --care-green-soft: #EDF5E6;
+  --accent: #84ACB4;
+  --accent-soft: #EDF5E6;
+  --care-panel-surface: #fff;
+  --care-hero-surface: #F4F8F3;
+  --care-hero-border-gradient: linear-gradient(105deg, var(--brand-primary), var(--brand-teal), var(--brand-green), var(--brand-lime));
+  --canvas: var(--care-panel-surface);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --radius-button: 4px;
+  --radius-card: 8px;
+  --radius-input: 4px;
+  --input-height: 44px;
+  --button-height: 44px;
+  --icon-size: 20px;
+  --page-padding: var(--space-lg);
+  --card-padding: var(--space-lg);
+  --component-gap: var(--space-md);
+  --care-charcoal: #1f1f1f;
+  --care-hero-min-height: clamp(100px, 10vw, 114px);
+  --care-canvas: #FFFFFF;
+  --care-line: #e3e2dc;
+  --care-yellow: var(--accent-soft);
+  --care-gold: var(--accent);
+  --care-blue: var(--brand-primary);
+  --care-blue-hover: var(--brand-primary-hover);
+  --care-blue-soft: var(--brand-primary-soft);
+  --care-icon: #5e625e;
+  --care-navigation-icon: #777;
+  --care-icon-on-blue: #fff;
+  --care-icon-surface: var(--brand-primary-soft);
+  --care-button-radius: var(--care-action-radius, 999px);
+
+  /* Compatibility aliases for legacy module styles, owned by this theme root. */
+  --primary: var(--care-blue) !important;
+  --primary-hover: var(--care-blue-hover) !important;
+  --primary-soft: var(--care-blue-soft) !important;
+  --primary-light: var(--primary-soft) !important;
+  --surface: var(--care-panel-surface) !important;
+  --surface-soft: var(--care-canvas) !important;
+  --surface-container: #F5F7F6 !important;
+  --bg: var(--surface-soft) !important;
+  --text: var(--care-ink) !important;
+  --text-main: var(--text) !important;
+  --muted: #6b7280 !important;
+  --text-muted: var(--muted) !important;
+  --secondary: var(--muted) !important;
+  --outline: #c4c7c5 !important;
+  --outline-soft: var(--care-line) !important;
+  --border: var(--outline-soft) !important;
+  --grey-light: var(--surface-container) !important;
+  --grey-med: var(--outline) !important;
+  --success: var(--care-success) !important;
+  --danger: var(--care-danger) !important;
+  --warning: #f9ab00 !important;
+  --shadow: 0 1px 3px rgba(31, 35, 40, .08), 0 8px 28px rgba(31, 35, 40, .05) !important;
+  --shadow-sm: var(--shadow) !important;
+  --radius-sm: 4px !important;
+  --radius-md: 4px !important;
+  --radius-lg: 4px !important;
+}
+
+.care-wordmark {
+  color: var(--text, #182230);
+  font-size: var(--font-hero-title);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+
+/* Interactive glyphs use a neutral palette across module styles. */
+:is(#app-container, .module-container)
+  :is(.material-symbols-rounded, .material-symbols-outlined, .material-icons, .lucide) {
+  font-size: var(--icon-size-md);
+  line-height: 1;
+}
+
+:is(#app-container, .module-container) :is(button, [role="button"], .btn, .page-title-icon)
+  :is(.material-symbols-rounded, .material-symbols-outlined, .material-icons, .lucide) {
+  color: var(--care-icon) !important;
+}
+
+:is(#app-container, .module-container) .btn-primary
+  :is(.material-symbols-rounded, .material-symbols-outlined, .material-icons, .lucide) {
+  color: var(--care-icon-on-blue) !important;
+}
+
+#app-container .bottom-nav-item .bottom-nav-icon {
+  color: inherit !important;
+}
+
+
+.care-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  text-decoration: none;
+}
+.care-brand img {
+  display: block;
+  width: clamp(104px, 29vw, 142px);
+  height: auto;
+}
+.care-powered-brand {
+  display: block;
+  width: min(100%, 216px);
+  height: auto;
+  border-radius: 4px;
+}
+
+/* Shared subtle blue-green hero cards across application modules. */
+:is(
+  .care-dashboard-hero,
+  .care-module-card,
+  .page-header,
+  .txn-topbar,
+  .appointment-page-header,
+  .patients-hero,
+  .calendar-hero,
+  .contacts-heading,
+  .task-heading,
+  .branches-heading,
+  .studio-heading,
+  .ledger-hero,
+  .estimate-hero,
+  .razorpay-hero,
+  .company-page-header
+) {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(110deg, #F1F5FB 0%, #F0F7F5 48%, #F5FAED 100%) padding-box,
+    var(--care-hero-border-gradient) border-box !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow);
+}
+
+:is(.contacts-heading, .task-heading, .branches-heading, .studio-heading, .txn-topbar) {
+  padding: clamp(12px, 1.6vw, 20px);
+}
+
+.care-dashboard-hero:has(.care-hero-add[open]) { z-index: 2; }
+
+.care-field-phone {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+}
+.care-field-phone > span {
+  flex: 0 0 auto;
+  color: var(--care-charcoal);
+  font-size: var(--font-button);
+  font-weight: 650;
+}
+.care-field-phone > input { min-width: 0; width: 100%; }
+
+/* Central application typography and icon scale. */
+#app-container,
+#main-content,
+.module-container,
+.dashboard-module {
+  font-family: var(--font-family) !important;
+  font-size: var(--font-base) !important;
+  line-height: var(--line-normal);
+}
+
+#main-content :is(h1, .page-title h1) {
+  font-size: var(--font-2xl) !important;
+  line-height: var(--line-tight) !important;
+}
+#main-content :is(h2, .section-title, .section-header) {
+  font-size: var(--font-lg) !important;
+  line-height: 1.3 !important;
+}
+#main-content :is(h3, h4, h5, h6) {
+  font-size: var(--font-card-title) !important;
+  line-height: 1.35 !important;
+}
+#main-content :is(p, td, li, label, legend, small, .subtitle) {
+  font-size: var(--font-table) !important;
+  line-height: var(--line-normal) !important;
+}
+#main-content :is(.form-label, .form-group label) {
+  font-size: var(--font-label) !important;
+}
+#main-content :is(input, select, textarea, .form-input, .form-control) {
+  font-size: var(--font-input) !important;
+  line-height: var(--line-normal) !important;
+}
+#main-content :is(button, .btn, .btn-primary, .btn-outline, .btn-whatsapp) {
+  font-size: var(--font-button) !important;
+  line-height: 1.35 !important;
+}
+#main-content :is(.nav-item, .bottom-nav-item) {
+  font-size: var(--font-navigation) !important;
+}
+#main-content :is(.nav-item, .bottom-nav-item) :is(.material-symbols-rounded, .material-symbols-outlined, svg) {
+  width: var(--icon-size-navigation, 22px) !important;
+  height: var(--icon-size-navigation, 22px) !important;
+  font-size: var(--icon-size-navigation, 22px) !important;
+}
+
+/* Dashboard: readable at every size, independent of card breakpoints. */
+#view-dashboard .care-hero-greeting,
+#view-dashboard .care-hero-overview,
+#view-dashboard .dashboard-count-caption,
+#view-dashboard .dashboard-count-date-label,
+#view-dashboard .dashboard-entry-date,
+#view-dashboard .dashboard-record-meta,
+#view-dashboard .dashboard-fee-row-label,
+#view-dashboard .dashboard-chart-legend-item,
+#view-dashboard .activity-heading p,
+#view-dashboard .dashboard-activity-bar small {
+  font-size: var(--font-caption) !important;
+  line-height: 1.45 !important;
+}
+#view-dashboard .dashboard-count-heading-title,
+#view-dashboard .dashboard-entry-title-text,
+#view-dashboard .dashboard-week-title,
+#view-dashboard .dashboard-quick-tools-title,
+#view-dashboard .activity-heading h2,
+#view-dashboard .dashboard-record-name {
+  font-size: var(--font-card-title) !important;
+  line-height: 1.35 !important;
+}
+#view-dashboard .dashboard-count-total {
+  font-size: var(--font-kpi) !important;
+  line-height: 1.15 !important;
+}
+#view-dashboard .dashboard-chart-legend-item strong,
+#view-dashboard .dashboard-fee-row-copy strong,
+#view-dashboard .activity-count {
+  font-size: var(--font-sm) !important;
+  line-height: 1.35 !important;
+}
+#view-dashboard .dashboard-count-icon {
+  width: 42px !important;
+  height: 42px !important;
+  flex-basis: 42px !important;
+}
+#view-dashboard .dashboard-count-icon :is(.material-symbols-rounded, svg) {
+  width: var(--icon-size-lg) !important;
+  height: var(--icon-size-lg) !important;
+  font-size: var(--icon-size-lg) !important;
+}
+#view-dashboard .dashboard-chart-legend-item svg,
+#view-dashboard .dashboard-entry-heading .material-symbols-rounded,
+#view-dashboard .dashboard-week-title > .material-symbols-rounded {
+  width: var(--icon-size-md) !important;
+  height: var(--icon-size-md) !important;
+  font-size: var(--icon-size-md) !important;
+}
+#view-dashboard .dashboard-quick-tool-name {
+  font-size: var(--font-sm) !important;
+  line-height: 1.25 !important;
+}
+#view-dashboard .dashboard-quick-tool-icon {
+  width: clamp(30px, 3vw, 42px) !important;
+  height: clamp(30px, 3vw, 42px) !important;
+}
+#view-dashboard .dashboard-week-control {
+  min-height: 44px !important;
+  font-size: var(--font-sm) !important;
+}
+#view-dashboard .dashboard-week-control .material-symbols-rounded {
+  width: var(--icon-size-md) !important;
+  height: var(--icon-size-md) !important;
+  font-size: var(--icon-size-md) !important;
+}
+#view-dashboard .dashboard-week-day-name {
+  font-size: var(--font-xs) !important;
+}
+#view-dashboard .dashboard-week-day-number {
+  font-size: var(--font-md) !important;
+}
+#view-dashboard .dashboard-week-day-year {
+  font-size: var(--font-xs) !important;
+}
+
+@media screen and (max-width: 767px) {
+  :root {
+    --font-xs: 14px;
+    --font-sm: 14px;
+    --font-base: 16px;
+    --font-md: 16px;
+    --font-lg: 18px;
+    --font-xl: 22px;
+    --font-2xl: 28px;
+    --font-page-title: 22px;
+    --font-card-title: 16px;
+    --font-form-title: 18px;
+    --font-label: 14px;
+    --font-input: 16px;
+    --font-button: 14px;
+    --font-table: 14px;
+    --font-caption: 14px;
+    --font-kpi: 28px;
+    --font-navigation: 14px;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  #main-content {
+    font-size: var(--font-base) !important;
+  }
+  #main-content :is(h1, .page-title h1) {
+    font-size: var(--font-page-title) !important;
+  }
+  #main-content :is(h2, .section-title, .section-header) {
+    font-size: var(--font-form-title) !important;
+  }
+  #main-content :is(h3, h4, h5, h6) {
+    font-size: var(--font-md) !important;
+  }
+  #main-content :is(p, td, th, li, label, legend, small) {
+    font-size: var(--font-base) !important;
+  }
+  #main-content :is(input, select, textarea, .form-input, .form-control) {
+    font-size: var(--font-input) !important;
+  }
+  #main-content :is(button, .btn, .btn-primary, .btn-outline, .btn-whatsapp) {
+    font-size: var(--font-button) !important;
+  }
+  #main-content :is(.nav-item, .bottom-nav-item) {
+    font-size: var(--font-navigation) !important;
+  }
+  #view-dashboard .dashboard-count-heading-title,
+  #view-dashboard .dashboard-entry-title-text,
+  #view-dashboard .dashboard-week-title,
+  #view-dashboard .dashboard-quick-tools-title,
+  #view-dashboard .activity-heading h2,
+  #view-dashboard .dashboard-record-name {
+    font-size: var(--font-base) !important;
+  }
+  #view-dashboard .dashboard-count-total {
+    font-size: var(--font-size-28px) !important;
+  }
+  #view-dashboard .dashboard-count-icon {
+    width: 32px !important;
+    height: 32px !important;
+    flex-basis: 32px !important;
+  }
+  #view-dashboard .dashboard-count-icon :is(.material-symbols-rounded, svg) {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: var(--icon-size-md) !important;
+  }
+  #view-dashboard .dashboard-chart-legend-item svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  #view-dashboard .dashboard-chart-legend-item {
+    font-size: var(--font-xs) !important;
+  }
+  #view-dashboard .dashboard-chart-legend-item strong,
+  #view-dashboard .dashboard-fee-row-copy strong {
+    font-size: var(--font-sm) !important;
+  }
+  #view-dashboard .dashboard-quick-tool-name {
+    font-size: var(--font-xs) !important;
+  }
+  #view-dashboard .dashboard-quick-tool-icon {
+    width: clamp(24px, 7vw, 34px) !important;
+    height: clamp(24px, 7vw, 34px) !important;
+  }
+  #view-dashboard .dashboard-week-day-name,
+  #view-dashboard .dashboard-week-day-year {
+    font-size: var(--font-xs) !important;
+  }
+  #view-dashboard .dashboard-week-day-number {
+    font-size: var(--font-md) !important;
+  }
+  #view-dashboard .dashboard-week-control {
+    min-height: 44px !important;
+  }
+  #view-dashboard .care-hero-greeting,
+  #view-dashboard .care-hero-overview,
+  #view-dashboard .dashboard-count-caption,
+  #view-dashboard .dashboard-count-date-label,
+  #view-dashboard .dashboard-entry-date,
+  #view-dashboard .dashboard-record-meta,
+  #view-dashboard .dashboard-fee-row-label,
+  #view-dashboard .dashboard-activity-bar small,
+  #view-dashboard .activity-count {
+    font-size: var(--font-xs) !important;
+  }
+}
+
+/* Readable screen scale: compact print typography remains unchanged. */
+@media screen {
+  :root {
+    --font-xs: 14px;
+    --font-sm: 14px;
+    --font-caption: 14px;
+    --font-label: 14px;
+    --font-navigation: 14px;
+    --ledger-button: 14px;
+    --ledger-label: 14px;
+    --ledger-filter: 14px;
+    --ledger-table-heading: 14px;
+    --ledger-table: 14px;
+    --ledger-badge: 14px;
+    --ledger-label-mobile: 14px;
+
+
+
+
+
+    --font-size-clamp-7px-1p13vw-9px: 14px;
+    --font-size-clamp-8px-2p5vw-11px: 14px;
+    --font-size-clamp-8px-2p14vw-17px: clamp(14px, 2.14vw, 17px);
+    --font-size-clamp-8px-2p27vw-18px: clamp(14px, 2.27vw, 18px);
+    --font-size-clamp-9px-1p64vw-13px: 14px;
+    --font-size-clamp-9px-1p76vw-14px: 14px;
+    --font-size-clamp-9px-2p3vw-13px: 14px;
+    --font-size-clamp-10px-1p9vw-15px: clamp(14px, 1.9vw, 15px);
+    --font-size-clamp-10px-1p76vw-14px: 14px;
+    --font-size-clamp-10px-2p8vw-13px: 14px;
+    --font-size-clamp-10px-3vw-14px: 14px;
+    --font-size-clamp-11px-2p14vw-17px: clamp(14px, 2.14vw, 17px);
+    --font-size-clamp-11px-2p27vw-18px: clamp(14px, 2.27vw, 18px);
+    --font-size-clamp-11px-2vw-16px: clamp(14px, 2vw, 16px);
+    --font-size-clamp-11px-3p1vw-18px: clamp(14px, 3.1vw, 18px);
+    --font-size-clamp-11px-3p2vw-14px: 14px;
+    --font-size-clamp-11px-3p4vw-15px: clamp(14px, 3.4vw, 15px);
+    --font-size-clamp-11px-3vw-16px: clamp(14px, 3vw, 16px);
+    --font-size-clamp-12px-2p8vw-18px: clamp(14px, 2.8vw, 18px);
+    --font-size-clamp-13px-3vw-20px: clamp(14px, 3vw, 20px);
+  }
+}
+
+/* Light brand hero typography; preserve semantic action and status colors. */
+:is(.care-dashboard-hero,.care-module-card,.page-header,.txn-topbar,.appointment-page-header,.patients-hero,.calendar-hero,.contacts-heading,.task-heading,.branches-heading,.studio-heading,.ledger-hero,.estimate-hero,.razorpay-hero,.company-page-header) :is(h1,h2,h3,.care-hero-greeting,.care-hero-overview){color:var(--care-ink)!important;}
+
+/* Shared Sunday typography: weekly calendars, attendance matrix and monthly calendar. */
+:root { --care-sunday-text: #B3261E; }
+html body .dashboard-week-day:is([aria-label^="Sunday"],.attendance-sunday,.calendar-sunday),
+html body .dashboard-week-day:is([aria-label^="Sunday"],.attendance-sunday,.calendar-sunday) :is(.dashboard-week-day-name,.dashboard-week-day-number,.dashboard-week-day-year),
+html body #attendance-module th.attendance-month-sunday,
+html body #attendance-module th.attendance-month-sunday span,
+html body #calendar-module .weekday-grid .weekday:first-child,
+html body #calendar-module .day-grid .day-cell:nth-child(7n+1) .day-number { color: var(--care-sunday-text) !important; }
+
+/* Forest-green action buttons; keep field, card and dialog geometry independent. */
+:root {
+  --care-action-green: #103628;
+  --care-action-hover: #194b38;
+  --care-action-soft: #edf5f0;
+  --care-action-radius: 999px;
+}
+html body :is(button,a,[role="button"]):is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):not(.btn-danger,.btn-delete) {
+  border-radius: var(--care-action-radius) !important;
+}
+html body :is(button,a,[role="button"]):is(.btn-primary,.button-primary):not(.btn-danger,.btn-delete) {
+  background: var(--care-action-green) !important;
+  border-color: var(--care-action-green) !important;
+  color: #fff !important;
+}
+html body :is(button,a,[role="button"]):is(.btn-outline,.btn-secondary,.button-outline,.button-secondary):not(.btn-danger,.btn-delete) {
+  background: transparent !important;
+  border: 1px solid var(--care-action-green) !important;
+  color: var(--care-action-green) !important;
+}
+html body :is(.btn-primary,.button-primary):not(.btn-danger,.btn-delete) :is(svg,.lucide,.material-symbols-rounded,.material-symbols-outlined,.material-icons),
+html body :is(.btn-outline,.btn-secondary,.button-outline,.button-secondary):not(.btn-danger,.btn-delete) :is(svg,.lucide,.material-symbols-rounded,.material-symbols-outlined,.material-icons) { color: inherit !important; }
+html body :is(.btn-primary,.button-primary):not(:disabled,[aria-disabled="true"],.btn-danger,.btn-delete):hover { background: var(--care-action-hover) !important; }
+html body :is(.btn-outline,.btn-secondary,.button-outline,.button-secondary):not(:disabled,[aria-disabled="true"],.btn-danger,.btn-delete):hover { background: var(--care-action-soft) !important; }
+html body :is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):focus-visible { outline: 2px solid #47866b; outline-offset: 3px; }
+html body :is(.btn-primary,.btn-outline,.btn-secondary,.button-primary,.button-outline,.button-secondary):is(:disabled,[aria-disabled="true"]) { opacity: .55; cursor: not-allowed; }
+
+/* Core forest variant: separate action geometry from shared control geometry. */
+:root { --care-action-green: var(--brand-primary); --care-action-hover: var(--brand-primary-hover); --care-action-soft: var(--brand-primary-soft); }
+html body :is(.care-ui-button,.developer-action,.btn-tonal):not(.btn-danger,.btn-delete) { border-radius: var(--care-action-radius) !important; }
+html body .care-ui-button:not(.care-ui-button--outline,.btn-danger,.btn-delete) { background: var(--brand-primary); color: #fff; }
+html body .care-ui-button--outline { border-color: var(--brand-primary); color: var(--brand-primary); }
+html body #view-dashboard .care-dashboard-hero { background: linear-gradient(110deg,#09251c,#123d2d) !important; color:#fff; border-radius:var(--radius-card) !important; }
+html body #view-dashboard .care-dashboard-hero :is(h1,.care-hero-greeting,.care-hero-overview,.care-hero-date,.care-hero-date-item) { color:#fff !important; }
+html body #view-dashboard .care-dashboard-hero .care-hero-date-item :is(svg,.material-symbols-rounded) { color:#d1e0db !important; }
+html body #view-dashboard .care-hero-add summary { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:var(--care-action-radius); }
+
+/* Screen geometry: action controls are pills; structural interactive surfaces
+   remain cards, and list rows remain flat. Keep these exceptions in the same
+   important layer so lazy-loaded module CSS cannot override the contract. */
+@layer care-button-shape {
+  @media screen {
+    :root {
+      --care-tile-radius: var(--radius-card);
+      --care-icon-radius: var(--radius-card);
+      --care-row-radius: 0px;
+      --care-kpi-icon-size: 20px;
+      --care-quick-icon-size: 22px;
+      --care-icon-stroke: 1.75;
+    }
+    :where(
+      button, input[type="button"], input[type="submit"], input[type="reset"],
+      [role="button"], .btn, .btn-primary, .btn-outline, .btn-secondary,
+      .btn-danger, .btn-delete, .btn-tonal, .button-primary, .button-outline,
+      .button-secondary, .action-button, .care-ui-button, .care-module-add,
+      .developer-action, .care-hero-add > summary, a[class^="btn-"], a[class*=" btn-"]
+    ) {
+      border-radius: var(--care-action-radius, 999px) !important;
+    }
+    input::file-selector-button {
+      border-radius: var(--care-action-radius, 999px) !important;
+    }
+    :is(.dashboard-week-day,.day-cell,.dashboard-quick-tool,.dashboard-mini-kpi,
+        .dashboard-count-card,.care-hero-options) {
+      border-radius: var(--care-tile-radius) !important;
+    }
+    /* Utility controls are square/rectangular, not primary pill actions. */
+    :is(.dashboard-week-control,.care-mobile-more,.attendance-expand,.apt-grid-expand,.care-square-action) {
+      border-radius: var(--care-tile-radius) !important;
+    }
+    :is(.care-mobile-more,.attendance-expand,.apt-grid-expand,.care-square-action) {
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      padding: 0 !important;
+      border: 1px solid var(--care-line) !important;
+      background: var(--care-white) !important;
+      box-shadow: none !important;
+    }
+    .care-mobile-more {
+      width: var(--button-height,44px) !important;
+      height: var(--button-height,44px) !important;
+    }
+    :is(.dashboard-count-icon,.page-title-icon) {
+      border-radius: var(--care-icon-radius) !important;
+    }
+    :is(.dashboard-activity-bar,.care-flat-report) {
+      border-radius: var(--care-row-radius) !important;
+    }
+    /* App-wide geometry contract. Legacy radius tokens also resolve to 8px
+       on screen; actual action buttons keep the pill radius above. */
+    :root {
+      --radius-button: var(--radius-card) !important;
+      --radius-input: var(--radius-card) !important;
+      --radius-sm: var(--radius-card) !important;
+      --radius-md: var(--radius-card) !important;
+      --radius-lg: var(--radius-card) !important;
+      --care-ui-radius: var(--radius-card) !important;
+      --care-surface-radius: var(--radius-card);
+      --care-field-radius: var(--radius-card);
+    }
+    :is(#app-container,.module-container) :is(
+      input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="hidden"],[type="button"],[type="submit"],[type="reset"]),
+      select,textarea,.form-input,.form-control,.care-ui-control,.input-search,
+      .care-mobile-search,.module-search-box
+    ) {
+      border-radius: var(--care-field-radius) !important;
+    }
+    :is(#app-container,.module-container) :is(
+      .card,.panel,.kpi,.badge,.chip,.form-section,.table-container,.table-wrapper,
+      .table-wrap,.report-metric,.report-detail,.users-permission-scroll,
+      .users-license-summary > div,.payroll-calculation > div,.payroll-preview-stats > div,
+      .payroll-net-line,.payroll-preview-total,.payroll-preview-net,.payroll-status,
+      #payroll-person-options,#payroll-attendance,.contacts-list,.contacts-tabs,
+      .care-workspace-grid > section,.care-mobile-tools,.care-mobile-popup,
+      :is(div,section,article,aside,details,span)[class$="-card"],
+      :is(div,section,article,aside,details,span)[class*="-card "],
+      :is(div,section,article,aside,details)[class$="-panel"],
+      :is(div,section,article,aside,details)[class*="-panel "],
+      :is(div,section,article,aside,details)[class$="-toolbar"],
+      :is(div,section,article,aside,details)[class*="-toolbar "],
+      :is(div,section,article,aside,details)[class$="-popup"],
+      :is(div,section,article,aside,details)[class*="-popup "],
+      :is(div,section,article,aside,details)[class$="-dialog"],
+      :is(div,section,article,aside,details)[class*="-dialog "],
+      .modal-content,.modal-container,.modal-card,.patient-modal-content
+    ):not(.care-flat-report,.dashboard-activity-bar) {
+      border-radius: var(--care-surface-radius) !important;
+    }
+    :is(dialog,.care-dialog,.care-list-form-dialog,.care-dialog-result) {
+      border-radius: var(--care-surface-radius) !important;
+    }
+    /* Navigation, tabs and icon-only utility actions are not primary actions.
+       Keep their existing dimensions, visibility and click handlers. */
+    :is(#app-container,.module-container) :is(
+      .nav-item,.bottom-nav-item,.bottom-nav-icon,.module-search-toggle,.notification-button,
+      .profile-button,.icon-action,.report-icon-btn,.patient-action-button,
+      .patient-refresh-button,.patient-modal-close,.patient-view-close,
+      .patient-row-menu > summary,.patient-date-filter > summary,
+      .contact-action,.contacts-tab,.cal-nav-btn,.voucher-tabs button,
+      .care-template-action,.care-mobile-clear,.txn-close-btn,
+      .contacts-title-icon,.patients-hero-icon,.contact-avatar,.patient-avatar,
+      .care-mobile-more,.attendance-expand,.apt-grid-expand,.dashboard-week-control,
+      .care-square-action,[role="tab"],[data-care-shape="square"]
+    ) {
+      border-radius: var(--care-tile-radius) !important;
+    }
+    /* Keep list actions flat and chart/progress/native control geometry intact. */
+    :is(#app-container,.module-container) :is(.dashboard-activity-bar,.care-flat-report,.care-list-footer) {
+      border-radius: var(--care-row-radius) !important;
+    }
+    :is(#app-container,.module-container) :is(button,[role="button"],a)[data-care-shape="pill"] {
+      border-radius: var(--care-action-radius) !important;
+    }
+    #view-dashboard .dashboard-quick-tool-icon {
+      width: var(--care-quick-icon-size) !important;
+      height: var(--care-quick-icon-size) !important;
+      stroke-width: var(--care-icon-stroke) !important;
+    }
+    #view-dashboard .dashboard-count-icon .dash-kpi-lucide {
+      width: var(--care-kpi-icon-size) !important;
+      height: var(--care-kpi-icon-size) !important;
+      stroke-width: var(--care-icon-stroke) !important;
+    }
+  }
+}
