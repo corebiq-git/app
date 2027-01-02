@@ -25,12 +25,14 @@ const PROPOSALS={
  missing_mobile_key:'Preview digit-only mobile key from verified mobile.',
  invalid_mobile_key:'Review conflicting mobile key.',
  duplicate_attendance:'Review duplicate attendance; never merge or delete automatically.',
+ duplicate_linked_transaction:'Review multiple same-type appointment-linked transactions; legitimate split payments are possible. Never merge or delete.',
  invalid_attendance_status:'Review attendance status; never change automatically.',
  employee_reference:'Review employee reference using verified branch and identity.',
  patient_reference:'Review patient reference; never infer patient identity.',
  transaction_reference:'Review appointment/transaction link; never post or delete money.',
  missing_patient_reference:'Review missing appointment patient reference.',
  missing_ledger_reference:'Review missing transaction patient ledger reference.',
+ invalid_ledger_reference:'Review inconsistent patient ledger identity; never change posted transactions automatically.',
  invalid_amount:'Review amount; never alter financial values automatically.',
  invalid_transaction_type:'Review transaction type manually.',
  counter_behind:'Preview monotonic counter increase; never reset or reduce counters.',
@@ -51,7 +53,7 @@ function inspect(pages){
  const maps=Object.fromEntries(Object.keys(FIELDS).map(k=>[k,new Map(docs(k).map(x=>[x.id,x.data]))]));
  for(const {id,data} of docs('branches')){branchIds.set(id,data.name);if(typeof data.name==='string'&&data.name){const ids=byName.get(data.name)||[];ids.push(id);byName.set(data.name,ids);}}
  for(const [collection] of Object.entries(FIELDS)){
-  const counts={},affected=new Set(),attendanceKeys=new Map();
+  const counts={},affected=new Set(),attendanceKeys=new Map(),transactionKeys=new Map();
   const flag=(id,code)=>{affected.add(id);counts[code]=(counts[code]||0)+1;};
   const refBad=(target,id,branch)=>{const found=maps[target]?.get(id);return found?found.branch!==branch:complete(target);};
   for(const {id,data:d} of docs(collection)){
@@ -84,6 +86,15 @@ function inspect(pages){
      if(d.linkedAptId&&refBad('appointments',d.linkedAptId,d.branch))flag(id,'transaction_reference');
      if(d.patientId&&refBad('patients',d.patientId,d.branch))flag(id,'patient_reference');
      if(d.patientId&&!d.masterId)flag(id,'missing_ledger_reference');
+     if(d.patientId&&d.masterId){
+      const ledger=maps.ledger_masters.get(d.masterId);
+      if(ledger?(ledger.sourceCollection!=='patients'||ledger.sourceId!==d.patientId||(ledger.branch&&ledger.branch!==d.branch)):complete('ledger_masters'))flag(id,'invalid_ledger_reference');
+     }
+     if(d.linkedAptId&&d.branch&&['Sales','Receipt'].includes(d.type)){
+      const key=JSON.stringify([d.branch,d.linkedAptId,d.type]),first=transactionKeys.get(key);
+      if(first){if(!first.flagged){flag(first.id,'duplicate_linked_transaction');first.flagged=true;}flag(id,'duplicate_linked_transaction');}
+      else transactionKeys.set(key,{id,flagged:false});
+     }
     }
    }
    if(collection==='id_counters'){
