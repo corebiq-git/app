@@ -13,6 +13,12 @@
             </div>
             <p>For appointment intake, verify the assigned branch and Appointment Add, Patient View/Add and Therapist View permissions. Grant Transaction Add only when payment posting is required. Never reset counters manually.</p>
         </section>
+        <section class="developer-card developer-wide" id="developer-integrity" hidden>
+          <h2>CARE Data Integrity Engine</h2>
+          <p>Audit-only · No records are changed. Scans up to 200 records per collection; reference and duplicate checks are limited to scanned data. A scan can incur up to 2,010 Firestore document reads.</p>
+          <div class="developer-migration-actions"><button type="button" class="developer-action developer-primary" id="developer-integrity-run">Run integrity audit</button><button type="button" class="developer-action" id="developer-integrity-export" disabled>Export repair proposals</button></div>
+          <p id="developer-integrity-status" role="status" aria-live="polite"></p><div id="developer-integrity-results"></div>
+        </section>
         <section class="developer-card developer-wide" id="developer-system-audit" hidden>
 <h2>System Audit</h2><p>Read-only diagnostics. Repository scans run in GitHub Actions; collection counts may incur Firestore charges.</p>
 <div class="developer-migration-actions"><button class="developer-action" id="developer-audit-run" type="button">Run live audit</button><button class="developer-action" id="developer-audit-export" type="button" disabled>Export JSON</button><a class="developer-action" href="https://github.com/corebiq-git/app/actions" target="_blank" rel="noopener noreferrer">Repository audits &amp; tests</a></div>

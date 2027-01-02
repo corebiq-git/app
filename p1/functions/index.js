@@ -1401,6 +1401,20 @@ exports.loadCareDemoData = onCall({region:'us-central1', invoker:'public'}, asyn
 });
 
  
+// Bounded read-only integrity scan. No record contents leave the server.
+exports.getCareDataIntegrityAudit = onCall({region:'us-central1',invoker:'public',timeoutSeconds:120,maxInstances:2},async request=>{
+  await requireDeveloperAuditRole(request);
+  const db=careFirestore();
+  const {LIMIT,FIELDS,inspect}=require('./scripts/data-integrity.cjs');
+  const pages={};
+  // Project only the required fields; cap reads and clearly report incomplete scans.
+  for(const [name,fields] of Object.entries(FIELDS)){
+    const snap=await db.collection(name).orderBy(FieldPath.documentId()).select(...fields).limit(LIMIT+1).get();
+    pages[name]={complete:snap.size<=LIMIT,docs:snap.docs.slice(0,LIMIT).map(d=>({id:d.id,data:d.data()}))};
+  }
+  return {...inspect(pages),at:new Date().toISOString(),database:'cmdb-p0001-stracare'};
+});
+
 // Read-only, bounded collection audit. No document contents are returned.
 exports.getDeveloperSystemAudit = onCall({region:'us-central1',invoker:'public'},async request=>{
  await requireDeveloperAuditRole(request);

@@ -47,6 +47,7 @@ function renderWorkspace(data) {
 
     byId('reconciliation').hidden = data.canAudit !== true || window.currentUser?.role !== 'admin';
     byId('system-audit').hidden = data.canAudit !== true;
+    byId('integrity').hidden = data.canAudit !== true;
     byId('approval-panel').hidden = data.isSuperAdmin !== true;
     root.querySelectorAll('[data-section]').forEach(section => {
         section.hidden = data.sections[section.dataset.section] !== true;
@@ -593,4 +594,27 @@ byId('reconciliation-run').onclick=async()=>{
  }catch(error){
    if(reconciliationAllowed())put('reconciliation-status','Preview failed. Check administrator permissions and connection. '+String(error?.message||'').slice(0,150));
  }finally{button.disabled=false;}
+};
+
+let integrityReport=null;
+const integrityRun=byId('integrity-run');
+integrityRun.addEventListener('click',async()=>{
+ if(workspace?.canAudit!==true||integrityRun.disabled||!root.isConnected)return;
+ const uid=getAuth().currentUser?.uid;
+ integrityRun.disabled=true;byId('integrity-export').disabled=true;integrityReport=null;
+ put('integrity-status','Scanning bounded collection samples…');byId('integrity-results').replaceChildren();
+ try{
+  const {data}=await httpsCallable(functions,'getCareDataIntegrityAudit',{timeout:125000})();
+  if(!root.isConnected||getAuth().currentUser?.uid!==uid||workspace?.canAudit!==true)return;
+  integrityReport=data;
+  put('integrity-status',data.scanned+' records scanned · '+data.affected+' flagged · '+(data.partial?'Partial coverage; unscanned records not verified.':'All selected collections within scan limit.')+' No records changed.');
+  renderPairs('integrity-results',Object.entries(data.collections).flatMap(([name,r])=>[[name,r.scanned+' scanned · '+r.affected+' flagged'+(r.complete?'':' · partial')],...r.issues.map(x=>[x.code.replaceAll('_',' '),x.count+' · '+x.proposal])]));
+  byId('integrity-export').disabled=false;
+ }catch(error){if(root.isConnected)put('integrity-status','Integrity audit unavailable. Verify callable deployment and developer access.');}
+ finally{integrityRun.disabled=false;}
+});
+byId('integrity-export').onclick=()=>{
+ if(workspace?.canAudit!==true||!integrityReport)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(integrityReport,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='care-data-integrity-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
