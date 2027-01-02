@@ -608,3 +608,29 @@ test('previous-date roster edits commit before missing-record creation and denie
  if(confirmed!==1||(await getDoc(existing)).data().status!=='Leave')throw Error('Correction was blocked by denied creation');
  if((await getDoc(counter)).data().lastIssued!==21002)throw Error('Denied creation advanced counter');
 });
+
+
+test('edit-only branch user can correct legacy attendance status without changing identity or counters',async()=>{
+ const {saveBranchRoster}=await import('../modules/hr/attendance/create-attendance.mjs');
+ const uid='attendance-status-editor',email=uid+'@example.test',id='ATT-QA-LEGACY-STATUS';
+ const base={date:'2027-01-02',branch:'A',branchId:'legacy-branch-id',empId:'QA-STA-1',empType:'Staff',empName:'Synthetic employee',status:'Present',notes:'Preserve notes'};
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const db=ctx.firestore();
+   await setDoc(doc(db,'users',email),{authUid:uid,role:'user',branch:'A',modulePermissions:{'view-attendance':{view:true,edit:true}}});
+   await setDoc(doc(db,'daily_attendance',id),base);
+   await setDoc(doc(db,'daily_attendance',id+'-OTHER'),{...base,branch:'B'});
+ });
+ const db=env.authenticatedContext(uid,{email}).firestore(),ref=doc(db,'daily_attendance',id);
+ const api={doc,runTransaction,serverTimestamp};
+ let confirmed=0;
+ await assertSucceeds(saveBranchRoster(db,[{id,original:'Present',data:{...base,status:'Leave',branchId:'BRN-0001'}}],api,()=>{},rows=>{confirmed+=rows.length;}));
+ const saved=(await getDoc(ref)).data();
+ if(confirmed!==1||saved.status!=='Leave'||saved.branchId!==base.branchId||saved.empId!==base.empId||saved.notes!==base.notes||saved.date!==base.date)throw Error('Legacy status correction changed identity or failed');
+ await assertFails(updateDoc(ref,{branch:'B',status:'Half-Day',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(ref,{branchId:'BRN-0002',status:'Half-Day',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(ref,{empId:'other',status:'Half-Day',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(db,'daily_attendance',id+'-OTHER'),{status:'Leave',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(attendanceOnly(),'daily_attendance',id),{status:'Present',updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(doc(db,'id_counters','daily_attendance')));
+ await assertFails(setDoc(doc(db,'daily_attendance',id+'-NEW'),{...base,branchId:'BRN-0001',createdAt:serverTimestamp()}));
+});
