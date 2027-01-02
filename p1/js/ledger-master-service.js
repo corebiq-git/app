@@ -1,4 +1,5 @@
-import {auth,db} from './firebase-config.js';
+import {app,auth,db} from './firebase-config.js';
+import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
 import {doc,getDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import {reserveNextDocumentIds} from './document-ids.js';
 export async function ensureLedgerMaster(sourceCollection,sourceId,name){
@@ -36,4 +37,12 @@ export async function lookupPatientLedgerMaster(patientId){
  const master=await getDoc(doc(db,'ledger_masters',data.masterId));
  if(!master.exists()||master.data().sourceCollection!=='patients'||master.data().sourceId!==patientId)throw Error('Patient ledger mapping mismatch.');
  return data.masterId;
+}
+
+export async function ensureCarePatientLedger(patientId, appointmentId=null){
+ if(!auth.currentUser||typeof patientId!=='string'||!patientId||patientId.includes('/'))throw Error('Invalid patient reference.');
+ const result=await httpsCallable(getFunctions(app,'us-central1'),'ensureCarePatientLedger')({patientId,appointmentId});
+ const masterId=result.data?.masterId;
+ if(typeof masterId!=='string'||!masterId||masterId.includes('/'))throw Error('Patient ledger verification returned an invalid reference.');
+ return masterId;
 }
