@@ -26,6 +26,8 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
     const permissionPanel = document.getElementById('modulePermissionPanel');
     const permissionRows = document.getElementById('modulePermissionRows');
     const permissionActions = ['view', 'add', 'edit', 'delete'];
+    const branchOperationModules = new Set(['view-appointments','view-calender','view-attendance','view-transaction']);
+    const isRequiredBranchPermission = (key, action) => branchOperationModules.has(key) && ['view','add','edit'].includes(action);
     const permissionInputs = new Map();
     const defaultUserViews = new Set([
         'view-dashboard','view-patients','view-appointments','view-my-tasks','view-voucher',
@@ -70,9 +72,12 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         for (const key of moduleKeys) {
             for (const action of permissionActions) {
                 const checkbox = permissionInputs.get(key)[action];
-                checkbox.checked = source
+                const required = isRequiredBranchPermission(key, action);
+                checkbox.checked = required || (source
                     ? source[key]?.[action] === true
-                    : defaultAll || defaultUserFullAccess.has(key) || (action === 'view' && defaultUserViews.has(key));
+                    : (branchOperationModules.has(key) && action === 'delete' ? false : defaultAll || defaultUserFullAccess.has(key) || (action === 'view' && defaultUserViews.has(key))));
+                checkbox.disabled = required;
+                checkbox.title = required ? 'Required for assigned branch operations' : '';
             }
         }
     }
