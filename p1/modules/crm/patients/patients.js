@@ -1,5 +1,5 @@
 import { resolveRegisteredBranchId, readBranches, sharedRead } from '../../../js/firebase-reads.js';
-import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
+import {tryLedgerMaster,ensureCarePatientLedger} from '../../../js/ledger-master-service.js';
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
 import { app, auth, db } from "../../../js/firebase-config.js";
@@ -588,8 +588,15 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
                     });
                     savedPatientId = generatedId;
                     stage = 'ledger linking';
-                    const masterId = await tryLedgerMaster('patients', generatedId, patientData.name);
-                    alert(`Patient saved successfully!\nPatient ID: ${generatedId}` + (window.currentUser?.role === 'admin' && !masterId ? '\nLedger Master link pending.' : ''));
+                    let masterId = null;
+                    try {
+                        masterId = profile.role === 'user'
+                            ? await ensureCarePatientLedger(generatedId)
+                            : await tryLedgerMaster('patients', generatedId, patientData.name);
+                    } catch (ledgerError) {
+                        console.error('Patient ledger link pending:', ledgerError.code || 'unknown');
+                    }
+                    alert(`Patient saved successfully!\nPatient ID: ${generatedId}` + (!masterId ? '\nLedger Master link pending. Do not register again.' : ''));
                 }
                 window.resetForm();
                 window.togglePatientForm(false);
