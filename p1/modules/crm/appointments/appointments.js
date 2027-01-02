@@ -933,8 +933,8 @@ window.saveAppointment=async()=>{
       payload.masterId=existing.masterId||'';
       if(!payload.masterId){
         stage='existing patient ledger verification';
-        const {lookupPatientLedgerMaster}=await import('../../../js/ledger-master-service.js');
-        payload.masterId=await lookupPatientLedgerMaster(existing.patientId);
+        const {ensureCarePatientLedger}=await import('../../../js/ledger-master-service.js');
+        payload.masterId=await ensureCarePatientLedger(existing.patientId,id);
       }
       if(!payload.masterId)
         throw Error('Patient ledger link is missing. Reconcile this appointment before posting payment.');
@@ -972,13 +972,13 @@ window.saveAppointment=async()=>{
           ...pdata
         },{merge:true});
         clientSearchCache.clear();
-        const {ensureLedgerMaster,lookupPatientLedgerMaster}=await import('../../../js/ledger-master-service.js');
+        const {ensureLedgerMaster,ensureCarePatientLedger}=await import('../../../js/ledger-master-service.js');
         stage='patient ledger verification';
         payload.patientId=savedPatientId;
         try{
           const masterId=window.currentUser?.role==='admin'
             ?await ensureLedgerMaster('patients',savedPatientId,pdata.name)
-            :await lookupPatientLedgerMaster(savedPatientId);
+            :await ensureCarePatientLedger(savedPatientId);
           payload.masterId=masterId;
         }catch(error){
           if(!branchBooking || !(error.code==='permission-denied' || error.message?.startsWith('Patient Ledger Master missing')))throw error;
