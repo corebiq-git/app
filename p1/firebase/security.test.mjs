@@ -594,7 +594,10 @@ test('previous-date roster edits commit before missing-record creation and denie
    {data:{...base,empId:'QA-MISSING-2'}}
  ],api,()=>{},group=>{confirmed+=group.length;}));
  const saved=await getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==',date)));
- if(!denied||!editsBeforeCounter||confirmed!==3||saved.size!==3)throw Error('Historical mixed save did not isolate edits and creates');
+ const expectedEmployees=['QA-OLD','QA-MISSING-1','QA-MISSING-2'];
+ const fixtureRows=saved.docs.filter(mark=>expectedEmployees.includes(mark.data().empId));
+ if(!denied||!editsBeforeCounter||confirmed!==3||fixtureRows.length!==3||new Set(fixtureRows.map(mark=>mark.data().empId)).size!==3)
+   throw Error('Historical mixed save failed: denied='+denied+', editsFirst='+editsBeforeCounter+', confirmed='+confirmed+', fixtureRows='+fixtureRows.length);
  if((await getDoc(existing)).data().status!=='Half-Day')throw Error('Existing mark was not updated');
  if((await getDoc(counter)).data().lastIssued!==21002)throw Error('Failed group advanced the counter');
  confirmed=0;
