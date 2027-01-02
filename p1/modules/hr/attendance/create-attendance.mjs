@@ -77,7 +77,7 @@ async function saveBranchRosterGroup(db, rows, api, stage, committed) {
                     writing=true;
                     if(count)tx.update(counter,{lastIssued:next,updatedAt:serverTimestamp()});
                     for(const {ref,id,row} of pending){
-                        if(row.id)tx.update(ref,{status:row.data.status,branchId:row.data.branchId,updatedAt:serverTimestamp()});
+                        if(row.id)tx.update(ref,{status:row.data.status,updatedAt:serverTimestamp()});
                         else tx.set(ref,{...row.data,id,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
                     }
                 });
