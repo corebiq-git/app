@@ -345,3 +345,30 @@ test('shared screen geometry applies to all modules without changing action or p
  assert.match(layer,/\.contact-action,\.contacts-tab,\.cal-nav-btn,\.voucher-tabs button/);
  assert.match(layer,/\[data-care-shape="pill"\][\s\S]*?border-radius:\s*var\(--care-action-radius\)/);
 });
+
+
+test('partial attendance saves only changed, nonblank and permitted marks',()=>{
+ const source=read('modules/hr/attendance/attendance.js');
+ const markExpression=source.match(/const changedMark=(.*);/)[1];
+ const changedMark=require('node:vm').runInNewContext(markExpression);
+ const rows=Array.from({length:39},(_,index)=>({disabled:false,value:index===38?'':index===2?'Half-Day':'Present',dataset:{original:''}}));
+ assert.equal(rows.filter(changedMark).length,38);
+ assert.equal(changedMark({disabled:true,value:'Present',dataset:{original:''}}),false);
+ assert.equal(changedMark({disabled:false,value:'Present',dataset:{original:'Present'}}),false);
+ assert.equal(changedMark({disabled:false,value:'Half-Day',dataset:{original:'Present'}}),true);
+ assert.ok(source.includes("ba('submitBulkAttendanceBtn').disabled=busy||!dirty();"));
+ assert.ok(source.includes('if(!changedMark(select))return false;'));
+ assert.ok(source.includes('unmarked and will remain unchanged.'));
+});
+test('expanded appointment edit closes the native dialog and opens the actual editor',()=>{
+ const source=read('modules/crm/appointments/appointments.js');
+ const details=source.slice(source.indexOf("content.querySelectorAll('.apt-grid-expand')"),source.indexOf('// Mobile saved appointments'));
+ assert.ok(details.includes("()=>window.editAppointment(id)"));
+ assert.ok(details.includes("action.addEventListener('click',()=>{dialog.close();handler();});"));
+ assert.ok(!details.includes('cloneNode'));
+ const editor=source.slice(source.indexOf('window.editAppointmentData=async'),source.indexOf('window.editAppointment=async id=>'));
+ assert.ok(editor.indexOf("editor.classList.add('show')")<editor.indexOf('await window.loadTherapistsForApt'));
+ assert.ok(editor.includes('form.inert=true;save.disabled=true'));
+ assert.ok(editor.includes('form.inert=false;save.disabled=false'));
+ assert.ok(editor.includes('if(!current())return;'));
+});
