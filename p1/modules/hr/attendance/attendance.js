@@ -262,6 +262,11 @@ import { auth, db } from "../../../js/firebase-config.js";
             return isAdmin || (canAccessAttendance && data?.branch === currentUserBranch);
         }
 
+        function canEditSavedAttendance(data) {
+            const date=normalizeDateKey(data?.date);
+            return Boolean(data?.branch && date && date<=todayString && !isAttendanceSunday(date) && canManageAttendanceRecord(data) && canWriteAttendance('edit'));
+        }
+
         function escapeAttendanceText(value) {
             return String(value).replace(/[&<>"']/g, character => ({
                 '&': '&amp;',
@@ -818,41 +823,6 @@ import { auth, db } from "../../../js/firebase-config.js";
                             actions.appendChild(button);
                         }
                     }
-                    tr.querySelector('.attendance-expand').addEventListener('click', () => {
-                        const dialog = document.createElement('dialog');
-                        dialog.className = 'attendance-detail-dialog';
-                        const title = document.createElement('h3');
-                        title.textContent = 'Attendance details';
-                        dialog.append(title);
-                        const fields = [['Employee',data.empName],['Employee type',data.empType],['Date',formattedDate],['Branch',data.branch],['Status',data.status],['Notes',data.notes]];
-                        for (const [label,value] of fields) {
-                            const row = document.createElement('div');
-                            row.className = 'attendance-detail-field';
-                            const caption = document.createElement('small');
-                            caption.textContent = label;
-                            const content = document.createElement('div');
-                            content.textContent = value || '—';
-                            row.append(caption,content);
-                            dialog.append(row);
-                        }
-                        const footer = document.createElement('div');
-                        footer.className = 'attendance-detail-actions';
-                        const close = document.createElement('button');
-                        close.type = 'button'; close.textContent = 'Close';
-                        close.addEventListener('click', () => dialog.close());
-                        footer.append(close);
-                        if (canManageAttendanceRecord(data) && !isAttendanceSunday(normalizeDateKey(data.date))) {
-                            const edit = document.createElement('button');
-                            edit.type = 'button'; edit.className = 'attendance-detail-edit';
-                            edit.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">edit</span> Edit';
-                            edit.addEventListener('click', () => { dialog.close(); window.editAtt(docId); });
-                            footer.append(edit);
-                        }
-                        dialog.append(footer);
-                        dialog.addEventListener('close', () => dialog.remove(), {once:true});
-                        document.body.append(dialog);
-                        dialog.showModal();
-                    });
                     tableBody.appendChild(tr);
                 });
             } catch(e) {
@@ -1165,6 +1135,41 @@ import { auth, db } from "../../../js/firebase-config.js";
                         <td class="no-print" data-label="Actions" style="text-align: right;">
                                 <button type="button" class="attendance-expand" aria-label="View attendance details" title="View details"><span class="material-symbols-rounded" aria-hidden="true">open_in_full</span></button>                            </td>
                         `;
+                    tr.querySelector('.attendance-expand').addEventListener('click', () => {
+                        const dialog = document.createElement('dialog');
+                        dialog.className = 'attendance-detail-dialog';
+                        const title = document.createElement('h3');
+                        title.textContent = 'Attendance details';
+                        dialog.append(title);
+                        const fields = [['Employee',data.empName],['Employee type',data.empType],['Date',formattedDate],['Branch',data.branch],['Status',data.status],['Notes',data.notes]];
+                        for (const [label,value] of fields) {
+                            const row = document.createElement('div');
+                            row.className = 'attendance-detail-field';
+                            const caption = document.createElement('small');
+                            caption.textContent = label;
+                            const content = document.createElement('div');
+                            content.textContent = value || '—';
+                            row.append(caption,content);
+                            dialog.append(row);
+                        }
+                        const footer = document.createElement('div');
+                        footer.className = 'attendance-detail-actions';
+                        const close = document.createElement('button');
+                        close.type = 'button'; close.textContent = 'Close';
+                        close.addEventListener('click', () => dialog.close());
+                        footer.append(close);
+                        if (canEditSavedAttendance(data)) {
+                            const edit = document.createElement('button');
+                            edit.type = 'button'; edit.className = 'attendance-detail-edit';
+                            edit.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">edit</span> Edit';
+                            edit.addEventListener('click', () => { dialog.close(); window.editAtt(docId); });
+                            footer.append(edit);
+                        }
+                        dialog.append(footer);
+                        dialog.addEventListener('close', () => dialog.remove(), {once:true});
+                        document.body.append(dialog);
+                        dialog.showModal();
+                    });
                     tableBody.appendChild(tr);
                 });
                 
@@ -1369,6 +1374,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
 
             if(isAttendanceSunday(normalizeDateKey(data.date)))return alert('Sunday attendance is read-only.');
+            if(!canEditSavedAttendance(data))return alert('This attendance record cannot be edited with your current permissions or date.');
             window.openBulkAttendance(normalizeDateKey(data.date),data.branch);
         };
 
