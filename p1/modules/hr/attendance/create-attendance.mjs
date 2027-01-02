@@ -37,13 +37,14 @@ export async function createBranchAttendance(db, payload, {doc, runTransaction, 
 class OccupiedId extends Error {}
 
 // Commit small groups under branch rules. Never advance an ID before its row commits.
-export async function saveBranchRoster(db, rows, api, stage, committed) {
+async function saveBranchRosterGroup(db, rows, api, stage, committed) {
     const {doc,runTransaction,serverTimestamp}=api;
     for(let offset=0;offset<rows.length;offset+=3){
         const group=rows.slice(offset,offset+3);
         const count=group.filter(row=>!row.id).length;
         let done=false;
-        for(const skip of [0,3,12,48,192,497]){
+        const skips=count && group.length===1 ? [0,1,3,12,48,192,499] : [0];
+        for(const skip of skips){
             let writing=false;
             try{
                 await runTransaction(db,async tx=>{
@@ -84,10 +85,31 @@ export async function saveBranchRoster(db, rows, api, stage, committed) {
                 break;
             }catch(error){
                 // A rejected transaction changes neither the counter nor the group.
-                if(!writing || !count || error.code!=='permission-denied' || skip===497)throw error;
+                if(!writing || !count || error.code!=='permission-denied' || skip===skips[skips.length-1])throw error;
             }
         }
         if(!done)throw Error('Attendance IDs are occupied. Ask an administrator to reconcile the counter.');
         committed(group);
+    }
+}
+
+// Historical corrections must not depend on creating missing attendance rows.
+// Keep branch authorization and transaction guarantees unchanged.
+export async function saveBranchRoster(db, rows, api, stage, committed) {
+    const edits=rows.filter(row=>row.id);
+    const creates=rows.filter(row=>!row.id);
+    for(const list of [edits,creates]){
+        for(let offset=0;offset<list.length;offset+=3){
+            const group=list.slice(offset,offset+3);
+            try{
+                await saveBranchRosterGroup(db,group,api,stage,committed);
+            }catch(error){
+                if(error.code!=='permission-denied'||group.length===1)throw error;
+                // A failed group commits nothing. Retry independently to isolate
+                // permission-budget failures and occupied candidate IDs.
+                for(const row of group)
+                    await saveBranchRosterGroup(db,[row],api,stage,committed);
+            }
+        }
     }
 }
