@@ -620,7 +620,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                 const branchIds=new Map();
                 for(const name of new Set(statuses.map(m=>m.dataset.branch))){
                     if(!name || (branch && name!==branch) || (!isAdmin && name!==currentUserBranch))throw Error('Branch selection changed. Reopen attendance.');
-                    branchIds.set(name,await resolveRegisteredBranchId(name));
+                    // A status correction preserves the original branch identity;
+                    // resolve a registered ID only when creating a new record.
+                    const hasNew=statuses.some(m=>m.dataset.branch===name&&!existingByEmployee.has(JSON.stringify([name,`${m.dataset.employeeType}:${m.dataset.employeeId}`])));
+                    if(hasNew)branchIds.set(name,await resolveRegisteredBranchId(name));
                 }
                 stage='reserving attendance IDs';
                 const newRecordIds = isAdmin && newRecordCount
@@ -647,7 +650,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                             empName: employee.name,
                             empType: employee.type,
                             branch:employee.branch,
-                            branchId:branchIds.get(employee.branch),
+                            branchId:branchIds.get(employee.branch)||existing?.branchId||null,
                             status: select.value,
                             notes: existing?.notes || '',
                             createdAt: existing?.createdAt || new Date(),
@@ -662,14 +665,17 @@ import { auth, db } from "../../../js/firebase-config.js";
                     button.textContent='Saving '+savedCount+' / '+writes.length;
                 }
                 if(!isAdmin){
-                    const {saveBranchRoster}=await import('./create-attendance.mjs?v=historical-edit1');
+                    const {saveBranchRoster}=await import('./create-attendance.mjs?v=status-correction2');
                     await saveBranchRoster(db,writes,{doc,runTransaction,serverTimestamp},value=>{stage=value;},committed);
                 }else{
                     stage='saving administrator attendance';
                     for(let offset=0;offset<writes.length;offset+=450){
                         const group=writes.slice(offset,offset+450);
                         const batch=writeBatch(db);
-                        group.forEach(write=>batch.set(write.ref,write.data,{merge:true}));
+                        group.forEach(write=>{
+                            if(write.original)batch.update(write.ref,{status:write.data.status,updatedAt:serverTimestamp()});
+                            else batch.set(write.ref,write.data,{merge:true});
+                        });
                         await batch.commit();
                         committed(group);
                     }
