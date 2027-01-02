@@ -465,7 +465,14 @@ window.openAppointmentForm=async()=>{
   }catch(error){console.error(error);alert('Unable to load appointment master data. Please try again.');}
   finally{checkingAppointmentMasters=false;}
 };
-window.closeAppointmentForm=()=>{clearClientSearch();document.getElementById('aptModal').classList.remove('show')};
+let appointmentEditorVersion=0;
+window.closeAppointmentForm=()=>{
+  appointmentEditorVersion++;
+  clearClientSearch();
+  const form=document.getElementById('add-appointment-form');
+  if(form.inert){form.inert=false;document.getElementById('saveAptBtn').disabled=false;}
+  document.getElementById('aptModal').classList.remove('show');
+};
 
 
 
@@ -724,8 +731,17 @@ function renderTherapistWiseReport(appointments){
     });
     const footer=document.createElement('div'); footer.className='apt-grid-detail-footer';
     const close=document.createElement('button'); close.type='button'; close.textContent='Close'; close.onclick=()=>dialog.close(); footer.append(close);
-    const actions=cells[8].querySelector('.actions');
-    if(actions){const copy=actions.cloneNode(true); copy.addEventListener('click',()=>dialog.close(),true); footer.append(copy);}
+    const id=cells[0].querySelector('.apt-checkbox')?.value;
+    if(id){
+      const actions=document.createElement('div');actions.className='actions';
+      for(const [label,icon,handler] of [['Edit Appointment','edit',()=>window.editAppointment(id)],['View Invoice','visibility',()=>window.printInvoice(id)]]){
+        const action=document.createElement('button');action.type='button';action.className='act '+(icon==='edit'?'edit':'inv');action.title=label;action.setAttribute('aria-label',label);
+        const symbol=document.createElement('span');symbol.className='material-symbols-rounded';symbol.textContent=icon;action.append(symbol);
+        action.addEventListener('click',()=>{dialog.close();handler();});
+        actions.append(action);
+      }
+      footer.append(actions);
+    }
     dialog.append(footer); dialog.addEventListener('close',()=>dialog.remove(),{once:true}); document.body.append(dialog); dialog.showModal();
   }));
 
@@ -828,8 +844,21 @@ window.editAppointmentData=async(d,id=null,isNew=false)=>{
   delete document.getElementById('aptPatientSearch').dataset.patientId;
   const fields={aptDocId:id||'',aptMobile:d.mobile||'',aptName:d.name||'',aptAge:d.age||'',aptGender:d.gender||'',aptCategory:d.category||'Unclassified',aptLocation:d.location||'',aptPatientNotes:d.patientNotes||'',aptBranch:d.branch||'',aptDate:isNew?todayISO():(d.date||''),aptTime:isNew?'':(d.time||''),aptPreviousDate:d.previousDate||'',aptPreviousTime:d.previousTime||'',aptDuration:d.duration||'',aptSessionsPerDay:d.sessionsPerDay||'',aptTherapist:d.therapist||'',aptStatus:isNew?'Pending':(d.status||'Pending'),aptFee:d.fee??'',aptAdvance:isNew?'':(d.advance??''),aptNotes:d.notes||'',aptPaymentMode:d.paymentMode||'Cash',aptPaymentReference:isNew?'':(d.paymentReference||''),aptPaymentRemarks:isNew?'':(d.paymentRemarks||'')};
   Object.entries(fields).forEach(([k,v])=>document.getElementById(k).value=v);
-  await window.loadTherapistsForApt(d.branch);
-  document.getElementById('aptPatientSearch').value=d.name||'';document.getElementById('saveAptBtn').textContent=isNew?'Save Appointment':'Update Appointment';document.getElementById('formTitle').textContent=isNew?'New Appointment from Selected':'Edit Appointment';
+  const version=++appointmentEditorVersion;
+  const current=()=>version===appointmentEditorVersion;
+  const editor=document.getElementById('aptModal'),form=document.getElementById('add-appointment-form'),save=document.getElementById('saveAptBtn');
+  document.getElementById('aptPatientSearch').value=d.name||'';
+  document.getElementById('formTitle').textContent=isNew?'New Appointment from Selected':'Edit Appointment';
+  document.getElementById('aptPrevDues').value='';
+  document.getElementById('aptBalance').value='';
+  document.getElementById('aptBalanceState').textContent='Verifying previous dues…';
+  form.inert=true;save.disabled=true;save.textContent='Loading…';editor.classList.add('show');
+  try {
+    const branchField=document.getElementById('aptBranch');
+    if(branchField.value!==d.branch){await window.loadBranchesForApt();if(!current())return;branchField.value=d.branch;}
+    if(branchField.value!==d.branch)throw Error('The saved branch is not available to this account.');
+    await window.loadTherapistsForApt(d.branch);
+    if(!current())return;
   const scope=[where('mobile','==',d.mobile),where('branch','==',d.branch)];
   let due=0;try{
     const allQuery=query(collection(db,'appointments'),...scope);
@@ -853,8 +882,10 @@ window.editAppointmentData=async(d,id=null,isNew=false)=>{
       if(!current){const snapshot=await getDoc(doc(db,'appointments',id));if(snapshot.exists())current=snapshot.data()}
       if(current&&!['cancelled','canceled'].includes(String(current.status||'').toLowerCase()))due-=independentAppointmentDue(current);
     }
+    if(!current())return;
     document.getElementById('aptPrevDues').value=due.toFixed(2)
   }catch(e){
+    if(!current())return;
     console.warn('Appointment aggregate dues unavailable; attempting a branch-scoped ledger fallback:',e);
     try {
       // Aggregation indexes may not exist for older clinic records. A bounded,
@@ -863,14 +894,20 @@ window.editAppointmentData=async(d,id=null,isNew=false)=>{
       await forEachQueryPage(collection(db,'appointments'),scope,[],page=>{
         for(const item of page)if(item.id!==id)due+=independentAppointmentDue(item.data());
       });
+      if(!current())return;
       document.getElementById('aptPrevDues').value=due.toFixed(2);
     }catch(fallbackError){
+      if(!current())return;
       console.error('Unable to verify prior appointment dues:',fallbackError);
-      alert('Could not verify previous dues for this patient. The appointment cannot be safely edited until the clinic branch and Firestore permissions are available. '+(fallbackError.message||''));
-      return;
+      throw Error('Could not verify previous dues for this patient. The appointment cannot be safely edited until the clinic branch and Firestore permissions are available. '+(fallbackError.message||''));
     }
   }
-  window.calcBalance();window.toggleReschedule(document.getElementById('aptStatus'));document.getElementById('aptModal').classList.add('show');
+    if(!current())return;
+    window.calcBalance();window.toggleReschedule(document.getElementById('aptStatus'));
+    form.inert=false;save.disabled=false;save.textContent=isNew?'Save Appointment':'Update Appointment';
+  }catch(error){
+    if(current()){window.closeAppointmentForm();console.error('Appointment editor failed:',error);alert('Could not open appointment editor: '+(error.message||'Retry.'));}
+  }
 };
 window.editAppointment=async id=>{
   const d=window.appointmentsDataCache[id];
