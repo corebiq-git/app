@@ -2,7 +2,8 @@ import { resolveRegisteredBranchId, readBranches, sharedRead } from '../../../js
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
-import { auth, db } from "../../../js/firebase-config.js";
+import { app, auth, db } from "../../../js/firebase-config.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { collection, query, where, limit, getDocs, doc, updateDoc, deleteDoc, setDoc, orderBy, documentId, startAfter, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         let patientSort = { key: 'time', direction: 'desc' };
@@ -517,6 +518,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         // --- 5. SAVE PATIENT ---
         window.savePatient = async function() {
             const saveBtn = document.getElementById('saveBtn');
+            if (saveBtn.disabled) return;
             const mobile = document.getElementById('mobileInput').value;
             if(!/^[0-9]{10}$/.test(mobile))return alert('Enter exactly 10 digits for mobile number.');
             const name = document.getElementById('patientName').value;
@@ -540,7 +542,12 @@ import { auth, db } from "../../../js/firebase-config.js";
             saveBtn.innerText = "Saving...";
             saveBtn.disabled = true;
 
+            let stage = 'branch verification';
+            let savedPatientId = null;
             try {
+                const profile = window.currentUser;
+                if (!profile || !['admin','user'].includes(profile.role)) throw Error('Sign in with an authorized Care profile.');
+                if (profile.role === 'user' && (profile.branch !== branch || profile.modulePermissions?.['view-patients']?.[editingPatientId ? 'edit' : 'add'] !== true)) throw Error('Patient permission or assigned branch does not allow this operation.');
                 const branchId = await resolveRegisteredBranchId(branch);
                 const patientData = {
                     ...(editingPatientId ? { id: editingPatientId } : {}),
@@ -559,18 +566,28 @@ import { auth, db } from "../../../js/firebase-config.js";
                 };
 
                 if (editingPatientId) {
+                    stage = 'patient document update';
                     await updateDoc(doc(db, 'patients', editingPatientId), patientData);
+                    savedPatientId = editingPatientId;
                     alert(`Patient updated successfully!\nPatient ID: ${editingPatientId}`);
                 } else {
-                    const [generatedId] = await reserveNextDocumentIds(
-                        db, 'patients', 'PAT', 1, window.currentUser?.role === 'admin'
-                    );
+                    stage = 'patient duplicate check';
+                    const duplicates = await getDocs(query(collection(db,'patients'),where('branch','==',branch),where('mobile','==',mobile),limit(1)));
+                    if (!duplicates.empty) throw Error('This mobile number is already registered in the selected branch. Open the existing patient.');
+                    stage = 'patient ID reservation';
+                    const generatedId = profile.role === 'user'
+                        ? (await httpsCallable(getFunctions(app,'us-central1'),'reserveCarePatientId')({branch})).data.id
+                        : (await reserveNextDocumentIds(db,'patients','PAT',1,true))[0];
+                    if (!/^PAT-\d{4,}$/.test(generatedId || '')) throw Error('Patient ID reservation returned an invalid ID.');
+                    stage = 'patient document creation';
                     await setDoc(doc(db, 'patients', generatedId), {
                         ...patientData,
                         id: generatedId,
                         patientId: generatedId,
                         createdAt: new Date()
                     });
+                    savedPatientId = generatedId;
+                    stage = 'ledger linking';
                     const masterId = await tryLedgerMaster('patients', generatedId, patientData.name);
                     alert(`Patient saved successfully!\nPatient ID: ${generatedId}` + (window.currentUser?.role === 'admin' && !masterId ? '\nLedger Master link pending.' : ''));
                 }
@@ -580,11 +597,13 @@ import { auth, db } from "../../../js/firebase-config.js";
 
             } catch (error) {
                 console.error(editingPatientId ? "Firebase Update Error:" : "Firebase Save Error:", error);
-                alert(editingPatientId ? "Failed to update patient." : "Failed to save patient.");
+                const code = String(error?.code || '').replace(/^(firestore|functions)\//, '');
+                const hint = code === 'permission-denied' ? 'Access denied. Check patient permissions, registered branch and active licence.' : code === 'unavailable' ? 'Connection unavailable. Check the patient directory before retrying.' : (error?.message || 'Unexpected error.');
+                alert(savedPatientId ? 'Patient '+savedPatientId+' saved. Follow-up '+stage+' failed. Do not register again. '+hint : 'Failed to save patient ('+stage+'). '+hint);
+            } finally {
+                saveBtn.innerText = editingPatientId ? "Update Patient" : "Save Patient";
+                saveBtn.disabled = false;
             }
-
-            saveBtn.innerText = "Save Patient";
-            saveBtn.disabled = false;
         }
 
         // --- 6. RESET FORM ---
