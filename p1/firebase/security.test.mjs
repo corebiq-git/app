@@ -567,3 +567,41 @@ test('standalone patient registration with full form fields is branch scoped',as
  const viewer=env.authenticatedContext('branch',{email:'branch@example.test'}).firestore();
  await assertFails(setDoc(doc(viewer,'patients','PAT-99882'),{...data,id:'PAT-99882',patientId:'PAT-99882'}));
 });
+
+test('previous-date roster edits commit before missing-record creation and denied groups split safely',async()=>{
+ const {saveBranchRoster}=await import('../modules/hr/attendance/create-attendance.mjs');
+ const db=attendanceWriter(), date='2027-01-01';
+ const counter=doc(db,'id_counters','daily_attendance'), existing=doc(db,'daily_attendance','ATT-21000');
+ const base={date,branch:'A',branchId:'BRN-0001',empType:'Staff',empName:'Synthetic Employee',status:'Present',notes:''};
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const seed=ctx.firestore();
+   await setDoc(doc(seed,counter.path),{lastIssued:21000,legacy:true});
+   await setDoc(doc(seed,existing.path),{...base,empId:'QA-OLD'});
+ });
+ let denied=0, editsBeforeCounter=false, confirmed=0;
+ const api={doc,serverTimestamp,runTransaction:(store,fn)=>runTransaction(store,async tx=>{
+   let marks=0;
+   await fn({
+     get(ref){if(ref.path===counter.path&&confirmed===1)editsBeforeCounter=true;return tx.get(ref);},
+     update(ref,data){if(ref.path.startsWith('daily_attendance/'))marks++;return tx.update(ref,data);},
+     set(ref,data){if(ref.path.startsWith('daily_attendance/'))marks++;return tx.set(ref,data);}
+   });
+   if(marks>1){denied++;throw Object.assign(Error('Simulated group denial'),{code:'permission-denied'});}
+ })};
+ await assertSucceeds(saveBranchRoster(db,[
+   {data:{...base,empId:'QA-MISSING-1'}},
+   {id:'ATT-21000',original:'Present',data:{...base,empId:'QA-OLD',status:'Half-Day'}},
+   {data:{...base,empId:'QA-MISSING-2'}}
+ ],api,()=>{},group=>{confirmed+=group.length;}));
+ const saved=await getDocs(query(collection(db,'daily_attendance'),where('branch','==','A'),where('date','==',date)));
+ if(!denied||!editsBeforeCounter||confirmed!==3||saved.size!==3)throw Error('Historical mixed save did not isolate edits and creates');
+ if((await getDoc(existing)).data().status!=='Half-Day')throw Error('Existing mark was not updated');
+ if((await getDoc(counter)).data().lastIssued!==21002)throw Error('Failed group advanced the counter');
+ confirmed=0;
+ await assertFails(saveBranchRoster(db,[
+   {data:{...base,empId:'QA-DENIED',branch:'B',branchId:'BRN-0002'}},
+   {id:'ATT-21000',original:'Half-Day',data:{...base,empId:'QA-OLD',status:'Leave'}}
+ ],{doc,runTransaction,serverTimestamp},()=>{},group=>{confirmed+=group.length;}));
+ if(confirmed!==1||(await getDoc(existing)).data().status!=='Leave')throw Error('Correction was blocked by denied creation');
+ if((await getDoc(counter)).data().lastIssued!==21002)throw Error('Denied creation advanced counter');
+});
