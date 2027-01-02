@@ -1685,3 +1685,67 @@ exports.reserveCarePatientId = onCall({region:'us-central1',invoker:'public'}, a
     throw new HttpsError('failed-precondition','Patient counter requires administrator reconciliation.');
   });
 });
+
+/** Resolve or create a verified patient-only ledger mapping. No payments are posted here. */
+exports.ensureCarePatientLedger = onCall({region:'us-central1',invoker:'public'}, async request=>{
+  const key=request.auth?.uid && careProfileKey(request.auth);
+  if(!key)throw new HttpsError('unauthenticated','Sign in to Care first.');
+  const patientId=request.data?.patientId, appointmentId=request.data?.appointmentId;
+  if(typeof patientId!=='string'||!patientId||patientId.length>150||patientId.includes('/')||
+     (appointmentId!=null&&(typeof appointmentId!=='string'||!appointmentId||appointmentId.length>150||appointmentId.includes('/'))))
+    throw new HttpsError('invalid-argument','Invalid patient or appointment reference.');
+  const db=careFirestore(), linkRef=db.doc('ledger_master_links/'+encodeURIComponent('patients:'+patientId));
+  return db.runTransaction(async tx=>{
+    const [user,licence,lock,patient,link,counter,masters]=await Promise.all([
+      tx.get(db.doc('users/'+key)),tx.get(db.doc('settings/licence')),
+      tx.get(db.doc('settings/patient_recovery')),tx.get(db.doc('patients/'+patientId)),
+      tx.get(linkRef),tx.get(db.doc('id_counters/ledger_masters')),
+      tx.get(db.collection('ledger_masters').where('sourceId','==',patientId))
+    ]);
+    const p=user.data(),data=patient.data(),modules=p?.modulePermissions||{},admin=p?.role==='admin';
+    const right=(action)=>modules['view-appointments']?.[action]===true||modules['view-calender']?.[action]===true;
+    if(!p||p.authUid!==request.auth.uid||!data||(!admin&&(p.role!=='user'||!p.branch||data.branch!==p.branch||
+      (appointmentId ? !right('edit') : !(right('add')||modules['view-patients']?.add===true)))))
+      throw new HttpsError('permission-denied','Patient ledger access is not authorized.');
+    const l=licence.data();
+    if(!isSuperAdminIdentity(request.auth)&&l?.validUntil&&!(l.validUntilAt?.toMillis?.()>=Date.now()))
+      throw new HttpsError('permission-denied','Active licence required.');
+    if(lock.data()?.active===true&&lock.data()?.expiresAt?.toMillis?.()>Date.now())
+      throw new HttpsError('failed-precondition','Patient maintenance is active.');
+    let appointment=null, linked=[];
+    if(appointmentId){
+      const a=await tx.get(db.doc('appointments/'+appointmentId));
+      appointment=a.data();
+      if(!appointment||appointment.patientId!==patientId||appointment.branch!==data.branch)
+        throw new HttpsError('permission-denied','Appointment patient or branch mismatch.');
+      linked=(await tx.get(db.collection('transactions').where('linkedAptId','==',appointmentId))).docs;
+    }
+    const candidates=masters.docs.filter(d=>d.data().sourceCollection==='patients');
+    if(candidates.length>1)throw new HttpsError('failed-precondition','Multiple patient ledger masters require administrator review.');
+    let masterId=candidates[0]?.id, createMaster=false;
+    if(link.exists && (link.data().sourceCollection!=='patients'||link.data().sourceId!==patientId||!masterId||link.data().masterId!==masterId))
+      throw new HttpsError('failed-precondition','Patient ledger mapping is inconsistent; administrator review required.');
+    if(!masterId){
+      const last=counter.data()?.lastIssued;
+      if(!Number.isSafeInteger(last)||last<0)throw new HttpsError('failed-precondition','Ledger ID counter requires administrator review.');
+      for(let i=1;i<=64;i++){
+        const n=last+i;if(!Number.isSafeInteger(n))break;
+        const id='LDM-'+String(n).padStart(4,'0');
+        if(!(await tx.get(db.doc('ledger_masters/'+id))).exists){masterId=id;createMaster=true;break;}
+      }
+      if(!masterId)throw new HttpsError('failed-precondition','Ledger ID counter requires administrator review.');
+    }
+    const historical=await tx.get(db.collection('transactions').where('patientId','==',patientId));
+    const historicalAppointments=await tx.get(db.collection('appointments').where('patientId','==',patientId));
+    if((appointment?.masterId&&appointment.masterId!==masterId)||
+      historicalAppointments.docs.some(a=>a.data().branch!==data.branch||(a.data().masterId&&a.data().masterId!==masterId))||
+      [...linked,...historical.docs].some(t=>t.data().branch!==data.branch||(t.data().patientId&&t.data().patientId!==patientId)||(t.data().masterId&&t.data().masterId!==masterId)))
+      throw new HttpsError('failed-precondition','Existing appointment or financial ledger conflicts require administrator review.');
+    if(createMaster){
+      tx.create(db.doc('ledger_masters/'+masterId),{name:String(data.name||patientId).trim().slice(0,150),sourceCollection:'patients',sourceId:patientId,createdAt:FieldValue.serverTimestamp()});
+      tx.update(counter.ref,{lastIssued:Number(masterId.slice(4)),updatedAt:FieldValue.serverTimestamp()});
+    }
+    if(!link.exists)tx.create(linkRef,{masterId,sourceCollection:'patients',sourceId:patientId});
+    return {masterId};
+  });
+});
