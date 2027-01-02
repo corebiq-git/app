@@ -65,3 +65,18 @@ test('existing appointment edits verify branch and reuse patient links without p
   assert.doesNotMatch(edit, /setDoc\(doc\(db,'patients'/);
   assert.doesNotMatch(edit, /reserveNextDocumentIds\(db,'patients'/);
 });
+
+test('missing appointment ledger uses guarded resolver and registration provisions branch ledger',()=>{
+  assert.match(save,/ensureCarePatientLedger\(existing\.patientId,id\)/);
+  assert.match(save,/ensureCarePatientLedger\(savedPatientId\)/);
+  const patients=fs.readFileSync(path.join(__dirname,'../modules/crm/patients/patients.js'),'utf8');
+  assert.match(patients,/await ensureCarePatientLedger\(generatedId\)/);
+  const functions=fs.readFileSync(path.join(__dirname,'../functions/index.js'),'utf8');
+  const resolver=functions.slice(functions.indexOf('exports.ensureCarePatientLedger ='));
+  assert.match(resolver,/data\.branch!==p\.branch/);
+  assert.match(resolver,/appointment\.patientId!==patientId/);
+  assert.match(resolver,/candidates\.length>1/);
+  assert.match(resolver,/tx\.create\(linkRef/);
+  assert.match(resolver,/financial ledger conflicts/);
+  assert.doesNotMatch(resolver,/tx\.(?:update|set|create)\(db\.doc\('transactions\//);
+});
