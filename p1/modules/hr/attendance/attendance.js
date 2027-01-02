@@ -425,7 +425,8 @@ import { auth, db } from "../../../js/firebase-config.js";
         const options=['Present','Leave','Half-Day'];
         let busy=false, loadedDay='', loadedBranch='';
         const marks=()=>[...panel.querySelectorAll('.bulk-attendance-status')];
-        const dirty=()=>marks().some(m=>m.value!==m.dataset.original);
+        const changedMark=m=>!m.disabled&&Boolean(m.value)&&m.value!==m.dataset.original;
+        const dirty=()=>marks().some(changedMark);
         function showRoster(open){
             panel.classList.toggle('ba-editing',open);
             if(open){
@@ -457,7 +458,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             ba('baCount').textContent=rows.length+' employees';
             ba('baProgress').textContent=count+' of '+rows.length+' marked';
             ba('baAll').disabled=busy||!rows.some(m=>!m.disabled && m.value!=='Present');
-            ba('submitBulkAttendanceBtn').disabled=busy||!dirty()||rows.some(m=>!m.disabled&&!m.value);
+            ba('submitBulkAttendanceBtn').disabled=busy||!dirty();
             ba('baNext').disabled=busy||day.value>=todayString;
             ba('baPrev').disabled=busy;
             day.disabled=busy;clinic.disabled=busy||!isAdmin;
@@ -574,8 +575,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             if(date!==loadedDay||branch!==loadedBranch)return;
             const missing = statuses.filter(select => !select.disabled && !select.value);
             if (missing.length) {
-                const firstMissing = missing[0].closest('tr')?.cells[0]?.textContent || 'an employee';
-                return notify(`Select P, L, or H for every employee. Missing: ${firstMissing}${missing.length > 1 ? ` and ${missing.length - 1} more` : ''}.`);
+                if (!window.confirm(`Save the marked attendance only? ${missing.length} employee${missing.length===1?' is':'s are'} unmarked and will remain unchanged.`)) return;
             }
 
             busy=true;syncMarks();
@@ -594,7 +594,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 // Recheck against the latest saved marks before requiring Edit.
                 statuses = statuses.filter(select => {
                     const prior = existingByEmployee.get(JSON.stringify([select.dataset.branch,`${select.dataset.employeeType}:${select.dataset.employeeId}`]));
-                    if(select.disabled || select.dataset.original===select.value)return false;
+                    if(!changedMark(select))return false;
                     if(prior?.data.status===select.value)return false;
                     if((prior?.data.status||'')!==select.dataset.original)throw Error('Attendance changed elsewhere. Reload before saving.');
                     return true;
