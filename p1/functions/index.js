@@ -117,6 +117,20 @@ const DEFAULT_USER_FULL_ACCESS_MODULES = new Set([
   'view-patients','view-appointments','view-public-booking','view-transaction',
   'view-ledgers','view-payroll','view-attendance'
 ]);
+// Core branch operations are enabled for every assigned branch user.
+const BRANCH_OPERATION_MODULES = new Set(['view-appointments','view-calender','view-attendance','view-transaction']);
+const BRANCH_OPERATION_ACTIONS = new Set(['view','add','edit']);
+function withBranchOperationPermissions(value) {
+  const result = { ...value };
+  for (const key of BRANCH_OPERATION_MODULES) {
+    result[key] = { ...result[key], view: true, add: true, edit: true };
+  }
+  return result;
+}
+function hasBranchOperationPermissions(value) {
+  return [...BRANCH_OPERATION_MODULES].every(key =>
+    [...BRANCH_OPERATION_ACTIONS].every(action => value?.[key]?.[action] === true));
+}
 const LEGACY_DEFAULT_USER_MODULE_KEYS = CARE_MODULE_KEYS.filter(key => key !== 'view-public-booking');
 function defaultUserModulePermissions() {
   return Object.fromEntries(CARE_MODULE_KEYS.map(moduleId => [moduleId, Object.fromEntries(
@@ -133,7 +147,7 @@ function isLegacyDefaultUserModulePermissions(value) {
 }
 async function migrateUserModulePermissions(db, key, uid, profile) {
   const hasPermissions = profile?.modulePermissions && typeof profile.modulePermissions === 'object' && !Array.isArray(profile.modulePermissions);
-  if (profile?.role !== 'user' || (hasPermissions && !isLegacyDefaultUserModulePermissions(profile.modulePermissions))) return profile;
+  if (profile?.role !== 'user' || !profile.branch || (hasPermissions && !isLegacyDefaultUserModulePermissions(profile.modulePermissions) && hasBranchOperationPermissions(profile.modulePermissions))) return profile;
   const ref = db.doc(`users/${key}`);
   return db.runTransaction(async transaction => {
     const snapshot = await transaction.get(ref);
@@ -141,8 +155,12 @@ async function migrateUserModulePermissions(db, key, uid, profile) {
     const current = snapshot.data();
     if (current.authUid !== uid || current.role !== 'user') throw new HttpsError('permission-denied', 'The Care user profile is not linked to this account.');
     const currentHasPermissions = current.modulePermissions && typeof current.modulePermissions === 'object' && !Array.isArray(current.modulePermissions);
-    if (currentHasPermissions && !isLegacyDefaultUserModulePermissions(current.modulePermissions)) return current;
-    const modulePermissions = defaultUserModulePermissions();
+    if (!current.branch) return current;
+    if (currentHasPermissions && !isLegacyDefaultUserModulePermissions(current.modulePermissions) && hasBranchOperationPermissions(current.modulePermissions)) return current;
+    // Preserve existing grants (including delete flags) and unrelated modules.
+    const base = currentHasPermissions ? current.modulePermissions : Object.fromEntries(CARE_MODULE_KEYS.map(moduleId =>
+      [moduleId, Object.fromEntries(CARE_MODULE_ACTIONS.map(action => [action, action === 'view' && DEFAULT_USER_VIEW_MODULES.has(moduleId)]))]));
+    const modulePermissions = withBranchOperationPermissions(base);
     transaction.update(ref, { modulePermissions, updatedAt: FieldValue.serverTimestamp() });
     return { ...current, modulePermissions };
   });
@@ -276,7 +294,7 @@ function normalizeModulePermissions(value, role) {
       if (submitted[action] !== undefined && typeof submitted[action] !== 'boolean') {
         throw new HttpsError('invalid-argument','Module permissions must be enabled or disabled.');
       }
-      return [action, submitted[action] === true];
+      return [action, submitted[action] === true || (role === 'user' && BRANCH_OPERATION_MODULES.has(key) && BRANCH_OPERATION_ACTIONS.has(action))];
     }));
   }
   return result;
