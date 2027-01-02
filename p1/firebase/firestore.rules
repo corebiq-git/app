@@ -559,6 +559,22 @@ service cloud.firestore {
     }
 
     match /daily_attendance/{document=**} {
+      // A status-only correction must not rewrite a historical employee or branch
+      // identity, or depend on migration of an existing legacy branchId.
+      function ownBranchStatusCorrection() {
+        let profile = getUserData();
+        return signedIn()
+          && profile.get('authUid', '') == request.auth.uid
+          && (isSuperAdmin() || licenceIsActive())
+          && profile.get('role', 'user') == 'user'
+          && resource.data.branch is string
+          && profile.get('branch', '') == resource.data.branch
+          && profile.get('modulePermissions', {}).get('view-attendance', {}).get('edit', false) == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['Present', 'Leave', 'Half-Day']
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.get('createdAt', null) != request.time;
+      }
       allow get: if isAdmin() || (resource == null && modulePermission('view-attendance','add'))
         || ((modulePermission('view-payroll','view') || modulePermission('view-attendance','view')) && isUserBranch(resource.data.branch));
       allow list: if isAdmin() || ((modulePermission('view-payroll','view') || modulePermission('view-attendance','view')) && isUserBranch(resource.data.branch));
@@ -567,6 +583,7 @@ service cloud.firestore {
           && modulePermission('view-attendance','add')
           && isUserBranch(request.resource.data.branch) && validRegisteredBranchId(request.resource.data));
       allow update: if isAdmin()
+        || (signedIn() && ownBranchStatusCorrection())
         || (modulePermission('view-attendance','edit')
           // A create stamped with server time must never replace an existing mark.
           && request.resource.data.get('createdAt', null) != request.time
