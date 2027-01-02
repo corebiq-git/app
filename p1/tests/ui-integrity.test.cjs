@@ -385,7 +385,7 @@ test('saved attendance expand opens details with permission-gated Edit, not leav
  const end=log.indexOf('tableBody.appendChild(tr);',start);
  const listener=log.slice(start,end).trim();
  const vm=require('node:vm');
- function node(tag){return {tag,children:[],append(...items){this.children.push(...items)},addEventListener(event,handler){this[event]=handler},close(){this.closed=true},showModal(){this.open=true},remove(){}}}
+ function node(tag){return {tag,children:[],append(...items){this.children.push(...items)},addEventListener(event,handler){if(event==='close')this.onclose=handler;else this[event]=handler},close(){this.closed=true;this.onclose?.()},showModal(){this.open=true},remove(){}}}
  for(const allowed of [true,false]){
    const expand=node('button'),body=node('body'),calls=[];
    vm.runInNewContext(listener,{
