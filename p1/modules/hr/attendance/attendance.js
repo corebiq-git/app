@@ -8,6 +8,119 @@ import { auth, db } from "../../../js/firebase-config.js";
         let allEmployees = [];
         const attendanceMonthCache = new Map();
         let attendanceLogLoadVersion = 0;
+        let dailyReportLimit = 10, dailyReportDates = [], dailyReportHasMore = false, dailyReportLoadingMore = false;
+        const dailyReportMonths = new Map();
+        function reportDateOffset(key, offset) {
+            const date = new Date(key + 'T12:00:00');
+            date.setDate(date.getDate() + offset);
+            return window.getLocalDateString(date);
+        }
+        function reportDates(period, monthValue) {
+            const anchor = selectedAttendanceDate;
+            let end = anchor, start = anchor;
+            if (period === 'recent') start = reportDateOffset(anchor, 1 - dailyReportLimit);
+            if (period === 'this-week') {
+                start = reportDateOffset(anchor, -((new Date(anchor+'T12:00:00').getDay()+6)%7));
+                end = reportDateOffset(start, 6);
+            }
+            if (period === 'this-month' || period === 'selected-month') {
+                if (!monthValue) return [];
+                const [y,m] = monthValue.split('-').map(Number);
+                start = monthValue+'-01';
+                end = monthValue+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0');
+            }
+            if (end > todayString) end = todayString;
+            const result = [];
+            for (let key=end; key>=start; key=reportDateOffset(key,-1)) result.push(key);
+            return result;
+        }
+        async function readDailyReportMonths(dates) {
+            const months = [...new Set(dates.map(key=>key.slice(0,7)))];
+            return (await Promise.all(months.map(month=>{
+                if (!dailyReportMonths.has(month)) dailyReportMonths.set(month,getAttendanceMonth(month));
+                return dailyReportMonths.get(month);
+            }))).flat();
+        }
+        function resetDailyReport() { dailyReportLimit=10; dailyReportLoadingMore=false; }
+        function reportMessage(message) {
+            const report=document.getElementById('dailyAttendanceReport');
+            const more=document.getElementById('dailyAttendanceMore');
+            report.replaceChildren();
+            const p=document.createElement('p');p.className='daily-report-message';p.textContent=message;report.append(p);
+            more.hidden=true;
+        }
+        function openDailyAttendanceDetails(key, rows) {
+            const dialog=document.createElement('dialog');
+            dialog.className='attendance-detail-dialog daily-report-dialog';
+            const title=document.createElement('h3');
+            title.textContent='Attendance · '+formatDisplayDate(key);
+            dialog.append(title);
+            const list=document.createElement('div');list.className='daily-report-detail-list';
+            for (const row of rows) {
+                const data=window.attDataCache[row.dataset.docId];
+                if (!data) continue;
+                const item=document.createElement('div');item.className='daily-report-detail-row';
+                const info=document.createElement('div');
+                const name=document.createElement('strong');name.textContent=data.empName||'Employee';
+                const meta=document.createElement('small');meta.textContent=[data.empType,data.branch].filter(Boolean).join(' · ');
+                const status=document.createElement('span');status.textContent=data.status||'Unknown';status.className='daily-report-status';
+                info.append(name,meta,status);
+                if (data.notes && data.notes!=='--') {const note=document.createElement('small');note.textContent=data.notes;info.append(note);}
+                item.append(info);
+                if (canEditSavedAttendance(data)) {
+                    const edit=document.createElement('button');edit.type='button';edit.className='attendance-expand';
+                    edit.setAttribute('aria-label','Edit attendance for '+(data.empName||'employee'));
+                    edit.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">edit</span>';
+                    edit.onclick=()=>{dialog.close();window.editAtt(row.dataset.docId);};
+                    item.append(edit);
+                }
+                list.append(item);
+            }
+            if (!rows.length) {const p=document.createElement('p');p.textContent='No saved attendance records.';list.append(p);}
+            dialog.append(list);
+            const footer=document.createElement('div');footer.className='attendance-detail-actions';
+            const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>dialog.close();footer.append(close);dialog.append(footer);
+            dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+            document.body.append(dialog);dialog.showModal();
+        }
+        function renderDailyAttendanceReport() {
+            const report=document.getElementById('dailyAttendanceReport');
+            const more=document.getElementById('dailyAttendanceMore');
+            if (!dailyReportDates.length) {reportMessage('No dates in this period.');return;}
+            const rows=[...document.querySelectorAll('#attTableBody tr[data-date]')].filter(row=>row.style.display!=='none');
+            const grouped=new Map();
+            for (const row of rows) {
+                const key=row.dataset.date;
+                if (!grouped.has(key)) grouped.set(key,[]);
+                grouped.get(key).push(row);
+            }
+            const filtered=Boolean(document.getElementById('attSearchInput').value.trim()||document.getElementById('filterAttStatus').value);
+            report.replaceChildren();
+            for (const key of dailyReportDates) {
+                const dayRows=grouped.get(key)||[];
+                if (filtered&&!dayRows.length) continue;
+                const counts={present:0,absent:0,'half-day':0,leave:0};
+                for (const row of dayRows) {const status=row.dataset.status;if (Object.hasOwn(counts,status))counts[status]++;}
+                const card=document.createElement('section');card.className='daily-report-row';
+                const header=document.createElement('div');header.className='daily-report-heading';
+                const date=document.createElement('div');
+                const title=document.createElement('strong');title.textContent=formatDisplayDate(key);
+                const sub=document.createElement('small');sub.textContent=new Date(key+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long'})+' · '+(dayRows.length?dayRows.length+' marked':isAttendanceSunday(key)?'Holiday':'No records');
+                if(isAttendanceSunday(key))sub.classList.add('daily-report-sunday');
+                date.append(title,sub);header.append(date);
+                const expand=document.createElement('button');expand.type='button';expand.className='attendance-expand no-print';expand.setAttribute('aria-label','View attendance for '+formatDisplayDate(key));expand.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">open_in_full</span>';
+                expand.onclick=()=>openDailyAttendanceDetails(key,dayRows);header.append(expand);card.append(header);
+                const metrics=document.createElement('div');metrics.className='daily-report-metrics';
+                for (const [status,label] of [['present','Present'],['absent','Absent'],['half-day','Half-day'],['leave','Leave']]) {
+                    const metric=document.createElement('div');metric.className='daily-report-metric '+status;
+                    const value=document.createElement('strong');value.textContent=counts[status];
+                    const caption=document.createElement('small');caption.textContent=label;metric.append(value,caption);metrics.append(metric);
+                }
+                card.append(metrics);report.append(card);
+            }
+            if (!report.childElementCount) {const p=document.createElement('p');p.className='daily-report-message';p.textContent='No matching attendance in the displayed days.';report.append(p);}
+            more.hidden=!dailyReportHasMore;
+        }
         let monthlyReportVersion = 0;
         let bulkAttendanceLoadVersion = 0;
 
@@ -889,8 +1002,9 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
         }
 
-        // Period selector: Today's log is the first view; monthly matrix remains available.
+        // Period selector: daily summary is the first view; monthly matrix remains available.
         window.setAttendanceView = function(view = 'today') {
+            resetDailyReport();
             const period = ['today', 'week', 'month'].includes(view) ? view : 'today';
             const isMonth = period === 'month';
             const matrix = document.getElementById('monthlyReportContainer');
@@ -906,12 +1020,12 @@ import { auth, db } from "../../../js/firebase-config.js";
             });
             const hint = document.getElementById('attendanceViewHint');
             if (hint) hint.textContent = {
-                today:"Attendance records for "+formatDisplayDate(selectedAttendanceDate),
+                today:"Daily reports ending "+formatDisplayDate(selectedAttendanceDate),
                 week:"Monday to Sunday attendance records",
                 month:"Full month attendance matrix"
             }[period];
             const filter = document.getElementById('filterAttPeriod');
-            if(filter) filter.value = period === 'week' ? 'this-week' : period === 'today' ? 'today' : 'this-month';
+            if(filter) filter.value = period === 'week' ? 'this-week' : period === 'today' ? 'recent' : 'this-month';
             if (!isMonth) window.loadAttendanceLog?.();
             else window.generateMonthlyReport?.();
         };
@@ -1076,6 +1190,10 @@ import { auth, db } from "../../../js/firebase-config.js";
         // --- 4. DAILY ATTENDANCE LOG ---
         window.loadAttendanceLog = async function() {
             const requestVersion = ++attendanceLogLoadVersion;
+            if (!dailyReportLoadingMore) dailyReportMonths.clear();
+            dailyReportLoadingMore=false;
+            dailyReportDates=[];
+            reportMessage('Loading daily attendance…');
             const tableBody = document.getElementById('attTableBody');
             tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">Loading records...</td></tr>';
 
@@ -1084,28 +1202,24 @@ import { auth, db } from "../../../js/firebase-config.js";
                 const monthValue = period === 'selected-month'
                     ? document.getElementById("filterAttMonth").value
                     : todayString.slice(0, 7);
-                const firstOfWeek = new Date(selectedAttendanceDate+"T12:00:00");
-                firstOfWeek.setDate(firstOfWeek.getDate() - ((firstOfWeek.getDay() + 6) % 7));
-                const lastOfWeek = new Date(firstOfWeek);
-                lastOfWeek.setDate(firstOfWeek.getDate() + 6);
-                const weekMonths = [...new Set([
-                    window.getLocalDateString(firstOfWeek).slice(0,7),
-                    window.getLocalDateString(lastOfWeek).slice(0,7)
-                ])];
-                // Today view needs only three equality queries, not a full-month
-                // range scan. Administrators may view all clinics for the day.
-                const attList = period === 'today'
+                // Selected-day filter keeps the existing branch-scoped equality reads.
+                // Recent reports reuse monthly reads while loading older dates.
+                const dates = reportDates(period,monthValue);
+                const shownDates=dates.slice(0,dailyReportLimit);
+                const allowedDates=new Set(shownDates);
+                const attList = (period === 'today'
                     ? await getAttendanceForDate(selectedAttendanceDate, isAdmin ? '' : currentUserBranch)
-                    : period === 'this-week'
-                        ? (await Promise.all(weekMonths.map(getAttendanceMonth))).flat()
-                        : monthValue ? await getAttendanceMonth(monthValue) : [];
+                    : await readDailyReportMonths(shownDates)).filter(item=>allowedDates.has(normalizeDateKey(item.data.date)));
                 if (requestVersion !== attendanceLogLoadVersion) return;
                 tableBody.innerHTML = ''; 
                 window.attDataCache = {};
+                dailyReportDates=shownDates;
+                dailyReportHasMore=period==='recent'||dates.length>shownDates.length;
 
                 if (attList.length === 0) {
                     tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--text-muted);">No attendance records found.</td></tr>';
                     window.calculateTotals();
+                    renderDailyAttendanceReport();
                     return;
                 }
 
@@ -1121,10 +1235,11 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                     const tr = document.createElement('tr');
                     tr.dataset.recordId = data.attId || data.attendanceId || docId;
+                    tr.dataset.docId = docId;
                     tr.classList.toggle("attendance-no-notes", !String(data.notes || "").trim() || String(data.notes).trim() === "--");
                     tr.setAttribute("data-date", normalizeDateKey(data.date) || data.date);
                     tr.setAttribute("data-branch", (data.branch || '').toLowerCase());
-                    tr.setAttribute("data-status", data.status.toLowerCase());
+                    tr.setAttribute("data-status", String(data.status||"").toLowerCase());
                     tr.setAttribute("data-search", `${data.empName} ${data.empType}`.toLowerCase());
 
                     const formattedDate = window.formatDateToDDMMMYYYY(data.date);
@@ -1132,12 +1247,12 @@ import { auth, db } from "../../../js/firebase-config.js";
                     tr.innerHTML = `
                         <td data-label="Date"><strong>${formattedDate}</strong></td>
                         <td data-label="Employee">
-                            <strong style="font-size: var(--font-base);">${data.empName}</strong><br>
-                            <span style="font-size: var(--font-xs); color: var(--text-muted);">${data.empType}</span>
+                            <strong style="font-size: var(--font-base);">${escapeAttendanceText(data.empName||"")}</strong><br>
+                            <span style="font-size: var(--font-xs); color: var(--text-muted);">${escapeAttendanceText(data.empType||"")}</span>
                         </td>
-                        <td data-label="Branch">${data.branch || '--'}</td>
-                        <td data-label="Status"><span class="badge ${badgeClass}">${data.status}</span></td>
-                        <td data-label="Notes"><span style="font-size: var(--font-sm); color: var(--text-muted);">${data.notes || '--'}</span></td>
+                        <td data-label="Branch">${escapeAttendanceText(data.branch || '--')}</td>
+                        <td data-label="Status"><span class="badge ${badgeClass}">${escapeAttendanceText(data.status||"")}</span></td>
+                        <td data-label="Notes"><span style="font-size: var(--font-sm); color: var(--text-muted);">${escapeAttendanceText(data.notes || '--')}</span></td>
                         <td class="no-print" data-label="Actions" style="text-align: right;">
                                 <button type="button" class="attendance-expand" aria-label="View attendance details" title="View details"><span class="material-symbols-rounded" aria-hidden="true">open_in_full</span></button>                            </td>
                         `;
@@ -1184,6 +1299,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             } catch (error) {
                 if (requestVersion !== attendanceLogLoadVersion) return;
                 console.error("Firebase Read Error:", error);
+                reportMessage("Unable to load daily attendance. "+(error?.message||"Please retry."));
                 const detail = error?.code === 'permission-denied'
                     ? 'Firestore denied this query. Confirm the deployed attendance rule allows your assigned branch and that users.branch exactly matches daily_attendance.branch.'
                     : error?.code === 'failed-precondition'
@@ -1233,6 +1349,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
             
             window.calculateTotals();
+            if (dailyReportDates.length) renderDailyAttendanceReport();
         }
 
         window.calculateTotals = function() {
@@ -1240,7 +1357,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             let total = 0, present = 0, leave = 0, half = 0;
 
             for (let i = 0; i < trs.length; i++) {
-                if (trs[i].style.display !== "none" && trs[i].cells.length > 1) {
+                if (trs[i].style.display !== "none" && trs[i].cells.length > 1 && (document.getElementById("filterAttPeriod").value!=="recent"||trs[i].dataset.date===selectedAttendanceDate)) {
                     total++;
                     const status = trs[i].getAttribute("data-status");
                     if (status === 'present') present++;
@@ -1258,15 +1375,13 @@ import { auth, db } from "../../../js/firebase-config.js";
         window.handleAttPeriodChange = function() {
             const period = document.getElementById("filterAttPeriod").value;
             document.getElementById("filterAttMonth").style.display = period === 'selected-month' ? '' : 'none';
-            if (period === 'today' || period === 'this-week' || period === 'this-month') {
-                window.setAttendanceView(period === 'this-week' ? 'week' : period === 'this-month' ? 'month' : 'today');
-                return;
-            }
+            resetDailyReport();
             window.loadAttendanceLog();
         }
 
         window.clearAttFilters = function() {
-            document.getElementById("filterAttPeriod").value = "today";
+            resetDailyReport();
+            document.getElementById("filterAttPeriod").value = "recent";
             document.getElementById("filterAttMonth").value = todayString.slice(0, 7);
             document.getElementById("filterAttMonth").style.display = "none";
             if (isAdmin) document.getElementById("filterAttBranch").value = "";
@@ -1421,10 +1536,14 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.body.removeChild(link);
         }
 
+        document.getElementById('dailyAttendanceMore').addEventListener('click',()=>{
+            dailyReportLimit+=10;dailyReportLoadingMore=true;window.loadAttendanceLog();
+        });
         document.getElementById('reportMonth').addEventListener('change', window.generateMonthlyReport);
         document.getElementById('reportBranch').addEventListener('change', window.generateMonthlyReport);
                 document.getElementById("filterAttMonth").addEventListener("change", () => {
             if (document.getElementById("filterAttPeriod").value === 'selected-month') {
+                resetDailyReport();
                 window.loadAttendanceLog();
             }
         });
@@ -1439,7 +1558,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                 day.value=selectedAttendanceDate;
                 if(panel.open)window.renderBulkAttendance();
                 window.setAttendanceView('today');
-                // Only query today's attendance on startup. Month matrix loads on demand.
+                // Recent daily reports load on startup. Month matrix loads on demand.
             })
             .catch(error => {
                 console.error("Unable to initialize attendance module:", error);

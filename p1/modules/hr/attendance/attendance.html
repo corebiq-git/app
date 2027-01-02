@@ -76,10 +76,10 @@
 </section><div class="attendance-view-toolbar no-print" role="group" aria-label="View attendance by period">
         <span class="attendance-view-caption">View by</span>
         <div class="attendance-view-toggle">
-            <button type="button" class="attendance-view-button active" id="attTodayViewBtn" aria-pressed="true" onclick="window.setAttendanceView('today')"><span class="material-symbols-rounded" aria-hidden="true">today</span> Today</button>
+            <button type="button" class="attendance-view-button active" id="attTodayViewBtn" aria-pressed="true" onclick="window.setAttendanceView('today')"><span class="material-symbols-rounded" aria-hidden="true">today</span> Daily Report</button>
             <button type="button" class="attendance-view-button" id="attMonthViewBtn" aria-pressed="false" onclick="window.setAttendanceView('month')"><span class="material-symbols-rounded" aria-hidden="true">calendar_month</span> This Month</button>
         </div>
-        <span class="attendance-view-hint" id="attendanceViewHint">Today's attendance records</span>
+        <span class="attendance-view-hint" id="attendanceViewHint">Latest 10 days of attendance</span>
     </div>
 
     <!-- 1. MONTHLY REPORT CONTAINER (DEFAULT TOP VIEW) -->
@@ -144,7 +144,7 @@
         <div class="table-header">
             
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                <h4 style="margin: 0;">Saved Attendance</h4>
+                <h4 style="margin: 0;">Daily Attendance Report</h4>
                 <div style="display: flex; gap: 8px;">
                     <button class="btn-outline no-print" onclick="window.exportDailyAttCSV()" style="padding: 6px 12px; font-size: var(--font-xs);">
                         <span class="material-symbols-rounded" style="font-size: var(--font-button); color: var(--success);">description</span> CSV
@@ -159,7 +159,8 @@
 
             <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; width: 100%;">
                 <select id="filterAttPeriod" class="form-input" onchange="window.handleAttPeriodChange()" style="padding: 8px; font-size: var(--font-xs); width: auto;" aria-label="Attendance date range">
-                    <option value="today" selected>Today</option>
+                    <option value="recent" selected>Recent days</option>
+                    <option value="today">Selected day</option>
                     <option value="this-week">This week</option>
                     <option value="this-month">This month</option>
                     <option value="selected-month">Select month and year</option>
@@ -174,6 +175,7 @@
                     <option value="">All Statuses</option>
                     <option value="present">Present</option>
                     <option value="leave">On Leave</option>
+                    <option value="absent">Absent</option>
                     <option value="half-day">Half-Day</option>
                 </select>
 
@@ -188,7 +190,9 @@
             </div>
         </div>
 
-        <div class="table-responsive">
+        <div id="dailyAttendanceReport" class="daily-attendance-report" aria-live="polite"></div>
+        <div class="daily-attendance-more no-print"><button type="button" class="btn-outline" id="dailyAttendanceMore" hidden>More <span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></div>
+        <div class="table-responsive" style="display:none;" aria-hidden="true">
             <table class="saas-table" id="attendanceTable">
                 <thead>
                     <tr>

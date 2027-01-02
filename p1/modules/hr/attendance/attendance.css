@@ -677,3 +677,28 @@ html:has(#bulkAttendanceModal[open]),body:has(#bulkAttendanceModal[open]){overfl
 #attendanceMaintenance summary{cursor:pointer;padding:10px 0}
 #view-attendance .care-module-card .care-module-actions .care-module-add{background:#103628!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:0 17px!important}
 #view-attendance #attendance-module .attendance-calendar .attendance-sunday span:first-child{color:#bc2736!important}
+
+/* Saved attendance: compact date-first summaries, details only on demand. */
+#dailyAttendanceReport {padding:0 12px;}
+#dailyAttendanceReport .daily-report-row {padding:12px 0;border-bottom:1px solid var(--border);break-inside:avoid;}
+#dailyAttendanceReport .daily-report-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+#dailyAttendanceReport .daily-report-heading strong {display:block;font-size:var(--font-base);}
+#dailyAttendanceReport .daily-report-heading small {display:block;color:var(--text-muted);font-size:var(--font-xs);margin-top:2px;}
+#dailyAttendanceReport .daily-report-heading .daily-report-sunday {color:var(--danger);}
+#dailyAttendanceReport .daily-report-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
+#dailyAttendanceReport .daily-report-metric {min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;background:var(--care-panel-surface,#f6f8f9);border-radius:var(--care-tile-radius,8px);}
+#dailyAttendanceReport .daily-report-metric strong {font-size:var(--font-base);font-variant-numeric:tabular-nums;}
+#dailyAttendanceReport .daily-report-metric small {font-size:var(--font-xs);color:var(--text-muted);}
+#dailyAttendanceReport .daily-report-metric.present strong {color:var(--success);}
+#dailyAttendanceReport .daily-report-metric.absent strong,#dailyAttendanceReport .daily-report-metric.leave strong {color:var(--danger);}
+#dailyAttendanceReport .daily-report-metric.half-day strong {color:#a66b00;}
+.daily-attendance-more {display:flex;justify-content:center;padding:12px;}
+.daily-attendance-more button {display:inline-flex;align-items:center;gap:4px;justify-content:center;border-radius:999px;min-height:36px;padding:6px 18px;}
+.daily-attendance-more button[hidden] {display:none!important;}
+.daily-report-message {padding:16px 4px;text-align:center;color:var(--text-muted);}
+.daily-report-detail-list {max-height:55dvh;overflow:auto;}
+.daily-report-detail-row {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);}
+.daily-report-detail-row small,.daily-report-detail-row strong {display:block;overflow-wrap:anywhere;}
+.daily-report-detail-row small {color:var(--text-muted);font-size:var(--font-xs);}
+.daily-report-detail-row .daily-report-status {font-size:var(--font-xs);font-weight:600;}
+@media print {#dailyAttendanceReport .daily-report-metric {border:1px solid #ddd;} .daily-attendance-more {display:none!important;}}
