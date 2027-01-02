@@ -551,3 +551,19 @@ test('six branch editors can duplicate-check and update own appointments with re
  await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'appointments','QA-VIEW-ONLY'),{branch:'A',branchId:'BRN-0001'}));
  await assertFails(updateDoc(doc(viewer,'appointments','QA-VIEW-ONLY'),{advance:100}));
 });
+
+test('standalone patient registration with full form fields is branch scoped',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const db=ctx.firestore();
+   await setDoc(doc(db,'users','patient-writer@example.test'),{authUid:'patient-writer',role:'user',branch:'A',branchId:'BRN-0001',modulePermissions:{'view-patients':{view:true,add:true,edit:true}}});
+ });
+ const db=env.authenticatedContext('patient-writer',{email:'patient-writer@example.test'}).firestore();
+ const data={id:'PAT-99880',patientId:'PAT-99880',mobile:'9876543210',name:'Synthetic Registration',nameSearch:'synthetic registration',age:'35',category:'Orthopedics',diagnosisCategory:'Orthopedics',gender:'Female',branch:'A',branchId:'BRN-0001',address:'Synthetic address',notes:'',createdAt:serverTimestamp()};
+ await assertSucceeds(getDocs(query(collection(db,'patients'),where('branch','==','A'),where('mobile','==',data.mobile))));
+ await assertSucceeds(setDoc(doc(db,'patients',data.id),data));
+ await assertSucceeds(updateDoc(doc(db,'patients',data.id),{notes:'Synthetic update'}));
+ await assertFails(updateDoc(doc(db,'patients',data.id),{branch:'B',branchId:'BRN-0002'}));
+ await assertFails(setDoc(doc(db,'patients','PAT-99881'),{...data,id:'PAT-99881',patientId:'PAT-99881',branchId:'BRN-0002'}));
+ const viewer=env.authenticatedContext('branch',{email:'branch@example.test'}).firestore();
+ await assertFails(setDoc(doc(viewer,'patients','PAT-99882'),{...data,id:'PAT-99882',patientId:'PAT-99882'}));
+});
