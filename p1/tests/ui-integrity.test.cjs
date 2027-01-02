@@ -372,3 +372,35 @@ test('expanded appointment edit closes the native dialog and opens the actual ed
  assert.ok(editor.includes('form.inert=false;save.disabled=false'));
  assert.ok(editor.includes('if(!current())return;'));
 });
+
+
+test('saved attendance expand opens details with permission-gated Edit, not leave requests',()=>{
+ const source=read('modules/hr/attendance/attendance.js');
+ const leave=source.slice(source.indexOf('window.loadLeaveRequests = async function()'),source.indexOf('window.approveLeave = async function'));
+ assert.ok(!leave.includes('attendance-expand'),'leave rows have no attendance expand control');
+ const log=source.slice(source.indexOf('window.loadAttendanceLog = async function()'),source.indexOf('// --- 5. DYNAMIC FILTERING'));
+ assert.ok(log.includes('class="attendance-expand"'));
+ const start=log.indexOf("tr.querySelector('.attendance-expand').addEventListener('click', () => {");
+ assert.ok(start>=0);
+ const end=log.indexOf('tableBody.appendChild(tr);',start);
+ const listener=log.slice(start,end).trim();
+ const vm=require('node:vm');
+ function node(tag){return {tag,children:[],append(...items){this.children.push(...items)},addEventListener(event,handler){this[event]=handler},close(){this.closed=true},showModal(){this.open=true},remove(){}}}
+ for(const allowed of [true,false]){
+   const expand=node('button'),body=node('body'),calls=[];
+   vm.runInNewContext(listener,{
+     tr:{querySelector:()=>expand},document:{createElement:node,body},
+     data:{empName:'Demo Employee',empType:'Staff',branch:'Demo',status:'Present'},
+     formattedDate:'01-01-2027',docId:'ATT-0001',canEditSavedAttendance:()=>allowed,
+     window:{editAtt:id=>calls.push(id)}
+   });
+   expand.click();
+   const dialog=body.children[0];
+   assert.equal(dialog.open,true);
+   const footer=dialog.children.at(-1);
+   assert.equal(footer.children.length,allowed?2:1);
+   if(allowed){footer.children[1].click();assert.equal(dialog.closed,true);assert.deepEqual(calls,['ATT-0001']);}
+ }
+ const permissionCheck=source.slice(source.indexOf('function canEditSavedAttendance(data)'),source.indexOf('function escapeAttendanceText'));
+ assert.ok(permissionCheck.includes("canWriteAttendance('edit')")&&permissionCheck.includes('canManageAttendanceRecord(data)')&&permissionCheck.includes('!isAttendanceSunday(date)')&&permissionCheck.includes('date<=todayString'));
+});
